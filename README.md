@@ -61,3 +61,11 @@ Browse the interactive suite at **[tools.hanzilla.co](https://tools.hanzilla.co)
 ## License
 
 All companion CLIs in this index are released under the **MIT License**. Contributions, bug reports, and edge-case test fixtures are welcome in each individual repository.
+
+## Technical Engineering Guides (Browser-Local Architecture)
+
+- [Why "Black Box" PDF Redaction Fails Discovery Audits: 180-DPI Canvas Pixel-Burn & Metadata Inspection](./guides/01-pdf-pixel-burn-redaction-browser.md)
+- [Generating Valid QuickBooks `.QBO` (Web Connect OFX) Files Locally: `INTU.BID`, Deterministic `FITID` & Balance Checks](./guides/02-qbo-ofx-sgml-deterministic-fitid.md)
+- [Solving Stacked YC Post-Money SAFEs & the Series A Option Pool Shuffle in Pure TypeScript](./guides/03-yc-post-money-safe-option-pool-shuffle.md)
+- [Parsing Healthcare ANSI X12 835 ERA Remittances & CARC/RARC Denial Codes in Browser RAM (Zero PHI)](./guides/04-zero-phi-x12-835-era-parser-browser.md)
+- [Implementing Commercial Lease 95% CAM Gross-Up Reconciliation & AIA G702/G703 Retainage Math](./guides/05-cre-cam-95-gross-up-aia-g702-math.md)
