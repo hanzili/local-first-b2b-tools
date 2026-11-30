@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 California Labor Code Payroll Audit Engine…</title>
+  <meta name="description" content="Deterministic 2026 California Labor Code payroll &amp; PAGA audit engine in JavaScript: §510 daily overtime (&gt;8h), double-time (&gt;12h), weekly &gt;40h non-pyramiding…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/60-california-labor-code-meal-rest-overtime-paga-audit-guide/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 California Labor Code Payroll Audit Engine…" />
+  <meta property="og:description" content="Deterministic 2026 California Labor Code payroll &amp; PAGA audit engine in JavaScript: §510 daily overtime (&gt;8h), double-time (&gt;12h), weekly &gt;40h non-pyramiding…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/60-california-labor-code-meal-rest-overtime-paga-audit-guide/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 California Labor Code Payroll Audit Engine…" />
+  <meta name="twitter:description" content="Deterministic 2026 California Labor Code payroll &amp; PAGA audit engine in JavaScript: §510 daily overtime (&gt;8h), double-time (&gt;12h), weekly &gt;40h non-pyramiding…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 California Labor Code Payroll Audit Engine in JavaScript: §510 Overtime/Double-Time, §226.7 Meal/Rest Premiums, Ferra v. Loews, §203 & AB 2288 PAGA Math","description":"Deterministic 2026 California Labor Code payroll & PAGA audit engine in JavaScript: §510 daily overtime (>8h), double-time (>12h), weekly >40h non-pyramiding…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/60-california-labor-code-meal-rest-overtime-paga-audit-guide/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/60-california-labor-code-meal-rest-overtime-paga-audit-guide/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, payroll, hr, california","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 70 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">70 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">62 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 60</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 California Labor Code Payroll Audit Engine in JavaScript: §510 Overtime/Double-Time, §226.7 Meal/Rest Premiums, Ferra v. Loews, §203 &amp; AB 2288 PAGA Math</h1>
+        <div class="article-meta">
+          <span>Guide 60 of 62</span>
+          <span>&middot;</span>
+          <span>14 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/60-california-labor-code-meal-rest-overtime-paga-audit-guide.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">payroll</span><span class="tag">hr</span><span class="tag">california</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>CaliforniaWageSheet:</strong> 2026 California Labor Code §510 daily/double-time/7th-day overtime engine, Ferra v. Loews &amp; Alvarado v. Dart Regular Rate of Pay, §226.7 meal/rest break premiums (max 2/day cap), §203 waiting-time &amp; 2024 AB 2288/SB 92 PAGA exposure caps.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://cawage.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch CaliforniaWageSheet (cawage.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ca-labor-code-meal-overtime-paga-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ca-labor-code-meal-overtime-paga-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Generic federal FLSA payroll spreadsheets</strong> fail California DLSE wage-and-hour audits and trigger six-figure PAGA class claims across five recurring engineering bugs: calculating <strong>overtime and <code>LC §226.7</code> meal/rest break premiums at the base hourly wage (<code>$28.00/hr</code>)</strong> instead of the blended <strong>Regular Rate of Pay (<code>$32.00/hr</code>)</strong> required by <em>Ferra v. Loews Hollywood Hotel</em> (2021)—underpaying a single 61-hour crunch week by <strong><code>-$56.00</code></strong> (<code>-$48.00</code> bonus OT + <code>-$8.00</code> meal/rest premium shortfall) and turning an <code>$8.00</code> rounding miss into a <strong><code>$7,680.00</code></strong> <code>LC §203</code> waiting-time penalty upon separation; double-counting (pyramiding) daily overtime hours against the 40-hour weekly threshold or omitting <strong>California&#x27;s 7th-consecutive-day rule (<code>8h @ 1.5x + &gt;8h @ 2.0x</code>)</strong> under <code>LC §510(a)</code>; paying <strong>3 break premiums</strong> on a 13-hour shift with two missed meal periods and one missed rest break instead of enforcing <strong><code>LC §226.7(c)</code>&#x27;s statutory cap of 1 meal premium + 1 rest premium (<code>max 2 hours/workday</code>)</strong>; applying the total-hours production-bonus divisor (<code>61h</code>) to a <strong>flat-sum attendance bonus</strong> instead of the non-overtime-hours divisor (<code>40h</code>) mandated by <em>Alvarado v. Dart Container Corp.</em> (2018)—missing <strong><code>+$153.30</code></strong> in a single week; and modeling PAGA exposure under pre-2024 rules instead of the <strong>2024 AB 2288 / SB 92 reform caps (<code>15%</code> proactive / <code>30%</code> 60-day post-notice / <code>$0</code> full cure)</strong>. Running California wage-and-hour audit engines locally keeps employee timecards, payroll rosters, and PAGA settlement reserves confidential.</p>
+<h2 id="1-lc-510-dailyweekly7th-day-overtime-ferra-v-loews-regular-rate-2267-break-premium-cap">1. <code>LC §510</code> Daily/Weekly/7th-Day Overtime, <em>Ferra v. Loews</em> Regular Rate &amp; <code>§226.7</code> Break Premium Cap</h2>
+<p>Unlike federal FLSA (which triggers <code>1.5x</code> overtime only past 40 weekly hours), <strong>California Labor Code <code>§510(a)</code></strong> layers three concurrent overtime clocks—daily, weekly, and 7th-consecutive-workday—while strictly prohibiting <strong>pyramiding</strong> (hours already paid at daily <code>1.5x</code> or <code>2.0x</code> do NOT count toward the 40-hour straight-time weekly threshold):</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">California Labor Code §510(a), §226.7(c) &amp; Regular Rate Equations
+  Days 1-6 Daily Buckets   : 0–8h = Straight Time (1.0x) | &gt;8–12h = Daily OT (1.5x) | &gt;12h = Daily DT (2.0x)
+  Weekly &gt;40h (No Pyramid) : Only cumulative Straight-Time hours count toward 40h; ST hours &gt;40 -&gt; Weekly OT (1.5x)
+  7th Consecutive Day Rule : If worked all 7 days of same workweek -&gt; First 8h = 1.5x OT | Hours &gt;8 = 2.0x DT
+
+  Regular Rate of Pay (RROP — Nondiscretionary Production Bonus):
+    BonusPerHr  = NondiscretionaryProductionBonus / TotalHoursWorked     // $244.00 / 61.0h = $4.0000/hr
+    RegularRate = BaseHourlyRate + BonusPerHr                            // $28.00 + $4.00 = $32.0000/hr
+    WorkWages   = (ST * RROP) + (OT * 1.5 * RROP) + (DT * 2.0 * RROP)
+                = (BaseRate * TotalHrs) + ProdBonus + (0.5 * RROP * OT) + (1.0 * RROP * DT)  // Exact identity!
+
+  Flat-Sum Attendance Bonus Trap (Alvarado v. Dart Container Corp., 2018):
+    FlatBonusPerHr = FlatSumBonus / NonOvertimeHoursWorked               // $244.00 / 40.0h = $6.1000/hr!
+    ExtraOT        = (OT * 1.5 * FlatBonusPerHr) + (DT * 2.0 * FlatBonusPerHr)  // 1.5x &amp; 2.0x, NOT 0.5x &amp; 1.0x!
+
+  Meal &amp; Rest Break Premiums (LC §226.7(c) &amp; Ferra v. Loews, 2021):
+    MealPremiumHrs = (MissedMeal1 || MissedMeal2) ? 1 : 0                // MAX 1 meal premium/workday!
+    RestPremiumHrs = (MissedRestBreak)            ? 1 : 0                // MAX 1 rest premium/workday!
+    BreakPremiumPay = (MealPremiumHrs + RestPremiumHrs) * RegularRate    // MUST use RROP ($32), NOT Base ($28)!</code></pre></div>
+<ul><li><strong>Worked 13-Hour Crunch Day (<code>Day 4</code>) &amp; 7-Consecutive-Day Workweek (<code>61.0</code> Total Hours):</strong> Consider a non-exempt California technician paid <strong><code>$28.00/hr</code> base</strong> plus a <strong><code>$244.00</code> nondiscretionary production bonus</strong> across a 7-consecutive-day workweek: Mon <code>8h</code>, Tue <code>8h</code>, Wed <code>8h</code>, <strong>Thu <code>13h</code></strong> (<code>8h ST + 4h Daily OT + 1h Daily DT</code>), Fri <code>8h</code> (cumulative straight time hits exactly <code>40.0h</code>), <strong>Sat <code>6h</code></strong> (because straight time is already at <code>40.0h</code>, all <code>6.0h</code> become Weekly OT at <code>1.5x</code> without pyramiding Thu&#x27;s <code>5h</code> of daily OT/DT), and <strong>Sun <code>10h</code></strong> (7th consecutive day: <code>8.0h @ 1.5x + 2.0h @ 2.0x</code>). Total buckets = <strong><code>40.0h ST</code> + <code>18.0h OT</code> + <code>3.0h DT</code> = <code>61.0h</code></strong>.</li><li><strong>Exact <em>Ferra v. Loews</em> Regular Rate &amp; Break Premium Cap:</strong> Dividing the <code>$244.00</code> production bonus by <code>61.0</code> total hours adds <strong><code>$4.00/hr</code></strong>, raising the blended <strong>Regular Rate of Pay (<code>RROP</code>)</strong> from <code>$28.00/hr</code> to <strong><code>$32.00/hr</code></strong>. On Day 4 (<code>13h</code>), the employee missed BOTH the 1st meal period (due before the end of hour 5) and the 2nd meal period (due before the end of hour 10—unwaivable past 12 hours), plus an afternoon rest break. Under <code>LC §226.7(c)</code> and <em>United Parcel Service v. Superior Court</em> (2011), missing two meal periods on the same day yields <strong>1 meal premium</strong> (not 2), plus <strong>1 rest premium</strong> = <strong><code>2</code> premium hours total</strong> (statutory daily max). Paying those <code>2</code> hours at <code>$32.00/hr</code> equals <strong><code>$64.00</code></strong> (<code>$32.00</code> meal + <code>$32.00</code> rest), bringing total gross weekly compensation to <strong><code>$2,400.00</code></strong> (<code>$2,336.00</code> work wages + <code>$64.00</code> break premiums).</li><li><strong>The <code>$56.00</code> Base-Rate Payroll Bug &amp; <em>Alvarado</em> Flat-Sum Trap:</strong> A legacy payroll system that pays overtime and break premiums at the <code>$28.00</code> base rate pays <code>$2,288.00</code> work wages (<code>-$48.00</code> bonus-OT shortfall) plus <code>$56.00</code> break premiums (<code>-$8.00</code> <em>Ferra</em> shortfall) = <code>$2,344.00</code> (<strong><code>-$56.00</code> total underpayment</strong>). Worse, if that exact <code>$244.00</code> were a <strong>flat-sum weekend attendance bonus</strong> (independent of output/hours), <em>Alvarado v. Dart Container</em> mandates dividing by <strong>non-overtime hours (<code>40.0h</code>)</strong> (<code>$6.10/hr</code>) and multiplying by <code>1.5x</code> (<code>18h * $9.15 = $164.70</code>) and <code>2.0x</code> (<code>3h * $12.20 = $36.60</code>), lifting total work wages to <strong><code>$2,489.30</code></strong> (<strong><code>+$153.30</code></strong> higher than the production-bonus method!).</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 California Wage-and-Hour &amp; PAGA Compliance Pipeline
+ ├─ 1. Bucket Hours:    Split Daily (&gt;8h OT, &gt;12h DT) -&gt; Weekly &gt;40h ST (no pyramid) -&gt; 7th Day (8h OT, &gt;8h DT)
+ ├─ 2. Blended RROP:    Production Bonus / TotalHrs vs Flat-Sum Bonus / Non-OT Hrs (Alvarado) -&gt; RROP
+ ├─ 3. §226.7 &amp; §203:   Cap breaks at 1 meal + 1 rest/day @ RROP (Ferra); project 30-day §203 waiting time
+ └─ 4. AB 2288 PAGA:    Quantify Uncapped ($100/$200) vs 30% Post-Notice vs 15% Proactive vs $0 Cure</code></pre></div>
+<h2 id="2-lc-203-waiting-time-penalties-naranjo-2024-ab-2288-sb-92-paga-exposure-bands">2. <code>LC §203</code> Waiting-Time Penalties (<em>Naranjo</em>) &amp; 2024 AB 2288 / SB 92 PAGA Exposure Bands</h2>
+<ul><li><strong><code>LC §203</code> Waiting-Time Penalties (<code>30</code> Calendar Days Max):</strong> Under <em>Naranjo v. Spectrum Security Services, Inc.</em> (2022), unpaid <code>§226.7</code> meal and rest break premiums are <strong>wages</strong>—meaning a willful failure to pay that <code>$8.00</code> <em>Ferra</em> shortfall (or <code>$56.00</code> total weekly underpayment) at termination triggers <code>LC §203</code> waiting-time penalties equal to <strong>one full day&#x27;s wages per calendar day late, capped at <code>30</code> calendar days</strong>. At an 8-hour regular daily schedule (<code>8h * $32.00 RROP = $256.00/day</code>), the 30-day <code>§203</code> penalty is <strong><code>$7,680.00</code></strong> (<code>137x</code> the <code>$56.00</code> underlying underpayment!). Computing <code>§203</code> at the <code>$28.00</code> base rate (<code>$224.00/day * 30 = $6,720.00</code>) understates litigation reserve by <strong><code>-$960.00</code> per terminated employee</strong>.</li><li><strong>2024 PAGA Reform (<code>AB 2288</code> &amp; <code>SB 92</code>, <code>LC §§2699, 2699.3</code>):</strong> Effective for LWDA PAGA notices filed on or after <strong>June 19, 2024</strong> (expanded cure procedures effective <strong>October 1, 2024</strong>), California overhauled PAGA penalty scaling and penalty distribution:</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2024 AB 2288 / SB 92 PAGA Civil Penalty Equations (LC §§2699 &amp; 2699.3)
+  Employee-Pay-Periods (EPP) = Headcount * PayPeriodsIn1YrSOL   // 50 emps * 26 biweekly PP = 1,300 EPP
+  Default Civil Penalty      = EPP * $100.00                    // $130,000.00 (65% LWDA / 35% Employees!)
+  Malicious / Repeat Finding = EPP * $200.00                    // Only after court/agency finding or malice!
+  Isolated Violation Cap     = min(PP, 4) * Headcount * $50.00  // &lt;= 30 days or &lt;= 4 consecutive pay periods
+  Weekly Payroll Equalizer   = 50% reduction on weekly pay-period counts (matches biweekly exposure!)
+
+  &quot;All Reasonable Steps&quot; &amp; Cure Reduction Tiers (LC §2699(g), (h), (j)):
+    Post-Notice 60-Day Compliance (§2699(h)) : 30% of Default Penalty   // -$91,000.00 savings!
+    Proactive Pre-Notice Steps   (§2699(g)) : 15% of Default Penalty   // -$110,500.00 savings!
+    Cure WITHOUT All Reasonable Steps       : $15.00 * EPP             // Plus 3-yr back wages + 7% interest
+    All Reasonable Steps + Full Cure (§2699j): $0.00 Civil Penalty!     // Complete civil penalty elimination</code></pre></div>
+<ul><li><strong>Why Periodic Payroll Audits Pay for Themselves <code>5x</code>–<code>10x</code> Under AB 2288:</strong> On a <strong>50-employee</strong> non-exempt California workforce paid biweekly (<code>26</code> pay periods/year = <strong><code>1,300</code> employee-pay-periods</strong>), an uncapped <code>$100</code> PAGA claim creates <strong><code>$130,000.00</code></strong> in civil penalty exposure (<strong><code>$84,500.00</code></strong> LWDA <code>65%</code> share + <strong><code>$45,500.00</code></strong> employees <code>35%</code> share—raised from <code>25%</code> under AB 2288), or <strong><code>$260,000.00</code></strong> if malicious/repeat-finding triggers <code>$200</code>. Documenting proactive <strong>&quot;all reasonable steps&quot;</strong> <em>before</em> receiving a PAGA notice or personnel-file request (periodic payroll audits, written compliant policies, supervisor training, and corrective action) slashes maximum civil penalties by <strong><code>85%</code></strong> to <strong><code>$19,500.00</code></strong> (<code>15%</code> cap)—and combining all reasonable steps with a formal statutory <strong>cure</strong> (3-year back wages + <code>7%</code> statutory interest + reasonable fees) eliminates the civil penalty entirely to <strong><code>$0.00</code></strong>.</li></ul>
+<h2 id="3-runnable-nodejs-2026-california-wage-ferra-v-loews-203-paga-audit-engine">3. Runnable Node.js 2026 California Wage, <em>Ferra v. Loews</em>, <code>§203</code> &amp; PAGA Audit Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) =&gt; Math.round((n + Number.EPSILON) * 10000) / 10000;
+const usd = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// 1. California LC §510 Daily/Weekly/7th-Day Hour Classifier + §226.7 Break Premium Cap
+export function auditCaWorkweek({ baseRate, prodBonus, days }) {
+  let cumSt = 0;
+  const worked7Consec = days.length === 7 &amp;&amp; days.every((d) =&gt; d.hrs &gt; 0);
+  const dailyRows = days.map((d, idx) =&gt; {
+    let st = 0, ot = 0, dt = 0;
+    if (idx === 6 &amp;&amp; worked7Consec) {
+      // LC §510(a): 7th consecutive workday in same workweek -&gt; first 8h @ 1.5x, &gt;8h @ 2.0x
+      ot = Math.min(d.hrs, 8);
+      dt = Math.max(0, d.hrs - 8);
+    } else {
+      const dailySt = Math.min(d.hrs, 8);
+      const dailyOt = Math.max(0, Math.min(d.hrs, 12) - 8);
+      const dailyDt = Math.max(0, d.hrs - 12);
+      // No pyramiding: only straight-time hours accrue toward 40h weekly cap
+      const remWeeklySt = Math.max(0, 40 - cumSt);
+      st = Math.min(dailySt, remWeeklySt);
+      ot = dailyOt + (dailySt - st);
+      dt = dailyDt;
+      cumSt += st;
+    }
+    // LC §226.7(c): max 1 meal premium + max 1 rest premium = max 2 premiums/workday
+    const mealPremHrs = (d.missedMeal1 || d.missedMeal2) ? 1 : 0;
+    const restPremHrs = d.missedRest ? 1 : 0;
+    return { ...d, st, ot, dt, mealPremHrs, restPremHrs, totalPremHrs: mealPremHrs + restPremHrs };
+  });
+
+  const totHrs = dailyRows.reduce((s, d) =&gt; s + d.hrs, 0);
+  const totSt  = dailyRows.reduce((s, d) =&gt; s + d.st, 0);
+  const totOt  = dailyRows.reduce((s, d) =&gt; s + d.ot, 0);
+  const totDt  = dailyRows.reduce((s, d) =&gt; s + d.dt, 0);
+  const totMealPrem = dailyRows.reduce((s, d) =&gt; s + d.mealPremHrs, 0);
+  const totRestPrem = dailyRows.reduce((s, d) =&gt; s + d.restPremHrs, 0);
+
+  // Nondiscretionary production bonus -&gt; Regular Rate of Pay (Ferra v. Loews)
+  const bonusPerHr = r4(prodBonus / totHrs);
+  const rrop = r4(baseRate + bonusPerHr);
+  const stPay = r2(totSt * rrop);
+  const otPay = r2(totOt * rrop * 1.5);
+  const dtPay = r2(totDt * rrop * 2.0);
+  const workWages = r2(stPay + otPay + dtPay);
+  const mealPremPay = r2(totMealPrem * rrop);
+  const restPremPay = r2(totRestPrem * rrop);
+  const totalPremPay = r2(mealPremPay + restPremPay);
+  const grossPay = r2(workWages + totalPremPay);
+
+  // Legacy base-rate payroll bug comparison
+  const bugWorkWages = r2(totSt * baseRate + totOt * baseRate * 1.5 + totDt * baseRate * 2.0 + prodBonus);
+  const bugPremPay = r2((totMealPrem + totRestPrem) * baseRate);
+  const bugGrossPay = r2(bugWorkWages + bugPremPay);
+
+  // Alvarado v. Dart Container (2018) flat-sum attendance bonus comparison (divisor = non-OT hours!)
+  const alvaradoPerHr = r4(prodBonus / totSt);
+  const alvaradoOtExtra = r2(totOt * alvaradoPerHr * 1.5);
+  const alvaradoDtExtra = r2(totDt * alvaradoPerHr * 2.0);
+  const alvaradoWorkWages = r2(bugWorkWages + alvaradoOtExtra + alvaradoDtExtra);
+
+  // LC §203 Waiting-Time Penalty (30 calendar days max at 8h regular daily wage)
+  const dailyWageRrop = r2(8 * rrop);
+  const sec203Max30 = r2(dailyWageRrop * 30);
+  const sec203BugBase30 = r2(8 * baseRate * 30);
+
+  return {
+    dailyRows, totHrs, totSt, totOt, totDt, bonusPerHr, rrop,
+    stPay, otPay, dtPay, workWages, mealPremPay, restPremPay, totalPremPay, grossPay,
+    bugWorkWages, bugPremPay, bugGrossPay,
+    otBonusShortfall: r2(workWages - bugWorkWages),
+    ferraShortfall: r2(totalPremPay - bugPremPay),
+    weeklyUnderpay: r2(grossPay - bugGrossPay),
+    alvaradoPerHr, alvaradoOtExtra, alvaradoDtExtra, alvaradoWorkWages,
+    alvaradoDiffVsProd: r2(alvaradoWorkWages - workWages),
+    dailyWageRrop, sec203Max30, sec203BugBase30,
+  };
+}
+
+// 2. 2024 AB 2288 / SB 92 PAGA Civil Penalty Exposure Bands (LC §§2699 &amp; 2699.3)
+export function evalPagaBands({ employees, payPeriodsPerYr, isWeekly = false }) {
+  const effectivePP = isWeekly ? payPeriodsPerYr * 0.5 : payPeriodsPerYr; // Weekly 50% statutory reduction
+  const epp = employees * effectivePP;
+  const base100 = r2(epp * 100);
+  return {
+    epp,
+    uncappedDefault: { total: base100, lwda65: r2(base100 * 0.65), emp35: r2(base100 * 0.35) },
+    malicious200: r2(epp * 200),
+    isolated4PP: r2(employees * Math.min(effectivePP, 4) * 50),
+    postNotice30Pct: r2(base100 * 0.30),
+    proactive15Pct: r2(base100 * 0.15),
+    cureNoSteps15PerEpp: r2(epp * 15),
+    cureWithSteps: 0.00,
+  };
+}
+
+const audit = auditCaWorkweek({
+  baseRate: 28.00,
+  prodBonus: 244.00,
+  days: [
+    { day: &#x27;Mon (Day 1)&#x27;, hrs: 8,  missedMeal1: false, missedMeal2: false, missedRest: false },
+    { day: &#x27;Tue (Day 2)&#x27;, hrs: 8,  missedMeal1: false, missedMeal2: false, missedRest: false },
+    { day: &#x27;Wed (Day 3)&#x27;, hrs: 8,  missedMeal1: false, missedMeal2: false, missedRest: false },
+    { day: &#x27;Thu (Day 4)&#x27;, hrs: 13, missedMeal1: true,  missedMeal2: true,  missedRest: true  },
+    { day: &#x27;Fri (Day 5)&#x27;, hrs: 8,  missedMeal1: false, missedMeal2: false, missedRest: false },
+    { day: &#x27;Sat (Day 6)&#x27;, hrs: 6,  missedMeal1: false, missedMeal2: false, missedRest: false },
+    { day: &#x27;Sun (Day 7)&#x27;, hrs: 10, missedMeal1: false, missedMeal2: false, missedRest: false },
+  ],
+});
+
+const paga = evalPagaBands({ employees: 50, payPeriodsPerYr: 26, isWeekly: false });
+
+console.log(&#x27;CA_WEEKLY:&#x27;, {
+  hrs: `${audit.totHrs}h (ST:${audit.totSt} OT:${audit.totOt} DT:${audit.totDt})`,
+  rrop: `${usd(audit.rrop)}/hr (Base ${usd(28)} + Bonus ${usd(audit.bonusPerHr)})`,
+  correctGross: usd(audit.grossPay), baseRateBug: usd(audit.bugGrossPay),
+  shortfall: `${usd(audit.weeklyUnderpay)} (OT:${usd(audit.otBonusShortfall)} + Ferra:${usd(audit.ferraShortfall)})`,
+  alvaradoFlatSumWork: `${usd(audit.alvaradoWorkWages)} (+${usd(audit.alvaradoDiffVsProd)} vs Prod)`,
+  sec203Max30: `${usd(audit.sec203Max30)} (Bug @ Base: ${usd(audit.sec203BugBase30)})`,
+});
+console.log(&#x27;PAGA_AB2288:&#x27;, {
+  epp: paga.epp,
+  default100: `${usd(paga.uncappedDefault.total)} (LWDA 65%: ${usd(paga.uncappedDefault.lwda65)} | Emp 35%: ${usd(paga.uncappedDefault.emp35)})`,
+  malicious200: usd(paga.malicious200), isolated4PP: usd(paga.isolated4PP),
+  postNotice30: usd(paga.postNotice30Pct), proactive15: usd(paga.proactive15Pct),
+  cureNoSteps: usd(paga.cureNoSteps15PerEpp), cureWithSteps: usd(paga.cureWithSteps),
+});</code></pre></div>
+<h2 id="4-verified-2026-california-payroll-reconciliation-203-penalty-ab-2288-paga-exposure-tie-out">4. Verified 2026 California Payroll Reconciliation, <code>§203</code> Penalty &amp; AB 2288 PAGA Exposure Tie-Out</h2>
+<p><strong>7-Consecutive-Day Workweek Hour Classification &amp; Day-by-Day Pay Breakdown (<code>$28.00</code> Base + <code>$244.00</code> Prod. Bonus -&gt; <code>$32.00</code> RROP):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Workday</th><th style="text-align:center">Total Hrs</th><th style="text-align:center"><code>1.0x</code> ST</th><th style="text-align:center"><code>1.5x</code> OT</th><th style="text-align:center"><code>2.0x</code> DT</th><th style="text-align:center"><code>§226.7</code> Break Premiums</th><th>Statutory Rule Fired</th><th style="text-align:right"><strong>Exact Daily Earnings</strong></th></tr></thead><tbody><tr><td><strong>Mon–Wed (Days 1–3)</strong></td><td style="text-align:center"><code>24.0h</code></td><td style="text-align:center"><code>24.0h</code></td><td style="text-align:center"><code>0.0h</code></td><td style="text-align:center"><code>0.0h</code></td><td style="text-align:center"><code>0h</code></td><td><code>8.0h/day</code> standard shifts (<code>$256.00/day</code>)</td><td style="text-align:right"><code>$768.00</code></td></tr><tr><td><strong>Thu (Day 4 — 13h)</strong></td><td style="text-align:center"><code>13.0h</code></td><td style="text-align:center"><code>8.0h</code></td><td style="text-align:center"><code>4.0h</code></td><td style="text-align:center"><code>1.0h</code></td><td style="text-align:center"><strong><code>2h</code> (<code>1</code> Meal + <code>1</code> Rest)</strong></td><td>Daily <code>&gt;8h</code>/<code>&gt;12h</code>; 2 missed meals capped at <code>1</code> + <code>1</code> rest @ <code>$32</code></td><td style="text-align:right"><strong><code>$576.00</code></strong></td></tr><tr><td><strong>Fri (Day 5)</strong></td><td style="text-align:center"><code>8.0h</code></td><td style="text-align:center"><code>8.0h</code></td><td style="text-align:center"><code>0.0h</code></td><td style="text-align:center"><code>0.0h</code></td><td style="text-align:center"><code>0h</code></td><td>Cumulative ST reaches exactly <code>40.0h</code> cap</td><td style="text-align:right"><code>$256.00</code></td></tr><tr><td><strong>Sat (Day 6)</strong></td><td style="text-align:center"><code>6.0h</code></td><td style="text-align:center"><code>0.0h</code></td><td style="text-align:center"><code>6.0h</code></td><td style="text-align:center"><code>0.0h</code></td><td style="text-align:center"><code>0h</code></td><td>Weekly <code>&gt;40.0h</code> ST cap (<code>No Pyramiding!</code>) -&gt; all <code>6h</code> @ <code>1.5x</code></td><td style="text-align:right"><code>$288.00</code></td></tr><tr><td><strong>Sun (Day 7 — 7th Day)</strong></td><td style="text-align:center"><code>10.0h</code></td><td style="text-align:center"><code>0.0h</code></td><td style="text-align:center"><code>8.0h</code></td><td style="text-align:center"><code>2.0h</code></td><td style="text-align:center"><code>0h</code></td><td><code>LC §510(a)</code> 7th-Consecutive-Day: <code>8h @ 1.5x</code> + <code>2h @ 2.0x</code></td><td style="text-align:right"><code>$512.00</code></td></tr><tr><td><strong>Weekly Total</strong></td><td style="text-align:center"><strong><code>61.0h</code></strong></td><td style="text-align:center"><strong><code>40.0h</code></strong></td><td style="text-align:center"><strong><code>18.0h</code></strong></td><td style="text-align:center"><strong><code>3.0h</code></strong></td><td style="text-align:center"><strong><code>2h</code> (<code>$64.00</code>)</strong></td><td><code>$1,280.00</code> ST + <code>$864.00</code> OT + <code>$192.00</code> DT + <code>$64.00</code> Prems</td><td style="text-align:right"><strong><code>$2,400.00</code></strong></td></tr></tbody></table></div>
+<p><strong>Payroll Bug Impact, <em>Alvarado</em> Flat-Sum Sensitivity &amp; <code>LC §203</code> Waiting-Time Escalation:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Audit Comparison / Penalty Component</th><th style="text-align:right">Correct California Rule</th><th style="text-align:right">Legacy / Base-Rate Bug</th><th style="text-align:right"><strong>Dollar Variance / Exposure</strong></th></tr></thead><tbody><tr><td><strong>Work Wages (<code>40h</code> ST / <code>18h</code> OT / <code>3h</code> DT + <code>$244</code> Bonus)</strong></td><td style="text-align:right"><strong><code>$2,336.00</code></strong> (<code>$32.00</code> RROP)</td><td style="text-align:right"><code>$2,288.00</code> (<code>$28.00</code> OT/DT)</td><td style="text-align:right"><strong><code>-$48.00</code></strong> bonus-OT underpayment</td></tr><tr><td><strong>Meal &amp; Rest Break Premiums (<code>2h</code> Cap, <em>Ferra v. Loews</em>)</strong></td><td style="text-align:right"><strong><code>$64.00</code></strong> (<code>2h * $32.00</code>)</td><td style="text-align:right"><code>$56.00</code> (<code>2h * $28.00</code>)</td><td style="text-align:right"><strong><code>-$8.00</code></strong> <em>Ferra</em> premium shortfall</td></tr><tr><td><strong>Total Weekly Gross Pay (Production Bonus)</strong></td><td style="text-align:right"><strong><code>$2,400.00</code></strong></td><td style="text-align:right"><code>$2,344.00</code></td><td style="text-align:right"><strong><code>-$56.00</code></strong> total weekly underpayment</td></tr><tr><td><strong>If <code>$244</code> Were a Flat-Sum Bonus (<em>Alvarado v. Dart</em>)</strong></td><td style="text-align:right"><strong><code>$2,489.30</code></strong> (<code>$6.10/hr</code> on <code>40h</code>)</td><td style="text-align:right"><code>$2,336.00</code> (<code>$4.00/hr</code> on <code>61h</code>)</td><td style="text-align:right"><strong><code>+$153.30</code></strong> work-wage delta!</td></tr><tr><td><strong><code>LC §203</code> 30-Day Waiting-Time Penalty (<code>8h/day * 30d</code>)</strong></td><td style="text-align:right"><strong><code>$7,680.00</code></strong> (<code>$256.00/day</code>)</td><td style="text-align:right"><code>$6,720.00</code> (<code>$224.00/day</code>)</td><td style="text-align:right"><strong><code>$960.00</code></strong> reserve understatement</td></tr></tbody></table></div>
+<p><strong>2024 AB 2288 / SB 92 PAGA Civil Penalty Exposure Bands (<code>50</code> Non-Exempt Employees × <code>26</code> Biweekly Pay Periods = <code>1,300</code> EPP):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>AB 2288 / SB 92 Statutory Tier (<code>LC §§2699 &amp; 2699.3</code>)</th><th style="text-align:center">Penalty Formula</th><th style="text-align:right"><strong>Total Civil Penalty</strong></th><th style="text-align:center">LWDA <code>65%</code> / Emp <code>35%</code> Split</th><th style="text-align:right"><strong>Reduction vs. Default</strong></th></tr></thead><tbody><tr><td><strong>Malicious / Fraudulent / Prior 5-Yr Finding</strong></td><td style="text-align:center"><code>$200.00 * 1,300</code> EPP</td><td style="text-align:right"><strong><code>$260,000.00</code></strong></td><td style="text-align:center"><code>$169,000.00</code> / <code>$91,000.00</code></td><td style="text-align:right"><code>+$130,000.00</code> (<code>200%</code>)</td></tr><tr><td><strong>Default Uncapped PAGA Penalty</strong></td><td style="text-align:center"><code>$100.00 * 1,300</code> EPP</td><td style="text-align:right"><strong><code>$130,000.00</code></strong></td><td style="text-align:center"><strong><code>$84,500.00</code> / <code>$45,500.00</code></strong></td><td style="text-align:right">Baseline (<code>100%</code>)</td></tr><tr><td><strong>Post-Notice 60-Day &quot;All Reasonable Steps&quot; (<code>§2699(h)</code>)</strong></td><td style="text-align:center"><code>30%</code> of Default</td><td style="text-align:right"><strong><code>$39,000.00</code></strong></td><td style="text-align:center"><code>$25,350.00</code> / <code>$13,650.00</code></td><td style="text-align:right"><strong><code>-$91,000.00</code> (<code>-70%</code>)</strong></td></tr><tr><td><strong>Proactive Pre-Notice &quot;All Reasonable Steps&quot; (<code>§2699(g)</code>)</strong></td><td style="text-align:center"><code>15%</code> of Default</td><td style="text-align:right"><strong><code>$19,500.00</code></strong></td><td style="text-align:center"><code>$12,675.00</code> / <code>$6,825.00</code></td><td style="text-align:right"><strong><code>-$110,500.00</code> (<code>-85%</code>)</strong></td></tr><tr><td><strong>Formal Cure <em>Without</em> All Reasonable Steps (<code>§2699(j)</code>)</strong></td><td style="text-align:center"><code>$15.00 * 1,300</code> EPP</td><td style="text-align:right"><strong><code>$19,500.00</code></strong></td><td style="text-align:center"><code>$12,675.00</code> / <code>$6,825.00</code></td><td style="text-align:right"><strong><code>-$110,500.00</code> (<code>-85%</code>)</strong></td></tr><tr><td><strong>Isolated Nonrecurring Event (<code>&lt;= 4</code> PP / <code>30</code> Days)</strong></td><td style="text-align:center"><code>$50.00 * 50 * 4</code> PP</td><td style="text-align:right"><strong><code>$10,000.00</code></strong></td><td style="text-align:center"><code>$6,500.00</code> / <code>$3,500.00</code></td><td style="text-align:right"><strong><code>-$120,000.00</code> (<code>-92.3%</code>)</strong></td></tr><tr><td><strong>&quot;All Reasonable Steps&quot; + Full Statutory Cure (<code>§2699(j)</code>)</strong></td><td style="text-align:center"><code>$0</code> + Back Wages + <code>7%</code> Int.</td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:center"><code>$0.00</code> / <code>$0.00</code></td><td style="text-align:right"><strong><code>-$130,000.00</code> (<code>-100%</code>)</strong></td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical educational and payroll audit reference for California Labor Code <code>§510</code>, <code>§226.7</code>, <code>§203</code>, *Ferra v. Loews</em>, <em>Alvarado v. Dart Container</em>, <em>Naranjo</em>, and 2024 AB 2288 / SB 92 PAGA (<code>§§2699, 2699.3</code>) calculation mechanics only—not California employment law, litigation defense, DLSE hearing, or CPA advice. Confirm industry-specific IWC Wage Orders, Alternative Workweek Schedules (<code>AWS</code>), valid meal-period waivers (<code>&lt;= 6h</code> first meal; <code>&lt;= 12h</code> second meal if first taken), small-employer (<code>&lt;100</code>) LWDA cure petitions vs. large-employer (<code>&gt;=100</code>) Early Evaluation Conferences, and local city minimum-wage ordinances with qualified California employment counsel before taking payroll or litigation action.*</p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local California Labor Code overtime, *Ferra v. Loews</em> regular-rate, meal/rest break premium, <code>§203</code> waiting-time, and AB 2288 PAGA audit workbench <a href="https://cawage.hanzilla.co" target="_blank" rel="noopener noreferrer">CaWageAuditSheet</a>, its zero-dependency MIT Node.js CLI companion <a href="https://github.com/hanzili/ca-labor-code-meal-overtime-paga-cli" target="_blank" rel="noopener noreferrer">ca-labor-code-meal-overtime-paga-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these <code>§510</code> non-pyramiding clocks, <code>§226.7</code> daily caps, <em>Alvarado</em> flat-sum checks, and PAGA cure exposure bands entirely client-side.*</p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>CaliforniaWageSheet:</strong> 2026 California Labor Code §510 daily/double-time/7th-day overtime engine, Ferra v. Loews &amp; Alvarado v. Dart Regular Rate of Pay, §226.7 meal/rest break premiums (max 2/day cap), §203 waiting-time &amp; 2024 AB 2288/SB 92 PAGA exposure caps.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://cawage.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch CaliforniaWageSheet (cawage.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ca-labor-code-meal-overtime-paga-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ca-labor-code-meal-overtime-paga-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../59-eu-vat-oss-27-member-states-reverse-charge-vies-guide/"><span class="pager-dir">&larr; Previous Guide (59)</span><span class="pager-title">Engineering a 2026 EU VAT OSS, 27-Member-State Rate &amp; B2B Reverse Charge…</span></a><a class="pager-link" href="../61-real-estate-cost-segregation-macrs-bonus-form-3115-guide/"><span class="pager-dir">Next Guide (61) &rarr;</span><span class="pager-title">Engineering a 2026 Real Estate Cost Segregation &amp; Form 3115 Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 Real Estate Cost Segregation &amp; Form 3115…</title>
+  <meta name="description" content="Deterministic 2026 real estate cost segregation &amp; IRS Form 3115 (DCN 7) engine in JavaScript: $4.5M commercial property ($3.6M depreciable basis) split 18%…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/61-real-estate-cost-segregation-macrs-bonus-form-3115-guide/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 Real Estate Cost Segregation &amp; Form 3115…" />
+  <meta property="og:description" content="Deterministic 2026 real estate cost segregation &amp; IRS Form 3115 (DCN 7) engine in JavaScript: $4.5M commercial property ($3.6M depreciable basis) split 18%…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/61-real-estate-cost-segregation-macrs-bonus-form-3115-guide/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 Real Estate Cost Segregation &amp; Form 3115…" />
+  <meta name="twitter:description" content="Deterministic 2026 real estate cost segregation &amp; IRS Form 3115 (DCN 7) engine in JavaScript: $4.5M commercial property ($3.6M depreciable basis) split 18%…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Real Estate Cost Segregation & Form 3115 Engine in JavaScript: 5/7/15-Yr MACRS, 100%/60%/40% Bonus NPV, §481(a) Catch-Up & §1245/§1250 Recapture Math","description":"Deterministic 2026 real estate cost segregation & IRS Form 3115 (DCN 7) engine in JavaScript: $4.5M commercial property ($3.6M depreciable basis) split 18%…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/61-real-estate-cost-segregation-macrs-bonus-form-3115-guide/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/61-real-estate-cost-segregation-macrs-bonus-form-3115-guide/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, tax, realestate, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 70 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">70 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">62 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 61</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 Real Estate Cost Segregation &amp; Form 3115 Engine in JavaScript: 5/7/15-Yr MACRS, 100%/60%/40% Bonus NPV, §481(a) Catch-Up &amp; §1245/§1250 Recapture Math</h1>
+        <div class="article-meta">
+          <span>Guide 61 of 62</span>
+          <span>&middot;</span>
+          <span>13 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/61-real-estate-cost-segregation-macrs-bonus-form-3115-guide.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">tax</span><span class="tag">realestate</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>CostSegSheet:</strong> 2026 IRS Cost Segregation (Pub. 5653 ATG) &amp; Form 3115 (DCN 7) engine, 5/7/15/27.5/39-yr Pub. 946 MACRS tables, OBBBA 100%/60%/40% bonus NPV comparison, REPS/STR §469 PAL, §481(a) look-back catch-up &amp; §1245/§1250 exit recapture.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://costseg.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch CostSegSheet (costseg.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/irs-cost-segregation-macrs-form3115-cli" target="_blank" rel="noopener noreferrer">MIT CLI: irs-cost-segregation-macrs-form3115-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>DIY real estate cost segregation spreadsheets</strong> fail IRS Cost Segregation Audit Technique Guide (<code>Pub. 5653</code>) reviews, over-depreciate basis past <code>100%</code>, and mislead investors on after-tax exit economics across five recurring engineering bugs: applying <strong>partial bonus depreciation (<code>60%</code> or <code>40%</code>) AND full Year-1 MACRS percentages on <code>100%</code> of cost basis</strong> instead of applying MACRS solely to the <strong>remaining non-bonus basis <code>(1 - b)</code></strong>—double-counting deductions and violating 40-year basis conservation; failing to carve out <strong>non-depreciable land (<code>$900,000.00</code>)</strong> before splitting <code>$4,500,000.00</code> purchase basis into 5-year, 15-year, and 39-year buckets; using unadjusted <code>(11.5 / 12) / 39 = 2.457%</code> instead of <strong>official IRS Pub. 946 Table A-7a&#x27;s <code>2.461%</code></strong> Month-1 commercial rate (breaking exact <code>100.000%</code> 40-year basis reconciliation); filing amended tax returns instead of an automatic <strong>IRS Form 3115 (<code>DCN 7</code>) IRC <code>§481(a)</code> catch-up adjustment</strong> for a prior-year acquisition—leaving <strong><code>-$709,812.00</code></strong> in immediate Year-3 catch-up deductions trapped behind closed statute years; and ignoring <strong>Year-7 exit <code>§1245</code> ordinary-income recapture (<code>37%</code>) vs. <code>§1250</code> unrecaptured gain (<code>25%</code> cap)</strong>—including the statutory rule that accelerated/bonus depreciation in excess of straight-line on <strong>15-year land improvements (<code>$204,000.00</code>)</strong> is recaptured at ordinary rates (<code>37%</code>), not <code>25%</code>. Running cost segregation engines locally keeps property appraisals, depreciation schedules, investor tax brackets, and Form 3115 workpapers private.</p>
+<h2 id="1-5715-yr-macrs-reclassification-obbba-100-vs-6040-bonus-depreciation-npv-tax-shield">1. 5/7/15-Yr MACRS Reclassification, OBBBA <code>100%</code> vs. <code>60%</code>/<code>40%</code> Bonus Depreciation &amp; NPV Tax Shield</h2>
+<p>Under <strong>IRC <code>§168</code></strong> and the <strong>One Big Beautiful Bill Act (<code>OBBBA</code>, P.L. 119-21)</strong> clarified by <strong>IRS Notice <code>2026-11</code></strong>, <code>100%</code> first-year bonus depreciation under <code>IRC §168(k)</code> is permanently restored for qualifying <code>&lt;= 20</code>-year MACRS property acquired (via written binding contract) and placed in service <strong>after January 19, 2025</strong>. Acquisitions bound on or before January 19, 2025 remain on the TCJA phase-down (<strong><code>60%</code></strong> for 2024 acquisitions, <strong><code>40%</code></strong> for 2025 placed-in-service acquisitions, or taxpayers electing transitional <code>40%</code>/<code>60%</code> rates).</p>
+<p>Consider a <strong><code>$4,500,000.00</code></strong> commercial building acquired and placed in service in <strong>Month 1 (January)</strong> with <strong><code>$900,000.00</code> (<code>20%</code>) non-depreciable land</strong> and <strong><code>$3,600,000.00</code> (<code>80%</code>) depreciable basis</strong>, reclassified by an engineering cost segregation study into:</p>
+<ul><li><strong>5-Year Tangible Personal Property (<code>18%</code> = <code>$648,000.00</code>):</strong> Specialty electrical/plumbing, carpeting, cabinetry, decorative lighting, removable partitions (<code>200%</code> DB, Half-Year Convention — IRS Pub. 946 Table A-1).</li><li><strong>15-Year Land Improvements (<code>10%</code> = <code>$360,000.00</code>):</strong> Asphalt parking lots, curbing, sidewalks, storm drainage, exterior lighting, fencing (<code>150%</code> DB, Half-Year Convention — IRS Pub. 946 Table A-1).</li><li><strong>39-Year Structural Real Property (<code>72%</code> = <code>$2,592,000.00</code>):</strong> Core shell, roof, HVAC base building, structural walls (Straight-Line, Mid-Month Convention — IRS Pub. 946 Table A-7a: Year 1 <code>2.461%</code>, Years 2–39 <code>2.564%</code>, Year 40 <code>0.107%</code>).</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">IRS Pub. 946 MACRS + §168(k) Partial/Full Bonus Depreciation &amp; NPV Tax Shield Equations
+  DepreciableBasis      = PurchasePrice - LandValue                         // $4,500,000 - $900,000 = $3,600,000
+  ReclassifiedShortLife = Basis_5yr ($648,000) + Basis_15yr ($360,000)      // $1,008,000 (28% bonus-eligible!)
+  RemainingStructural   = Basis_39yr ($2,592,000)                           // 72% straight-line (NOT bonus-eligible)
+
+  Year 1 Deduction (Short-Life Class c with Bonus Rate b in {1.00, 0.60, 0.40}):
+    Dep_c(1)            = Basis_c * b + Basis_c * (1 - b) * MACRS_c[1]      // NEVER apply MACRS to 100% of Basis_c!
+  Years t &gt;= 2 Deduction:
+    Dep_c(t)            = Basis_c * (1 - b) * MACRS_c[t]
+  40-Year Conservation  : sum_{t=1..40}(Dep_CS(t)) === sum_{t=1..40}(Dep_Base(t)) === $3,600,000.00 ($0.00 drift!)
+
+  Incremental Tax Shield &amp; Time-Value NPV (Marginal Tax Rate T = 37%, Discount Rate d = 7%):
+    DeltaDep(t)         = Dep_CS(t) - Dep_Base(t)                           // Positive early, negative later!
+    DeltaTaxShield(t)   = DeltaDep(t) * T
+    NPV_TaxShield(N)    = sum_{t=1..N}( DeltaTaxShield(t) / (1 + d)^t )     // End-of-year discounting</code></pre></div>
+<ul><li><strong>Why Cost Segregation Is Pure Time-Value Arbitrage (<code>$363,781.45</code> Year-1 Cash Shield):</strong> Over a full 40-year hold, both the No-Cost-Seg baseline and all three Cost Segregation regimes depreciate the <strong>exact same <code>$3,600,000.00</code></strong> (<code>$0.00</code> variance). Yet under <strong><code>100%</code> bonus depreciation</strong>, Year-1 depreciation explodes from <code>$88,596.00</code> (<code>$3.6M * 2.461%</code>) to <strong><code>$1,071,789.12</code></strong> (<code>$648,000 + $360,000 + $63,789.12</code>)—generating <strong><code>+$983,193.12</code></strong> in extra Year-1 deductions and <strong><code>+$363,781.45</code></strong> in immediate Year-1 federal tax savings at <code>37%</code> (<code>$339,982.66</code> PV at <code>7%</code>). Even after subtracting the smaller structural deductions in Years 2–5 (<code>-$25,845.12/yr</code>), the <strong>5-year cumulative incremental tax shield NPV is <code>$309,710.84</code></strong> (<code>$262,746.12</code> at <code>60%</code> bonus; <code>$239,263.76</code> at <code>40%</code> bonus), and the <strong>full 40-year life NPV gain is <code>$222,044.73</code></strong> (<code>$195,161.92</code> at <code>60%</code>; <code>$181,720.53</code> at <code>40%</code>)!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Cost Segregation, Form 3115 &amp; Exit Recapture Verification Pipeline
+ ├─ 1. Basis Carveout:  Strip 20% non-depreciable land ($900K) -&gt; Allocate $3.6M across 5/15/39-yr classes
+ ├─ 2. MACRS + Bonus:   Apply Pub. 946 Tables A-1 &amp; A-7a to (1-b) residual -&gt; Verify $3.6M exact 40-yr sum
+ ├─ 3. Form 3115 DCN 7: Compute Prior Claimed - Allowable (2024-2025) -&gt; 100% negative §481(a) in Year 3
+ └─ 4. Yr-7 Exit Audit: Split §1245 (37%) + 15-yr excess-over-SL (37%) vs §1250 (25%) -&gt; Net 7-yr NPV check</code></pre></div>
+<h2 id="2-form-3115-dcn-7-481a-look-back-catch-up-year-7-exit-1245-vs-1250-recapture">2. Form 3115 (<code>DCN 7</code>) <code>§481(a)</code> Look-Back Catch-Up &amp; Year-7 Exit <code>§1245</code> vs. <code>§1250</code> Recapture</h2>
+<ul><li><strong>Form 3115 (<code>DCN 7</code>) Look-Back Catch-Up Without Amended Returns:</strong> Suppose the same <code>$4,500,000.00</code> commercial building was bought and placed in service in <strong>January 2024</strong> (when <strong><code>60%</code> bonus depreciation</strong> applied), and the owner depreciated all <code>$3,600,000.00</code> straight-line over 39 years for <strong>2024 and 2025</strong> (<code>$88,596.00 + $92,304.00 = $180,900.00</code> claimed). In <strong>2026 (Year 3)</strong>, an engineering cost segregation study establishes that <strong><code>$890,712.00</code></strong> (<code>$727,629.12</code> Yr 1 + <code>$163,082.88</code> Yr 2) was allowable under <code>60%</code> bonus + MACRS. Under <strong>Rev. Proc. <code>2024-23</code> (Designated Automatic Accounting Method Change Number <code>DCN 7</code>)</strong>, the taxpayer files <strong>Form 3115</strong> with the 2026 return and takes the <strong>entire <code>-$709,812.00</code> negative <code>IRC §481(a)</code> catch-up adjustment in Year 3 (<code>2026</code>)</strong>, PLUS regular Year-3 reclassified depreciation of <strong><code>$128,537.28</code></strong> = <strong><code>$838,349.28</code></strong> total Year-3 deduction (<strong><code>$310,189.23</code></strong> cash tax saved in 2026 alone, including <strong><code>$262,630.44</code></strong> from the <code>§481(a)</code> catch-up)!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Form 3115 (DCN 7) §481(a) Catch-Up &amp; Year-7 Exit §1245 / §1250 Recapture Math
+  Form 3115 §481(a) Adjustment (2024 Acq @ 60% Bonus -&gt; Study in Year 3 / 2026):
+    PriorClaimed (2024-25) = $88,596.00 + $92,304.00 = $180,900.00
+    AllowableCS  (2024-25) = $727,629.12 + $163,082.88 = $890,712.00
+    Sec481a_Adjustment     = PriorClaimed - AllowableCS = -$709,812.00      // 100% deductible in Year 3!
+    Year 3 Total Deduction = |$481a| ($709,812.00) + Yr3_CS ($128,537.28) = $838,349.28 -&gt; $310,189.23 tax saved!
+
+  Year-7 Exit Recapture Statutory Split ($5,500,000 Sale; 100% Bonus Case):
+    5-Yr Personal Property (§1245)       : $648,000.00 -&gt; 100% Ordinary Recapture @ 37%
+    15-Yr Land Improvements (§1250 Accel): Total Taken = $360,000.00 | 7-Yr HY Straight-Line = $360K * (6.5/15) = $156,000.00
+      -&gt; Excess Over SL ($204,000.00)    : Ordinary Recapture @ 37% (IRC §1250(a)/(b)!)
+      -&gt; Straight-Line Equiv ($156,000)  : Unrecaptured §1250 Gain @ 25% Cap
+    39-Yr Structural (§1250 SL, 7 Yrs)   : $462,542.40 -&gt; Unrecaptured §1250 Gain @ 25% Cap
+    Pure Price Appreciation ($5.5M-$4.5M): $1,000,000.00 -&gt; Long-Term Capital Gain @ 20%</code></pre></div>
+<ul><li><strong>Does Cost Segregation Still Win on a Taxable Year-7 Exit (<code>$5,500,000</code> Sale)?</strong> Assuming full recapture without a <code>§1031</code> like-kind exchange or residual personal-property price allocation:</li><li><strong>No-Cost-Seg Baseline Exit Tax:</strong> <code>$642,420.00</code> unrecaptured <code>§1250</code> (<code>25%</code> = <code>$160,605.00</code>) + <code>$1,000,000.00</code> LTCG (<code>20%</code> = <code>$200,000.00</code>) = <strong><code>$360,605.00</code></strong>.</li><li><strong>100%-Bonus Cost Seg Exit Tax:</strong> <code>$852,000.00</code> ordinary recapture (<code>$648,000</code> <code>§1245</code> + <code>$204,000</code> 15-yr excess-over-SL @ <code>37%</code> = <strong><code>$315,240.00</code></strong>) + <code>$618,542.40</code> unrecaptured <code>§1250</code> (<code>$462,542.40</code> 39-yr + <code>$156,000.00</code> 15-yr SL equiv @ <code>25%</code> = <strong><code>$154,635.60</code></strong>) + <code>$200,000.00</code> LTCG = <strong><code>$669,875.60</code></strong> (<strong><code>+$309,270.60</code></strong> higher exit tax in Year 7).</li><li><strong>Net 7-Year After-Tax NPV Proof (<code>7%</code> Discount Rate):</strong> The PV of incremental tax shields earned across Years 1–7 is <strong><code>$297,383.66</code></strong>, whereas the PV of the <code>+$309,270.60</code> extra Year-7 exit tax discounted 7 years (<code>$309,270.60 / 1.07^7</code>) is only <strong><code>$192,598.19</code></strong>—leaving a <strong>net positive after-tax NPV wealth gain of <code>+$104,785.47</code></strong> even on a fully taxable Year-7 sale (and <strong><code>+$297,383.66</code></strong> if deferred via <code>§1031</code> exchange or stepped up at death under <code>§1014</code>)!</li></ul>
+<h2 id="3-runnable-nodejs-2026-cost-segregation-bonus-npv-form-3115-recapture-engine">3. Runnable Node.js 2026 Cost Segregation, Bonus NPV, Form 3115 &amp; Recapture Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const usd = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// 1. Official IRS Pub. 946 Tables A-1 (5-Yr &amp; 15-Yr HY) &amp; A-7a (39-Yr Nonresidential, Month 1 / Jan)
+export const MACRS_5YR  = [0.2000, 0.3200, 0.1920, 0.1152, 0.1152, 0.0576];
+export const MACRS_15YR = [0.0500, 0.0950, 0.0855, 0.0770, 0.0693, 0.0623, 0.0590, 0.0590, 0.0591, 0.0590, 0.0591, 0.0590, 0.0591, 0.0590, 0.0591, 0.0295];
+export const MACRS_39YR_M1 = [0.02461, ...Array(38).fill(0.02564), 0.00107]; // Exact 100.000% sum!
+
+// 2. Full 40-Year Cost Segregation vs. 39-Yr Baseline Schedule &amp; NPV Tax Shield Engine
+export function runCostSeg({ purchase = 4_500_000, land = 900_000, pct5 = 0.18, pct15 = 0.10, bonus = 1.00, taxRate = 0.37, discRate = 0.07 }) {
+  const depBasis = r2(purchase - land);
+  const b5  = r2(depBasis * pct5);
+  const b15 = r2(depBasis * pct15);
+  const b39 = r2(depBasis - b5 - b15);
+
+  let sumBase40 = 0, sumCs40 = 0, sumDelta5 = 0, sumShield5 = 0, npv5 = 0, npv7 = 0, npv40 = 0;
+  const rows = [];
+  for (let y = 1; y &lt;= 40; y++) {
+    const r5  = MACRS_5YR[y - 1] || 0;
+    const r15 = MACRS_15YR[y - 1] || 0;
+    const r39 = MACRS_39YR_M1[y - 1] || 0;
+
+    const base = r2(depBasis * r39);
+    // Apply MACRS ONLY to (1 - bonus) remaining basis!
+    const d5  = y === 1 ? r2(b5 * bonus + b5 * (1 - bonus) * r5)   : r2(b5 * (1 - bonus) * r5);
+    const d15 = y === 1 ? r2(b15 * bonus + b15 * (1 - bonus) * r15) : r2(b15 * (1 - bonus) * r15);
+    const d39 = r2(b39 * r39);
+    const cs  = r2(d5 + d15 + d39);
+    const delta  = r2(cs - base);
+    const shield = r2(delta * taxRate);
+    const pv     = r2(shield / Math.pow(1 + discRate, y));
+
+    sumBase40 = r2(sumBase40 + base);
+    sumCs40   = r2(sumCs40 + cs);
+    if (y &lt;= 5) { sumDelta5 = r2(sumDelta5 + delta); sumShield5 = r2(sumShield5 + shield); npv5 = r2(npv5 + pv); }
+    if (y &lt;= 7) npv7 = r2(npv7 + pv);
+    npv40 = r2(npv40 + pv);
+    rows.push({ y, base, d5, d15, d39, cs, delta, shield, pv });
+  }
+  return { depBasis, b5, b15, b39, rows, sumBase40, sumCs40, conservationDiff: r2(sumCs40 - sumBase40), sumDelta5, sumShield5, npv5, npv7, npv40 };
+}
+
+// 3. Form 3115 (DCN 7) IRC §481(a) Look-Back Catch-Up (2024 Acq @ 60% Bonus -&gt; Study in Year 3 / 2026)
+export function evalForm3115(sched60, taxRate = 0.37) {
+  const priorClaimed = r2(sched60.rows[0].base + sched60.rows[1].base);
+  const allowableCs  = r2(sched60.rows[0].cs + sched60.rows[1].cs);
+  const sec481a = r2(priorClaimed - allowableCs); // Negative = immediate Year-3 deduction!
+  const yr3Regular = sched60.rows[2].cs;
+  const yr3TotalDeduction = r2(Math.abs(sec481a) + yr3Regular);
+  return {
+    priorClaimed, allowableCs, sec481a, yr3Regular, yr3TotalDeduction,
+    catchupTaxSaved: r2(Math.abs(sec481a) * taxRate),
+    yr3TotalTaxSaved: r2(yr3TotalDeduction * taxRate),
+  };
+}
+
+// 4. Year-7 Exit §1245 Ordinary (37%) vs §1250 Unrecaptured (25%) Recapture Preview
+export function evalYear7Exit(sched100, { purchase = 4_500_000, salePrice = 5_500_000, ordRate = 0.37, cap1250 = 0.25, ltcgRate = 0.20, discRate = 0.07 }) {
+  const cumBase = r2(sched100.rows.slice(0, 7).reduce((s, r) =&gt; s + r.base, 0));
+  const cum5    = r2(sched100.rows.slice(0, 7).reduce((s, r) =&gt; s + r.d5, 0));
+  const cum15   = r2(sched100.rows.slice(0, 7).reduce((s, r) =&gt; s + r.d15, 0));
+  const cum39   = r2(sched100.rows.slice(0, 7).reduce((s, r) =&gt; s + r.d39, 0));
+
+  // IRC §1250(a)/(b): 15-yr accelerated/bonus depreciation IN EXCESS of 15-yr HY SL (6.5/15 yrs) is ordinary 37%!
+  const sl15Equiv = r2(sched100.b15 * (6.5 / 15));
+  const excess15OverSl = r2(cum15 - sl15Equiv);
+  const ordRecapTax = r2((cum5 + excess15OverSl) * ordRate);
+  const unrecap1250TaxCs = r2((cum39 + sl15Equiv) * cap1250);
+  const ltcgTax = r2((salePrice - purchase) * ltcgRate);
+  const totalExitTaxCs = r2(ordRecapTax + unrecap1250TaxCs + ltcgTax);
+  const totalExitTaxBase = r2(r2(cumBase * cap1250) + ltcgTax);
+  const extraExitTax = r2(totalExitTaxCs - totalExitTaxBase);
+  const pvExtraExitTax = r2(extraExitTax / Math.pow(1 + discRate, 7));
+  return {
+    cumBase, cum5, cum15, sl15Equiv, excess15OverSl, cum39,
+    ordRecapTax, unrecap1250TaxCs, ltcgTax, totalExitTaxCs, totalExitTaxBase, extraExitTax,
+    pvShields7: sched100.npv7, pvExtraExitTax, net7YrNpvBenefit: r2(sched100.npv7 - pvExtraExitTax),
+  };
+}
+
+const cs100 = runCostSeg({ bonus: 1.00 });
+const cs60  = runCostSeg({ bonus: 0.60 });
+const cs40  = runCostSeg({ bonus: 0.40 });
+const f3115 = evalForm3115(cs60);
+const exit7 = evalYear7Exit(cs100, {});
+
+console.log(&#x27;BONUS_COMPARISON:&#x27;, [
+  { bonus: &#x27;100%&#x27;, yr1Cs: usd(cs100.rows[0].cs), yr1Shield: usd(cs100.rows[0].shield), npv5: usd(cs100.npv5), npv40: usd(cs100.npv40), conserv: usd(cs100.conservationDiff) },
+  { bonus: &#x27;60%&#x27;,  yr1Cs: usd(cs60.rows[0].cs),  yr1Shield: usd(cs60.rows[0].shield),  npv5: usd(cs60.npv5),  npv40: usd(cs60.npv40),  conserv: usd(cs60.conservationDiff) },
+  { bonus: &#x27;40%&#x27;,  yr1Cs: usd(cs40.rows[0].cs),  yr1Shield: usd(cs40.rows[0].shield),  npv5: usd(cs40.npv5),  npv40: usd(cs40.npv40),  conserv: usd(cs40.conservationDiff) },
+]);
+console.log(&#x27;FORM_3115_DCN7:&#x27;, { prior2yr: usd(f3115.priorClaimed), allow2yr: usd(f3115.allowableCs), sec481a: usd(f3115.sec481a), yr3Total: usd(f3115.yr3TotalDeduction), yr3TaxSaved: usd(f3115.yr3TotalTaxSaved) });
+console.log(&#x27;YEAR_7_EXIT:&#x27;, { csTax: usd(exit7.totalExitTaxCs), baseTax: usd(exit7.totalExitTaxBase), extraTax: usd(exit7.extraExitTax), pvShields7: usd(exit7.pvShields7), pvExtraTax: usd(exit7.pvExtraExitTax), netNpvGain: usd(exit7.net7YrNpvBenefit) });</code></pre></div>
+<h2 id="4-verified-2026-cost-segregation-macrs-schedule-bonus-npv-form-3115-year-7-recapture-tie-out">4. Verified 2026 Cost Segregation MACRS Schedule, Bonus NPV, Form 3115 &amp; Year-7 Recapture Tie-Out</h2>
+<p><strong>Year 1–5 Depreciation &amp; Incremental <code>7%</code> NPV Tax Shield Comparison (<code>$3,600,000</code> Basis; <code>18%</code> 5-Yr / <code>10%</code> 15-Yr / <code>72%</code> 39-Yr; <code>37%</code> Tax Rate):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Tax Year</th><th style="text-align:right">Baseline <code>39-Yr</code> SL</th><th style="text-align:right"><strong><code>100%</code> Bonus CS</strong> (<code>Delta</code> / <code>PV</code>)</th><th style="text-align:right"><strong><code>60%</code> Bonus CS</strong> (<code>Delta</code> / <code>PV</code>)</th><th style="text-align:right"><strong><code>40%</code> Bonus CS</strong> (<code>Delta</code> / <code>PV</code>)</th></tr></thead><tbody><tr><td style="text-align:center"><strong>Year 1</strong></td><td style="text-align:right"><code>$88,596.00</code></td><td style="text-align:right"><strong><code>$1,071,789.12</code></strong> (<code>+$983,193.12</code> \</td><td style="text-align:right"><code>+$339,982.66</code> PV)</td><td style="text-align:right"><strong><code>$727,629.12</code></strong> (<code>+$639,033.12</code> \</td></tr><tr><td style="text-align:center"><strong>Year 2</strong></td><td style="text-align:right"><code>$92,304.00</code></td><td style="text-align:right"><code>$66,458.88</code> (<code>-$25,845.12</code> \</td><td style="text-align:right"><code>-$8,352.42</code> PV)</td><td style="text-align:right"><code>$163,082.88</code> (<code>+$70,778.88</code> \</td></tr><tr><td style="text-align:center"><strong>Year 3</strong></td><td style="text-align:right"><code>$92,304.00</code></td><td style="text-align:right"><code>$66,458.88</code> (<code>-$25,845.12</code> \</td><td style="text-align:right"><code>-$7,806.00</code> PV)</td><td style="text-align:right"><code>$128,537.28</code> (<code>+$36,233.28</code> \</td></tr><tr><td style="text-align:center"><strong>Year 4</strong></td><td style="text-align:right"><code>$92,304.00</code></td><td style="text-align:right"><code>$66,458.88</code> (<code>-$25,845.12</code> \</td><td style="text-align:right"><code>-$7,295.33</code> PV)</td><td style="text-align:right"><code>$107,406.72</code> (<code>+$15,102.72</code> \</td></tr><tr><td style="text-align:center"><strong>Year 5</strong></td><td style="text-align:right"><code>$92,304.00</code></td><td style="text-align:right"><code>$66,458.88</code> (<code>-$25,845.12</code> \</td><td style="text-align:right"><code>-$6,818.07</code> PV)</td><td style="text-align:right"><code>$106,297.92</code> (<code>+$13,993.92</code> \</td></tr><tr><td style="text-align:center"><strong>5-Yr Total</strong></td><td style="text-align:right"><strong><code>$457,812.00</code></strong></td><td style="text-align:right"><strong><code>$1,337,624.64</code></strong> (<code>+$879,812.64</code> \</td><td style="text-align:right"><strong><code>$309,710.84</code> NPV</strong>)</td><td style="text-align:right"><strong><code>$1,232,953.92</code></strong> (<code>+$775,141.92</code> \</td></tr><tr><td style="text-align:center"><strong>40-Yr Total</strong></td><td style="text-align:right"><strong><code>$3,600,000.00</code></strong></td><td style="text-align:right"><strong><code>$3,600,000.00</code></strong> (<code>$0.00</code> diff \</td><td style="text-align:right"><strong><code>$222,044.73</code> NPV</strong>)</td><td style="text-align:right"><strong><code>$3,600,000.00</code></strong> (<code>$0.00</code> diff \</td></tr></tbody></table></div>
+<p><strong>Form 3115 (<code>DCN 7</code>) Prior-Year Catch-Up &amp; Year-7 Taxable Exit (<code>$5,500,000</code> Sale) Recapture Reconciliation:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Analysis Module &amp; Line Item</th><th>Statutory Treatment / Calculation</th><th style="text-align:right"><strong>Exact Verified Amount</strong></th><th style="text-align:right"><strong>Tax Impact / NPV Proof</strong></th></tr></thead><tbody><tr><td><strong>Form 3115: Prior Claimed (2024–2025)</strong></td><td><code>39-Yr</code> SL on <code>$3,600,000</code> (<code>$88,596 + $92,304</code>)</td><td style="text-align:right"><code>$180,900.00</code></td><td style="text-align:right">Already deducted on 2024–25 returns</td></tr><tr><td><strong>Form 3115: Allowable CS (2024–2025 @ <code>60%</code>)</strong></td><td><code>$727,629.12</code> (Yr 1) + <code>$163,082.88</code> (Yr 2)</td><td style="text-align:right"><code>$890,712.00</code></td><td style="text-align:right">Recomputed under engineering study</td></tr><tr><td><strong>Form 3115: IRC <code>§481(a)</code> Catch-Up (<code>DCN 7</code>)</strong></td><td><code>$180,900.00 - $890,712.00</code> (<strong>100% in 2026!</strong>)</td><td style="text-align:right"><strong><code>-$709,812.00</code></strong></td><td style="text-align:right"><strong><code>$262,630.44</code></strong> catch-up tax saved</td></tr><tr><td><strong>Form 3115: Total 2026 (Yr 3) Deduction</strong></td><td><code>$709,812.00</code> catch-up + <code>$128,537.28</code> Yr-3 CS</td><td style="text-align:right"><strong><code>$838,349.28</code></strong></td><td style="text-align:right"><strong><code>$310,189.23</code></strong> total 2026 cash tax saved</td></tr><tr><td><strong>Yr-7 Exit (<code>100%</code> Bonus): Ordinary Recapture</strong></td><td><code>$648,000</code> <code>§1245</code> + <code>$204,000</code> 15-yr excess over SL</td><td style="text-align:right"><strong><code>$852,000.00</code></strong></td><td style="text-align:right"><strong><code>$315,240.00</code></strong> tax (<code>@ 37%</code> ordinary)</td></tr><tr><td><strong>Yr-7 Exit (<code>100%</code> Bonus): Unrecaptured <code>§1250</code></strong></td><td><code>$462,542.40</code> 39-yr + <code>$156,000.00</code> 15-yr SL equiv.</td><td style="text-align:right"><strong><code>$618,542.40</code></strong></td><td style="text-align:right"><strong><code>$154,635.60</code></strong> tax (<code>@ 25%</code> cap)</td></tr><tr><td><strong>Yr-7 Exit: Total Exit Tax (CS vs. Baseline)</strong></td><td>CS <code>$669,875.60</code> vs. Base <code>$360,605.00</code> (incl. <code>$200K</code> LTCG)</td><td style="text-align:right"><strong><code>+$309,270.60</code></strong> extra exit tax</td><td style="text-align:right"><strong><code>$192,598.19</code></strong> PV of extra exit tax (<code>@ 7%</code>)</td></tr><tr><td><strong>Yr-7 Exit: Net After-Tax NPV Wealth Gain</strong></td><td><code>7-Yr</code> Shield PV <code>$297,383.66</code> - Exit Tax PV <code>$192,598.19</code></td><td style="text-align:right"><strong><code>+$104,785.47</code></strong></td><td style="text-align:right"><strong>Positive net wealth gain even w/o <code>§1031</code>!</strong></td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for real estate cost segregation MACRS schedules (IRS Pub. 946 Tables A-1 &amp; A-7a), <code>IRC §168(k)</code> bonus depreciation (<code>OBBBA</code> P.L. 119-21 &amp; IRS Notice <code>2026-11</code>), Form 3115 (<code>DCN 7</code>) <code>IRC §481(a)</code> catch-up adjustments, and <code>IRC §1245</code> / <code>§1250</code> depreciation recapture modeling only—not CPA, tax attorney, qualified engineering cost segregation study, or real estate investment advice. Confirm passive activity loss (<code>IRC §469</code>), Real Estate Professional Status (<code>REPS</code>), Excess Business Loss (<code>§461(l)</code>), Net Investment Income Tax (<code>3.8%</code> NIIT), state bonus-depreciation non-conformity add-backs, and IRS <code>Pub. 5653</code> engineering documentation standards with a qualified tax advisor before filing.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local real estate cost segregation, MACRS 5/7/15/39-year bonus NPV, Form 3115 <code>§481(a)</code> catch-up, and <code>§1245</code>/<code>§1250</code> recapture workbench <a href="https://costseg.hanzilla.co" target="_blank" rel="noopener noreferrer">CostSegSheet</a>, its zero-dependency MIT open-source Node.js CLI companion <a href="https://github.com/hanzili/irs-cost-segregation-macrs-form3115-cli" target="_blank" rel="noopener noreferrer">irs-cost-segregation-macrs-form3115-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these IRS Pub. 946 depreciation schedules, <code>100%</code>/<code>60%</code>/<code>40%</code> bonus NPV comparisons, Form 3115 look-backs, and Year-7 exit recapture proofs entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>CostSegSheet:</strong> 2026 IRS Cost Segregation (Pub. 5653 ATG) &amp; Form 3115 (DCN 7) engine, 5/7/15/27.5/39-yr Pub. 946 MACRS tables, OBBBA 100%/60%/40% bonus NPV comparison, REPS/STR §469 PAL, §481(a) look-back catch-up &amp; §1245/§1250 exit recapture.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://costseg.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch CostSegSheet (costseg.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/irs-cost-segregation-macrs-form3115-cli" target="_blank" rel="noopener noreferrer">MIT CLI: irs-cost-segregation-macrs-form3115-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../60-california-labor-code-meal-rest-overtime-paga-audit-guide/"><span class="pager-dir">&larr; Previous Guide (60)</span><span class="pager-title">Engineering a 2026 California Labor Code Payroll Audit Engine in JavaScript…</span></a><a class="pager-link" href="../62-govcon-far-part-31-dcaa-indirect-rate-wrap-rate-ics-guide/"><span class="pager-dir">Next Guide (62) &rarr;</span><span class="pager-title">Engineering a 2026 GovCon FAR Part 31 &amp; DCAA Indirect Rate Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

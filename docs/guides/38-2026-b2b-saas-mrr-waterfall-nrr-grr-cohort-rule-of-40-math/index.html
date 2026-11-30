@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="Engineering a 2026 B2B SaaS MRR Waterfall &amp; Cohort Retention…" />
   <meta name="twitter:description" content="Deterministic 2026 B2B SaaS MRR/ARR waterfall and investor diligence engine in JavaScript: zero-drift integer-cent MRR bridge, why naive cohort GRR hides…" />
   <link rel="stylesheet" href="../../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 B2B SaaS MRR Waterfall & Cohort Retention Engine in JavaScript: $0.00 Bridge, True Per-Customer GRR, HHI, Rule of 40 & GM-Adjusted LTV:CAC","description":"Deterministic 2026 B2B SaaS MRR/ARR waterfall and investor diligence engine in JavaScript: zero-drift integer-cent MRR bridge, why naive cohort GRR hides…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, saas, analytics, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 66 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 B2B SaaS MRR Waterfall & Cohort Retention Engine in JavaScript: $0.00 Bridge, True Per-Customer GRR, HHI, Rule of 40 & GM-Adjusted LTV:CAC","description":"Deterministic 2026 B2B SaaS MRR/ARR waterfall and investor diligence engine in JavaScript: zero-drift integer-cent MRR bridge, why naive cohort GRR hides…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, saas, analytics, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 70 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">66 Browser Tools</a>
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">58 Technical Guides</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">70 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">62 Technical Guides</a>
         <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -46,7 +46,7 @@
       <header>
         <h1>Engineering a 2026 B2B SaaS MRR Waterfall &amp; Cohort Retention Engine in JavaScript: $0.00 Bridge, True Per-Customer GRR, HHI, Rule of 40 &amp; GM-Adjusted LTV:CAC</h1>
         <div class="article-meta">
-          <span>Guide 38 of 58</span>
+          <span>Guide 38 of 62</span>
           <span>&middot;</span>
           <span>6 min read</span>
           <span>&middot;</span>
@@ -55,7 +55,7 @@
         </div>
       </header>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SaaSMetricsSheet:</strong> B2B SaaS zero-drift MRR/ARR waterfall (New/Expansion/Reactivation/Contraction/Churn), NRR/GRR cohort heatmaps, Rule of 40, Burn Multiple &amp; Magic Number workbench.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://saasmetrics.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SaaSMetricsSheet (saasmetrics.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/saas-mrr-cohort-nrr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: saas-mrr-cohort-nrr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SaaSMetricsSheet:</strong> B2B SaaS zero-drift MRR/ARR waterfall (New/Expansion/Reactivation/Contraction/Churn), NRR/GRR cohort heatmaps, Rule of 40, Burn Multiple &amp; Magic Number workbench.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://saasmetrics.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SaaSMetricsSheet (saasmetrics.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/saas-mrr-cohort-nrr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: saas-mrr-cohort-nrr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
 
       <div class="article-body">
         <p>Series A/B data rooms and PE quality-of-earnings (<code>QoE</code>) reviews reject founder SaaS models over four recurring math bugs: floating-point <strong>MRR waterfalls</strong> that fail to tie out to <code>$0.00</code> across <code>New</code>, <code>Expansion</code>, <code>Reactivation</code>, <code>Contraction</code>, and <code>Churn</code>; computing <strong>Gross Revenue Retention (<code>GRR</code>)</strong> at the aggregate cohort level—hiding logo churn behind Enterprise upsells—instead of capping each customer at Month-0 MRR; overlooking <strong>Top-10 customer concentration</strong> and <strong>Herfindahl-Hirschman Index (<code>HHI</code>)</strong> fragility; and omitting <strong>Gross Margin</strong> from <strong>LTV:CAC</strong> and <strong>CAC Payback</strong> while misaligning <strong>SaaS Magic Number</strong> and <strong>Burn Multiple</strong>. Running ledgers locally keeps Stripe exports and customer pricing confidential.</p>
@@ -146,7 +146,7 @@ console.log(&#x27;UNIT:&#x27;,{yoy,r40,q4Arr:$(q4Arr),q4Logos,magic,burnMult,arp
 <p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/saas-mrr-cohort-nrr-cli" target="_blank" rel="noopener noreferrer">saas-mrr-cohort-nrr-cli</a> and browser-local workbench <a href="https://saasmetrics.hanzilla.co" target="_blank" rel="noopener noreferrer">SaaSMetricsSheet</a> running these integer-cent MRR waterfalls, per-customer capped GRR cohorts, HHI concentration, and Rule of 40 models client-side.</em></p>
       </div>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SaaSMetricsSheet:</strong> B2B SaaS zero-drift MRR/ARR waterfall (New/Expansion/Reactivation/Contraction/Churn), NRR/GRR cohort heatmaps, Rule of 40, Burn Multiple &amp; Magic Number workbench.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://saasmetrics.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SaaSMetricsSheet (saasmetrics.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/saas-mrr-cohort-nrr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: saas-mrr-cohort-nrr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SaaSMetricsSheet:</strong> B2B SaaS zero-drift MRR/ARR waterfall (New/Expansion/Reactivation/Contraction/Churn), NRR/GRR cohort heatmaps, Rule of 40, Burn Multiple &amp; Magic Number workbench.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://saasmetrics.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SaaSMetricsSheet (saasmetrics.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/saas-mrr-cohort-nrr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: saas-mrr-cohort-nrr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
     </article>
 
     <nav class="pager" aria-label="Guide navigation">

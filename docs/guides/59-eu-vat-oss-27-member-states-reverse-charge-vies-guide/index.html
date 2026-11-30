@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 EU VAT OSS, 27-Member-State Rate &amp; B2B…</title>
+  <meta name="description" content="Deterministic 2026 EU VAT One-Stop Shop (OSS) &amp; B2B Reverse Charge (Art. 196) engine in JavaScript: all 27 Member State standard &amp; reduced rates (incl.…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/59-eu-vat-oss-27-member-states-reverse-charge-vies-guide/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 EU VAT OSS, 27-Member-State Rate &amp; B2B…" />
+  <meta property="og:description" content="Deterministic 2026 EU VAT One-Stop Shop (OSS) &amp; B2B Reverse Charge (Art. 196) engine in JavaScript: all 27 Member State standard &amp; reduced rates (incl.…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/59-eu-vat-oss-27-member-states-reverse-charge-vies-guide/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 EU VAT OSS, 27-Member-State Rate &amp; B2B…" />
+  <meta name="twitter:description" content="Deterministic 2026 EU VAT One-Stop Shop (OSS) &amp; B2B Reverse Charge (Art. 196) engine in JavaScript: all 27 Member State standard &amp; reduced rates (incl.…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 EU VAT OSS, 27-Member-State Rate & B2B Reverse Charge (Art. 196) Engine in JavaScript: €10,000 Threshold, VIES & EC Sales List Math","description":"Deterministic 2026 EU VAT One-Stop Shop (OSS) & B2B Reverse Charge (Art. 196) engine in JavaScript: all 27 Member State standard & reduced rates (incl.…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/59-eu-vat-oss-27-member-states-reverse-charge-vies-guide/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/59-eu-vat-oss-27-member-states-reverse-charge-vies-guide/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, tax, eu","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 70 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">70 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">62 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 59</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 EU VAT OSS, 27-Member-State Rate &amp; B2B Reverse Charge (Art. 196) Engine in JavaScript: €10,000 Threshold, VIES &amp; EC Sales List Math</h1>
+        <div class="article-meta">
+          <span>Guide 59 of 62</span>
+          <span>&middot;</span>
+          <span>17 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/59-eu-vat-oss-27-member-states-reverse-charge-vies-guide.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">tax</span><span class="tag">eu</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>EuVatOssSheet:</strong> 2026 EU-27 VAT One-Stop Shop (Union &amp; Non-Union OSS) engine (FI 25.5%, EE 24%, SK 23%, RO 21%), €10,000 Art. 59c threshold, tax-inclusive extraction, 27-country VIES checksum (EL/GR), Art. 196 Reverse Charge ESL, Intrastat &amp; €0.00 GL JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://euvat.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch EuVatOssSheet (euvat.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/eu-vat-oss-vies-reverse-charge-cli" target="_blank" rel="noopener noreferrer">MIT CLI: eu-vat-oss-vies-reverse-charge-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Cross-border EU SaaS and e-commerce VAT spreadsheets</strong> fail European Union One-Stop Shop (<code>Union OSS</code>) audits, national tax office reconciliations, and VIES/EC Sales List cross-checks across five recurring engineering bugs: computing VAT from tax-inclusive B2C checkout prices via <strong><code>Gross * r</code></strong> instead of <strong><code>Gross * r / (1 + r)</code></strong>—overstating quarterly VAT liability by <strong><code>+€9,141.50</code></strong> on <code>€255,350.00</code> of EU consumer receipts; shipping stale 2023/2024 EU rate tables that miss <strong>Finland&#x27;s <code>25.5%</code></strong> (effective Sep 1, 2024), <strong>Slovakia&#x27;s <code>23%</code></strong> (Jan 1, 2025), <strong>Estonia&#x27;s <code>24%</code></strong> (Jul 1, 2025), and <strong>Romania&#x27;s <code>21%</code></strong> (Aug 1, 2025)—creating <strong><code>-€1,405.94</code></strong> in silent out-of-pocket under-remittance per <code>€98,700.00</code> of sales; mismeasuring the <strong><code>€10,000.00</code> EU-wide B2C distance-selling/TBE threshold (<code>Art. 59c</code>)</strong> by counting B2B reverse-charge invoices inside the threshold or assuming destination VAT starts next year instead of <strong>immediately on the crossing invoice</strong>; applying <strong><code>0%</code> B2B Reverse Charge (<code>Art. 196</code>)</strong> to customers who fail real-time <strong>VIES VAT-ID validation</strong> (or hardcoding <code>GR</code> instead of Greece&#x27;s statutory VIES prefix <strong><code>EL</code></strong>); and attempting to <strong>deduct domestic input VAT on the quarterly Union OSS return</strong> (which is legally prohibited—input VAT can only be reclaimed on the domestic VAT return or via an EU 8th Directive refund claim). Running EU VAT OSS engines locally keeps customer billing ledgers, VAT IDs, and country-level revenue splits private.</p>
+<h2 id="1-all-27-eu-member-states-2026-rates-10000-union-oss-threshold-tax-inclusive-extraction">1. All 27 EU Member States (2026 Rates), <code>€10,000</code> Union OSS Threshold &amp; Tax-Inclusive Extraction</h2>
+<p>Under the <strong>EU VAT Directive (<code>2006/112/EC</code>)</strong>, an EU-established SaaS or e-commerce seller (e.g., an Irish company whose <strong>Member State of Identification (<code>MSID</code>)</strong> is Ireland at <code>23%</code>) may apply its home-country VAT rate to cross-border EU B2C sales only while its <strong>annual EU-wide cross-border B2C net (VAT-exclusive) turnover</strong>—combining TBE (telecommunications, broadcasting, and electronically supplied services) and intra-EU distance sales of goods—remains <strong><code>&lt;= €10,000.00</code></strong> in both the current and preceding calendar year (<code>Art. 59c</code>). The instant a B2C order pushes cumulative cross-border net B2C sales above <code>€10,000.00</code>, <strong>destination-country VAT (<code>Member State of Consumption</code>, <code>MSCON</code>)</strong> applies <strong>on that exact crossing transaction</strong>.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 EU-27 Standard &amp; Reduced VAT Rate Schedule (Directive 2006/112/EC)
+  Lowest / Highest      : LU = 17% (8%)  |  HU = 27% (5%, 18%)  [Unweighted EU-27 Avg: 21.9%]
+  Recent Rate Hikes (!) : FI = 25.5% (Sep 2024; red 10%/13.5% Jan 2026) | EE = 24% (Jul 2025; red 9%/13%)
+                          SK = 23%   (Jan 2025; red 5%/19%)             | RO = 21% (Aug 2025; red 11%)
+                          LT = 21%   (red 5%/12% Jan 2026)
+  Core OSS Markets (8)  : DE = 19% (7%)  | FR = 20% (5.5%/10%) | ES = 21% (10%) | IT = 22% (5%/10%)
+                          NL = 21% (9%)  | PL = 23% (5%/8%)    | SE = 25% (6%/12%) | HU = 27% (5%/18%)
+  Remaining 14 States   : AT = 20% | BE = 21% | BG = 20% | HR = 25% | CY = 19% | CZ = 21% | DK = 25%
+                          GR (VIES: EL!) = 24% | IE = 23% | LV = 21% | MT = 18% | PT = 23% | SI = 22%
+
+Tax-Inclusive B2C Checkout VAT Extraction &amp; Art. 59c Threshold Formulas
+  CORRECT Extraction    : Net = round2(Gross / (1 + r))
+                          VAT = round2(Gross - Net)   // Identical to Gross * r / (1 + r), €0.00 drift!
+  WRONG Naive Formula   : VAT_Bug = round2(Gross * r) // Overstates VAT by Gross * r^2 / (1 + r)!
+
+  Art. 59c €10,000 Annual Cross-Border B2C Threshold:
+    ThresholdBase       = sum(CrossBorder_EU_B2C_Net_Excl_VAT)  // EXCLUDES domestic &amp; B2B Art. 196!
+    If ThresholdBase &gt; €10,000.00 -&gt; Destination MSCON rate applies IMMEDIATELY on crossing invoice!</code></pre></div>
+<ul><li><strong>Tax-Inclusive Extraction Bug (<code>+€9,141.50</code> Overpayment):</strong> Consumer checkout pages in Europe display <strong>VAT-inclusive gross prices</strong> (e.g., <code>€59,500.00</code> gross German SaaS receipts at <code>19%</code>). Dividing by <code>1.19</code> yields <strong><code>€50,000.00</code> net</strong> and <strong><code>€9,500.00</code> VAT</strong>. Applying the naive <code>€59,500.00 * 19%</code> formula computes <code>€11,305.00</code>—overstating German VAT by <strong><code>+€1,805.00</code></strong> alone, and overstating total Q3 OSS VAT across 8 Member States by <strong><code>+€9,141.50</code></strong> (<code>€52,491.50</code> vs. <strong><code>€43,350.00</code></strong>)!</li><li><strong>2025/2026 EU Standard Rate-Hike Trap (<code>-€1,405.94</code> Out-of-Pocket Shortfall):</strong> Because B2C prices are fixed tax-inclusive at checkout, failing to update <code>FI</code> (<code>24% -&gt; 25.5%</code>), <code>EE</code> (<code>22% -&gt; 24%</code>), <code>SK</code> (<code>20% -&gt; 23%</code>), and <code>RO</code> (<code>19% -&gt; 21%</code>) forces the seller to absorb the rate gap out of gross margin upon audit: across <code>€25,100</code> (<code>FI</code>), <code>€24,800</code> (<code>EE</code>), <code>€24,600</code> (<code>SK</code>), and <code>€24,200</code> (<code>RO</code>), stale tables under-remit <strong><code>€241.94 + €327.87 + €500.00 + €336.13 = €1,405.94</code></strong>, plus national late-payment interest.</li><li><strong>Immediate Crossing Invoice Rule (<code>Art. 59c</code>):</strong> Suppose our Irish seller (<code>IE</code> <code>23%</code>) invoices <code>€4,200.00</code> B2C into <code>DE</code> (<code>INV-101</code>), <code>€4,400.00</code> B2C into <code>FR</code> (<code>INV-102</code>, cumulative B2C = <code>€8,600.00</code>), and <code>€18,000.00</code> B2B Reverse Charge into <code>NL</code> (<code>INV-103</code>). Because B2B reverse-charge supplies are <strong>excluded</strong> from the <code>€10,000</code> test, cumulative B2C remains <code>€8,600.00</code> (<code>IE</code> origin rate still holds). When <code>INV-104</code> bills <code>€2,400.00</code> B2C into <code>ES</code>, cumulative cross-border B2C jumps to <strong><code>€11,000.00 &gt; €10,000.00</code></strong>, triggering <strong>Spanish <code>21%</code> destination VAT immediately on <code>INV-104</code></strong> and requiring Union OSS registration (or local registrations) going forward.</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 EU VAT OSS, VIES Reverse Charge &amp; EC Sales List Compliance Pipeline
+ ├─ 1. Customer Class:  Validate buyer VAT ID via VIES (map GR -&gt; EL!) -&gt; Valid B2B vs Fallback B2C
+ ├─ 2. Regime Router:   B2B Valid -&gt; 0% Art. 196 RC + EC Sales List | Domestic -&gt; Home VAT3 Return
+ ├─ 3. OSS Extraction:  Cross-border B2C &gt; €10K -&gt; Extract Net &amp; VAT by MSCON (Std vs Reduced tier)
+ └─ 4. File &amp; Clear:    Emit Quarterly Union OSS + Domestic VAT3 (Input VAT here!) -&gt; €0.00 GL JE</code></pre></div>
+<h2 id="2-b2b-reverse-charge-art-196-vies-prefix-traps-el-vs-gr-ec-sales-list-non-deductible-oss-input-vat">2. B2B Reverse Charge (<code>Art. 196</code>), VIES Prefix Traps (<code>EL</code> vs. <code>GR</code>), EC Sales List &amp; Non-Deductible OSS Input VAT</h2>
+<ul><li><strong>B2B Reverse Charge (<code>Art. 44</code> &amp; <code>Art. 196</code>, Directive <code>2006/112/EC</code>):</strong> For cross-border intra-EU B2B services (such as SaaS, cloud hosting, and consulting), the place of supply shifts to the <strong>customer&#x27;s Member State of establishment (<code>Art. 44</code>)</strong>, and the liability to account for VAT shifts to the business buyer under the <strong>Reverse Charge mechanism (<code>Art. 196</code>)</strong>. The supplier issues a <strong><code>0%</code> VAT invoice</strong> bearing (a) the supplier&#x27;s VAT ID, (b) the buyer&#x27;s <strong>VIES-validated VAT ID</strong>, and (c) the mandatory statutory legend <code>&quot;Reverse charge — Art. 196 EU VAT Directive&quot;</code>, then reports the net invoice value on its periodic <strong>EC Sales List (<code>ESL</code> / Recapitulative Statement)</strong>.</li><li><strong>Strict VIES Verification &amp; Greece <code>EL</code> Prefix Bug:</strong></li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">B2B Reverse Charge (Art. 196) &amp; Quarterly Filing Segregation Rules
+  Valid VIES B2B Invoice  : Output VAT = €0.00 | Report Net on EC Sales List (ESL) under buyer VAT ID
+  Greece ISO vs VIES Rule : Country ISO-2 = &#x27;GR&#x27; | Statutory EU VAT / VIES Prefix = &#x27;EL&#x27; (9 digits)!
+  Invalid / Missing VIES  : ZERO-RATING DISALLOWED! Treat as B2C -&gt; Charge MSCON VAT &amp; report on OSS!
+
+  Three Separate Returns (NEVER Co-Mingle!):
+    1. Quarterly Union OSS Return (Due end of month after quarter: Apr 30 / Jul 31 / Oct 31 / Jan 31):
+         -&gt; Cross-border EU B2C supplies ONLY (grouped by MSCON + Standard/Reduced rate)
+         -&gt; Input VAT deduction = STRICTLY €0.00 (Not permitted on OSS!)
+    2. Domestic VAT Return (e.g. Irish VAT3):
+         -&gt; Domestic B2C &amp; B2B sales + ALL Domestic Input VAT deductions
+    3. EC Sales List (ESL / VIES Statement):
+         -&gt; Cross-border EU B2B Art. 196 services &amp; Art. 138 goods by customer VAT ID (Net value only)</code></pre></div>
+<ul><li><strong>Why Unverified B2B Customers Trigger Immediate OSS Liability:</strong> In our worked Q3 ledger, four EU business clients pass VIES validation (<code>DE298765432</code> <code>€62,000.00</code>, <code>FR44812345678</code> <code>€41,500.00</code>, <strong><code>EL094123456</code></strong> Greece <code>€24,000.00</code>, and <code>PL5213001234</code> <code>€17,500.00</code>), tying out to an exact <strong><code>€145,000.00</code> EC Sales List (<code>ESL</code>)</strong>. However, a fifth buyer (<code>Unverified Milan Srl</code>, <code>IT00000000000</code>, <code>€10,000.00</code> net) <strong>fails VIES lookup</strong>. If the seller zero-rates that invoice anyway, Italian tax authorities can assess the seller directly for <strong><code>€2,200.00</code></strong> (<code>22%</code>) plus penalties. Re-routing the unverified invoice into the Q3 Union OSS return (<code>+€10,000.00</code> net, <code>+€2,200.00</code> Italian VAT, <code>€12,200.00</code> gross) eliminates audit exposure completely.</li><li><strong>Zero Input VAT on OSS vs. Domestic Return Recovery:</strong> Our Irish seller paid <strong><code>€6,450.00</code></strong> in deductible Irish input VAT on servers, legal fees, and office rent. Deducting <code>€6,450.00</code> against the <code>€45,550.00</code> Union OSS return is <strong>illegal</strong> and rejected by every EU Member State portal. Instead, the seller remits the full <strong><code>€45,550.00</code></strong> via the Union OSS return to Irish Revenue (<code>MSID</code>, which distributes each country&#x27;s share automatically) and offsets the <code>€6,450.00</code> input VAT exclusively against its <strong><code>€9,200.00</code></strong> domestic Irish output VAT (<code>€40,000.00 * 23%</code>) on its domestic <strong><code>VAT3</code> return</strong>, paying <strong><code>€2,750.00</code></strong> net domestic VAT—for <strong><code>€48,300.00</code></strong> combined cash outflow.</li></ul>
+<h2 id="3-runnable-nodejs-2026-eu-27-vat-oss-vies-ec-sales-list-engine">3. Runnable Node.js 2026 EU-27 VAT OSS, VIES &amp; EC Sales List Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const eur = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}€${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (n, d = 1) =&gt; `${(n * 100).toFixed(d)}%`;
+
+// 1. All 27 EU Member States (2026 Standard &amp; Reduced Rates; VIES Prefix incl. Greece EL!)
+export const EU_27_RATES = {
+  AT: { name: &#x27;Austria&#x27;,     vies: &#x27;AT&#x27;, std: 0.20,  red: [0.10, 0.13] },
+  BE: { name: &#x27;Belgium&#x27;,     vies: &#x27;BE&#x27;, std: 0.21,  red: [0.06, 0.12] },
+  BG: { name: &#x27;Bulgaria&#x27;,    vies: &#x27;BG&#x27;, std: 0.20,  red: [0.09] },
+  HR: { name: &#x27;Croatia&#x27;,     vies: &#x27;HR&#x27;, std: 0.25,  red: [0.05, 0.13] },
+  CY: { name: &#x27;Cyprus&#x27;,      vies: &#x27;CY&#x27;, std: 0.19,  red: [0.05, 0.09] },
+  CZ: { name: &#x27;Czechia&#x27;,     vies: &#x27;CZ&#x27;, std: 0.21,  red: [0.12] },
+  DK: { name: &#x27;Denmark&#x27;,     vies: &#x27;DK&#x27;, std: 0.25,  red: [] },
+  EE: { name: &#x27;Estonia&#x27;,     vies: &#x27;EE&#x27;, std: 0.24,  red: [0.09, 0.13] },  // 22% -&gt; 24% Jul 1, 2025
+  FI: { name: &#x27;Finland&#x27;,     vies: &#x27;FI&#x27;, std: 0.255, red: [0.10, 0.135] }, // 24% -&gt; 25.5% Sep 1, 2024
+  FR: { name: &#x27;France&#x27;,      vies: &#x27;FR&#x27;, std: 0.20,  red: [0.055, 0.10] },
+  DE: { name: &#x27;Germany&#x27;,     vies: &#x27;DE&#x27;, std: 0.19,  red: [0.07] },
+  GR: { name: &#x27;Greece&#x27;,      vies: &#x27;EL&#x27;, std: 0.24,  red: [0.06, 0.13] },  // VIES uses EL, not GR!
+  HU: { name: &#x27;Hungary&#x27;,     vies: &#x27;HU&#x27;, std: 0.27,  red: [0.05, 0.18] },  // Highest EU standard rate
+  IE: { name: &#x27;Ireland&#x27;,     vies: &#x27;IE&#x27;, std: 0.23,  red: [0.09, 0.135] },
+  IT: { name: &#x27;Italy&#x27;,       vies: &#x27;IT&#x27;, std: 0.22,  red: [0.05, 0.10] },
+  LV: { name: &#x27;Latvia&#x27;,      vies: &#x27;LV&#x27;, std: 0.21,  red: [0.05, 0.12] },
+  LT: { name: &#x27;Lithuania&#x27;,   vies: &#x27;LT&#x27;, std: 0.21,  red: [0.05, 0.12] },  // 9% -&gt; 12% Jan 1, 2026
+  LU: { name: &#x27;Luxembourg&#x27;,  vies: &#x27;LU&#x27;, std: 0.17,  red: [0.08] },        // Lowest EU standard rate
+  MT: { name: &#x27;Malta&#x27;,       vies: &#x27;MT&#x27;, std: 0.18,  red: [0.05, 0.07] },
+  NL: { name: &#x27;Netherlands&#x27;, vies: &#x27;NL&#x27;, std: 0.21,  red: [0.09] },
+  PL: { name: &#x27;Poland&#x27;,      vies: &#x27;PL&#x27;, std: 0.23,  red: [0.05, 0.08] },
+  PT: { name: &#x27;Portugal&#x27;,    vies: &#x27;PT&#x27;, std: 0.23,  red: [0.06, 0.13] },
+  RO: { name: &#x27;Romania&#x27;,     vies: &#x27;RO&#x27;, std: 0.21,  red: [0.11] },        // 19% -&gt; 21% Aug 1, 2025
+  SK: { name: &#x27;Slovakia&#x27;,    vies: &#x27;SK&#x27;, std: 0.23,  red: [0.05, 0.19] },  // 20% -&gt; 23% Jan 1, 2025
+  SI: { name: &#x27;Slovenia&#x27;,    vies: &#x27;SI&#x27;, std: 0.22,  red: [0.05, 0.095] },
+  ES: { name: &#x27;Spain&#x27;,       vies: &#x27;ES&#x27;, std: 0.21,  red: [0.10] },
+  SE: { name: &#x27;Sweden&#x27;,      vies: &#x27;SE&#x27;, std: 0.25,  red: [0.06, 0.12] },
+};
+
+// 2. Exact Tax-Inclusive VAT Extraction vs. Naive Gross * r Bug
+export function extractVat(gross, rate) {
+  const net = r2(gross / (1 + rate));
+  const vat = r2(gross - net); // Exact Gross * r / (1 + r) with €0.00 rounding drift
+  const naiveBugVat = r2(gross * rate);
+  return { gross: r2(gross), net, vat, naiveBugVat, overstatement: r2(naiveBugVat - vat) };
+}
+
+// 3. Art. 59c €10,000 Cross-Border B2C Threshold Evaluator (Excludes B2B Reverse Charge!)
+export function evalOssThreshold(txns, msid = &#x27;IE&#x27;) {
+  let cumB2cNet = 0;
+  return txns.map((t) =&gt; {
+    if (t.type === &#x27;B2B_RC&#x27;) {
+      return { ...t, cumB2cNet, regime: &#x27;EXCLUDED_B2B_ART196 (0% RC + ESL)&#x27; };
+    }
+    cumB2cNet = r2(cumB2cNet + t.net);
+    const crossed = cumB2cNet &gt; 10000;
+    const rate = crossed ? EU_27_RATES[t.mscon].std : EU_27_RATES[msid].std;
+    return { ...t, cumB2cNet, regime: crossed ? `OSS_DESTINATION_${t.mscon} (${pct(rate, 0)})` : `ORIGIN_${msid} (${pct(rate, 0)})` };
+  });
+}
+
+// 4. Quarterly Union OSS Return + B2B Reverse Charge ESL + Domestic VAT3 Engine
+export function runEuVatQuarter({ ossB2cLines, b2bInvoices, domNet, domRate = 0.23, domInputVat }) {
+  let ossGross = 0, ossNet = 0, ossVat = 0, naiveVat = 0;
+  const ossRows = ossB2cLines.map((l) =&gt; {
+    const ex = extractVat(l.gross, l.rate);
+    ossGross = r2(ossGross + ex.gross);
+    ossNet = r2(ossNet + ex.net);
+    ossVat = r2(ossVat + ex.vat);
+    naiveVat = r2(naiveVat + ex.naiveBugVat);
+    return { ...l, ...ex };
+  });
+
+  let eslTotal = 0, fallbackOssNet = 0, fallbackOssVat = 0;
+  const b2bRows = b2bInvoices.map((b) =&gt; {
+    const prefixOk = b.vatId.startsWith(EU_27_RATES[b.ms].vies);
+    const qualifiedRc = b.viesValid &amp;&amp; prefixOk;
+    if (qualifiedRc) {
+      eslTotal = r2(eslTotal + b.net);
+      return { ...b, status: &#x27;ART_196_RC_0%_ESL&#x27;, vat: 0 };
+    }
+    const rate = EU_27_RATES[b.ms].std;
+    const vat = r2(b.net * rate);
+    fallbackOssNet = r2(fallbackOssNet + b.net);
+    fallbackOssVat = r2(fallbackOssVat + vat);
+    return { ...b, status: `FAILED_VIES_FALLBACK_OSS_${b.ms}`, vat };
+  });
+
+  const finalOssNet = r2(ossNet + fallbackOssNet);
+  const finalOssVat = r2(ossVat + fallbackOssVat);
+  const finalOssGross = r2(ossGross + fallbackOssNet + fallbackOssVat);
+  const domOutVat = r2(domNet * domRate);
+  const domNetPayable = r2(domOutVat - domInputVat);
+
+  const glLines = [
+    { acct: &#x27;DR Output VAT Control — Union OSS (8 MSCON + Failed VIES IT)&#x27;, dr: finalOssVat, cr: 0 },
+    { acct: &#x27;DR Output VAT Control — Domestic IE VAT3 (23%)&#x27;,               dr: domOutVat, cr: 0 },
+    { acct: &#x27;CR Input VAT Recoverable Control — Domestic IE VAT3 Only&#x27;,     dr: 0, cr: domInputVat },
+    { acct: &#x27;CR Union OSS VAT Payable — Irish Revenue (MSID Remittance)&#x27;,   dr: 0, cr: finalOssVat },
+    { acct: &#x27;CR Domestic VAT3 Payable — Irish Revenue&#x27;,                     dr: 0, cr: domNetPayable },
+  ];
+  const dr = r2(glLines.reduce((s, x) =&gt; s + x.dr, 0));
+  const cr = r2(glLines.reduce((s, x) =&gt; s + x.cr, 0));
+
+  return {
+    ossRows, b2bRows, ossNet, ossVat, naiveOverstatement: r2(naiveVat - ossVat),
+    eslTotal, fallbackOssNet, fallbackOssVat, finalOssNet, finalOssVat, finalOssGross,
+    domOutVat, domInputVat, domNetPayable, totalCashRemit: r2(finalOssVat + domNetPayable),
+    glCheck: { dr, cr, variance: r2(dr - cr) },
+  };
+}
+
+// Execute worked Q3 2026 Irish MSID example across DE, FR, ES, IT, NL, PL, SE, HU
+const thresholdLog = evalOssThreshold([
+  { id: &#x27;INV-101&#x27;, mscon: &#x27;DE&#x27;, type: &#x27;B2C&#x27;,    net: 4200 },
+  { id: &#x27;INV-102&#x27;, mscon: &#x27;FR&#x27;, type: &#x27;B2C&#x27;,    net: 4400 },
+  { id: &#x27;INV-103&#x27;, mscon: &#x27;NL&#x27;, type: &#x27;B2B_RC&#x27;, net: 18000 },
+  { id: &#x27;INV-104&#x27;, mscon: &#x27;ES&#x27;, type: &#x27;B2C&#x27;,    net: 2400 },
+]);
+
+const q3 = runEuVatQuarter({
+  ossB2cLines: [
+    { mscon: &#x27;DE&#x27;, tier: &#x27;Standard (19%)&#x27;, rate: 0.19, gross: 59500.00 },
+    { mscon: &#x27;DE&#x27;, tier: &#x27;Reduced (7%)&#x27;,   rate: 0.07, gross: 10700.00 },
+    { mscon: &#x27;FR&#x27;, tier: &#x27;Standard (20%)&#x27;, rate: 0.20, gross: 48000.00 },
+    { mscon: &#x27;ES&#x27;, tier: &#x27;Standard (21%)&#x27;, rate: 0.21, gross: 36300.00 },
+    { mscon: &#x27;IT&#x27;, tier: &#x27;Standard (22%)&#x27;, rate: 0.22, gross: 30500.00 },
+    { mscon: &#x27;NL&#x27;, tier: &#x27;Standard (21%)&#x27;, rate: 0.21, gross: 24200.00 },
+    { mscon: &#x27;PL&#x27;, tier: &#x27;Standard (23%)&#x27;, rate: 0.23, gross: 18450.00 },
+    { mscon: &#x27;SE&#x27;, tier: &#x27;Standard (25%)&#x27;, rate: 0.25, gross: 15000.00 },
+    { mscon: &#x27;HU&#x27;, tier: &#x27;Standard (27%)&#x27;, rate: 0.27, gross: 12700.00 },
+  ],
+  b2bInvoices: [
+    { buyer: &#x27;Munich Cloud GmbH&#x27;,    vatId: &#x27;DE298765432&#x27;,   ms: &#x27;DE&#x27;, viesValid: true,  net: 62000.00 },
+    { buyer: &#x27;Atelier Lyon SAS&#x27;,     vatId: &#x27;FR44812345678&#x27;, ms: &#x27;FR&#x27;, viesValid: true,  net: 41500.00 },
+    { buyer: &#x27;Aegean Digital AE&#x27;,    vatId: &#x27;EL094123456&#x27;,   ms: &#x27;GR&#x27;, viesValid: true,  net: 24000.00 },
+    { buyer: &#x27;Warsaw Retail Sp.&#x27;,    vatId: &#x27;PL5213001234&#x27;,  ms: &#x27;PL&#x27;, viesValid: true,  net: 17500.00 },
+    { buyer: &#x27;Unverified Milan Srl&#x27;, vatId: &#x27;IT00000000000&#x27;, ms: &#x27;IT&#x27;, viesValid: false, net: 10000.00 },
+  ],
+  domNet: 40000.00,
+  domInputVat: 6450.00,
+});
+
+// 2025/2026 Rate-Hike Under-Remittance Audit Check (FI 25.5%, EE 24%, SK 23%, RO 21%)
+const hikeAudit = [
+  { ms: &#x27;FI&#x27;, oldR: 0.24, newR: 0.255, gross: 25100 },
+  { ms: &#x27;EE&#x27;, oldR: 0.22, newR: 0.24,  gross: 24800 },
+  { ms: &#x27;SK&#x27;, oldR: 0.20, newR: 0.23,  gross: 24600 },
+  { ms: &#x27;RO&#x27;, oldR: 0.19, newR: 0.21,  gross: 24200 },
+].map((h) =&gt; {
+  const oldVat = extractVat(h.gross, h.oldR).vat;
+  const newVat = extractVat(h.gross, h.newR).vat;
+  return { ms: h.ms, shortfall: r2(newVat - oldVat) };
+});
+
+console.log(&#x27;EU_STATES:&#x27;, Object.keys(EU_27_RATES).length);
+console.log(&#x27;THRESHOLD_CROSS:&#x27;, thresholdLog.map((x) =&gt; `${x.id}:${eur(x.cumB2cNet)}-&gt;${x.regime}`));
+console.log(&#x27;Q3_SUMMARY:&#x27;, {
+  ossBaseNet: eur(q3.ossNet), ossBaseVat: eur(q3.ossVat), naiveBugOverpay: eur(q3.naiveOverstatement),
+  finalOssNet: eur(q3.finalOssNet), finalOssVat: eur(q3.finalOssVat),
+  eslTotal: eur(q3.eslTotal), domVat3Payable: eur(q3.domNetPayable), totalCash: eur(q3.totalCashRemit),
+  glProof: { dr: eur(q3.glCheck.dr), cr: eur(q3.glCheck.cr), variance: eur(q3.glCheck.variance) },
+  rateHikeShortfall: eur(r2(hikeAudit.reduce((s, x) =&gt; s + x.shortfall, 0))),
+});</code></pre></div>
+<h2 id="4-verified-2026-quarterly-union-oss-return-ec-sales-list-000-gl-clearing-tie-out">4. Verified 2026 Quarterly Union OSS Return, EC Sales List &amp; <code>€0.00</code> GL Clearing Tie-Out</h2>
+<p><strong>Quarterly Union OSS Return Breakdown (<code>MSID: Ireland</code> -&gt; <code>8 Member States of Consumption</code>, Tax-Inclusive B2C Extraction):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Member State (<code>MSCON</code>)</th><th style="text-align:center">Rate Tier</th><th style="text-align:right">Tax-Inclusive Gross</th><th style="text-align:right"><strong>Extracted Net (<code>Gross / (1+r)</code>)</strong></th><th style="text-align:right"><strong>Exact OSS VAT Due</strong></th><th style="text-align:right">Naive <code>Gross * r</code> Bug</th><th style="text-align:right"><strong>Overpayment Prevented</strong></th></tr></thead><tbody><tr><td><strong>Germany (<code>DE</code>)</strong></td><td style="text-align:center">Standard <code>19%</code></td><td style="text-align:right"><code>€59,500.00</code></td><td style="text-align:right"><strong><code>€50,000.00</code></strong></td><td style="text-align:right"><strong><code>€9,500.00</code></strong></td><td style="text-align:right"><code>€11,305.00</code></td><td style="text-align:right"><code>+€1,805.00</code></td></tr><tr><td><strong>Germany (<code>DE</code>)</strong></td><td style="text-align:center">Reduced <code>7%</code> (E-Books)</td><td style="text-align:right"><code>€10,700.00</code></td><td style="text-align:right"><strong><code>€10,000.00</code></strong></td><td style="text-align:right"><strong><code>€700.00</code></strong></td><td style="text-align:right"><code>€749.00</code></td><td style="text-align:right"><code>+€49.00</code></td></tr><tr><td><strong>France (<code>FR</code>)</strong></td><td style="text-align:center">Standard <code>20%</code></td><td style="text-align:right"><code>€48,000.00</code></td><td style="text-align:right"><strong><code>€40,000.00</code></strong></td><td style="text-align:right"><strong><code>€8,000.00</code></strong></td><td style="text-align:right"><code>€9,600.00</code></td><td style="text-align:right"><code>+€1,600.00</code></td></tr><tr><td><strong>Spain (<code>ES</code>)</strong></td><td style="text-align:center">Standard <code>21%</code></td><td style="text-align:right"><code>€36,300.00</code></td><td style="text-align:right"><strong><code>€30,000.00</code></strong></td><td style="text-align:right"><strong><code>€6,300.00</code></strong></td><td style="text-align:right"><code>€7,623.00</code></td><td style="text-align:right"><code>+€1,323.00</code></td></tr><tr><td><strong>Italy (<code>IT</code>)</strong></td><td style="text-align:center">Standard <code>22%</code></td><td style="text-align:right"><code>€30,500.00</code></td><td style="text-align:right"><strong><code>€25,000.00</code></strong></td><td style="text-align:right"><strong><code>€5,500.00</code></strong></td><td style="text-align:right"><code>€6,710.00</code></td><td style="text-align:right"><code>+€1,210.00</code></td></tr><tr><td><strong>Netherlands (<code>NL</code>)</strong></td><td style="text-align:center">Standard <code>21%</code></td><td style="text-align:right"><code>€24,200.00</code></td><td style="text-align:right"><strong><code>€20,000.00</code></strong></td><td style="text-align:right"><strong><code>€4,200.00</code></strong></td><td style="text-align:right"><code>€5,082.00</code></td><td style="text-align:right"><code>+€882.00</code></td></tr><tr><td><strong>Poland (<code>PL</code>)</strong></td><td style="text-align:center">Standard <code>23%</code></td><td style="text-align:right"><code>€18,450.00</code></td><td style="text-align:right"><strong><code>€15,000.00</code></strong></td><td style="text-align:right"><strong><code>€3,450.00</code></strong></td><td style="text-align:right"><code>€4,243.50</code></td><td style="text-align:right"><code>+€793.50</code></td></tr><tr><td><strong>Sweden (<code>SE</code>)</strong></td><td style="text-align:center">Standard <code>25%</code></td><td style="text-align:right"><code>€15,000.00</code></td><td style="text-align:right"><strong><code>€12,000.00</code></strong></td><td style="text-align:right"><strong><code>€3,000.00</code></strong></td><td style="text-align:right"><code>€3,750.00</code></td><td style="text-align:right"><code>+€750.00</code></td></tr><tr><td><strong>Hungary (<code>HU</code>)</strong></td><td style="text-align:center">Standard <code>27%</code></td><td style="text-align:right"><code>€12,700.00</code></td><td style="text-align:right"><strong><code>€10,000.00</code></strong></td><td style="text-align:right"><strong><code>€2,700.00</code></strong></td><td style="text-align:right"><code>€3,429.00</code></td><td style="text-align:right"><code>+€729.00</code></td></tr><tr><td><strong>Subtotal: B2C Checkout OSS</strong></td><td style="text-align:center"><code>9</code> Return Lines</td><td style="text-align:right"><strong><code>€255,350.00</code></strong></td><td style="text-align:right"><strong><code>€212,000.00</code></strong></td><td style="text-align:right"><strong><code>€43,350.00</code></strong></td><td style="text-align:right"><code>€52,491.50</code></td><td style="text-align:right"><strong><code>+€9,141.50</code></strong></td></tr><tr><td><strong>Italy (<code>IT</code>) — Failed VIES B2B</strong></td><td style="text-align:center">Fallback <code>22%</code></td><td style="text-align:right"><code>€12,200.00</code></td><td style="text-align:right"><strong><code>€10,000.00</code></strong></td><td style="text-align:right"><strong><code>€2,200.00</code></strong></td><td style="text-align:right">—</td><td style="text-align:right">Prevents IT audit assessment</td></tr><tr><td><strong>Final Q3 Union OSS Return Total</strong></td><td style="text-align:center"><strong>All <code>MSCON</code> Due</strong></td><td style="text-align:right"><strong><code>€267,550.00</code></strong></td><td style="text-align:right"><strong><code>€222,000.00</code></strong></td><td style="text-align:right"><strong><code>€45,550.00</code></strong></td><td style="text-align:right">—</td><td style="text-align:right"><strong>Zero Input VAT Deducted!</strong></td></tr></tbody></table></div>
+<p><strong>B2B Intra-EU Reverse Charge (<code>Art. 196</code>) EC Sales List (<code>ESL</code>) &amp; 2025/2026 Rate-Hike Audit Check:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Counterparty / Audit Check</th><th style="text-align:center">VIES VAT ID / Old -&gt; 2026 Rate</th><th style="text-align:right">Net / Gross Value</th><th>Filing Route / Statutory Treatment</th><th style="text-align:right"><strong>VAT / Shortfall Impact</strong></th></tr></thead><tbody><tr><td><strong>Munich Cloud GmbH (<code>DE</code>)</strong></td><td style="text-align:center"><code>DE298765432</code> (<code>VALID</code>)</td><td style="text-align:right"><code>€62,000.00</code> net</td><td><code>Art. 196</code> Reverse Charge (<code>0%</code>) -&gt; <strong>EC Sales List</strong></td><td style="text-align:right"><strong><code>€0.00</code></strong> output VAT</td></tr><tr><td><strong>Atelier Lyon SAS (<code>FR</code>)</strong></td><td style="text-align:center"><code>FR44812345678</code> (<code>VALID</code>)</td><td style="text-align:right"><code>€41,500.00</code> net</td><td><code>Art. 196</code> Reverse Charge (<code>0%</code>) -&gt; <strong>EC Sales List</strong></td><td style="text-align:right"><strong><code>€0.00</code></strong> output VAT</td></tr><tr><td><strong>Aegean Digital AE (<code>GR</code>)</strong></td><td style="text-align:center"><strong><code>EL094123456</code></strong> (<code>VALID</code>)</td><td style="text-align:right"><code>€24,000.00</code> net</td><td><code>Art. 196</code> RC (<code>EL</code> prefix, NOT <code>GR</code>!) -&gt; <strong>EC Sales List</strong></td><td style="text-align:right"><strong><code>€0.00</code></strong> output VAT</td></tr><tr><td><strong>Warsaw Retail Sp. (<code>PL</code>)</strong></td><td style="text-align:center"><code>PL5213001234</code> (<code>VALID</code>)</td><td style="text-align:right"><code>€17,500.00</code> net</td><td><code>Art. 196</code> Reverse Charge (<code>0%</code>) -&gt; <strong>EC Sales List</strong></td><td style="text-align:right"><strong><code>€0.00</code></strong> output VAT</td></tr><tr><td><strong>Total Q3 EC Sales List (<code>ESL</code>)</strong></td><td style="text-align:center"><code>4</code> Verified EU VAT IDs</td><td style="text-align:right"><strong><code>€145,000.00</code></strong> net</td><td>Ties <code>€0.00</code> variance to zero-rated B2B revenue GL</td><td style="text-align:right"><strong><code>€0.00</code></strong> output VAT</td></tr><tr><td><strong>Unverified Milan Srl (<code>IT</code>)</strong></td><td style="text-align:center"><code>IT00000000000</code> (<code>INVALID</code>)</td><td style="text-align:right"><code>€10,000.00</code> net</td><td><strong>Fallback B2C -&gt; Added to Q3 Union OSS (<code>IT 22%</code>)</strong></td><td style="text-align:right"><strong><code>€2,200.00</code></strong> OSS VAT</td></tr><tr><td><strong>Rate-Hike Trap: <code>FI</code>/<code>EE</code>/<code>SK</code>/<code>RO</code></strong></td><td style="text-align:center"><code>24-&gt;25.5%</code>, <code>22-&gt;24%</code>, <code>20-&gt;23%</code>, <code>19-&gt;21%</code></td><td style="text-align:right"><code>€98,700.00</code> gross</td><td>Stale 2024 table remits <code>€17,294.06</code> vs <strong><code>€18,700.00</code></strong></td><td style="text-align:right"><strong><code>-€1,405.94</code></strong> shortfall!</td></tr></tbody></table></div>
+<ul><li><strong>Balanced <code>€0.00</code> Period-End Combined Union OSS + Domestic <code>VAT3</code> GL Clearing Journal Entry:</strong></li><li><code>DR Output VAT Control — Union OSS (8 MSCON + Failed VIES IT) €45,550.00</code></li><li><code>DR Output VAT Control — Domestic IE VAT3 (23% on €40,000.00) €9,200.00</code></li><li><code>CR Input VAT Recoverable Control — Domestic IE VAT3 Only €6,450.00</code> <em>(Strictly excluded from OSS!)</em></li><li><code>CR Union OSS VAT Payable — Irish Revenue (MSID Remittance) €45,550.00</code></li><li><code>CR Domestic VAT3 Payable — Irish Revenue €2,750.00</code> (<code>€9,200.00 - €6,450.00</code>)</li><li><strong>Audit Proof:</strong> <strong>Total DR <code>€54,750.00</code> = Total CR <code>€54,750.00</code> (<code>€0.00</code> Variance)</strong>; combined cash remittance = <strong><code>€48,300.00</code></strong> (<code>€45,550.00</code> Union OSS + <code>€2,750.00</code> Domestic <code>VAT3</code>), with <strong><code>€145,000.00</code></strong> reconciled separately to the Q3 EC Sales List (<code>ESL</code>).</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for EU VAT One-Stop Shop (<code>Union OSS</code>), EU-27 standard/reduced VAT rates under Directive <code>2006/112/EC</code>, the <code>€10,000</code> <code>Art. 59c</code> cross-border B2C threshold, <code>Art. 196</code> B2B reverse charge, VIES validation, and EC Sales List (<code>ESL</code>) reconciliation only—not European chartered tax advisor, VAT attorney, or Member State tax authority filing advice. Confirm Non-Union OSS vs. IOSS (<code>&lt;= €150</code> imported consignments), local warehousing VAT registrations (which disqualify distance-selling OSS simplification for domestic stock transfers), two-piece B2C location evidence (<code>Implementing Regulation 282/2011</code>), and reduced-rate product classifications with a qualified EU indirect-tax specialist before filing.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local EU-27 VAT OSS, <code>€10,000</code> threshold, VIES reverse-charge, and EC Sales List reconciliation workbench <a href="https://euvat.hanzilla.co" target="_blank" rel="noopener noreferrer">EuVatOssSheet</a>, its zero-dependency MIT open-source Node.js CLI companion <a href="https://github.com/hanzili/eu-vat-oss-vies-reverse-charge-cli" target="_blank" rel="noopener noreferrer">eu-vat-oss-vies-reverse-charge-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these 27-Member-State rate lookups, tax-inclusive VAT extractions, VIES prefix validations, quarterly OSS schedules, and <code>€0.00</code> balanced GL clearing JEs entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>EuVatOssSheet:</strong> 2026 EU-27 VAT One-Stop Shop (Union &amp; Non-Union OSS) engine (FI 25.5%, EE 24%, SK 23%, RO 21%), €10,000 Art. 59c threshold, tax-inclusive extraction, 27-country VIES checksum (EL/GR), Art. 196 Reverse Charge ESL, Intrastat &amp; €0.00 GL JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://euvat.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch EuVatOssSheet (euvat.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/eu-vat-oss-vies-reverse-charge-cli" target="_blank" rel="noopener noreferrer">MIT CLI: eu-vat-oss-vies-reverse-charge-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../58-2026-irc-409a-opm-backsolve-black-scholes-breakpoints-finnerty-chaffe-dlom-dloc-math/"><span class="pager-dir">&larr; Previous Guide (58)</span><span class="pager-title">Engineering a 2026 IRC §409A Valuation Engine in JavaScript: AICPA OPM…</span></a><a class="pager-link" href="../60-california-labor-code-meal-rest-overtime-paga-audit-guide/"><span class="pager-dir">Next Guide (60) &rarr;</span><span class="pager-title">Engineering a 2026 California Labor Code Payroll Audit Engine in JavaScript…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

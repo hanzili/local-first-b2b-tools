@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="Engineering a 2026 VICS 17-Digit BOL &amp; Freight Audit Engine in…" />
   <meta name="twitter:description" content="Deterministic 2026 VICS 17-digit Bill of Lading and LTL/FTL freight invoice audit engine in JavaScript: GS1 right-to-left 3-1 Modulo-10 check digit (and…" />
   <link rel="stylesheet" href="../../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 VICS 17-Digit BOL & Freight Audit Engine in JavaScript: GS1 Mod-10, 18-Tier NMFC Density, DOE Diesel FSC & Carrier Recovery Proof","description":"Deterministic 2026 VICS 17-digit Bill of Lading and LTL/FTL freight invoice audit engine in JavaScript: GS1 right-to-left 3-1 Modulo-10 check digit (and…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, logistics, freight, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 66 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 VICS 17-Digit BOL & Freight Audit Engine in JavaScript: GS1 Mod-10, 18-Tier NMFC Density, DOE Diesel FSC & Carrier Recovery Proof","description":"Deterministic 2026 VICS 17-digit Bill of Lading and LTL/FTL freight invoice audit engine in JavaScript: GS1 right-to-left 3-1 Modulo-10 check digit (and…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, logistics, freight, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 70 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">66 Browser Tools</a>
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">58 Technical Guides</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">70 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">62 Technical Guides</a>
         <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -46,7 +46,7 @@
       <header>
         <h1>Engineering a 2026 VICS 17-Digit BOL &amp; Freight Audit Engine in JavaScript: GS1 Mod-10, 18-Tier NMFC Density, DOE Diesel FSC &amp; Carrier Recovery Proof</h1>
         <div class="article-meta">
-          <span>Guide 40 of 58</span>
+          <span>Guide 40 of 62</span>
           <span>&middot;</span>
           <span>6 min read</span>
           <span>&middot;</span>
@@ -55,7 +55,7 @@
         </div>
       </header>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BillOfLadingSheet:</strong> VICS 17-digit BOL generator with GS1 Mod-10 check digit, NMFC density freight class calculator &amp; carrier invoice / DOE diesel FSC overcharge auditor.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://bolsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BillOfLadingSheet (bolsheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/vics-bol-freight-fsc-audit-cli" target="_blank" rel="noopener noreferrer">MIT CLI: vics-bol-freight-fsc-audit-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BillOfLadingSheet:</strong> VICS 17-digit BOL generator with GS1 Mod-10 check digit, NMFC density freight class calculator &amp; carrier invoice / DOE diesel FSC overcharge auditor.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://bolsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BillOfLadingSheet (bolsheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/vics-bol-freight-fsc-audit-cli" target="_blank" rel="noopener noreferrer">MIT CLI: vics-bol-freight-fsc-audit-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
 
       <div class="article-body">
         <p><strong>LTL and FTL carrier invoices</strong> leak <code>3%–8%</code> of freight spend through four math bugs: computing the <strong>VICS 17-digit BOL</strong> GS1 Modulo-10 check digit left-to-right instead of <strong>right-to-left <code>3-1</code></strong> (causing EDI 210 rejections); absorbing carrier re-weigh/re-class penalties without verifying <strong>2026 18-tier NMFC PCF density (<code>Classes 50–500</code>)</strong>; evaluating <strong>DOE National Average Diesel Fuel Surcharge (FSC)</strong> step tables with naive <code>Math.floor((doe - peg) / inc)</code> that drops a full step on IEEE-754 binaries like <code>(3.65 - 1.25) / 0.05 = 47.99999999999999</code>; and missing punctuated <strong>duplicate PRO numbers</strong>, paying twice or double-counting line variances. Auditing locally keeps tariff discounts and consignee lists private.</p>
@@ -127,7 +127,7 @@ console.log(&#x27;SUMMARY:&#x27;, { totB:$(totB), totE:$(totE), totO:$(totO), di
 <p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/vics-bol-freight-fsc-audit-cli" target="_blank" rel="noopener noreferrer">vics-bol-freight-fsc-audit-cli</a> and browser-local workbench <a href="https://bolsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">BillOfLadingSheet</a> running these VICS 17-digit check digits, 18-tier NMFC density lookups, DOE FSC tables, and carrier overcharge audits client-side.</em></p>
       </div>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BillOfLadingSheet:</strong> VICS 17-digit BOL generator with GS1 Mod-10 check digit, NMFC density freight class calculator &amp; carrier invoice / DOE diesel FSC overcharge auditor.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://bolsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BillOfLadingSheet (bolsheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/vics-bol-freight-fsc-audit-cli" target="_blank" rel="noopener noreferrer">MIT CLI: vics-bol-freight-fsc-audit-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BillOfLadingSheet:</strong> VICS 17-digit BOL generator with GS1 Mod-10 check digit, NMFC density freight class calculator &amp; carrier invoice / DOE diesel FSC overcharge auditor.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://bolsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BillOfLadingSheet (bolsheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/vics-bol-freight-fsc-audit-cli" target="_blank" rel="noopener noreferrer">MIT CLI: vics-bol-freight-fsc-audit-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
     </article>
 
     <nav class="pager" aria-label="Guide navigation">

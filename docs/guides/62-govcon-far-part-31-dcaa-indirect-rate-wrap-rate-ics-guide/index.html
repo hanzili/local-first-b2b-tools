@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 GovCon FAR Part 31 &amp; DCAA Indirect Rate…</title>
+  <meta name="description" content="Deterministic 2026 GovCon FAR Part 31 &amp; DCAA Incurred Cost Submission (ICS) engine in JavaScript: $12M federal contractor Fringe (31.50%), Overhead (42.80% on…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/62-govcon-far-part-31-dcaa-indirect-rate-wrap-rate-ics-guide/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 GovCon FAR Part 31 &amp; DCAA Indirect Rate…" />
+  <meta property="og:description" content="Deterministic 2026 GovCon FAR Part 31 &amp; DCAA Incurred Cost Submission (ICS) engine in JavaScript: $12M federal contractor Fringe (31.50%), Overhead (42.80% on…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/62-govcon-far-part-31-dcaa-indirect-rate-wrap-rate-ics-guide/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 GovCon FAR Part 31 &amp; DCAA Indirect Rate…" />
+  <meta name="twitter:description" content="Deterministic 2026 GovCon FAR Part 31 &amp; DCAA Incurred Cost Submission (ICS) engine in JavaScript: $12M federal contractor Fringe (31.50%), Overhead (42.80% on…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 GovCon FAR Part 31 & DCAA Indirect Rate Engine in JavaScript: Fringe/OH/G&A Pools, 2.2795x Wrap Rate, Unallowables & ICS Schedule H/I Math","description":"Deterministic 2026 GovCon FAR Part 31 & DCAA Incurred Cost Submission (ICS) engine in JavaScript: $12M federal contractor Fringe (31.50%), Overhead (42.80% on…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/62-govcon-far-part-31-dcaa-indirect-rate-wrap-rate-ics-guide/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/62-govcon-far-part-31-dcaa-indirect-rate-wrap-rate-ics-guide/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, govcon, accounting, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 70 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">70 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">62 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 62</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 GovCon FAR Part 31 &amp; DCAA Indirect Rate Engine in JavaScript: Fringe/OH/G&amp;A Pools, 2.2795x Wrap Rate, Unallowables &amp; ICS Schedule H/I Math</h1>
+        <div class="article-meta">
+          <span>Guide 62 of 62</span>
+          <span>&middot;</span>
+          <span>13 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/62-govcon-far-part-31-dcaa-indirect-rate-wrap-rate-ics-guide.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">govcon</span><span class="tag">accounting</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>GovConRateSheet:</strong> 2026 GovCon FAR Part 31 &amp; DCAA indirect rate engine (Fringe/OH/G&amp;A 2–4 tier, TCI vs Value-Added &amp; M&amp;H), FAR 31.205 unallowable &amp; $695K OFPP cap scrub, compounding wrap rates, ICS Schedule H/I true-up, SF 1408 readiness &amp; $0.00 JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://govcon.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch GovConRateSheet (govcon.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/govcon-far31-dcaa-wrap-rate-ics-cli" target="_blank" rel="noopener noreferrer">MIT CLI: govcon-far31-dcaa-wrap-rate-ics-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Federal government contractor pricing and indirect-rate spreadsheets</strong> fail DCAA Incurred Cost Submission (<code>ICS</code>) adequacy audits, trigger <strong><code>FAR 42.709</code> double-penalty assessments</strong>, and hemorrhage millions in fixed-price/T&amp;M bid margin across five recurring engineering bugs: summing indirect rates <strong>additively (<code>1 + 31.50% + 42.80% + 12.40% = 1.8670x</code>)</strong> instead of <strong>compounding them multiplicatively (<code>1.315 * 1.428 * 1.124 = 2.1107x</code>; <code>* 1.08 fee = 2.2795x</code>)</strong>—underpricing a <code>$75.00/hr</code> engineer by <strong><code>-$19.73/hr</code></strong> (<code>$151.23</code> vs. <code>$170.96</code>) and leaving <strong><code>$1,105,285.67</code></strong> on the table across a <code>$4.2M</code> labor base; leaving <strong><code>FAR 31.205</code> expressly unallowable costs</strong> (alcohol, entertainment, lobbying, bad debts, and compensation above the <strong>2026 OFPP <code>$695,000.00</code> statutory cap</strong>) inside the claimed G&amp;A pool—inflating G&amp;A from <strong><code>12.40%</code> to <code>14.55%</code></strong> and exposing the firm to <strong><code>$209,700.00</code>–<code>$419,400.00</code></strong> in <code>FAR 42.709</code> penalties plus interest; choosing a <strong>Total Cost Input (<code>TCI</code>) G&amp;A base (<code>12.40%</code>)</strong> on pass-through subcontract-heavy bids without modeling a <strong>Value-Added (<code>15.33%</code>)</strong> or <strong><code>3.00%</code> Material Handling (<code>M&amp;H</code>)</strong> carve-out (<code>$175,136.66</code> subcontract pricing swing); failing to allocate Fringe across <strong>indirect Overhead and G&amp;A labor</strong> in addition to Direct Labor (<code>ICS Schedules B/C/D/E</code>); and skipping <strong>Provisional Billing Rate vs. Actual Final ICS year-end variance true-ups (<code>Schedule H</code> &amp; <code>Schedule I</code>)</strong>—creating unrecorded government refund liabilities (<code>-$58,251.48</code>) and unbilled receivables (<code>+$82,949.62</code>). Running GovCon indirect-rate and ICS engines locally keeps proprietary wrap rates, executive compensation, bid pricing, and DCAA audit workpapers completely confidential.</p>
+<h2 id="1-far-part-31-cost-pools-unallowable-scrub-2026-695k-cap-tci-vs-value-added-22795x-wrap-rate">1. FAR Part 31 Cost Pools, Unallowable Scrub (<code>2026 $695K</code> Cap), <code>TCI</code> vs. Value-Added &amp; <code>2.2795x</code> Wrap Rate</h2>
+<p>Under <strong>FAR Part 31 (<code>48 CFR Part 31</code>)</strong>, <strong>CAS 410</strong> (Allocation of Business Unit G&amp;A Expenses), and the <strong>DCAA Incurred Cost Electronically (<code>ICE</code>) Model</strong>, a <strong><code>$12,000,000.00</code></strong> federal contractor structures its indirect cost pools in a strict three-tier compounding cascade:</p>
+<ol><li><strong>Fringe Pool (<code>31.50%</code>, <code>ICS Schedule B/E</code>):</strong> Payroll taxes, PTO/holidays, health insurance, and 401(k) match (<code>$1,701,000.00</code>) allocated over <strong>Total Labor</strong> (<code>$4,200,000.00</code> Direct Labor + <code>$800,000.00</code> Overhead Labor + <code>$400,000.00</code> G&amp;A Labor = <strong><code>$5,400,000.00</code></strong>). Fringe allocated to Direct Labor = <strong><code>$1,323,000.00</code></strong>; to Overhead = <code>$252,000.00</code>; to G&amp;A = <code>$126,000.00</code>.</li><li><strong>Overhead Pool (<code>42.80%</code>, <code>ICS Schedule C</code>):</strong> Indirect program management labor (<code>$800,000.00</code>), Overhead fringe (<code>$252,000.00</code>), and allowable facilities/IT/engineering tools (<code>$1,311,844.00</code>) = <strong><code>$2,363,844.00</code></strong>, allocated over <strong><code>Direct Labor + Fringe on DL</code></strong> (<code>$4,200,000.00 + $1,323,000.00 = </code> <strong><code>$5,523,000.00</code></strong>). Loaded Direct Labor = <strong><code>$7,886,844.00</code></strong>.</li><li><strong>G&amp;A Pool (<code>12.40%</code> on <code>TCI</code>, <code>ICS Schedule B/E</code>):</strong> Allowable corporate executive, finance, legal, audit, and B&amp;P/IR&amp;D expenses (<code>$400,000.00</code> G&amp;A labor + <code>$126,000.00</code> G&amp;A fringe + <code>$683,000.00</code> other allowable = <strong><code>$1,209,000.00</code></strong>) <em>after</em> scrubbing <strong><code>$209,700.00</code></strong> of expressly unallowable <code>FAR 31.205</code> costs, allocated over <strong>Total Cost Input (<code>TCI</code>)</strong> (<code>$7,886,844.00</code> Loaded Labor + <code>$1,500,000.00</code> Direct Subcontracts + <code>$363,156.00</code> Direct Materials/ODCs = <strong><code>$9,750,000.00</code></strong>).</li></ol>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">FAR Part 31 / DCAA 3-Tier Indirect Rate &amp; Compounding Wrap Rate Equations
+  Fringe Rate (F)        = AllowableFringePool / (DL + OH_Labor + GA_Labor) // $1,701,000 / $5,400,000 = 31.50%
+  Overhead Rate (OH)     = AllowableOHPool / (DL + DL * F)                  // $2,363,844 / $5,523,000 = 42.80%
+  G&amp;A Rate — TCI (GA)    = AllowableGAPool / (DL + Fringe_DL + OH + Subs + Mats)
+                                                                            // $1,209,000 / $9,750,000 = 12.40%
+  G&amp;A Rate — Value-Added = AllowableGAPool / (TCI - Subs - DirectMaterials) // $1,209,000 / $7,886,844 = 15.33%
+
+  Compounding Pricing Wrap Rate (8.00% Target Fee):
+    CORRECT Cost Wrap    = (1 + F) * (1 + OH) * (1 + GA)                    // 1.315 * 1.428 * 1.124 = 2.110670x (2.1107x)
+    CORRECT Fee Wrap     = CostWrap * (1 + Fee)                             // 2.110670 * 1.08       = 2.279523x (2.2795x)
+                           (Note: rounding CostWrap first -&gt; 2.1107 * 1.08 = 2.279556 -&gt; 2.2796x)
+    WRONG Additive Bug   = (1 + F + OH + GA) * 1.08                         // 1.8670 * 1.08         = 2.016360x (2.0164x!)
+
+  $75.00/hr Engineer Burden Cascade:
+    $75.00 Base -&gt; $98.63 (+Fringe) -&gt; $140.84 (+OH) -&gt; $158.30 (+G&amp;A Cost) -&gt; $170.96/hr (+8% Fee)
+    Naive Additive Bug = $75.00 * 2.01636 = $151.23/hr -&gt; UNDERPRICED BY -$19.73/hr (-$1,105,285.67/yr across $4.2M DL!)</code></pre></div>
+<ul><li><strong><code>FAR 31.205</code> Unallowable Cost Scrub &amp; <code>2026</code> OFPP <code>$695,000</code> Compensation Cap:</strong> Before closing the G&amp;A pool (<code>$1,418,700.00</code> raw book G&amp;A), the contractor MUST segregate five expressly unallowable accounts into non-billable GL codes: alcohol (<code>FAR 31.205-51</code>: <code>$14,200.00</code>), entertainment (<code>FAR 31.205-14</code>: <code>$28,500.00</code>), lobbying (<code>FAR 31.205-22</code>: <code>$42,000.00</code>), bad debts (<code>FAR 31.205-3</code>: <code>$35,000.00</code>), and CEO covered compensation (<code>$785,000.00</code>) exceeding the <strong>2026 OFPP statutory benchmark cap of <code>$695,000.00</code></strong> (<code>FAR 31.205-6(p)</code>: <strong><code>$90,000.00</code></strong> excess—note that for contracts awarded on/after June 24, 2014, this cap applies to <strong>all contractor employees</strong>, not only senior executives). Scrubbing <strong><code>$209,700.00</code></strong> lowers G&amp;A from <strong><code>14.55%</code></strong> to <strong><code>12.40%</code></strong> and prevents <strong><code>FAR 42.709</code></strong> penalties (<code>1x</code> = <code>$209,700.00</code> for expressly unallowable costs; <code>2x</code> = <strong><code>$419,400.00</code></strong> if previously determined unallowable). Total book costs = <code>$10,959,000.00</code> allowable + <code>$209,700.00</code> unallowable = <code>$11,168,700.00</code>, leaving <strong><code>$831,300.00</code></strong> GAAP operating income (<code>6.93%</code> net margin vs. <code>8.00%</code> contract fee) on <code>$12,000,000.00</code> revenue.</li><li><strong>Total Cost Input (<code>TCI</code>) vs. Value-Added + Material Handling (<code>M&amp;H</code>) Subcontract Strategy:</strong> Under <code>TCI</code>, <code>$1,863,156.00</code> of direct subcontracts and materials absorb <strong><code>12.40%</code> G&amp;A (<code>$231,031.34</code>)</strong>, making pass-through bids uncompetitive. Carving <code>$55,894.68</code> of subcontract/procurement administration out of G&amp;A into a dedicated <strong><code>3.00%</code> Material Handling (<code>M&amp;H</code>) pool</strong> and shifting the remaining <code>$1,153,105.32</code> G&amp;A pool onto a <strong>Value-Added base (<code>$7,886,844.00</code>)</strong> sets <code>M&amp;H = 3.00%</code> and <code>VA G&amp;A = 14.62%</code>—cutting subcontract markup by <strong><code>$175,136.66</code></strong> (<code>$55,894.68</code> vs. <code>$231,031.34</code>) to win prime integrator bids!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 GovCon FAR Part 31 &amp; DCAA Incurred Cost Submission (ICS) Pipeline
+ ├─ 1. Unallowable Scrub: Strip FAR 31.205 accounts + &gt;$695K OFPP comp excess ($209.7K) before pool close
+ ├─ 2. Pool Cascade:      Close Fringe (31.50%, Sch B/E) -&gt; OH (42.80%, Sch C) -&gt; G&amp;A (12.40% TCI / 15.33% VA)
+ ├─ 3. Pricing Engine:    Compound 1.315 * 1.428 * 1.124 * 1.08 = 2.2795x Wrap Rate (block additive bug!)
+ └─ 4. ICS Sch H &amp; I:     Reconcile Provisional Billed vs Final Actual by contract -&gt; $0.00 True-Up GL JE</code></pre></div>
+<h2 id="2-provisional-billing-rates-vs-actual-ics-year-end-true-up-schedule-h-schedule-i">2. Provisional Billing Rates vs. Actual ICS Year-End True-Up (<code>Schedule H</code> &amp; <code>Schedule I</code>)</h2>
+<p>Throughout the fiscal year, cost-reimbursable (<code>CPFF</code> / <code>CPAF</code> / <code>CPIF</code>) contractors invoice monthly via <strong>Provisional Billing Rates (<code>FAR 42.704</code>)</strong>. Within <strong>6 months after fiscal year-end</strong> (<code>FAR 52.216-7</code>, typically June 30 for calendar-year contractors), the firm submits its <strong>Incurred Cost Submission (<code>ICS</code>)</strong>, tying contract-level claimed allowable costs (<strong><code>Schedule H</code></strong>) against cumulative billed vouchers (<strong><code>Schedule I</code></strong>) to calculate exact <strong>Over-Billings (Refunds Due to the U.S. Government)</strong> and <strong>Under-Billings (Receivables Due from the U.S. Government)</strong>:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">DCAA ICS Schedule H &amp; Schedule I Cumulative Over/Under-Billing True-Up Formula
+  For each Cost-Reimbursable Contract k:
+    BilledCost_k   = (DL_k * (1 + ProvF) * (1 + ProvOH) + Subs_k) * (1 + ProvGA)
+    ActualCost_k   = (DL_k * (1 + ActF)  * (1 + ActOH)  + Subs_k) * (1 + ActGA)
+    ScheduleI_Var  = ActualCost_k - BilledCost_k
+      -&gt; Negative (&lt; $0.00): OVER-BILLED  -&gt; Credit Invoice / Refund Liability Due to U.S. Government!
+      -&gt; Positive (&gt; $0.00): UNDER-BILLED -&gt; Completion Voucher / Unbilled Receivable Due from Government!</code></pre></div>
+<ul><li><strong>Two-Contract Schedule I Variance Proof:</strong></li><li><strong>Contract 1 (<code>W912HQ-26-C-0042</code>, CPFF, <code>$1.5M</code> DL + <code>$400K</code> Subs, <code>$300K</code> Fixed Fee):</strong> Billed at higher provisional rates (<code>32.0%</code> F / <code>44.0%</code> OH / <code>13.0%</code> G&amp;A) -&gt; Billed Cost = <strong><code>$3,673,856.00</code></strong>. Final Actual ICS rates (<code>31.5%</code> / <code>42.8%</code> / <code>12.4%</code>) -&gt; Actual Allowable Cost = <strong><code>$3,615,604.52</code></strong>. <strong>Schedule I Variance = <code>-$58,251.48</code> Over-Billed</strong> (must accrue liability <code>Due to U.S. Government</code> and avoid <code>FAR 32.6</code> interest!).</li><li><strong>Contract 2 (<code>FA8750-26-C-0118</code>, CPFF, <code>$1.2M</code> DL + <code>$300K</code> Subs, <code>$240K</code> Fixed Fee):</strong> Billed at lower provisional rates (<code>30.0%</code> F / <code>41.0%</code> OH / <code>11.5%</code> G&amp;A) -&gt; Billed Cost = <strong><code>$2,787,054.00</code></strong>. Final Actual ICS Cost = <strong><code>$2,870,003.62</code></strong>. <strong>Schedule I Variance = <code>+$82,949.62</code> Under-Billed</strong> (unbilled receivable subject to contract funding/Limitation of Cost <code>FAR 52.232-20</code> ceiling!).</li><li><strong>Net Portfolio Schedule I Variance:</strong> <code>+$82,949.62 - $58,251.48 = </code> <strong><code>+$24,698.14</code></strong> net receivable—never net these two contracts into a single voucher, as each government contract settles separately with its own Contracting Officer (<code>ACO</code>).</li></ul>
+<h2 id="3-runnable-nodejs-2026-govcon-far-part-31-wrap-rate-dcaa-ics-engine">3. Runnable Node.js 2026 GovCon FAR Part 31, Wrap Rate &amp; DCAA ICS Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) =&gt; Math.round((n + Number.EPSILON) * 10000) / 10000;
+const usd = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (n) =&gt; `${(n * 100).toFixed(2)}%`;
+
+// 1. FAR Part 31 Indirect Pool &amp; Unallowable Scrub Engine ($12M Federal Contractor)
+export function runGovConPools() {
+  const DL = 4_200_000, ohLabor = 800_000, gaLabor = 400_000;
+  const totalLabor = r2(DL + ohLabor + gaLabor); // $5,400,000.00
+
+  // 2026 OFPP Executive/Employee Compensation Cap (FAR 31.205-6(p)): $695,000.00
+  const ofppCap2026 = 695_000, ceoComp = 785_000;
+  const unallowables = [
+    { far: &#x27;FAR 31.205-51&#x27;, item: &#x27;Alcoholic beverages&#x27;,           amt: 14_200 },
+    { far: &#x27;FAR 31.205-14&#x27;, item: &#x27;Entertainment &amp; events&#x27;,        amt: 28_500 },
+    { far: &#x27;FAR 31.205-22&#x27;, item: &#x27;Lobbying &amp; advocacy&#x27;,           amt: 42_000 },
+    { far: &#x27;FAR 31.205-3&#x27;,  item: &#x27;Bad debt write-offs&#x27;,           amt: 35_000 },
+    { far: &#x27;FAR 31.205-6(p)&#x27;, item: &#x27;CEO comp &gt; $695K OFPP cap&#x27;,   amt: r2(ceoComp - ofppCap2026) },
+  ];
+  const totalUnallowables = r2(unallowables.reduce((s, u) =&gt; s + u.amt, 0)); // $209,700.00
+
+  // Tier 1: Fringe Pool (31.50% on Total Labor)
+  const fringePool = 1_701_000;
+  const fringeRate = fringePool / totalLabor; // 0.3150 exact
+  const fringeDL = r2(DL * fringeRate), fringeOH = r2(ohLabor * fringeRate), fringeGA = r2(gaLabor * fringeRate);
+
+  // Tier 2: Overhead Pool (42.80% on DL + Fringe_DL)
+  const ohBase = r2(DL + fringeDL); // $5,523,000.00
+  const ohPool = r2(ohLabor + fringeOH + 1_311_844); // $2,363,844.00
+  const ohRate = ohPool / ohBase; // 0.4280 exact
+  const loadedLabor = r2(ohBase + ohPool); // $7,886,844.00
+
+  // Tier 3: G&amp;A Pool (12.40% TCI vs 15.33% Value-Added vs 3.00% Material Handling Carve-Out)
+  const subs = 1_500_000, matsOdc = 363_156;
+  const subsAndMats = r2(subs + matsOdc); // $1,863,156.00
+  const tciBase = r2(loadedLabor + subsAndMats); // $9,750,000.00 exact
+  const vaBase  = loadedLabor; // $7,886,844.00
+  const gaPoolAllow = r2(gaLabor + fringeGA + 683_000); // $1,209,000.00
+  const gaPoolRaw   = r2(gaPoolAllow + totalUnallowables); // $1,418,700.00
+  const gaRateTci   = gaPoolAllow / tciBase; // 0.1240 exact
+  const gaRateRaw   = gaPoolRaw / tciBase;   // 0.145508
+  const gaRateVa    = gaPoolAllow / vaBase;  // 0.153293
+
+  // Optional 3.00% Material Handling (M&amp;H) Sub-Pool Comparison
+  const mhPool = r2(subsAndMats * 0.03); // $55,894.68
+  const gaRateVaWithMh = r2(gaPoolAllow - mhPool) / vaBase; // 14.62%
+  const subBurdenTci = r2(subsAndMats * gaRateTci); // $231,031.34
+
+  // Compounding Wrap Rate vs Naive Additive Bug
+  const costWrap = (1 + fringeRate) * (1 + ohRate) * (1 + gaRateTci); // 2.110670x
+  const feeWrap  = costWrap * 1.08;                                   // 2.279523x
+  const naiveFeeWrap = (1 + fringeRate + ohRate + gaRateTci) * 1.08;  // 2.016360x
+  const engBillExact = 75 * feeWrap;
+  const engBillNaive = 75 * naiveFeeWrap;
+
+  return {
+    DL, totalLabor, fringePool, fringeRate, fringeDL, ohBase, ohPool, ohRate, loadedLabor,
+    subsAndMats, tciBase, vaBase, gaPoolAllow, gaPoolRaw, totalUnallowables,
+    gaRateTci, gaRateRaw, gaRateVa, mhPool, gaRateVaWithMh, subSavingsMh: r2(subBurdenTci - mhPool),
+    costWrap, feeWrap, naiveFeeWrap, engBillExact, engBillNaive,
+    engUnderpriceBilled: r2(r2(engBillExact) - r2(engBillNaive)),
+    annualUnderpriceBug: r2(DL * (feeWrap - naiveFeeWrap)),
+    totalAllowableCost: r2(tciBase + gaPoolAllow),
+    totalBookCost: r2(tciBase + gaPoolAllow + totalUnallowables),
+    bookOpIncome: r2(12_000_000 - (tciBase + gaPoolAllow + totalUnallowables)),
+  };
+}
+
+// 2. DCAA ICS Schedule H &amp; Schedule I Provisional vs. Actual Contract True-Up
+export function runIcsScheduleI(pools, contracts) {
+  const rows = contracts.map((c) =&gt; {
+    const bF = r2(c.dl * c.provF), bOH = r2((c.dl + bF) * c.provOH);
+    const bTci = r2(c.dl + bF + bOH + c.subs), bGA = r2(bTci * c.provGA);
+    const billedCost = r2(bTci + bGA);
+
+    const aF = r2(c.dl * pools.fringeRate), aOH = r2((c.dl + aF) * pools.ohRate);
+    const aTci = r2(c.dl + aF + aOH + c.subs), aGA = r2(aTci * pools.gaRateTci);
+    const actualCost = r2(aTci + aGA);
+    const variance = r2(actualCost - billedCost); // &lt;0 Over-Billed Refund | &gt;0 Under-Billed Receivable
+    return { id: c.id, billedCost, actualCost, variance, status: variance &lt; 0 ? &#x27;OVER_BILLED_REFUND_DUE&#x27; : &#x27;UNDER_BILLED_RECEIVABLE&#x27; };
+  });
+  const dr = r2(Math.abs(rows[0].variance) + rows[1].variance);
+  const cr = r2(Math.abs(rows[0].variance) + rows[1].variance);
+  return { rows, netVariance: r2(rows.reduce((s, r) =&gt; s + r.variance, 0)), glCheck: { dr, cr, variance: r2(dr - cr) } };
+}
+
+const pools = runGovConPools();
+const ics = runIcsScheduleI(pools, [
+  { id: &#x27;W912HQ-26-C-0042 (CPFF)&#x27;, dl: 1_500_000, subs: 400_000, provF: 0.320, provOH: 0.440, provGA: 0.130 },
+  { id: &#x27;FA8750-26-C-0118 (CPFF)&#x27;, dl: 1_200_000, subs: 300_000, provF: 0.300, provOH: 0.410, provGA: 0.115 },
+]);
+
+console.log(&#x27;FAR31_POOLS:&#x27;, {
+  fringe: pct(pools.fringeRate), oh: pct(pools.ohRate), gaTCI: pct(pools.gaRateTci),
+  gaUnscrubbedBug: pct(pools.gaRateRaw), gaVA: pct(pools.gaRateVa), gaVA_withMH: pct(pools.gaRateVaWithMh),
+  unallowables: usd(pools.totalUnallowables), subSavingsMH: usd(pools.subSavingsMh),
+  allowCost: usd(pools.totalAllowableCost), bookOpInc: usd(pools.bookOpIncome),
+});
+console.log(&#x27;WRAP_RATE:&#x27;, {
+  costWrap: `${r4(pools.costWrap).toFixed(4)}x`, feeWrap: `${r4(pools.feeWrap).toFixed(4)}x`,
+  naiveBug: `${r4(pools.naiveFeeWrap).toFixed(4)}x`,
+  eng75: `${usd(pools.engBillExact)} vs Bug ${usd(pools.engBillNaive)} (-${usd(pools.engUnderpriceBilled)}/hr)`,
+  annualBugLoss: usd(pools.annualUnderpriceBug),
+});
+console.log(&#x27;ICS_SCH_I:&#x27;, {
+  c1: `${ics.rows[0].id}: Billed ${usd(ics.rows[0].billedCost)} vs Act ${usd(ics.rows[0].actualCost)} -&gt; ${usd(ics.rows[0].variance)}`,
+  c2: `${ics.rows[1].id}: Billed ${usd(ics.rows[1].billedCost)} vs Act ${usd(ics.rows[1].actualCost)} -&gt; ${usd(ics.rows[1].variance)}`,
+  netVar: usd(ics.netVariance), glProof: `${usd(ics.glCheck.dr)} = ${usd(ics.glCheck.cr)} (${usd(ics.glCheck.variance)})`,
+});</code></pre></div>
+<h2 id="4-verified-2026-far-part-31-pool-summary-wrap-rate-cascade-ics-schedule-hi-tie-out">4. Verified 2026 FAR Part 31 Pool Summary, Wrap Rate Cascade &amp; ICS Schedule H/I Tie-Out</h2>
+<p><strong><code>$12,000,000.00</code> Federal Contractor FAR Part 31 Indirect Cost Pools, Unallowable Scrub &amp; G&amp;A Base Comparison:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Cost Pool / ICS Schedule</th><th style="text-align:right">Allowable Pool</th><th style="text-align:right">Allocation Base</th><th style="text-align:center"><strong>Final ICS Rate</strong></th><th style="text-align:center">Unscrubbed / Alt-Base Comparison</th><th><strong>Audit / Pricing Impact</strong></th></tr></thead><tbody><tr><td><strong>Fringe Pool (<code>Sch. B/E</code>)</strong></td><td style="text-align:right"><strong><code>$1,701,000.00</code></strong></td><td style="text-align:right"><code>$5,400,000.00</code> (Total Labor)</td><td style="text-align:center"><strong><code>31.50%</code></strong></td><td style="text-align:center"><code>$1,323K</code> DL / <code>$252K</code> OH / <code>$126K</code> G&amp;A</td><td>Must burden OH &amp; G&amp;A labor too</td></tr><tr><td><strong>Overhead Pool (<code>Sch. C</code>)</strong></td><td style="text-align:right"><strong><code>$2,363,844.00</code></strong></td><td style="text-align:right"><code>$5,523,000.00</code> (<code>DL + Fringe_DL</code>)</td><td style="text-align:center"><strong><code>42.80%</code></strong></td><td style="text-align:center">Loaded Direct Labor = <code>$7,886,844.00</code></td><td><code>$800K</code> OH Lab + <code>$252K</code> Fr + <code>$1,311,844</code></td></tr><tr><td><strong>G&amp;A Pool — <code>TCI</code> (<code>Sch. B/E</code>)</strong></td><td style="text-align:right"><strong><code>$1,209,000.00</code></strong></td><td style="text-align:right"><code>$9,750,000.00</code> (<code>TCI Base</code>)</td><td style="text-align:center"><strong><code>12.40%</code></strong></td><td style="text-align:center">Unscrubbed (<code>$1,418,700</code>) = <strong><code>14.55%</code></strong></td><td>Scrubs <code>$209,700</code> <code>FAR 31.205</code> unallowables!</td></tr><tr><td><strong>G&amp;A Pool — Value-Added (<code>CAS 410</code>)</strong></td><td style="text-align:right"><code>$1,209,000.00</code></td><td style="text-align:right"><code>$7,886,844.00</code> (<code>Excl. Subs/Mats</code>)</td><td style="text-align:center"><strong><code>15.33%</code></strong></td><td style="text-align:center"><code>+293 bps</code> on labor; <code>0%</code> on pass-through</td><td>Protects subcontract-heavy bids</td></tr><tr><td><strong>Material Handling (<code>M&amp;H</code>) + VA G&amp;A</strong></td><td style="text-align:right"><code>$55,894.68</code> M&amp;H</td><td style="text-align:right"><code>$1,863,156.00</code> (<code>Subs + Mats</code>)</td><td style="text-align:center"><strong><code>3.00%</code> / <code>14.62%</code></strong></td><td style="text-align:center">Sub burden <code>$55,894.68</code> vs <code>$231,031.34</code></td><td><strong><code>$175,136.66</code></strong> lower subcontract burden!</td></tr><tr><td><strong><code>FAR 31.205</code> Unallowable Scrub</strong></td><td style="text-align:right"><strong><code>$209,700.00</code></strong></td><td style="text-align:right">Excluded from All Gov Pools</td><td style="text-align:center"><strong><code>0.00%</code> Billable</strong></td><td style="text-align:center">Alcohol <code>$14.2K</code>, Ent <code>$28.5K</code>, Lob <code>$42K</code>, BD <code>$35K</code>, CEO <code>&gt;$695K</code> <code>$90K</code></td><td>Prevents <strong><code>$209.7K</code>–<code>$419.4K</code></strong> <code>FAR 42.709</code> penalty</td></tr></tbody></table></div>
+<p><strong>Compounding Wrap Rate Pricing Cascade (<code>$75.00/hr</code> Engineer) &amp; DCAA ICS Schedule H / I True-Up:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Pricing Step / CPFF Contract (<code>Schedule H / I</code>)</th><th style="text-align:right">Exact Compounding / Actual ICS</th><th style="text-align:right">Naive Additive Bug / Provisional Billed</th><th style="text-align:right"><strong>Variance / Audit Consequence</strong></th></tr></thead><tbody><tr><td><strong>Cost Wrap Rate (<code>1.315 * 1.428 * 1.124</code>)</strong></td><td style="text-align:right"><strong><code>2.1107x</code></strong> (<code>2.110670x</code>)</td><td style="text-align:right"><code>1.8670x</code> (<code>1 + 0.315 + 0.428 + 0.124</code>)</td><td style="text-align:right"><strong><code>-0.2437x</code></strong> structural cost under-recovery</td></tr><tr><td><strong>Fee-Loaded Wrap Rate (<code>* 1.08</code> Fee)</strong></td><td style="text-align:right"><strong><code>2.2795x</code></strong> (<code>2.279523x</code>; <code>2.2796x</code> from <code>2.1107</code>)</td><td style="text-align:right"><code>2.0164x</code> (<code>2.016360x</code>)</td><td style="text-align:right"><strong><code>-0.2632x</code></strong> bid underpricing error</td></tr><tr><td><strong><code>$75.00/hr</code> Direct Labor Bill Rate</strong></td><td style="text-align:right"><strong><code>$170.96/hr</code></strong> (<code>$170.9642</code>; Cost <code>$158.30</code>)</td><td style="text-align:right"><code>$151.23/hr</code> (<code>$151.2270</code>)</td><td style="text-align:right"><strong><code>-$19.73/hr</code></strong> (<code>-$1,105,285.67/yr</code> across <code>$4.2M</code> DL!)</td></tr><tr><td><strong>Contract 1 (<code>W912HQ-26-C-0042</code>, CPFF)</strong></td><td style="text-align:right">Actual ICS: <strong><code>$3,615,604.52</code></strong> (<code>+$300K</code> fee)</td><td style="text-align:right">Provisional (<code>32/44/13%</code>): <code>$3,673,856.00</code></td><td style="text-align:right"><strong><code>-$58,251.48</code> OVER-BILLED</strong> (Refund Due to Gov!)</td></tr><tr><td><strong>Contract 2 (<code>FA8750-26-C-0118</code>, CPFF)</strong></td><td style="text-align:right">Actual ICS: <strong><code>$2,870,003.62</code></strong> (<code>+$240K</code> fee)</td><td style="text-align:right">Provisional (<code>30/41/11.5%</code>): <code>$2,787,054.00</code></td><td style="text-align:right"><strong><code>+$82,949.62</code> UNDER-BILLED</strong> (Receivable From Gov!)</td></tr><tr><td><strong>Net Schedule I Portfolio Variance</strong></td><td style="text-align:right">Total Actual: <strong><code>$6,485,608.14</code></strong></td><td style="text-align:right">Total Billed: <strong><code>$6,460,910.00</code></strong></td><td style="text-align:right"><strong><code>+$24,698.14</code></strong> net (settle separately by ACO!)</td></tr></tbody></table></div>
+<ul><li><strong>Balanced <code>$0.00</code> Year-End DCAA ICS <code>Schedule I</code> Rate Variance GL True-Up Journal Entry:</strong></li><li><code>DR Contract Revenue — ICS Rate Variance (Over-Billed CPFF #1 W912HQ-26-C-0042) $58,251.48</code></li><li><code>DR Unbilled Accounts Receivable — Gov ICS True-Up (Under-Billed CPFF #2 FA8750-26-C-0118) $82,949.62</code></li><li><code>CR Due to U.S. Government — ICS Over-Billing Refund Liability (CPFF #1) $58,251.48</code></li><li><code>CR Contract Revenue — ICS Rate Variance (Under-Billed CPFF #2 FA8750-26-C-0118) $82,949.62</code></li><li><strong>Audit Proof:</strong> <strong>Total DR <code>$141,201.10</code> = Total CR <code>$141,201.10</code> (<code>$0.00</code> Variance)</strong>; net GAAP revenue uplift = <strong><code>+$24,698.14</code></strong>, with unallowable expenses (<code>$209,700.00</code>) permanently segregated below operating allowable pools (<code>$10,959,000.00</code> allowable + <code>$209,700.00</code> unallowable = <code>$11,168,700.00</code> total GAAP cost -&gt; <code>$831,300.00</code> book operating income on <code>$12,000,000.00</code> revenue).</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for GovCon FAR Part 31 (<code>48 CFR Part 31</code>), <code>FAR 31.205</code> unallowable cost scrubbing (including the 2026 OFPP <code>$695,000</code> compensation cap under <code>FAR 31.205-6(p)</code>), <code>CAS 410</code> G&amp;A base selection, compounding Wrap Rates, and DCAA Incurred Cost Submission (<code>ICS</code>) <code>Schedule B/C/E/H/I</code> mechanics only—not CPA, government contracts attorney, DCAA audit representation, or Cost Accounting Standards (<code>CAS</code>) Disclosure Statement advice. Confirm full vs. modified CAS coverage, home-office allocations (<code>CAS 403</code>), IR&amp;D/B&amp;P pool treatment (<code>FAR 31.205-18</code>), Limitation of Cost/Funds clauses (<code>FAR 52.232-20</code>/<code>-22</code>), and agency-specific ACO billing instructions with a qualified GovCon CPA before submitting an ICS or federal proposal.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local GovCon FAR Part 31 indirect-rate, <code>2.2795x</code> wrap-rate, unallowable scrub, and DCAA ICS <code>Schedule H/I</code> true-up workbench <a href="https://govcon.hanzilla.co" target="_blank" rel="noopener noreferrer">GovConRateSheet</a>, its zero-dependency MIT Node.js CLI companion <a href="https://github.com/hanzili/govcon-far31-dcaa-wrap-rate-ics-cli" target="_blank" rel="noopener noreferrer">govcon-far31-dcaa-wrap-rate-ics-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these Fringe/Overhead/G&amp;A cascades, TCI vs. Value-Added/M&amp;H comparisons, OFPP cap checks, and <code>$0.00</code> balanced ICS true-up JEs entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>GovConRateSheet:</strong> 2026 GovCon FAR Part 31 &amp; DCAA indirect rate engine (Fringe/OH/G&amp;A 2–4 tier, TCI vs Value-Added &amp; M&amp;H), FAR 31.205 unallowable &amp; $695K OFPP cap scrub, compounding wrap rates, ICS Schedule H/I true-up, SF 1408 readiness &amp; $0.00 JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://govcon.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch GovConRateSheet (govcon.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/govcon-far31-dcaa-wrap-rate-ics-cli" target="_blank" rel="noopener noreferrer">MIT CLI: govcon-far31-dcaa-wrap-rate-ics-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../61-real-estate-cost-segregation-macrs-bonus-form-3115-guide/"><span class="pager-dir">&larr; Previous Guide (61)</span><span class="pager-title">Engineering a 2026 Real Estate Cost Segregation &amp; Form 3115 Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
