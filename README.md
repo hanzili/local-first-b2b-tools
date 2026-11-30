@@ -1,6 +1,6 @@
 # Local-First B2B Tools — Zero-Upload Browser Utilities & MIT CLIs
 
-> **15 browser-local B2B utilities** paired with **15 zero-dependency MIT open-source CLIs** — built on the principle that sensitive financial statements, legal discovery exhibits, payroll ledgers, supplier tech packs, and shipping documents should **never be uploaded to a third-party cloud server**.
+> **21 browser-local B2B utilities** paired with **21 zero-dependency MIT open-source CLIs** — built on the principle that sensitive bank statements, HIPAA superbills, probate ledgers, startup cap tables, commercial leases, legal discovery exhibits, payroll ledgers, supplier tech packs, and shipping documents should **never be uploaded to a third-party cloud server**.
 
 Browse the interactive suite at **[tools.hanzilla.co](https://tools.hanzilla.co)**.
 
@@ -17,38 +17,44 @@ Browse the interactive suite at **[tools.hanzilla.co](https://tools.hanzilla.co)
 
 ---
 
-## Complete 15-Tool Directory (Browser App + Open-Source MIT CLI)
+## Complete 21-Tool Directory (Browser App + Open-Source MIT CLI)
 
-### Finance, Accounting & Tax
+### Finance, Accounting, Tax & Startup Equity
 | # | Browser App | What It Solves | Open-Source MIT Companion CLI |
 |---:|---|---|---|
 | 1 | **[StatementSheet](https://statements.hanzilla.co)** | Convert PDF bank statements from 90+ global banks to reconciled Excel, CSV, QBO & Xero locally | [`qbo-ofx-validator`](https://github.com/hanzili/qbo-ofx-validator) |
 | 2 | **[BookBridge](https://qboconvert.hanzilla.co)** | CSV/Excel ↔ QuickBooks `.qbo`/`.iif`/`.ofx`, IRS Pub 946 MACRS depreciation, 13-week cash flow & NACHA ACH validation | [`csv-to-qbo-cli`](https://github.com/hanzili/csv-to-qbo-cli) |
 | 3 | **[PayOpsSheet](https://payops.hanzilla.co)** | FLSA/CA overtime timesheets, tiered sales commissions, PTO accrual liability, employer payroll burden & severance | [`payroll-ops-cli`](https://github.com/hanzili/payroll-ops-cli) |
+| 4 | **[CapSheet](https://capsheet.hanzilla.co)** | Stacked YC Post-Money SAFEs, iterative Series A option pool shuffle, liquidation waterfalls, 83(b)/QSBS tax & SaaS runway | [`yc-safe-captable-cli`](https://github.com/hanzili/yc-safe-captable-cli) |
 
-### Legal, Compliance & Privacy Security
+### Legal, Probate, Healthcare & Privacy Security
 | # | Browser App | What It Solves | Open-Source MIT Companion CLI |
 |---:|---|---|---|
-| 4 | **[MailToPDF](https://mailpdf.hanzilla.co)** | Convert Outlook `.msg`, `.eml` & `.mbox` files into Bates-numbered court exhibit PDF binders + SHA-256 audit index | [`eml-bates-pdf`](https://github.com/hanzili/eml-bates-pdf) |
-| 5 | **[RedactLocal](https://redact.hanzilla.co)** | True 180-DPI pixel-burn PDF PII redaction (no reversible black boxes), XMP metadata scrubbing & batch Bates stamping | [`pdf-pii-bates-cli`](https://github.com/hanzili/pdf-pii-bates-cli) |
-| 6 | **[HARLens](https://harlens.hanzilla.co)** | Inspect HTTP `.har` traces offline, auto-redact JWTs/cookies/API keys, export sanitized cURL & CSV | [`har-sanitizer`](https://github.com/hanzili/har-sanitizer) |
+| 5 | **[MailToPDF](https://mailpdf.hanzilla.co)** | Convert Outlook `.msg`, `.eml` & `.mbox` files into Bates-numbered court exhibit PDF binders + SHA-256 audit index | [`eml-bates-pdf`](https://github.com/hanzili/eml-bates-pdf) |
+| 6 | **[RedactLocal](https://redact.hanzilla.co)** | True 180-DPI pixel-burn PDF PII redaction (no reversible black boxes), XMP metadata scrubbing & batch Bates stamping | [`pdf-pii-bates-cli`](https://github.com/hanzili/pdf-pii-bates-cli) |
+| 7 | **[HARLens](https://harlens.hanzilla.co)** | Inspect HTTP `.har` traces offline, auto-redact JWTs/cookies/API keys, export sanitized cURL & CSV | [`har-sanitizer`](https://github.com/hanzili/har-sanitizer) |
+| 8 | **[ProbateSheet](https://probate.hanzilla.co)** | Double-entry fiduciary estate accounting (Schedules A–F with `$0.00` variance check), 50-state statutory probate fees & per stirpes splits | [`probate-accounting-cli`](https://github.com/hanzili/probate-accounting-cli) |
+| 9 | **[SuperbillLocal](https://superbill.hanzilla.co)** | Zero-PHI out-of-network Superbills & No Surprises Act Good Faith Estimates (GFE) PDFs with NPI/CPT/ICD-10 validation (no BAA needed) | [`superbill-npi-cli`](https://github.com/hanzili/superbill-npi-cli) |
 
-### Real Estate, Construction & B2B Agencies
+### Real Estate, Commercial Leasing, Construction & B2B Agencies
 | # | Browser App | What It Solves | Open-Source MIT Companion CLI |
 |---:|---|---|---|
-| 7 | **[RentRollSheet](https://rentroll.hanzilla.co)** | Clean multifamily & commercial rent rolls with live NOI, Cap Rate, DSCR & lender-ready formula Excel/PDF exports | [`rentroll-noi-calc`](https://github.com/hanzili/rentroll-noi-calc) |
-| 8 | **[DealSheet](https://dealcalc.hanzilla.co)** | Mortgage recast, seller financing/balloon notes, BRRRR/flip, commercial DSCR, hard money & 1031 exchange underwriting | [`re-deal-underwriter-cli`](https://github.com/hanzili/re-deal-underwriter-cli) |
-| 9 | **[BuildPay](https://payapp.hanzilla.co)** | AIA-style G702/G703 construction progress pay applications, retainage tracking, next-draw rollover & 20 state lien waivers | [`aia-g702-calc`](https://github.com/hanzili/aia-g702-calc) |
-| 10 | **[ScopeCraft](https://sowcraft.hanzilla.co)** | Executive SOW, RFP response, MSA, Retainer, Change Order & SOP builder exporting white-label PDF & editable Word `.docx` | [`sow-docx-generator-cli`](https://github.com/hanzili/sow-docx-generator-cli) |
+| 10 | **[RentRollSheet](https://rentroll.hanzilla.co)** | Clean multifamily & commercial rent rolls with live NOI, Cap Rate, DSCR & lender-ready formula Excel/PDF exports | [`rentroll-noi-calc`](https://github.com/hanzili/rentroll-noi-calc) |
+| 11 | **[DealSheet](https://dealcalc.hanzilla.co)** | Mortgage recast, seller financing/balloon notes, BRRRR/flip, commercial DSCR, hard money & 1031 exchange underwriting | [`re-deal-underwriter-cli`](https://github.com/hanzili/re-deal-underwriter-cli) |
+| 12 | **[LeaseAbstract](https://camlease.hanzilla.co)** | Commercial lease abstract studio, 95% occupancy gross-up CAM reconciliation, controllable caps, 10-year NNN vs. Gross NPV & prorated rent | [`cre-cam-reconciler-cli`](https://github.com/hanzili/cre-cam-reconciler-cli) |
+| 13 | **[BuildPay](https://payapp.hanzilla.co)** | AIA-style G702/G703 construction progress pay applications, retainage tracking, next-draw rollover & 20 state lien waivers | [`aia-g702-calc`](https://github.com/hanzili/aia-g702-calc) |
+| 14 | **[BidTakeoff](https://bidtakeoff.hanzilla.co)** | CSI MasterFormat construction estimates, concrete/drywall/roofing/lumber material takeoffs & 3-bid subcontractor leveling | [`construction-takeoff-cli`](https://github.com/hanzili/construction-takeoff-cli) |
+| 15 | **[ScopeCraft](https://sowcraft.hanzilla.co)** | Executive SOW, RFP response, MSA, Retainer, Change Order & SOP builder exporting white-label PDF & editable Word `.docx` | [`sow-docx-generator-cli`](https://github.com/hanzili/sow-docx-generator-cli) |
 
-### E-Commerce, Trade, Manufacturing & Logistics
+### E-Commerce, Performance Marketing, Trade, Manufacturing & Logistics
 | # | Browser App | What It Solves | Open-Source MIT Companion CLI |
 |---:|---|---|---|
-| 11 | **[MarginRadar](https://sellerfee.hanzilla.co)** | 2026 seller fee calculator across 20+ marketplaces (eBay, TikTok Shop, Etsy, FBA, Whatnot, StockX, Depop) + 5,000-SKU bulk repricer | [`marketplace-fee-cli`](https://github.com/hanzili/marketplace-fee-cli) |
-| 12 | **[ExportDocs](https://exportdocs.hanzilla.co)** | 6-in-1 international trade docs (PO, Proforma, Commercial Invoice, Packing List, BOL, Certificate of Origin) + Incoterms 2020 | [`trade-customs-calc`](https://github.com/hanzili/trade-customs-calc) |
-| 13 | **[FreightPack](https://pallet.hanzilla.co)** | Isometric 3D palletization (Ti×Hi), 20ft/40ft container loading, pallet weight distribution & NMFC freight class calculator | [`pallet-nmfc-calc`](https://github.com/hanzili/pallet-nmfc-calc) |
-| 14 | **[TechPackSheet](https://techpack.hanzilla.co)** | Interactive flat-sketch callout canvas, multi-level BOM, graded POM specs, ANSI AQL 2.5 QC & bilingual EN/CN factory Excel | [`bom-landed-cost-cli`](https://github.com/hanzili/bom-landed-cost-cli) |
-| 15 | **[LabelBatch](https://labelbatch.hanzilla.co)** | Bulk CSV Code128/FNSKU/GS1-128 Avery & 4×6 thermal PDFs, batch QR/vCard & pure-JS offline Zebra ZPL II viewer | [`zpl-barcode-cli`](https://github.com/hanzili/zpl-barcode-cli) |
+| 16 | **[MarginRadar](https://sellerfee.hanzilla.co)** | 2026 seller fee calculator across 20+ marketplaces (eBay, TikTok Shop, Etsy, FBA, Whatnot, StockX, Depop) + 5,000-SKU bulk repricer | [`marketplace-fee-cli`](https://github.com/hanzili/marketplace-fee-cli) |
+| 17 | **[AdMarginSheet](https://admargin.hanzilla.co)** | DTC CPM, Break-Even ROAS & CPM×CVR heatmap, Blended MER, CM1/CM2/CM3 contribution P&L & Meta/Google/TikTok CSV ad grader | [`dtc-ad-margin-cli`](https://github.com/hanzili/dtc-ad-margin-cli) |
+| 18 | **[ExportDocs](https://exportdocs.hanzilla.co)** | 6-in-1 international trade docs (PO, Proforma, Commercial Invoice, Packing List, BOL, Certificate of Origin) + Incoterms 2020 | [`trade-customs-calc`](https://github.com/hanzili/trade-customs-calc) |
+| 19 | **[FreightPack](https://pallet.hanzilla.co)** | Isometric 3D palletization (Ti×Hi), 20ft/40ft container loading, pallet weight distribution & NMFC freight class calculator | [`pallet-nmfc-calc`](https://github.com/hanzili/pallet-nmfc-calc) |
+| 20 | **[TechPackSheet](https://techpack.hanzilla.co)** | Interactive flat-sketch callout canvas, multi-level BOM, graded POM specs, ANSI AQL 2.5 QC & bilingual EN/CN factory Excel | [`bom-landed-cost-cli`](https://github.com/hanzili/bom-landed-cost-cli) |
+| 21 | **[LabelBatch](https://labelbatch.hanzilla.co)** | Bulk CSV Code128/FNSKU/GS1-128 Avery & 4×6 thermal PDFs, batch QR/vCard & pure-JS offline Zebra ZPL II viewer | [`zpl-barcode-cli`](https://github.com/hanzili/zpl-barcode-cli) |
 
 ---
 
