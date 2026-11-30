@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 ASC 470 Debt Schedule &amp; MCA True APR Engine…</title>
+  <meta name="description" content="Deterministic 2026 GAAP debt schedule and Merchant Cash Advance IRR engine in JavaScript: multi-loan $0.00 rollforward tie-out, ASC 470-10-50-1 5-Year…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/36-2026-asc-470-debt-schedule-maturity-footnote-mca-true-apr-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 ASC 470 Debt Schedule &amp; MCA True APR Engine…" />
+  <meta property="og:description" content="Deterministic 2026 GAAP debt schedule and Merchant Cash Advance IRR engine in JavaScript: multi-loan $0.00 rollforward tie-out, ASC 470-10-50-1 5-Year…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/36-2026-asc-470-debt-schedule-maturity-footnote-mca-true-apr-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 ASC 470 Debt Schedule &amp; MCA True APR Engine…" />
+  <meta name="twitter:description" content="Deterministic 2026 GAAP debt schedule and Merchant Cash Advance IRR engine in JavaScript: multi-loan $0.00 rollforward tie-out, ASC 470-10-50-1 5-Year…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 ASC 470 Debt Schedule & MCA True APR Engine in JavaScript: 5-Year Maturity Footnote, Covenant Breach CPLTD, ASC 835-30 DIC & Bisection IRR","description":"Deterministic 2026 GAAP debt schedule and Merchant Cash Advance IRR engine in JavaScript: multi-loan $0.00 rollforward tie-out, ASC 470-10-50-1 5-Year…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/36-2026-asc-470-debt-schedule-maturity-footnote-mca-true-apr-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/36-2026-asc-470-debt-schedule-maturity-footnote-mca-true-apr-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, gaap, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 36</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 ASC 470 Debt Schedule &amp; MCA True APR Engine in JavaScript: 5-Year Maturity Footnote, Covenant Breach CPLTD, ASC 835-30 DIC &amp; Bisection IRR</h1>
+        <div class="article-meta">
+          <span>Guide 36 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/36-2026-asc-470-debt-schedule-maturity-footnote-mca-true-apr-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">gaap</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DebtScheduleSheet:</strong> Corporate multi-loan rollforward, ASC 470 5-year maturity footnote, ASC 835-30 debt issuance cost amortization, DSCR/FCCR covenant monitor &amp; MCA True-APR detector.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://debtschedule.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DebtScheduleSheet (debtschedule.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc470-debt-schedule-mca-apr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc470-debt-schedule-mca-apr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Year-end debt workpapers fail GAAP audits and mask predatory working-capital financing across four recurring bugs: letting multi-facility <strong>debt rollforwards</strong> drift from the <strong>ASC 470-10-50-1 5-Year Maturity Footnote</strong>; missing <strong>ASC 470-10-45-1</strong> covenant-breach acceleration into <strong>Current Portion of Long-Term Debt (<code>CPLTD</code>)</strong>; booking <strong>ASC 835-30</strong> debt issuance costs (<code>DIC</code>) as prepaid assets while applying <code>Actual/365</code> to <code>Actual/360</code> bank notes; and treating a <strong><code>1.38</code> factor-rate Merchant Cash Advance (<code>MCA</code>)</strong> as &quot;38% interest&quot; when exact bisection IRR proves <strong><code>184%+</code>–<code>377%+</code> Effective APR</strong>. Running schedules locally keeps credit agreements and covenant notices confidential.</p>
+<h2 id="1-gaap-rollforward-asc-470-footnote-covenant-acceleration">1. GAAP Rollforward, ASC 470 Footnote &amp; Covenant Acceleration</h2>
+<p>Auditable multi-loan schedules enforce two exact integer-cent identities across every facility $j$ at period close:</p>
+<div class="math-block" role="math" aria-label="Endj = Begj + Drawsj - Prinj, ; ;  ∑k=15 Mj,k + Mj,thereafter = Endj"><span class="math-text">End</span><sub>j</sub> = <span class="math-text">Beg</span><sub>j</sub> + <span class="math-text">Draws</span><sub>j</sub> - <span class="math-text">Prin</span><sub>j</sub>, &emsp;&emsp; <span class="math-op">∑</span><sub>k=1</sub><sup>5</sup> M<sub>j,k</sub> + M<sub>j,<span class="math-text">thereafter</span></sub> = <span class="math-text">End</span><sub>j</sub></div>
+<p><strong>ASC 470-10-50-1</strong> requires disclosing aggregate contractual maturities for each of the next five fiscal years (<code>Yr 1</code>–<code>Yr 5</code>) plus <code>Thereafter</code>. Under <strong>ASC 470-10-45-1</strong>, if the borrower breaches a financial covenant at the balance-sheet date without obtaining a written lender waiver covering at least <code>12</code> months prior to financial statement issuance, all non-current principal accelerates into <code>CPLTD</code>—even while the contractual footnote still shows scheduled maturity years:</p>
+<div class="math-block" role="math" aria-label="Accelj = 1breach∧¬waiver · (Endj - Mj,1), ; ;  CPLTDj = Mj,1 + Accelj"><span class="math-text">Accel</span><sub>j</sub> = <strong>1</strong><sub><span class="math-text">breach</span>∧¬<span class="math-text">waiver</span></sub> · <span class="math-paren">(</span><span class="math-text">End</span><sub>j</sub> - M<sub>j,1</sub><span class="math-paren">)</span>, &emsp;&emsp; <span class="math-text">CPLTD</span><sub>j</sub> = M<sub>j,1</sub> + <span class="math-text">Accel</span><sub>j</sub></div>
+<p>Under <strong>ASC 835-30-45-1A</strong>, unamortized <code>DIC</code> is never an asset—it is a direct <strong>contra-liability</strong> reducing net debt carrying value (<span class="math-inline"><span class="math-text">GrossDebt</span><sub>j</sub> - <span class="math-text">UnamortDIC</span><sub>j</sub></span>) and amortizing into <strong>Interest Expense</strong>.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 ASC 470 Debt Close &amp; MCA Effective APR Pipeline
+ ├─ 1. Rollforward:  Beg + Draws - Principal === Ending Principal ($0.00 tie-out)
+ ├─ 2. ASC 470/835:  5-Yr Maturity Footnote === End | Breach -&gt; CPLTD Accel | DIC Contra-Liability
+ ├─ 3. Closing JEs:  Actual/360 vs Actual/365 Accrued Int + DIC Amort + CPLTD Reclass (DR === CR)
+ └─ 4. MCA IRR:      90-Iter Bisection PV(pmt, r, N) = NetFunded -&gt; Eff APR = (1 + r)^252 - 1</code></pre></div>
+<h2 id="2-actual360-uplift-bisection-irr-proof-for-138-factor-mcas">2. <code>Actual/360</code> Uplift &amp; Bisection IRR Proof for <code>1.38</code> Factor MCAs</h2>
+<ul><li><strong><code>Actual/360</code> vs. <code>Actual/365</code> Closing JEs:</strong> Bank term loans and revolving lines typically accrue on <strong><code>Actual/360</code></strong> (<code>Balance × Rate / 360</code>), charging <span class="math-inline">365/360 = 1.013889×</span> (<code>+1.39%</code> relative) more daily interest than <code>Actual/365</code>. Using <code>365</code> understates year-end <strong>Accrued Interest Payable</strong> and breaks bank confirmations.</li><li><strong>Why a <code>1.38</code> Factor MCA Equals <code>184%</code>–<code>377%</code> Effective APR:</strong> An MCA locks total payback <span class="math-inline">P<sub><span class="math-text">pay</span></sub> = A · f</span> over $N$ business-day ACH debits ($252$/yr) while withholding an upfront fee <span class="math-inline">φ</span> from funded cash (<span class="math-inline">A<sub><span class="math-text">net</span></sub> = A(1-φ)</span>). Because principal amortizes daily while total dollar cost stays fixed, true periodic rate $r$ solves the strictly monotonic annuity via bisection:</li></ul>
+<div class="math-block" role="math" aria-label="∑t=1N (Ppay/N) / ((1+r)t) = A(1-φ) ⇒ APRnom = 252 r, ; ;  APReff = (1+r)252 - 1"><span class="math-op">∑</span><sub>t=1</sub><sup>N</sup> <span class="math-frac"><span class="math-num">P<sub><span class="math-text">pay</span></sub>/N</span><span class="math-den">(1+r)<sup>t</sup></span></span> = A(1-φ) ⇒ <span class="math-text">APR</span><sub><span class="math-text">nom</span></sub> = 252 r, &emsp;&emsp; <span class="math-text">APR</span><sub><span class="math-text">eff</span></sub> = (1+r)<sup>252</sup> - 1</div>
+<h2 id="3-runnable-nodejs-2026-asc-470-closing-je-mca-irr-engine">3. Runnable Node.js 2026 ASC 470, Closing JE &amp; MCA IRR Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const rC = (n) =&gt; Math.round(n);
+const $ = (c) =&gt; `$${(c / 100).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pmt = (p, rPct, n) =&gt; { const r = rPct / 100 / 12, f = (1 + r) ** n; return rC((p * r * f) / (f - 1)); };
+
+export function runLoan({ origC, ratePct, termMo, origYr, dicC, dc, breach = false }) {
+  const mPmt = pmt(origC, ratePct, termMo);
+  let bal = origC, beg = 0, draws = origYr === 2026 ? origC : 0, prin = 0, y = origYr, m = 0;
+  const mat = [0, 0, 0, 0, 0, 0]; // Yr 1..5 + Thereafter
+  for (let i = 1; i &lt;= termMo &amp;&amp; bal &gt; 0; i++) {
+    if (++m &gt; 12) { m = 1; y++; }
+    if (y === 2026 &amp;&amp; m === 1 &amp;&amp; origYr &lt; 2026) beg = bal;
+    const intr = rC(bal * (ratePct / 100 / 12)), p = i === termMo ? bal : Math.min(bal, mPmt - intr);
+    if (y === 2026) prin += p; else if (y &gt;= 2027) mat[Math.min(5, y - 2027)] += p;
+    bal -= p;
+  }
+  const end=beg+draws-prin, div=dc===&#x27;360&#x27;?360:365;
+  const accr=rC((end*(ratePct/100)*16)/div), accr365=rC((end*(ratePct/100)*16)/365);
+  const pre=origYr&lt;2026?(2026-origYr)*12:0;
+  const begDic=dicC-rC((dicC*pre)/termMo), endDic=dicC-rC((dicC*(pre+12))/termMo);
+  const dicAmort=begDic-endDic, accel=breach?end-mat[0]:0, cpltd=mat[0]+accel, ltG=end-cpltd;
+  return {beg,draws,prin,end,mat,accr,accrDiff:accr-accr365,dicAmort,endDic,accel,cpltd,ltG,ltN:Math.max(0,ltG-endDic),carryN:end-endDic};
+}
+
+export function mcaIrr(advC, fac, feePct, days) {
+  const fee=rC((advC*feePct)/100), net=advC-fee, pay=rC(advC*fac), p=pay/days;
+  let lo=0, hi=1;
+  for (let i=0; i&lt;90; i++) {
+    const mid=(lo+hi)/2, pv=mid&lt;1e-12?p*days:(p*(1-(1+mid)**-days))/mid;
+    if (pv&gt;net) lo=mid; else hi=mid;
+  }
+  const r=(lo+hi)/2;
+  return {fee:$(fee),net:$(net),pay:$(pay),cost:$(pay-net),daily:$(rC(p)),nomApr:+(r*252*100).toFixed(2),effApr:+(((1+r)**252-1)*100).toFixed(2)};
+}
+
+const l1=runLoan({origC:120e6,ratePct:7.5,termMo:120,origYr:2025,dicC:3e6,dc:&#x27;360&#x27;,breach:true});
+const l2=runLoan({origC:36e6,ratePct:6.25,termMo:60,origYr:2026,dicC:0.6e6,dc:&#x27;365&#x27;,breach:false});
+const loc={beg:20e6,draws:15e6,prin:10e6,end:25e6,mat:[25e6,0,0,0,0,0],accr:rC((25e6*0.0825*16)/360),accr365:rC((25e6*0.0825*16)/365),dicAmort:0,endDic:0,cpltd:25e6,ltG:0,ltN:0};
+
+const tot={
+  beg:l1.beg+l2.beg+loc.beg, draws:l1.draws+l2.draws+loc.draws, prin:l1.prin+l2.prin+loc.prin, end:l1.end+l2.end+loc.end,
+  mat:l1.mat.map((v,i)=&gt;v+l2.mat[i]+loc.mat[i]), accr:l1.accr+l2.accr+loc.accr, dicAmort:l1.dicAmort+l2.dicAmort,
+  endDic:l1.endDic+l2.endDic, accel:l1.accel, cpltd:l1.cpltd+l2.cpltd+loc.cpltd, ltG:l1.ltG+l2.ltG, ltN:l1.ltN+l2.ltN,
+};
+const jeTot=tot.accr+tot.dicAmort+tot.cpltd;
+
+console.log(&#x27;L1:&#x27;,{beg:$(l1.beg),prin:$(l1.prin),end:$(l1.end),accr:$(l1.accr),diff:$(l1.accrDiff),dicAm:$(l1.dicAmort),endDic:$(l1.endDic),accel:$(l1.accel),cpltd:$(l1.cpltd),carryN:$(l1.carryN)});
+console.log(&#x27;L2:&#x27;,{draws:$(l2.draws),prin:$(l2.prin),end:$(l2.end),accr:$(l2.accr),dicAm:$(l2.dicAmort),endDic:$(l2.endDic),cpltd:$(l2.cpltd),ltG:$(l2.ltG),ltN:$(l2.ltN)});
+console.log(&#x27;LOC:&#x27;,{end:$(loc.end),accr360:$(loc.accr),accr365:$(loc.accr365),diff:$(loc.accr-loc.accr365)});
+console.log(&#x27;TOT:&#x27;,{beg:$(tot.beg),draws:$(tot.draws),prin:$(tot.prin),end:$(tot.end),rollTie:$(tot.beg+tot.draws-tot.prin-tot.end),mat:tot.mat.map($),matTie:$(tot.mat.reduce((a,b)=&gt;a+b,0)-tot.end),accr:$(tot.accr),dicAm:$(tot.dicAmort),endDic:$(tot.endDic),cpltd:$(tot.cpltd),ltN:$(tot.ltN),jeDr:$(jeTot),jeCr:$(jeTot)});
+console.log(&#x27;MCA:&#x27;,{d180_0:mcaIrr(8.5e6,1.38,0,180),d180_3:mcaIrr(8.5e6,1.38,3,180),d120_3:mcaIrr(8.5e6,1.38,3,120)});</code></pre></div>
+<h2 id="4-verified-2026-gaap-rollforward-footnote-jes-mca-irr-tie-out">4. Verified 2026 GAAP Rollforward, Footnote, JEs &amp; MCA IRR Tie-Out</h2>
+<p><strong>FY 2026 Multi-Loan Rollforward, ASC 470-10-45-1 Acceleration &amp; ASC 835-30 Carrying Values:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Facility (Day-Count)</th><th style="text-align:right">Beg. Principal</th><th style="text-align:right">Draws</th><th style="text-align:right">Principal</th><th style="text-align:right">End Principal</th><th style="text-align:right">Unamort. DIC</th><th style="text-align:right">CPLTD</th><th style="text-align:right">LT Debt Net</th></tr></thead><tbody><tr><td><strong>Senior Term (<code>Act/360</code>, Breach)</strong></td><td style="text-align:right"><code>$1,116,228.70</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$90,274.67</code></td><td style="text-align:right"><strong><code>$1,025,954.03</code></strong></td><td style="text-align:right"><code>$24,000.00</code></td><td style="text-align:right"><strong><code>$1,025,954.03</code></strong></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td><strong>Equipment Note (<code>Act/365</code>)</strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$360,000.00</code></td><td style="text-align:right"><code>$63,314.02</code></td><td style="text-align:right"><strong><code>$296,685.98</code></strong></td><td style="text-align:right"><code>$4,800.00</code></td><td style="text-align:right"><code>$67,386.50</code></td><td style="text-align:right"><strong><code>$224,499.48</code></strong></td></tr><tr><td><strong>Revolving LOC (<code>Act/360</code>)</strong></td><td style="text-align:right"><code>$200,000.00</code></td><td style="text-align:right"><code>$150,000.00</code></td><td style="text-align:right"><code>$100,000.00</code></td><td style="text-align:right"><strong><code>$250,000.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$250,000.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td><strong>Total (<code>$0.00</code> Tie-Out)</strong></td><td style="text-align:right"><strong><code>$1,316,228.70</code></strong></td><td style="text-align:right"><strong><code>$510,000.00</code></strong></td><td style="text-align:right"><strong><code>$253,588.69</code></strong></td><td style="text-align:right"><strong><code>$1,572,640.01</code></strong></td><td style="text-align:right"><strong><code>$28,800.00</code></strong></td><td style="text-align:right"><strong><code>$1,343,340.53</code></strong></td><td style="text-align:right"><strong><code>$224,499.48</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>ASC 470-10-50-1 5-Year Footnote (<code>$0.00</code> Tie-Out):</strong> Contractual maturities sum strictly to <code>$1,572,640.01</code> across <strong>Yr 1</strong> (<code>$414,669.43</code>), <strong>Yr 2</strong> (<code>$176,556.17</code>), <strong>Yr 3</strong> (<code>$189,308.05</code>), <strong>Yr 4</strong> (<code>$202,988.74</code>), <strong>Yr 5</strong> (<code>$131,195.68</code>), and <strong>Thereafter</strong> (<code>$457,921.94</code>). The Senior Term covenant breach accelerates <strong><code>$928,671.10</code></strong> into CPLTD (net current carrying value <code>$1,001,954.03</code> after <code>$24,000.00</code> contra-liability DIC), leaving <code>$229,299.48</code> gross (<code>$224,499.48</code> net) LT debt on the Equipment Note.</li><li><strong>Balanced Closing JEs (<code>16</code> Days Accrued, <code>DR === CR === $1,352,689.89</code>, <code>$0.00</code> Diff):</strong> <code>Actual/360</code> adds <strong><code>+$46.85</code></strong> on Senior Term (<code>$3,419.85</code>) and <strong><code>+$12.56</code></strong> on the LOC (<code>$916.67</code> vs. <code>$904.11</code>), totaling <strong><code>$5,149.36</code></strong> accrued interest (<code>+$812.84</code> Equipment), plus <strong><code>$4,200.00</code></strong> DIC amortization (<code>$3,000.00</code> + <code>$1,200.00</code>) and <strong><code>$1,343,340.53</code></strong> CPLTD reclassification.</li></ul>
+<div class="table-wrap"><table><thead><tr><th>MCA (<code>$85,000.00</code> Advance, <code>1.38</code> Factor)</th><th style="text-align:right">Fee</th><th style="text-align:right">Net Funded</th><th style="text-align:right">Payback</th><th style="text-align:right">Daily Debit</th><th style="text-align:right">Nominal APR</th><th style="text-align:right"><strong>Effective APR</strong></th></tr></thead><tbody><tr><td><strong>180 Business Days (<code>0%</code> Fee)</strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$85,000.00</code></td><td style="text-align:right"><code>$117,300.00</code></td><td style="text-align:right"><code>$651.67</code></td><td style="text-align:right"><code>95.19%</code></td><td style="text-align:right"><strong><code>158.59%</code></strong></td></tr><tr><td><strong>180 Business Days (<code>3%</code> Fee)</strong></td><td style="text-align:right"><code>$2,550.00</code></td><td style="text-align:right"><code>$82,450.00</code></td><td style="text-align:right"><code>$117,300.00</code></td><td style="text-align:right"><code>$651.67</code></td><td style="text-align:right"><code>104.83%</code></td><td style="text-align:right"><strong><code>184.67%</code></strong></td></tr><tr><td><strong>120 Business Days (<code>3%</code> Fee)</strong></td><td style="text-align:right"><code>$2,550.00</code></td><td style="text-align:right"><code>$82,450.00</code></td><td style="text-align:right"><code>$117,300.00</code></td><td style="text-align:right"><code>$977.50</code></td><td style="text-align:right"><code>156.92%</code></td><td style="text-align:right"><strong><code>377.93%</code></strong></td></tr></tbody></table></div>
+<p>Withholding a <code>3%</code> fee (<code>$2,550.00</code>) lifts dollar cost to <code>$34,850.00</code>, pushing a <code>1.38</code> factor MCA to <strong><code>184.67%</code> Effective APR</strong> over <code>180</code> business days—and <strong><code>377.93%</code></strong> over <code>120</code> business days.</p>
+<blockquote><p><em>Disclaimer: Technical ASC 470, ASC 835-30, and MCA IRR engineering reference only—not CPA, audit, legal, or lending advice. Verify covenant waiver timing, effective-interest vs. straight-line DIC materiality, and commercial lending disclosures with your independent auditor and counsel.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/asc470-debt-schedule-mca-apr-cli" target="_blank" rel="noopener noreferrer">asc470-debt-schedule-mca-apr-cli</a> and browser-local GAAP debt workbook <a href="https://debtschedule.hanzilla.co" target="_blank" rel="noopener noreferrer">DebtScheduleSheet</a> running these ASC 470 maturity footnotes, covenant accelerations, closing JEs, and MCA bisection IRR proofs client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DebtScheduleSheet:</strong> Corporate multi-loan rollforward, ASC 470 5-year maturity footnote, ASC 835-30 debt issuance cost amortization, DSCR/FCCR covenant monitor &amp; MCA True-APR detector.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://debtschedule.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DebtScheduleSheet (debtschedule.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc470-debt-schedule-mca-apr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc470-debt-schedule-mca-apr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../35-2026-sba-7a-sop-50-10-8-equity-injection-dscr-mspp-math/"><span class="pager-dir">&larr; Previous Guide (35)</span><span class="pager-title">Engineering a 2026 SBA 7(a) SOP 50 10 8 Underwriting Engine in JavaScript…</span></a><a class="pager-link" href="../37-2026-nacha-94-char-ach-file-entry-hash-aba-mod10-math/"><span class="pager-dir">Next Guide (37) &rarr;</span><span class="pager-title">Engineering a 2026 Nacha 94-Char ACH File Engine in JavaScript: BigInt Entry…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

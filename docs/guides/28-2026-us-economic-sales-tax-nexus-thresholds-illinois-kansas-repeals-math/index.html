@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Building a 2026 50-State US Economic Sales Tax Nexus Engine in…</title>
+  <meta name="description" content="Engineering spec for a 2026 post-Wayfair US economic nexus evaluator in JavaScript: 200-transaction repeals (IL HB 2755, UT SB 47, AK ARSSTC, KS…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Building a 2026 50-State US Economic Sales Tax Nexus Engine in…" />
+  <meta property="og:description" content="Engineering spec for a 2026 post-Wayfair US economic nexus evaluator in JavaScript: 200-transaction repeals (IL HB 2755, UT SB 47, AK ARSSTC, KS…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Building a 2026 50-State US Economic Sales Tax Nexus Engine in…" />
+  <meta name="twitter:description" content="Engineering spec for a 2026 post-Wayfair US economic nexus evaluator in JavaScript: 200-transaction repeals (IL HB 2755, UT SB 47, AK ARSSTC, KS…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Building a 2026 50-State US Economic Sales Tax Nexus Engine in JavaScript: IL/UT/AK/KS Repeals, Measurement Bases, TTM Windows & Penalty/VDA Accruals","description":"Engineering spec for a 2026 post-Wayfair US economic nexus evaluator in JavaScript: 200-transaction repeals (IL HB 2755, UT SB 47, AK ARSSTC, KS…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, ecommerce, taxtech, compliance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 28</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Building a 2026 50-State US Economic Sales Tax Nexus Engine in JavaScript: IL/UT/AK/KS Repeals, Measurement Bases, TTM Windows &amp; Penalty/VDA Accruals</h1>
+        <div class="article-meta">
+          <span>Guide 28 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">ecommerce</span><span class="tag">taxtech</span><span class="tag">compliance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>NexusSheet:</strong> Late-2026 US 51-jurisdiction economic sales tax nexus scanner (Shopify/Stripe/WooCommerce/Amazon CSVs), IL HB 2755 &amp; KY HB 757 deregistration checks &amp; SaaS taxability matrix.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://nexus.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch NexusSheet (nexus.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/us-sales-tax-nexus-cli" target="_blank" rel="noopener noreferrer">MIT CLI: us-sales-tax-nexus-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Post-<em>Wayfair</em> monitors fail across four rules: keeping static &quot;<code>$100K</code> or <code>200</code> transactions&quot; logic after <strong>2025–2026 200-transaction repeals</strong> in <strong>Illinois (<code>HB 2755</code>, Jan 2026)</strong>, <strong>Utah (<code>SB 47</code>, Jul 2025)</strong>, <strong>Alaska (<code>ARSSTC</code>, Jan 2025)</strong>, and <strong>Kentucky (<code>HB 757</code>, Aug 2026)</strong>—plus <strong>Kansas&#x27;s <code>$100K</code> revenue-only rule (<code>SB 50</code>)</strong>; applying one gross base instead of each state&#x27;s <strong>statutory measurement base</strong> (gross vs. retail vs. taxable, with asymmetric <strong>marketplace facilitator</strong> rules); mixing <strong>trailing-12-month (<code>TTM</code>)</strong>, <strong>prior-or-current</strong>, and <strong>prior-year-only</strong> (<code>FL</code>, <code>AL</code>) lookbacks; and omitting <strong>uncollected tax</strong>, <strong>penalties</strong>, <strong>interest</strong>, and <strong>VDA</strong> waivers. Running locally keeps customer PII and margins private.</p>
+<h2 id="1-2026-repeals-4-statutory-measurement-bases-lookback-windows">1. 2026 Repeals, 4 Statutory Measurement Bases &amp; Lookback Windows</h2>
+<p>A 50-state + DC engine parameterizes <strong>operator</strong> (<code>REV</code>, <code>OR</code>, <code>AND</code>, or <code>NONE</code> for <code>DE</code>/<code>MT</code>/<code>NH</code>/<code>OR</code>), <strong>measurement base</strong> <span class="math-inline">B<sub>s</sub></span>, and <strong>lookback window</strong> <span class="math-inline">W<sub>s</sub></span>:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Economic Nexus Pipeline (Per State s)
+ ├─ Base:   GROSS_INCL_MKT (KS,AK,CA,WA,NJ) | GROSS_EXCL_MKT (UT,TX,CO,PA)
+ │          RETAIL_EXCL_MKT (IL,NY)         | TAX_EXCL_MKT (FL)
+ ├─ Window: PRIOR_CY (FL,AL) | PRIOR_OR_CUR (KS,UT,AK,NJ) | TTM_12M/4Q (TX,IL,NY)
+ └─ Gate:   REV (30) | OR (15 legacy &gt;=200 tx) | AND (NY &gt;100; CT &gt;=200)</code></pre></div>
+<p>Two traps recur: (1) evaluate <code>CY 2025</code> and <code>CY 2026</code> <strong>independently</strong> in <code>PRIOR_OR_CUR</code> states rather than mixing <code>max(rev)</code> and <code>max(tx)</code> across years; (2) bases flip outcomes—<strong>Illinois (<code>RETAIL_EXCL_MKT</code>)</strong> counts <code>$76,000</code> of <code>$150,000</code> gross (<code>219</code> tx, <strong>SAFE</strong> post-HB 2755), while <strong>Kansas (<code>GROSS_INCL_MKT</code>)</strong> crosses <code>$100K</code> via <code>$54,000</code> direct + <code>$52,000</code> marketplace = <strong><code>$106,000</code></strong>.</p>
+<h2 id="2-uncollected-exposure-penaltyinterest-accrual-vda-waiver-math">2. Uncollected Exposure, Penalty/Interest Accrual &amp; VDA Waiver Math</h2>
+<p>Exposure applies strictly to post-trigger <strong>uncollected direct taxable sales</strong> <span class="math-inline">U<sub>s</sub></span> (registered facilitators remit on marketplace orders; valid certificates exempt resale). Over <span class="math-inline">m<sub>s</sub></span> unfiled months with combined rate <span class="math-inline">r<sub>s</sub></span>, monthly penalty <span class="math-inline">p<sub>s</sub></span> (capped at <span class="math-inline">p<sub><span class="math-fn">max</span>,s</sub></span>), and annual interest <span class="math-inline">i<sub>s</sub></span>:</p>
+<div class="math-block" role="math" aria-label="Taxs = Us rs, ; ;  Pens = Taxs min(pmax,s,  ps ms), ; ;  Ints = Taxs (is) / (12) ms"><span class="math-text">Tax</span><sub>s</sub> = U<sub>s</sub> r<sub>s</sub>, &emsp;&emsp; <span class="math-text">Pen</span><sub>s</sub> = <span class="math-text">Tax</span><sub>s</sub> <span class="math-fn">min</span>(p<sub><span class="math-fn">max</span>,s</sub>,&thinsp; p<sub>s</sub> m<sub>s</sub>), &emsp;&emsp; <span class="math-text">Int</span><sub>s</sub> = <span class="math-text">Tax</span><sub>s</sub> <span class="math-frac"><span class="math-num">i<sub>s</sub></span><span class="math-den">12</span></span> m<sub>s</sub></div>
+<div class="math-block" role="math" aria-label="Audits = Taxs + Pens + Ints, ; ;  VDAs = Taxs + Ints ;  (100% penalty waiver)"><span class="math-text">Audit</span><sub>s</sub> = <span class="math-text">Tax</span><sub>s</sub> + <span class="math-text">Pen</span><sub>s</sub> + <span class="math-text">Int</span><sub>s</sub>, &emsp;&emsp; <span class="math-text">VDA</span><sub>s</sub> = <span class="math-text">Tax</span><sub>s</sub> + <span class="math-text">Int</span><sub>s</sub> &emsp; (<span class="math-text">100% penalty waiver</span>)</div>
+<h2 id="3-runnable-nodejs-2026-economic-nexus-vda-exposure-engine">3. Runnable Node.js 2026 Economic Nexus &amp; VDA Exposure Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const ST = {
+  IL: { op:&#x27;REV&#x27;, r:100e3, t:0,   b:&#x27;RETAIL_EXCL_MKT&#x27;, w:&#x27;TTM_4Q&#x27;,       rt:0.0886, pm:0.02, pc:0.25, ir:0.08 },
+  KS: { op:&#x27;REV&#x27;, r:100e3, t:0,   b:&#x27;GROSS_INCL_MKT&#x27;,  w:&#x27;PRIOR_OR_CUR&#x27;, rt:0.0865, pm:0.01, pc:0.24, ir:0.09 },
+  UT: { op:&#x27;REV&#x27;, r:100e3, t:0,   b:&#x27;GROSS_EXCL_MKT&#x27;,  w:&#x27;PRIOR_OR_CUR&#x27;, rt:0.0719, pm:0.02, pc:0.10, ir:0.07 },
+  AK: { op:&#x27;REV&#x27;, r:100e3, t:0,   b:&#x27;GROSS_INCL_MKT&#x27;,  w:&#x27;PRIOR_OR_CUR&#x27;, rt:0.0182, pm:0.05, pc:0.25, ir:0.09 },
+  FL: { op:&#x27;REV&#x27;, r:100e3, t:0,   b:&#x27;TAX_EXCL_MKT&#x27;,    w:&#x27;PRIOR_CY&#x27;,     rt:0.0700, pm:0.05, pc:0.25, ir:0.11 },
+  TX: { op:&#x27;REV&#x27;, r:500e3, t:0,   b:&#x27;GROSS_EXCL_MKT&#x27;,  w:&#x27;TTM_12M&#x27;,      rt:0.0820, pm:0.05, pc:0.10, ir:0.085 },
+  NJ: { op:&#x27;OR&#x27;,  r:100e3, t:200, b:&#x27;GROSS_INCL_MKT&#x27;,  w:&#x27;PRIOR_OR_CUR&#x27;, rt:0.0660, pm:0.05, pc:0.25, ir:0.10 },
+  NY: { op:&#x27;AND&#x27;, r:500e3, t:100, b:&#x27;RETAIL_EXCL_MKT&#x27;, w:&#x27;TTM_4Q&#x27;,       rt:0.0853, pm:0.05, pc:0.30, ir:0.145 },
+};
+// d = [dirTax, dirEx, dirWhs, mkt, dirTx, exTx, whsTx, mktTx]
+const meas = ([dt, de, dw, mk, tx, ex, wx, mx], b) =&gt;
+  b === &#x27;GROSS_INCL_MKT&#x27;  ? { rev: r2(dt + de + dw + mk), tx: tx + ex + wx + mx } :
+  b === &#x27;GROSS_EXCL_MKT&#x27;  ? { rev: r2(dt + de + dw),      tx: tx + ex + wx } :
+  b === &#x27;RETAIL_EXCL_MKT&#x27; ? { rev: r2(dt + de),           tx: tx + ex } : { rev: r2(dt), tx };
+
+const test = (c, s, d) =&gt; {
+  const m = meas(d, s.b), rh = m.rev &gt;= s.r, th = s.t ? (c === &#x27;NY&#x27; ? m.tx &gt; s.t : m.tx &gt;= s.t) : false;
+  const hit = s.op === &#x27;REV&#x27; ? rh : s.op === &#x27;OR&#x27; ? (rh || th) : (rh &amp;&amp; th);
+  const prog = s.op === &#x27;REV&#x27; ? m.rev / s.r : s.op === &#x27;OR&#x27; ? Math.max(m.rev / s.r, m.tx / s.t) : Math.min(m.rev / s.r, m.tx / s.t);
+  return { ...m, hit, prog };
+};
+
+export function evalNexus(c, per, uncoll, mos) {
+  const s = ST[c];
+  const w = s.w === &#x27;PRIOR_CY&#x27; ? test(c, s, per.p) : s.w.startsWith(&#x27;TTM&#x27;) ? test(c, s, per.t) : (() =&gt; {
+    const a = test(c, s, per.p), b = test(c, s, per.c); return a.hit ? a : b.hit ? b : (b.prog &gt;= a.prog ? b : a);
+  })();
+  const tax = w.hit ? r2(uncoll * s.rt) : 0, pen = w.hit ? r2(tax * Math.min(s.pc, s.pm * mos)) : 0;
+  const int = w.hit ? r2(tax * (s.ir / 12) * mos) : 0;
+  return { c, base: s.b, win: s.w, rev: w.rev, tx: w.tx, hit: w.hit, tax, pen, int, audit: r2(tax + pen + int), vda: r2(tax + int) };
+}
+
+const z = [0,0,0,0,0,0,0,0];
+const rows = [
+  [&#x27;IL&#x27;, { p: z, c: z, t: [68e3, 8e3, 48e3, 26e3, 205, 14, 12, 64] }, 68e3, 6],
+  [&#x27;KS&#x27;, { p: [48e3,0,0,40e3,95,0,0,80], c: [54e3,0,0,52e3,110,0,0,104], t: z }, 42e3, 8],
+  [&#x27;UT&#x27;, { p: [50e3,0,30e3,15e3,210,0,5,30], c: [64e3,0,42e3,19e3,225,0,7,38], t: z }, 38e3, 5],
+  [&#x27;AK&#x27;, { p: [41e3,0,0,21e3,185,0,0,60], c: [46e3,0,0,25e3,162,0,0,56], t: z }, 46e3, 4],
+  [&#x27;FL&#x27;, { p: [88e3,16e3,28e3,35e3,140,24,6,70], c: [134e3,19e3,32e3,40e3,210,30,8,82], t: z }, 134e3, 6],
+  [&#x27;TX&#x27;, { p: z, c: z, t: [390e3,0,145e3,90e3,420,0,18,150] }, 165e3, 6],
+  [&#x27;NJ&#x27;, { p: [44e3,0,0,11e3,140,0,0,35], c: [58e3,0,0,14e3,172,0,0,40], t: z }, 35e3, 9],
+  [&#x27;NY&#x27;, { p: z, c: z, t: [540e3,0,40e3,65e3,100,0,6,90] }, 540e3, 6],
+].map(([c, p, u, m]) =&gt; evalNexus(c, p, u, m));
+console.table(rows);
+const tot = [&#x27;tax&#x27;,&#x27;pen&#x27;,&#x27;int&#x27;,&#x27;audit&#x27;,&#x27;vda&#x27;].reduce((o, k) =&gt; ({ ...o, [k]: r2(rows.reduce((s, r) =&gt; s + r[k], 0)) }), {});
+console.log(&#x27;TOTALS:&#x27;, { ...tot, vdaSave: tot.pen });</code></pre></div>
+<h2 id="4-verified-8-state-nexus-matrix-audit-vs-vda-exposure-tie-out">4. Verified 8-State Nexus Matrix &amp; Audit vs. VDA Exposure Tie-Out</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">State</th><th>Base / Lookback</th><th style="text-align:right">Counted (Tx)</th><th style="text-align:center">Crossed?</th><th style="text-align:right">Uncoll. Tax</th><th style="text-align:right">Penalty</th><th style="text-align:right">Interest</th><th style="text-align:right"><strong>Audit Total</strong></th><th style="text-align:right"><strong>VDA Total</strong></th></tr></thead><tbody><tr><td style="text-align:center"><strong><code>IL</code></strong></td><td><code>RETAIL_EXCL_MKT</code> · <code>TTM_4Q</code></td><td style="text-align:right"><code>$76,000.00</code> (219)</td><td style="text-align:center"><strong>No</strong> (HB 2755)</td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td style="text-align:center"><strong><code>KS</code></strong></td><td><code>GROSS_INCL_MKT</code> · <code>PRIOR_OR_CUR</code></td><td style="text-align:right"><code>$106,000.00</code> (214)</td><td style="text-align:center"><strong>Yes</strong> (<code>$100K</code>)</td><td style="text-align:right"><code>$3,633.00</code></td><td style="text-align:right"><code>$290.64</code></td><td style="text-align:right"><code>$217.98</code></td><td style="text-align:right"><strong><code>$4,141.62</code></strong></td><td style="text-align:right"><strong><code>$3,850.98</code></strong></td></tr><tr><td style="text-align:center"><strong><code>UT</code></strong></td><td><code>GROSS_EXCL_MKT</code> · <code>PRIOR_OR_CUR</code></td><td style="text-align:right"><code>$106,000.00</code> (232)</td><td style="text-align:center"><strong>Yes</strong> (<code>$100K</code>)</td><td style="text-align:right"><code>$2,732.20</code></td><td style="text-align:right"><code>$273.22</code></td><td style="text-align:right"><code>$79.69</code></td><td style="text-align:right"><strong><code>$3,085.11</code></strong></td><td style="text-align:right"><strong><code>$2,811.89</code></strong></td></tr><tr><td style="text-align:center"><strong><code>AK</code></strong></td><td><code>GROSS_INCL_MKT</code> · <code>PRIOR_OR_CUR</code></td><td style="text-align:right"><code>$71,000.00</code> (218)</td><td style="text-align:center"><strong>No</strong> (ARSSTC)</td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td style="text-align:center"><strong><code>FL</code></strong></td><td><code>TAX_EXCL_MKT</code> · <code>PRIOR_CY</code></td><td style="text-align:right"><code>$88,000.00</code> (140)</td><td style="text-align:center"><strong>No</strong> (CY25)</td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td style="text-align:center"><strong><code>TX</code></strong></td><td><code>GROSS_EXCL_MKT</code> · <code>TTM_12M</code></td><td style="text-align:right"><code>$535,000.00</code> (438)</td><td style="text-align:center"><strong>Yes</strong> (<code>$500K</code>)</td><td style="text-align:right"><code>$13,530.00</code></td><td style="text-align:right"><code>$1,353.00</code></td><td style="text-align:right"><code>$575.03</code></td><td style="text-align:right"><strong><code>$15,458.03</code></strong></td><td style="text-align:right"><strong><code>$14,105.03</code></strong></td></tr><tr><td style="text-align:center"><strong><code>NJ</code></strong></td><td><code>GROSS_INCL_MKT</code> · <code>PRIOR_OR_CUR</code></td><td style="text-align:right"><code>$72,000.00</code> (212)</td><td style="text-align:center"><strong>Yes</strong> (<code>&gt;=200</code> OR)</td><td style="text-align:right"><code>$2,310.00</code></td><td style="text-align:right"><code>$577.50</code></td><td style="text-align:right"><code>$173.25</code></td><td style="text-align:right"><strong><code>$3,060.75</code></strong></td><td style="text-align:right"><strong><code>$2,483.25</code></strong></td></tr><tr><td style="text-align:center"><strong><code>NY</code></strong></td><td><code>RETAIL_EXCL_MKT</code> · <code>TTM_4Q</code></td><td style="text-align:right"><code>$540,000.00</code> (100)</td><td style="text-align:center"><strong>No</strong> (<code>&gt;100</code> AND)</td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td style="text-align:center"><strong>Total</strong></td><td><strong>4 Crossed / 4 Safe</strong></td><td style="text-align:right">—</td><td style="text-align:center"><strong>4 Active</strong></td><td style="text-align:right"><strong><code>$22,205.20</code></strong></td><td style="text-align:right"><strong><code>$2,494.36</code></strong></td><td style="text-align:right"><strong><code>$1,045.95</code></strong></td><td style="text-align:right"><strong><code>$25,745.51</code></strong></td><td style="text-align:right"><strong><code>$23,251.15</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>Audit &amp; VDA Takeaways:</strong> <code>IL</code> (<code>219</code> tx) and <code>AK</code> (<code>218</code> tx) remain <strong>SAFE</strong> after 200-tx repeals, while <code>NJ</code> (<code>212</code> tx) still triggers <strong><code>$3,060.75</code></strong> on its legacy <code>OR</code> rule. <code>UT</code> crosses via <code>$64K</code> direct + <code>$42K</code> wholesale despite SB 47; <code>FL</code> defers registration to <strong>Jan 1, 2027</strong> because CY 2025 taxable sales were <code>$88K</code>; <code>NY</code> stays <strong>SAFE</strong> at exactly <code>100</code> orders (<code>100 &gt; 100</code> is false). Filing anonymous VDAs across <code>KS</code>/<code>UT</code>/<code>TX</code>/<code>NJ</code> waives <strong><code>$2,494.36</code></strong> in penalties (<code>$25,745.51 → $23,251.15</code>).</li></ul>
+<blockquote><p><em>Disclaimer: Informational multi-state economic nexus and exposure reference only—not tax, CPA, or legal advice. Verify physical nexus (FBA/3PL inventory, remote staff), local home-rule taxes (CO SUTS, Chicago PPLTT), product taxability, trailing nexus, and VDA eligibility with a SALT CPA.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/us-sales-tax-nexus-cli" target="_blank" rel="noopener noreferrer">us-sales-tax-nexus-cli</a> and browser-local scanner <a href="https://nexus.hanzilla.co" target="_blank" rel="noopener noreferrer">NexusSheet</a> running these 2026 50-state economic nexus rules, repeal checks, and VDA exposure estimates client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>NexusSheet:</strong> Late-2026 US 51-jurisdiction economic sales tax nexus scanner (Shopify/Stripe/WooCommerce/Amazon CSVs), IL HB 2755 &amp; KY HB 757 deregistration checks &amp; SaaS taxability matrix.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://nexus.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch NexusSheet (nexus.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/us-sales-tax-nexus-cli" target="_blank" rel="noopener noreferrer">MIT CLI: us-sales-tax-nexus-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../27-2026-irs-schedule-e-27-5-year-macrs-bonus-depreciation-qbi-safe-harbor-math/"><span class="pager-dir">&larr; Previous Guide (27)</span><span class="pager-title">Engineering a 2026 IRS Schedule E Engine in JavaScript: Pub. 527 Basis…</span></a><a class="pager-link" href="../29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math/"><span class="pager-dir">Next Guide (29) &rarr;</span><span class="pager-title">Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

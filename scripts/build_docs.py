@@ -3,15 +3,15 @@
 Deterministic, zero-dependency static-site generator for local-first-b2b-tools.
 
 Reads:
-  - data/catalog.json (35 zero-upload browser utilities + 35 MIT CLIs across 5 domains)
-  - guides/01-*.md .. guides/18-*.md (18 math-verified technical guides)
+  - data/catalog.json (50 zero-upload browser utilities + 50 MIT CLIs across 6 domains)
+  - guides/01-*.md .. guides/42-*.md (42 math-verified technical guides)
 
 Writes:
   - docs/.nojekyll
   - docs/assets/style.css
   - docs/index.html
-  - docs/guides/<slug>/index.html (18 pages)
-  - docs/sitemap.xml (19 unique URLs)
+  - docs/guides/<slug>/index.html (42 pages)
+  - docs/sitemap.xml (43 unique URLs)
   - docs/robots.txt
 """
 
@@ -20,10 +20,8 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
-import os
 import re
 import shutil
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,7 +61,6 @@ def make_guide_meta_title(raw_title: str) -> str:
         return clean + suffix
     if len(clean) <= 65:
         return clean
-    # Prefer taking the primary clause before ':' if it fits cleanly
     if ":" in clean:
         head = clean.split(":", 1)[0].strip()
         if 24 <= len(head) <= 65:
@@ -101,8 +98,292 @@ def parse_frontmatter(raw: str) -> tuple[dict, str]:
     return meta, body
 
 
+LATEX_SYMBOLS: list[tuple[str, str]] = [
+    (r"\Longrightarrow", "⟹"),
+    (r"\implies", "⇒"),
+    (r"\qquad", "&emsp;&emsp;"),
+    (r"\quad", "&emsp;"),
+    (r"\notin", "∉"),
+    (r"\exists", "∃"),
+    (r"\equiv", "≡"),
+    (r"\times", "×"),
+    (r"\cdot", "·"),
+    (r"\Delta", "Δ"),
+    (r"\alpha", "α"),
+    (r"\gamma", "γ"),
+    (r"\beta", "β"),
+    (r"\dots", "…"),
+    (r"\land", "∧"),
+    (r"\lor", "∨"),
+    (r"\neg", "¬"),
+    (r"\tau", "τ"),
+    (r"\phi", "φ"),
+    (r"\cap", "∩"),
+    (r"\le", "≤"),
+    (r"\ge", "≥"),
+    (r"\pm", "±"),
+    (r"\in", "∈"),
+    (r"\mu", "μ"),
+    (r"\parallel", "∥"),
+    (r"\lceil", "⌈"),
+    (r"\rceil", "⌉"),
+    (r"\bmod", ' <span class="math-fn">mod</span> '),
+    (r"\sum", '<span class="math-op">∑</span>'),
+    (r"\min", '<span class="math-fn">min</span>'),
+    (r"\max", '<span class="math-fn">max</span>'),
+    (r"\log", '<span class="math-fn">log</span>'),
+    (r"\;", "&thinsp;"),
+    (r"\,", "&thinsp;"),
+    (r"\!", ""),
+    (r"\%", "%"),
+    (r"\$", "$"),
+    (r"\_", "_"),
+    (r"\{", "{"),
+    (r"\}", "}"),
+]
+
+MATHBB_MAP = {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ"}
+MATHCAL_MAP = {"Q": "𝒬", "A": "𝒜", "C": "𝒞", "S": "𝒮", "T": "𝒯", "M": "ℳ", "P": "𝒫"}
+
+
+def convert_latex_to_html(expr: str) -> str:
+    """Convert LaTeX math (display or inline) to clean semantic HTML."""
+    s = expr.strip()
+
+    def parse_braced(src: str, pos: int) -> tuple[str, int]:
+        if pos >= len(src) or src[pos] != "{":
+            return "", pos
+        depth = 0
+        start = pos + 1
+        i = pos
+        while i < len(src):
+            ch = src[i]
+            if ch == "\\" and i + 1 < len(src):
+                i += 2
+                continue
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return src[start:i], i + 1
+            i += 1
+        return src[start:], len(src)
+
+    def convert(src: str) -> str:
+        out: list[str] = []
+        i = 0
+        n = len(src)
+        while i < n:
+            if src.startswith(r"\begin{cases}", i):
+                end_marker = r"\end{cases}"
+                end_idx = src.find(end_marker, i + len(r"\begin{cases}"))
+                if end_idx != -1:
+                    inner = src[i + len(r"\begin{cases}") : end_idx].strip()
+                    rows = [r.strip() for r in inner.split(r"\\") if r.strip()]
+                    row_html = []
+                    for r in rows:
+                        cols = [c.strip() for c in r.split("&")]
+                        if len(cols) >= 2:
+                            row_html.append(
+                                f'<span class="math-case-row"><span>{convert(cols[0])}</span>'
+                                f'<span class="math-case-cond">{convert(cols[1])}</span></span>'
+                            )
+                        else:
+                            row_html.append(f'<span class="math-case-row"><span>{convert(r)}</span></span>')
+                    out.append(
+                        '<span class="math-cases"><span class="math-brace">{</span>'
+                        f'<span class="math-cases-body">{"".join(row_html)}</span></span>'
+                    )
+                    i = end_idx + len(end_marker)
+                    continue
+
+            if src.startswith(r"\underbrace{", i):
+                top, j = parse_braced(src, i + len(r"\underbrace"))
+                sub_html = ""
+                if j < n and src[j] == "_":
+                    if j + 1 < n and src[j + 1] == "{":
+                        sub, k = parse_braced(src, j + 1)
+                        sub_html = convert(sub)
+                        j = k
+                    elif j + 1 < n:
+                        sub_html = html.escape(src[j + 1])
+                        j += 2
+                out.append(
+                    f'<span class="math-underbrace">'
+                    f'<span class="math-ub-top">{convert(top)}</span>'
+                    f'<span class="math-ub-label">{sub_html}</span>'
+                    f"</span>"
+                )
+                i = j
+                continue
+
+            if src.startswith(r"\frac{", i):
+                num, j = parse_braced(src, i + 5)
+                den, k = parse_braced(src, j)
+                out.append(
+                    f'<span class="math-frac">'
+                    f'<span class="math-num">{convert(num)}</span>'
+                    f'<span class="math-den">{convert(den)}</span>'
+                    f"</span>"
+                )
+                i = k
+                continue
+
+            if src.startswith(r"\pmod", i):
+                j = i + 5
+                while j < n and src[j] == " ":
+                    j += 1
+                if j < n and src[j] == "{":
+                    modv, k = parse_braced(src, j)
+                    out.append(f' <span class="math-fn">(mod {convert(modv)})</span>')
+                    i = k
+                    continue
+                elif j < n:
+                    out.append(f' <span class="math-fn">(mod {html.escape(src[j])})</span>')
+                    i = j + 1
+                    continue
+
+            if src.startswith(r"\text{", i):
+                inner, j = parse_braced(src, i + 5)
+                out.append(f'<span class="math-text">{convert(inner)}</span>')
+                i = j
+                continue
+
+            if src.startswith(r"\texttt{", i):
+                inner, j = parse_braced(src, i + 7)
+                out.append(f'<code class="math-tt">{html.escape(inner)}</code>')
+                i = j
+                continue
+
+            if src.startswith(r"\mathbf{", i):
+                inner, j = parse_braced(src, i + 7)
+                out.append(f"<strong>{convert(inner)}</strong>")
+                i = j
+                continue
+
+            if src.startswith(r"\mathbb{", i):
+                inner, j = parse_braced(src, i + 7)
+                mapped = "".join(MATHBB_MAP.get(ch, ch) for ch in inner)
+                out.append(f'<span class="math-bb">{html.escape(mapped)}</span>')
+                i = j
+                continue
+
+            if src.startswith(r"\mathcal{", i):
+                inner, j = parse_braced(src, i + 8)
+                mapped = "".join(MATHCAL_MAP.get(ch, ch) for ch in inner)
+                out.append(f'<span class="math-cal">{html.escape(mapped)}</span>')
+                i = j
+                continue
+
+            if src.startswith(r"\overline{", i):
+                inner, j = parse_braced(src, i + 9)
+                out.append(f'<span class="math-over">{convert(inner)}</span>')
+                i = j
+                continue
+
+            if src.startswith(r"\bar{", i):
+                inner, j = parse_braced(src, i + 4)
+                out.append(f'<span class="math-over">{convert(inner)}</span>')
+                i = j
+                continue
+
+            # Delimiter size modifiers: \left, \right, \Big, \big
+            delim_matched = False
+            for prefix in (r"\left", r"\right", r"\Big", r"\big"):
+                if src.startswith(prefix, i):
+                    j = i + len(prefix)
+                    if j < n:
+                        for dcmd, dchar in ((r"\{", "{"), (r"\}", "}"), (r"\lceil", "⌈"), (r"\rceil", "⌉"), (r"\lfloor", "⌊"), (r"\rfloor", "⌋")):
+                            if src.startswith(dcmd, j):
+                                out.append(f'<span class="math-paren">{dchar}</span>')
+                                i = j + len(dcmd)
+                                delim_matched = True
+                                break
+                        if delim_matched:
+                            break
+                        if src[j] in "()[]|.":
+                            if src[j] != ".":
+                                out.append(f'<span class="math-paren">{html.escape(src[j])}</span>')
+                            i = j + 1
+                            delim_matched = True
+                            break
+            if delim_matched:
+                continue
+
+            # Symbol lookup (require word boundary after alphabetic commands)
+            sym_matched = False
+            for cmd, repl in LATEX_SYMBOLS:
+                if src.startswith(cmd, i):
+                    end_pos = i + len(cmd)
+                    if cmd[-1].isalpha() and end_pos < n and src[end_pos].isalpha():
+                        continue
+                    out.append(repl)
+                    i = end_pos
+                    sym_matched = True
+                    break
+            if sym_matched:
+                continue
+
+            if src[i] == "_":
+                if i + 1 < n and src[i + 1] == "{":
+                    sub, j = parse_braced(src, i + 1)
+                    out.append(f"<sub>{convert(sub)}</sub>")
+                    i = j
+                    continue
+                elif i + 1 < n:
+                    out.append(f"<sub>{html.escape(src[i + 1])}</sub>")
+                    i += 2
+                    continue
+
+            if src[i] == "^":
+                if i + 1 < n and src[i + 1] == "{":
+                    sup, j = parse_braced(src, i + 1)
+                    out.append(f"<sup>{convert(sup)}</sup>")
+                    i = j
+                    continue
+                elif i + 1 < n:
+                    out.append(f"<sup>{html.escape(src[i + 1])}</sup>")
+                    i += 2
+                    continue
+
+            out.append(html.escape(src[i]))
+            i += 1
+        return "".join(out)
+
+    return convert(s)
+
+
+def render_math_expr(expr: str) -> str:
+    """Render display math block."""
+    rendered = convert_latex_to_html(expr)
+    plain_label = re.sub(
+        r'<span class="math-num">(.*?)</span><span class="math-den">(.*?)</span>',
+        r"(\1) / (\2)",
+        rendered,
+    )
+    plain_label = re.sub(r"<[^>]+>", "", plain_label).replace("&emsp;", "; ").replace("&thinsp;", " ").strip()
+    return f'<div class="math-block" role="math" aria-label="{html.escape(plain_label, quote=True)}">{rendered}</div>'
+
+
+def is_inline_math(content: str) -> bool:
+    """Heuristically confirm $...$ is genuine inline LaTeX math, not two prose currency amounts."""
+    s = content.strip()
+    if not s or len(s) > 220:
+        return False
+    # Currency like "$2,000 ... $1,000" starts with digit and has prose words
+    if re.match(r"^\d[\d,.]*\s+[a-zA-Z]", s):
+        return False
+    if "\\" in s or "_" in s or "^" in s:
+        return True
+    # Short symbolic formulas like [d_0, d_1] or P_k / A_k > 0.25 or k = 1
+    if re.match(r"^[A-Za-z0-9()\[\],.\s+\-*/=<>|]+$", s) and any(op in s for op in ("=", "<", ">", "/")):
+        return True
+    return False
+
+
 def render_inline(text: str) -> str:
-    """Render inline Markdown: code spans, links, bold+italic, bold, italic."""
+    """Render inline Markdown: code spans, links, inline LaTeX math, bold+italic, bold, italic."""
     placeholders: list[str] = []
 
     def stash(html_snippet: str) -> str:
@@ -120,7 +401,6 @@ def render_inline(text: str) -> str:
     def repl_link(m: re.Match) -> str:
         label_raw = m.group(1)
         href_raw = m.group(2).strip()
-        # Allow basic emphasis/code placeholders inside link text
         label_html = format_emphasis(html.escape(label_raw))
         href_esc = html.escape(href_raw, quote=True)
         is_ext = href_raw.startswith("http://") or href_raw.startswith("https://")
@@ -129,12 +409,21 @@ def render_inline(text: str) -> str:
 
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", repl_link, text)
 
-    # 3. Escape remaining HTML and apply bold/italic
+    # 3. Extract genuine inline LaTeX math $...$ (allowing escaped \$ inside)
+    def repl_inline_math(m: re.Match) -> str:
+        inner = m.group(1)
+        if not is_inline_math(inner):
+            return m.group(0)
+        return stash(f'<span class="math-inline">{convert_latex_to_html(inner)}</span>')
+
+    text = re.sub(r"(?<!\\)(?<!\$)\$(?!\$)((?:\\\$|[^$\n])+?)(?<!\\)\$(?!\$)", repl_inline_math, text)
+
+    # 4. Escape remaining HTML and apply bold/italic
     escaped = html.escape(text)
     escaped = format_emphasis(escaped)
 
-    # 4. Restore stashed placeholders (recursively in case code was inside link)
-    for _ in range(3):
+    # 5. Restore stashed placeholders (recursively in case code was inside link)
+    for _ in range(4):
         if "\x00PH" not in escaped:
             break
         escaped = re.sub(
@@ -146,103 +435,10 @@ def render_inline(text: str) -> str:
 
 
 def format_emphasis(escaped: str) -> str:
-    # Bold + italic
     escaped = re.sub(r"\*\*\*(.+?)\*\*\*", r"<strong><em>\1</em></strong>", escaped)
-    # Bold
     escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
-    # Italic (avoid snake_case underscores; match *...*)
     escaped = re.sub(r"(?<!\*)\*(?!\s)(.+?)(?<!\s)\*(?!\*)", r"<em>\1</em>", escaped)
     return escaped
-
-
-def render_math_expr(expr: str) -> str:
-    """Convert simple LaTeX display math expressions to clean semantic HTML."""
-    s = expr.strip()
-
-    def parse_braced(src: str, pos: int) -> tuple[str, int]:
-        if pos >= len(src) or src[pos] != "{":
-            return "", pos
-        depth = 0
-        start = pos + 1
-        i = pos
-        while i < len(src):
-            if src[i] == "{":
-                depth += 1
-            elif src[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    return src[start:i], i + 1
-            i += 1
-        return src[start:], len(src)
-
-    def convert(src: str) -> str:
-        out: list[str] = []
-        i = 0
-        n = len(src)
-        while i < n:
-            if src.startswith(r"\frac{", i):
-                num, j = parse_braced(src, i + 5)
-                den, k = parse_braced(src, j)
-                out.append(
-                    f'<span class="math-frac">'
-                    f'<span class="math-num">{convert(num)}</span>'
-                    f'<span class="math-den">{convert(den)}</span>'
-                    f"</span>"
-                )
-                i = k
-                continue
-            if src.startswith(r"\text{", i):
-                inner, j = parse_braced(src, i + 5)
-                out.append(f'<span class="math-text">{html.escape(inner)}</span>')
-                i = j
-                continue
-            if src.startswith(r"\quad", i):
-                out.append("&emsp;")
-                i += 5
-                continue
-            if src.startswith(r"\log", i):
-                out.append('<span class="math-fn">log</span>')
-                i += 4
-                continue
-            if src.startswith(r"\left(", i):
-                out.append('<span class="math-paren">(</span>')
-                i += 6
-                continue
-            if src.startswith(r"\right)", i):
-                out.append('<span class="math-paren">)</span>')
-                i += 7
-                continue
-            if src.startswith(r"\!", i):
-                i += 2
-                continue
-            if src[i] == "_":
-                if i + 1 < n and src[i + 1] == "{":
-                    sub, j = parse_braced(src, i + 1)
-                    out.append(f"<sub>{convert(sub)}</sub>")
-                    i = j
-                    continue
-                elif i + 1 < n:
-                    out.append(f"<sub>{html.escape(src[i + 1])}</sub>")
-                    i += 2
-                    continue
-            if src[i] == "^":
-                if i + 1 < n and src[i + 1] == "{":
-                    sup, j = parse_braced(src, i + 1)
-                    out.append(f"<sup>{convert(sup)}</sup>")
-                    i = j
-                    continue
-                elif i + 1 < n:
-                    out.append(f"<sup>{html.escape(src[i + 1])}</sup>")
-                    i += 2
-                    continue
-            out.append(html.escape(src[i]))
-            i += 1
-        return "".join(out)
-
-    rendered = convert(s)
-    plain_label = re.sub(r"<span class=\"math-num\">(.*?)</span><span class=\"math-den\">(.*?)</span>", r"(\1) / (\2)", rendered)
-    plain_label = re.sub(r"<[^>]+>", "", plain_label).replace("&emsp;", "; ").strip()
-    return f'<div class="math-block" role="math" aria-label="{html.escape(plain_label, quote=True)}">{rendered}</div>'
 
 
 def split_table_row(line: str) -> list[str]:
@@ -312,7 +508,6 @@ def markdown_to_html(md: str) -> str:
         line = lines[i]
         stripped = line.strip()
 
-        # Blank line
         if not stripped:
             i += 1
             continue
@@ -326,7 +521,7 @@ def markdown_to_html(md: str) -> str:
                 code_lines.append(lines[i])
                 i += 1
             if i < n:
-                i += 1  # consume closing ```
+                i += 1
             code_text = html.escape("\n".join(code_lines))
             lang_attr = f' class="language-{html.escape(lang, quote=True)}"' if lang else ""
             label = f'<div class="code-lang">{html.escape(lang)}</div>' if lang else ""
@@ -362,7 +557,6 @@ def markdown_to_html(md: str) -> str:
         hm = re.match(r"^(#{1,4})\s+(.*)$", stripped)
         if hm:
             level = len(hm.group(1))
-            # Inside guide body, reserve <h1> for the page title; promote # to h2 if present
             tag_level = max(2, level)
             heading_raw = hm.group(2).strip()
             hid = unique_id(re.sub(r"[`*_]", "", heading_raw))
@@ -447,7 +641,7 @@ def markdown_to_html(md: str) -> str:
             out.append(f"<ol>{lis}</ol>")
             continue
 
-        # Paragraph (collect consecutive plain lines until next block starter)
+        # Paragraph
         para_lines: list[str] = []
         while i < n:
             cur = lines[i].strip()
@@ -877,6 +1071,37 @@ tbody tr:hover td {
   color: var(--ink-soft);
 }
 
+/* Tool CTA Banner on Guide Pages */
+.tool-cta {
+  margin: 20px 0 28px;
+  padding: 16px 18px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+}
+
+.tool-cta-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+  margin-bottom: 6px;
+}
+
+.tool-cta-desc {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.tool-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Article Typography */
 .breadcrumbs {
   display: flex;
@@ -897,8 +1122,8 @@ tbody tr:hover td {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin: 12px 0 26px;
-  padding-bottom: 18px;
+  margin: 12px 0 20px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--border-subtle);
   font-size: 13.5px;
   color: var(--muted);
@@ -974,10 +1199,16 @@ tbody tr:hover td {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   color: var(--ink);
   text-align: center;
   white-space: nowrap;
+}
+
+.math-inline {
+  font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+  font-size: 0.98em;
+  color: var(--ink);
 }
 
 .math-frac {
@@ -1004,9 +1235,68 @@ tbody tr:hover td {
   font-size: 0.92em;
 }
 
-.math-paren {
-  font-size: 1.3em;
+.math-op {
+  font-size: 1.15em;
   vertical-align: middle;
+}
+
+.math-over {
+  text-decoration: overline;
+}
+
+.math-paren {
+  font-size: 1.25em;
+  vertical-align: middle;
+}
+
+.math-cases {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.math-brace {
+  font-size: 2.1em;
+  line-height: 1;
+  font-weight: 300;
+}
+
+.math-cases-body {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.math-case-row {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.math-case-cond {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.math-underbrace {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+}
+
+.math-ub-top {
+  border-bottom: 1.5px solid var(--accent);
+  padding: 0 4px 2px;
+}
+
+.math-ub-label {
+  font-size: 0.78em;
+  color: var(--muted);
+  padding-top: 2px;
 }
 
 blockquote {
@@ -1099,12 +1389,13 @@ def render_shell(
     json_ld: dict,
     css_href: str,
     body_html: str,
+    tool_count: int,
+    guide_count: int,
     og_type: str = "website",
 ) -> str:
     assert len(title) <= 65, f"<title> exceeds 65 chars ({len(title)}): {title}"
     assert len(description) <= 160, f"<meta description> exceeds 160 chars ({len(description)}): {description}"
     ld_str = json.dumps(json_ld, ensure_ascii=False, separators=(",", ":"))
-    # Ensure </script> can never break out of JSON-LD
     ld_str = ld_str.replace("</", "<\\/")
 
     return f"""<!doctype html>
@@ -1133,8 +1424,8 @@ def render_shell(
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="{SITE_URL}#tools">35 Browser Tools</a>
-        <a href="{SITE_URL}#guides">18 Technical Guides</a>
+        <a href="{SITE_URL}#tools">{tool_count} Browser Tools</a>
+        <a href="{SITE_URL}#guides">{guide_count} Technical Guides</a>
         <a href="{HUB_URL}" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="{REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -1152,18 +1443,56 @@ def render_shell(
 """
 
 
+def build_cta_box(related_tools: list[dict]) -> str:
+    """Render a prominent live browser utility + MIT CLI CTA card on guide pages."""
+    if not related_tools:
+        return (
+            '<aside class="tool-cta" aria-label="Interactive Suite">'
+            '<div class="tool-cta-label">Zero-Upload Browser Suite</div>'
+            '<p class="tool-cta-desc">Run all 50 browser-local B2B utilities offline with zero file uploads.</p>'
+            f'<div class="tool-cta-actions"><a class="btn btn-primary" href="{HUB_URL}" target="_blank" rel="noopener noreferrer">Launch Hanzilla Suite (tools.hanzilla.co) &rarr;</a></div>'
+            "</aside>"
+        )
+    primary = related_tools[0]
+    btns = []
+    for t in related_tools:
+        btns.append(
+            f'<a class="btn btn-primary" href="{html.escape(t["url"], quote=True)}" target="_blank" rel="noopener noreferrer">'
+            f'Launch {html.escape(t["name"])} ({html.escape(t["url"].replace("https://", ""))}) &rarr;</a>'
+        )
+        btns.append(
+            f'<a class="btn btn-secondary" href="{html.escape(t["cli_url"], quote=True)}" target="_blank" rel="noopener noreferrer">'
+            f'MIT CLI: {html.escape(t["cli_name"])}</a>'
+        )
+    btns.append(
+        f'<a class="btn btn-secondary" href="{HUB_URL}" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a>'
+    )
+    return (
+        '<aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI">'
+        '<div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div>'
+        f'<p class="tool-cta-desc"><strong>{html.escape(primary["name"])}:</strong> {html.escape(primary["summary"])}.</p>'
+        f'<div class="tool-cta-actions">{"".join(btns)}</div>'
+        "</aside>"
+    )
+
+
 def build_site() -> None:
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     domains = catalog["domains"]
     all_tools = [t for d in domains for t in d["tools"]]
+    tool_by_url = {t["url"].rstrip("/"): t for t in all_tools}
 
     guide_files = sorted(GUIDES_DIR.glob("[0-9][0-9]-*.md"))
-    if len(guide_files) != 18:
-        raise RuntimeError(f"Expected 18 guides in {GUIDES_DIR}, found {len(guide_files)}")
-    if len(all_tools) != 35:
-        raise RuntimeError(f"Expected 35 tools in {CATALOG_PATH}, found {len(all_tools)}")
+    if len(all_tools) != 50:
+        raise RuntimeError(f"Expected 50 tools in {CATALOG_PATH}, found {len(all_tools)}")
+    if len(tool_by_url) != 50:
+        raise RuntimeError(f"Expected 50 unique tool URLs, found {len(tool_by_url)}")
+    if len(set(t["cli_url"] for t in all_tools)) != 50:
+        raise RuntimeError("Expected 50 unique MIT CLI URLs")
+    if len(guide_files) != 42:
+        raise RuntimeError(f"Expected 42 guides in {GUIDES_DIR}, found {len(guide_files)}")
 
-    # Parse all 18 guides
+    # Parse all 42 guides
     guides: list[dict] = []
     for gf in guide_files:
         slug = gf.stem
@@ -1176,8 +1505,24 @@ def build_site() -> None:
         word_count = len(re.findall(r"\S+", body_md))
         read_min = max(2, round(word_count / 210))
         body_html = markdown_to_html(body_md)
-        if "\\text{" in body_html or "\\frac{" in body_html:
-            raise RuntimeError(f"Unconverted LaTeX detected in {slug}")
+
+        # Verify no unconverted LaTeX outside <code>/<pre> blocks
+        stripped_code = re.sub(r"<pre>.*?</pre>", "", body_html, flags=re.S)
+        stripped_code = re.sub(r"<code[^>]*>.*?</code>", "", stripped_code, flags=re.S)
+        bad_latex = re.findall(r"\\(?:text|frac|sum|min|max|implies|begin|end|underbrace|mathbf|mathbb|mathcal|overline|pmod|bmod|left|right|Big|big)\b", stripped_code)
+        if bad_latex:
+            raise RuntimeError(f"Unconverted LaTeX detected in {slug}: {sorted(set(bad_latex))}")
+
+        # Match related live tools referenced in this guide
+        found_urls = re.findall(r"https://[a-z0-9-]+\.hanzilla\.co", body_md)
+        related_tools: list[dict] = []
+        seen_urls: set[str] = set()
+        for u in found_urls:
+            u_norm = u.rstrip("/")
+            if u_norm in tool_by_url and u_norm not in seen_urls:
+                seen_urls.add(u_norm)
+                related_tools.append(tool_by_url[u_norm])
+
         guides.append(
             {
                 "num": num,
@@ -1191,6 +1536,7 @@ def build_site() -> None:
                 "word_count": word_count,
                 "read_min": read_min,
                 "body_html": body_html,
+                "related_tools": related_tools,
                 "url": f"{SITE_URL}guides/{slug}/",
                 "github_md_url": f"{REPO_URL}/blob/main/guides/{gf.name}",
             }
@@ -1227,7 +1573,7 @@ def build_site() -> None:
             )
         domain_sections.append(
             f'<section id="{d["id"]}">'
-            f'<h2>{html.escape(d["name"])}</h2>'
+            f'<h2>{html.escape(d["name"])} ({len(d["tools"])})</h2>'
             f'<p class="section-desc">{html.escape(d["description"])}</p>'
             '<div class="table-wrap"><table>'
             '<thead><tr><th>#</th><th>Browser Utility (Zero Upload)</th><th>What It Solves</th><th>MIT Companion CLI</th></tr></thead>'
@@ -1253,15 +1599,15 @@ def build_site() -> None:
     <section class="hero">
       <span class="kicker">100% Client-Side &middot; Zero File Uploads &middot; MIT Licensed CLIs</span>
       <h1>Local-First B2B Tools &amp; Engineering Specs</h1>
-      <p class="lead">Directory of <strong>35 zero-upload browser utilities</strong> paired 1:1 with <strong>35 zero-dependency MIT open-source CLIs</strong> and <strong>18 math-verified technical guides</strong> across accounting, US tax close, AP forensics, global trade, commercial real estate, construction, legal discovery, healthcare EDI, and DevOps privacy.</p>
+      <p class="lead">Directory of <strong>{len(all_tools)} zero-upload browser utilities</strong> paired 1:1 with <strong>{len(all_tools)} zero-dependency MIT open-source CLIs</strong> and <strong>{len(guides)} math-verified technical guides</strong> across accounting, US tax close, corporate treasury &amp; ABL, startup equity, AP forensics, global trade &amp; freight, commercial real estate, construction, legal discovery, healthcare EDI, and DevOps privacy.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="{HUB_URL}" target="_blank" rel="noopener noreferrer">Launch Interactive Suite (tools.hanzilla.co) &rarr;</a>
         <a class="btn btn-secondary" href="{REPO_URL}" target="_blank" rel="noopener noreferrer">Browse Repository on GitHub</a>
       </div>
       <div class="stats-bar">
-        <div class="stat-card"><div class="stat-value">35</div><div class="stat-label">Zero-Upload Browser Apps</div></div>
-        <div class="stat-card"><div class="stat-value">35</div><div class="stat-label">Zero-Dep MIT CLIs</div></div>
-        <div class="stat-card"><div class="stat-value">18</div><div class="stat-label">Math-Verified Specs</div></div>
+        <div class="stat-card"><div class="stat-value">{len(all_tools)}</div><div class="stat-label">Zero-Upload Browser Apps</div></div>
+        <div class="stat-card"><div class="stat-value">{len(all_tools)}</div><div class="stat-label">Zero-Dep MIT CLIs</div></div>
+        <div class="stat-card"><div class="stat-value">{len(guides)}</div><div class="stat-label">Math-Verified Specs</div></div>
         <div class="stat-card"><div class="stat-value">0 bytes</div><div class="stat-label">Uploaded to Any Cloud</div></div>
       </div>
     </section>
@@ -1273,7 +1619,7 @@ def build_site() -> None:
     {"".join(domain_sections)}
 
     <section id="guides">
-      <h2>Technical Engineering &amp; Compliance Guides (01&ndash;18)</h2>
+      <h2>Technical Engineering &amp; Compliance Guides (01&ndash;{len(guides):02d})</h2>
       <p class="section-desc">Reference architectures, runnable Node.js/TypeScript verification code, and exact worked tie-out tables for browser-local B2B engineering.</p>
       <div class="guides-grid">
         {"".join(guide_cards)}
@@ -1281,8 +1627,8 @@ def build_site() -> None:
     </section>
   </main>"""
 
-    index_title = "Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs"
-    index_desc = "35 zero-upload browser-local B2B utilities, 35 MIT open-source CLIs, and 18 math-verified technical guides for tax, accounting, audit, trade, CRE, legal & DevOps."
+    index_title = "Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs"
+    index_desc = "50 zero-upload browser-local B2B utilities, 50 MIT open-source CLIs, and 42 math-verified technical guides for tax, treasury, audit, trade, CRE, legal & DevOps."
     index_json_ld = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
@@ -1321,11 +1667,13 @@ def build_site() -> None:
         json_ld=index_json_ld,
         css_href="./assets/style.css",
         body_html=index_body,
+        tool_count=len(all_tools),
+        guide_count=len(guides),
         og_type="website",
     )
     (DOCS_DIR / "index.html").write_text(index_html, encoding="utf-8")
 
-    # Build 18 guide pages
+    # Build 42 guide pages
     for idx, g in enumerate(guides):
         prev_g = guides[idx - 1] if idx > 0 else None
         next_g = guides[idx + 1] if idx + 1 < len(guides) else None
@@ -1347,6 +1695,7 @@ def build_site() -> None:
             )
 
         tags_html = "".join(f'<span class="tag">{html.escape(tag)}</span>' for tag in g["tags"])
+        cta_html = build_cta_box(g["related_tools"])
 
         article_body = f"""  <main class="article-wrap">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -1372,9 +1721,13 @@ def build_site() -> None:
         </div>
       </header>
 
+      {cta_html}
+
       <div class="article-body">
         {g["body_html"]}
       </div>
+
+      {cta_html}
     </article>
 
     <nav class="pager" aria-label="Guide navigation">
@@ -1404,14 +1757,17 @@ def build_site() -> None:
             json_ld=guide_json_ld,
             css_href="../../assets/style.css",
             body_html=article_body,
+            tool_count=len(all_tools),
+            guide_count=len(guides),
             og_type="article",
         )
         g_dir = DOCS_DIR / "guides" / g["slug"]
         g_dir.mkdir(parents=True, exist_ok=True)
         (g_dir / "index.html").write_text(page_html, encoding="utf-8")
 
-    # Build sitemap.xml (19 unique URLs)
+    # Build sitemap.xml (43 unique URLs)
     sitemap_urls = [(SITE_URL, "1.0")] + [(g["url"], "0.8") for g in guides]
+    assert len(set(u for u, _ in sitemap_urls)) == 43, f"Expected 43 unique sitemap URLs, got {len(set(u for u, _ in sitemap_urls))}"
     url_entries = "\n".join(
         f"  <url>\n    <loc>{html.escape(u)}</loc>\n    <lastmod>{BUILD_DATE}</lastmod>\n    <priority>{prio}</priority>\n  </url>"
         for u, prio in sitemap_urls

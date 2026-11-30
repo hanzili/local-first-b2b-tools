@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax…</title>
+  <meta name="description" content="Deterministic 2026 IFTA quarterly fuel tax reconciliation spec in JavaScript: IFTA Articles of Agreement 2-decimal Fleet MPG, Taxable vs. Net Taxable Gallons…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax…" />
+  <meta property="og:description" content="Deterministic 2026 IFTA quarterly fuel tax reconciliation spec in JavaScript: IFTA Articles of Agreement 2-decimal Fleet MPG, Taxable vs. Net Taxable Gallons…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax…" />
+  <meta name="twitter:description" content="Deterministic 2026 IFTA quarterly fuel tax reconciliation spec in JavaScript: IFTA Articles of Agreement 2-decimal Fleet MPG, Taxable vs. Net Taxable Gallons…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax Engine in JavaScript: Fleet MPG, Dual-Line Surcharges, Non-IFTA Miles & US/CA FX Reconciliation","description":"Deterministic 2026 IFTA quarterly fuel tax reconciliation spec in JavaScript: IFTA Articles of Agreement 2-decimal Fleet MPG, Taxable vs. Net Taxable Gallons…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, logistics, accounting, tax","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 29</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax Engine in JavaScript: Fleet MPG, Dual-Line Surcharges, Non-IFTA Miles &amp; US/CA FX Reconciliation</h1>
+        <div class="article-meta">
+          <span>Guide 29 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">logistics</span><span class="tag">accounting</span><span class="tag">tax</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>IFTASheet:</strong> 4Q 2026 IFTA quarterly fuel tax calculator (58 US/Canada jurisdictions, KY/IN/VA surcharges, FX), ELD &amp; fuel-card CSV auditor &amp; net-of-tax fuel-stop optimizer.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://ifta.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch IFTASheet (ifta.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ifta-fuel-tax-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ifta-fuel-tax-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Quarterly <strong>IFTA</strong> returns fail in carrier spreadsheets across five reconciliation rules: omitting <strong>non-IFTA jurisdiction miles</strong> (DC, AK, fuel-permit legs) or <strong>tax-exempt toll miles</strong> from <strong>Pass-1 Fleet MPG</strong>—silently depressing MPG and inflating taxable gallons across every state; offsetting <strong>Indiana (<code>IN</code>)</strong>, <strong>Kentucky (<code>KY</code>)</strong>, or <strong>Virginia (<code>VA</code>)</strong> surcharges with pump credits instead of emitting <strong>two schedule lines</strong>; breaking the <code>0 mi</code> odometer tie-out across IFTA taxable, exempt, and non-IFTA miles; misconverting Canadian <strong>km</strong>, <strong>L</strong>, and <strong>CAD/L</strong> rates via quarterly <strong>IFTA, Inc.</strong> FX; and calculating <strong>R1230</strong> late interest on the net return instead of <strong>positive-balance jurisdictions only</strong>. Running IFTA locally keeps ELD lanes, VINs, and fuel statements off third-party clouds.</p>
+<h2 id="1-two-pass-ifta-articles-of-agreement-pipeline-non-ifta-exempt-miles-rule">1. Two-Pass IFTA Articles of Agreement Pipeline &amp; Non-IFTA / Exempt Miles Rule</h2>
+<p>Per <strong>IFTA Articles of Agreement R820 / P720</strong>, <strong>Pass 1</strong> rounds <strong>Fleet MPG</strong> to <strong>2 decimal places</strong> using <strong>100% of total fleet miles</strong> (including exempt toll and non-IFTA legs) divided by <strong>100% of propulsion fuel</strong>:</p>
+<div class="math-block" role="math" aria-label="FleetMPG = round2((∑j ∈ IFTA Mtotal,j + Mnon-IFTA) / (∑)j ∈ IFTA Gpaid,j + Gnon-IFTA)"><span class="math-text">FleetMPG</span> = <span class="math-text">round</span><sub>2</sub><span class="math-paren">(</span><span class="math-frac"><span class="math-num"><span class="math-op">∑</span><sub>j ∈ <span class="math-text">IFTA</span></sub> M<sub><span class="math-text">total</span>,j</sub> + M<sub><span class="math-text">non-IFTA</span></sub></span><span class="math-den"><span class="math-op">∑</span><sub>j ∈ <span class="math-text">IFTA</span></sub> G<sub><span class="math-text">paid</span>,j</sub> + G<sub><span class="math-text">non-IFTA</span></sub></span></span><span class="math-paren">)</span></div>
+<p><strong>Pass 2</strong> computes per-jurisdiction <strong>Taxable Gallons</strong> from <span class="math-inline">M<sub><span class="math-text">tax</span>,j</sub> = M<sub><span class="math-text">total</span>,j</sub> - M<sub><span class="math-text">exempt</span>,j</sub></span> (excluding documented toll-exempt miles like Mass Pike I-90, while non-IFTA jurisdictions drop out after Pass 1), then <strong>Net Taxable Gallons</strong>:</p>
+<div class="math-block" role="math" aria-label="Gtax,j = round((Mtax,j) / (FleetMPG)), ; ;  Gnet,j = Gtax,j - Gpaid,j">G<sub><span class="math-text">tax</span>,j</sub> = <span class="math-text">round</span><span class="math-paren">(</span><span class="math-frac"><span class="math-num">M<sub><span class="math-text">tax</span>,j</sub></span><span class="math-den"><span class="math-text">FleetMPG</span></span></span><span class="math-paren">)</span>, &emsp;&emsp; G<sub><span class="math-text">net</span>,j</sub> = G<sub><span class="math-text">tax</span>,j</sub> - G<sub><span class="math-text">paid</span>,j</sub></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 IFTA Quarterly Reconciliation Pipeline (US Base Carrier)
+ ├─ 1. Normalize:   CA km / 1.60934 -&gt; mi | CA L / 3.78541 -&gt; US gal | Odometer Tie = 0 mi
+ ├─ 2. Pass 1 MPG:  round2(ALL Fleet Miles / ALL Fleet Gal)  [MUST include exempt &amp; non-IFTA!]
+ ├─ 3. Pass 2 Tax:  Line 1 (Base):      NetTaxableGal_j * BaseRate_j    [+/- refundable credit]
+ │    └─ IN/KY/VA:  Line 2 (Surcharge): TaxableGal_j    * Surcharge_j   [NEVER offsettable!]
+ └─ 4. Settlement:  NetUSD = ΣBase + ΣSur | NetCAD = NetUSD * 1.4023 | R1230: 1%/mo on &gt;$0 jurs</code></pre></div>
+<h2 id="2-dual-line-surcharges-in-ky-va-usca-fx-r1230-late-interest">2. Dual-Line Surcharges (<code>IN</code>, <code>KY</code>, <code>VA</code>), US/CA FX &amp; R1230 Late Interest</h2>
+<ul><li><strong>Dual-Line Split-Rate States:</strong> <code>IN</code> (<code>$0.3600</code> base + <strong><code>$0.2500</code></strong> <code>IN-SUR</code>), <code>KY</code> (<code>$0.2160</code> + <strong><code>$0.1020</code></strong> <code>KY-SUR</code>), and <code>VA</code> (<code>$0.3180</code> + <strong><code>$0.1300</code></strong> <code>VA-SUR</code>). Even when over-fueling Indiana (<code>590</code> paid vs. <code>445</code> taxable = <code>-145</code> net gal → <code>-$52.20</code> base credit), the carrier still owes <strong><code>+$111.25</code></strong> on <code>IN-SUR</code> (<code>+$59.05</code> net IN due).</li><li><strong>4Q 2026 Canadian FX (<code>1 USD = 1.4023 CAD</code> / <code>1 CAD = 0.7131 USD</code>):</strong> Provincial rates convert via <span class="math-inline">R<sub><span class="math-text">USD/gal</span></sub> = <span class="math-text">round</span><sub>4</sub>(R<sub><span class="math-text">CAD/L</span></sub> × 3.78541 × 0.7131)</span>, giving <strong>ON (<code>CA$0.3038/L</code>) = <code>$0.8201/gal</code></strong> and <strong>QC (<code>CA$0.2020/L</code>) = <code>$0.5453/gal</code></strong>.</li><li><strong>R1230 Interest:</strong> <code>1%/month</code> applies strictly to each <strong>positive-balance jurisdiction</strong> (base + surcharge netted per state); credit states (<code>OH</code>, <code>PA</code>, <code>MI</code>) never offset interest.</li></ul>
+<h2 id="3-runnable-nodejs-2026-multi-jurisdiction-ifta-reconciliation-engine">3. Runnable Node.js 2026 Multi-Jurisdiction IFTA Reconciliation Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const KM = 1.60934, LG = 3.78541, FX = { usToCa: 1.4023, caToUs: 0.7131 };
+const caR = (c) =&gt; Math.round(c * LG * FX.caToUs * 10000) / 10000;
+const RT = {
+  OH: [0.47, 0], IN: [0.36, 0.25], KY: [0.216, 0.102], VA: [0.318, 0.13],
+  PA: [0.741, 0], MA: [0.24, 0], MI: [0.494, 0], ON: [caR(0.3038), 0], QC: [caR(0.202), 0],
+};
+
+export function reconcileIfta(legs, nonIfta = { mi: 0, gal: 0 }, bug = false) {
+  const n = legs.map(([c, d, ex, f, u]) =&gt; {
+    const tot = u === &#x27;km&#x27; ? r2(d / KM) : d, e = u === &#x27;km&#x27; ? r2(ex / KM) : ex;
+    return { c, tot, taxMi: r2(tot - e), paid: u === &#x27;km&#x27; ? r2(f / LG) : f };
+  });
+  const iTot = r2(n.reduce((s, r) =&gt; s + r.tot, 0)), iTax = r2(n.reduce((s, r) =&gt; s + r.taxMi, 0));
+  const iGal = r2(n.reduce((s, r) =&gt; s + r.paid, 0));
+  const fMi = bug ? iTax : r2(iTot + nonIfta.mi), fGal = bug ? iGal : r2(iGal + nonIfta.gal);
+  const mpg = r2(fMi / fGal), lines = [], byJ = {};
+  for (const r of n) {
+    const [b, s] = RT[r.c], tg = Math.round(r.taxMi / mpg), ng = Math.round(tg - r.paid), bt = r2(ng * b);
+    lines.push({ ln: r.c, tot: r.tot, taxMi: r.taxMi, tg, paid: r.paid, ng, rt: b, tax: bt });
+    const st = s &gt; 0 ? r2(tg * s) : 0;
+    if (s &gt; 0) lines.push({ ln: `${r.c}-SUR`, tot: 0, taxMi: 0, tg, paid: 0, ng: tg, rt: s, tax: st });
+    byJ[r.c] = r2(bt + st);
+  }
+  const base = r2(lines.filter((l) =&gt; !l.ln.endsWith(&#x27;SUR&#x27;)).reduce((a, l) =&gt; a + l.tax, 0));
+  const sur = r2(lines.filter((l) =&gt; l.ln.endsWith(&#x27;SUR&#x27;)).reduce((a, l) =&gt; a + l.tax, 0));
+  const net = r2(base + sur), pos = Object.values(byJ).filter((v) =&gt; v &gt; 0);
+  return { fMi, fGal, mpg, base, sur, net, cad: r2(net * FX.usToCa), posSum: r2(pos.reduce((a, b) =&gt; a + b, 0)), int1: r2(pos.reduce((a, v) =&gt; a + r2(v * 0.01), 0)), lines };
+}
+
+const legs = [
+  [&#x27;OH&#x27;,3420,0,560,&#x27;mi&#x27;], [&#x27;IN&#x27;,2880,0,590,&#x27;mi&#x27;], [&#x27;KY&#x27;,2140,0,280,&#x27;mi&#x27;], [&#x27;VA&#x27;,1960,0,240,&#x27;mi&#x27;],
+  [&#x27;PA&#x27;,2510,0,440,&#x27;mi&#x27;], [&#x27;MA&#x27;,1480,310,165,&#x27;mi&#x27;], [&#x27;MI&#x27;,1820,0,295,&#x27;mi&#x27;],
+  [&#x27;ON&#x27;,2414.01,0,757.08,&#x27;km&#x27;], [&#x27;QC&#x27;,1287.47,0,378.54,&#x27;km&#x27;],
+];
+const ok = reconcileIfta(legs, { mi: 620, gal: 85 }, false), bg = reconcileIfta(legs, { mi: 620, gal: 85 }, true);
+console.log(&#x27;CA_RATES:&#x27;, { ON: RT.ON[0], QC: RT.QC[0] });
+console.log(&#x27;OK:&#x27;, { fMi: ok.fMi, fGal: ok.fGal, mpg: ok.mpg, base: ok.base, sur: ok.sur, net: ok.net, cad: ok.cad, posSum: ok.posSum, int1: ok.int1 });
+console.log(&#x27;BUG:&#x27;, { fMi: bg.fMi, fGal: bg.fGal, mpg: bg.mpg, net: bg.net, err: r2(bg.net - ok.net) });
+console.table(ok.lines);</code></pre></div>
+<h2 id="4-verified-9-jurisdiction-dual-line-usca-reconciliation-tie-out">4. Verified 9-Jurisdiction Dual-Line &amp; US/CA Reconciliation Tie-Out</h2>
+<p><strong>Pass-1 Fleet Tie-Out (<code>19,130</code> Odometer Mi = <code>18,200</code> IFTA Taxable + <code>310</code> MA Exempt + <code>620</code> Non-IFTA; <code>2,955</code> Gal = <code>2,870</code> + <code>85</code> → <code>6.47 MPG</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Line</th><th style="text-align:right">Total Mi</th><th style="text-align:right">Tax. Mi</th><th style="text-align:right">Tax. Gal</th><th style="text-align:right">Paid Gal</th><th style="text-align:right">Net Gal</th><th style="text-align:right">Rate (<code>$/gal</code>)</th><th style="text-align:right"><strong>Tax / (Credit)</strong></th></tr></thead><tbody><tr><td style="text-align:center"><code>OH</code></td><td style="text-align:right"><code>3,420</code></td><td style="text-align:right"><code>3,420</code></td><td style="text-align:right"><code>529</code></td><td style="text-align:right"><code>560</code></td><td style="text-align:right"><code>-31</code></td><td style="text-align:right"><code>$0.4700</code></td><td style="text-align:right"><code>-$14.57</code></td></tr><tr><td style="text-align:center"><strong><code>IN</code> / <code>IN-SUR</code></strong></td><td style="text-align:right"><code>2,880</code></td><td style="text-align:right"><code>2,880</code></td><td style="text-align:right"><code>445</code></td><td style="text-align:right"><code>590</code></td><td style="text-align:right"><code>-145</code> / <code>+445</code></td><td style="text-align:right"><code>$0.3600</code> / <code>$0.2500</code></td><td style="text-align:right"><code>-$52.20</code> / <strong><code>+$111.25</code></strong></td></tr><tr><td style="text-align:center"><code>KY</code> / <strong><code>KY-SUR</code></strong></td><td style="text-align:right"><code>2,140</code></td><td style="text-align:right"><code>2,140</code></td><td style="text-align:right"><code>331</code></td><td style="text-align:right"><code>280</code></td><td style="text-align:right"><code>+51</code> / <code>+331</code></td><td style="text-align:right"><code>$0.2160</code> / <code>$0.1020</code></td><td style="text-align:right"><code>+$11.02</code> / <strong><code>+$33.76</code></strong></td></tr><tr><td style="text-align:center"><code>VA</code> / <strong><code>VA-SUR</code></strong></td><td style="text-align:right"><code>1,960</code></td><td style="text-align:right"><code>1,960</code></td><td style="text-align:right"><code>303</code></td><td style="text-align:right"><code>240</code></td><td style="text-align:right"><code>+63</code> / <code>+303</code></td><td style="text-align:right"><code>$0.3180</code> / <code>$0.1300</code></td><td style="text-align:right"><code>+$20.03</code> / <strong><code>+$39.39</code></strong></td></tr><tr><td style="text-align:center"><code>PA</code> / <code>MI</code></td><td style="text-align:right"><code>4,330</code></td><td style="text-align:right"><code>4,330</code></td><td style="text-align:right"><code>669</code></td><td style="text-align:right"><code>735</code></td><td style="text-align:right"><code>-66</code></td><td style="text-align:right"><code>$0.741</code> / <code>$0.494</code></td><td style="text-align:right"><code>-$38.53</code> / <code>-$6.92</code></td></tr><tr><td style="text-align:center"><code>MA</code> (<code>310</code> ex.)</td><td style="text-align:right"><code>1,480</code></td><td style="text-align:right"><code>1,170</code></td><td style="text-align:right"><code>181</code></td><td style="text-align:right"><code>165</code></td><td style="text-align:right"><code>+16</code></td><td style="text-align:right"><code>$0.2400</code></td><td style="text-align:right"><code>+$3.84</code></td></tr><tr><td style="text-align:center"><strong><code>ON</code></strong> (<code>2,414.01 km</code>)</td><td style="text-align:right"><code>1,500</code></td><td style="text-align:right"><code>1,500</code></td><td style="text-align:right"><code>232</code></td><td style="text-align:right"><code>200</code></td><td style="text-align:right"><code>+32</code></td><td style="text-align:right"><strong><code>$0.8201</code></strong></td><td style="text-align:right"><strong><code>+$26.24</code></strong></td></tr><tr><td style="text-align:center"><strong><code>QC</code></strong> (<code>1,287.47 km</code>)</td><td style="text-align:right"><code>800</code></td><td style="text-align:right"><code>800</code></td><td style="text-align:right"><code>124</code></td><td style="text-align:right"><code>100</code></td><td style="text-align:right"><code>+24</code></td><td style="text-align:right"><strong><code>$0.5453</code></strong></td><td style="text-align:right"><strong><code>+$13.09</code></strong></td></tr><tr><td style="text-align:center"><strong>IFTA Total</strong></td><td style="text-align:right"><strong><code>18,510</code></strong></td><td style="text-align:right"><strong><code>18,200</code></strong></td><td style="text-align:right"><strong><code>2,814</code></strong></td><td style="text-align:right"><strong><code>2,870</code></strong></td><td style="text-align:right"><strong><code>-56</code> base</strong></td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>+$146.40</code></strong> (<code>CA$205.30</code>)</td></tr></tbody></table></div>
+<ul><li><strong>Audit Checks:</strong> Base tax nets to <strong><code>-$38.00</code></strong>, yet <strong><code>+$184.40</code></strong> in <code>IN</code>/<code>KY</code>/<code>VA</code> surcharges flips the return to <strong><code>+$146.40</code> USD</strong> (<code>CA$205.30</code>). Dropping exempt/non-IFTA miles out of Pass-1 MPG drops Fleet MPG from <code>6.47</code> to <code>6.34</code>, overstating tax to <strong><code>$176.56</code></strong> (<strong><code>+$30.16</code></strong> error). Under <strong>R1230</strong>, 1-month late interest applies <code>1%</code> to the <strong><code>$206.42</code></strong> positive-jurisdiction sum = <strong><code>$2.06</code></strong> (not <code>$1.46</code>).</li></ul>
+<blockquote><p><em>Disclaimer: Technical IFTA fuel-tax reconciliation reference only—not tax, legal, or motor-carrier compliance advice. Confirm quarterly IFTA, Inc. rate/FX tables, toll-exempt documentation rules, and separate weight-distance taxes (KYU, NY HUT, OR, NM, CT) with your base jurisdiction.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/ifta-fuel-tax-cli" target="_blank" rel="noopener noreferrer">ifta-fuel-tax-cli</a> and browser-local calculator &amp; ELD auditor <a href="https://ifta.hanzilla.co" target="_blank" rel="noopener noreferrer">IFTASheet</a> running these 2026 multi-jurisdiction IFTA schedules, dual-line surcharges, and US/Canada FX reconciliations client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>IFTASheet:</strong> 4Q 2026 IFTA quarterly fuel tax calculator (58 US/Canada jurisdictions, KY/IN/VA surcharges, FX), ELD &amp; fuel-card CSV auditor &amp; net-of-tax fuel-stop optimizer.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://ifta.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch IFTASheet (ifta.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ifta-fuel-tax-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ifta-fuel-tax-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math/"><span class="pager-dir">&larr; Previous Guide (28)</span><span class="pager-title">Building a 2026 50-State US Economic Sales Tax Nexus Engine in JavaScript…</span></a><a class="pager-link" href="../30-2026-cbp-section-301-reciprocal-tariff-mpf-hmf-landed-cost-math/"><span class="pager-dir">Next Guide (30) &rarr;</span><span class="pager-title">Implementing a 2026 CBP Form 7501 Tariff, MPF ($32.71–$634.62), Ocean HMF &amp;…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

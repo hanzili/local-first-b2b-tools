@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Building an Integer-Cent FIFO, LIFO &amp; Moving Weighted-Average…</title>
+  <meta name="description" content="Engineering spec for exact integer-cent inventory valuation in Node.js: FIFO queue vs. LIFO stack vs. Moving Weighted-Average lot layers, Value/Weight/Unit…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/21-year-end-fifo-lifo-weighted-average-form-1125a-lcnrv-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Building an Integer-Cent FIFO, LIFO &amp; Moving Weighted-Average…" />
+  <meta property="og:description" content="Engineering spec for exact integer-cent inventory valuation in Node.js: FIFO queue vs. LIFO stack vs. Moving Weighted-Average lot layers, Value/Weight/Unit…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/21-year-end-fifo-lifo-weighted-average-form-1125a-lcnrv-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Building an Integer-Cent FIFO, LIFO &amp; Moving Weighted-Average…" />
+  <meta name="twitter:description" content="Engineering spec for exact integer-cent inventory valuation in Node.js: FIFO queue vs. LIFO stack vs. Moving Weighted-Average lot layers, Value/Weight/Unit…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Building an Integer-Cent FIFO, LIFO & Moving Weighted-Average Inventory Valuation Engine with Landed-Cost Allocation, ASC 330 LCNRV Write-Downs & IRS Form 1125-A Tie-Out","description":"Engineering spec for exact integer-cent inventory valuation in Node.js: FIFO queue vs. LIFO stack vs. Moving Weighted-Average lot layers, Value/Weight/Unit…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/21-year-end-fifo-lifo-weighted-average-form-1125a-lcnrv-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/21-year-end-fifo-lifo-weighted-average-form-1125a-lcnrv-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, tax, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 21</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Building an Integer-Cent FIFO, LIFO &amp; Moving Weighted-Average Inventory Valuation Engine with Landed-Cost Allocation, ASC 330 LCNRV Write-Downs &amp; IRS Form 1125-A Tie-Out</h1>
+        <div class="article-meta">
+          <span>Guide 21 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/21-year-end-fifo-lifo-weighted-average-form-1125a-lcnrv-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">tax</span><span class="tag">fintech</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>COGSSheet:</strong> Perpetual FIFO, LIFO &amp; Weighted-Average inventory valuation, landed-cost layer rollups, ASC 330 LCNRV write-downs, LIFO Reserve &amp; IRS Form 1125-A tie-out.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://cogssheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch COGSSheet (cogssheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/fifo-lifo-cogs-1125a-cli" target="_blank" rel="noopener noreferrer">MIT CLI: fifo-lifo-cogs-1125a-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Year-end inventory and Cost of Goods Sold (<strong>COGS</strong>) spreadsheets break in four places: storing unit costs as IEEE-754 floats until rounding drift breaks <code>BegInv + Purchases === COGS + EndInv</code>, expensing inbound freight and Section 301 tariffs on the P&amp;L instead of capitalizing <strong>landed cost</strong> (<strong>ASC 330-10-30-1</strong>), missing <strong>ASC 330-10-35</strong> Lower of Cost and Net Realizable Value (<strong>LCNRV</strong>) write-downs when replacement costs exceed selling value, or misapplying <strong>IRC §263A UNICAP</strong> rules on <strong>IRS Form 1125-A</strong>. Running an exact <strong>integer-cent</strong> lot-layer engine locally in Node.js keeps supplier unit costs and tariff ledgers off third-party clouds while tying <strong>Form 1125-A Line 8</strong> to <code>$0.00</code>.</p>
+<h2 id="1-landed-cost-allocation-integer-cent-lot-layer-math">1. Landed-Cost Allocation &amp; Integer-Cent Lot-Layer Math</h2>
+<p>Allocate shared ocean freight, customs brokerage, and tariffs ($L$ cents) across container SKUs by <strong>Value</strong> (<code>qty * unitFobC</code>), <strong>Weight</strong> (<code>qty * kg</code>), or <strong>Units</strong> (<code>qty</code>), plugging final-line cents so <span class="math-inline"><span class="math-op">∑</span> S<sub>i</sub> = L</span>:</p>
+<div class="math-block" role="math" aria-label="Si = round(L · (wi) / (∑)j wj), ; ;  Sk = L - ∑i=1k-1 Si">S<sub>i</sub> = <span class="math-text">round</span><span class="math-paren">(</span>L · <span class="math-frac"><span class="math-num">w<sub>i</sub></span><span class="math-den"><span class="math-op">∑</span><sub>j</sub> w<sub>j</sub></span></span><span class="math-paren">)</span>, &emsp;&emsp; S<sub>k</sub> = L - <span class="math-op">∑</span><sub>i=1</sub><sup>k-1</sup> S<sub>i</sub></div>
+<p>Store each lot as <code>{ qty, totalC }</code> in integer cents—never rounded floats—consuming <code>Math.round((lot.totalC * take) / lot.qty)</code> on partial takes and <strong><code>lot.totalC</code> verbatim</strong> on full depletion:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Integer-Cent Perpetual Valuation Engine
+ ├─ FIFO (Queue):       Pop lots[0] (oldest first)      -&gt; Lower COGS / Higher EndInv in inflation
+ ├─ LIFO (Stack):       Pop lots[last] (newest first)   -&gt; Higher COGS / Lower EndInv in inflation
+ ├─ Moving WAC (Pool):  outC = (qty === poolQty) ? poolC : round((poolC * qty) / poolQty)
+ └─ Zero-Drift Proof:   BegInv + NetPurchases - (COGS + Shrinkage + EndInv) === $0.00</code></pre></div>
+<p>On a <code>$3,600.00</code> freight + tariff bill split across <code>200</code> bulky <code>$40</code> Trail Packs (<code>1.2 kg</code>) and <code>100</code> compact <code>$60</code> Stoves (<code>0.6 kg</code>), switching from <strong>Value</strong> to <strong>Weight</strong> shifts <strong><code>$822.86</code></strong> onto the packs—an <strong><code>$8.23/unit</code></strong> margin swing on the stove.</p>
+<h2 id="2-lifo-reserve-asc-330-lcnrv-2026-32m-irc-263a-form-1125-a">2. LIFO Reserve, ASC 330 LCNRV &amp; 2026 <code>$32M</code> IRC §263A / Form 1125-A</h2>
+<ul><li><strong>LIFO Reserve &amp; IRC §472(c):</strong> <span class="math-inline"><span class="math-text">LIFO Reserve</span> = <span class="math-text">EndInv</span><sub><span class="math-text">FIFO</span></sub> - <span class="math-text">EndInv</span><sub><span class="math-text">LIFO</span></sub></span> defers current tax by <span class="math-inline"><span class="math-text">LIFO Reserve</span> × τ<sub><span class="math-text">marginal</span></sub></span>, subject to <strong>IRC §472(c)</strong> financial-statement conformity (<strong>IFRS IAS 2</strong> bans LIFO).</li><li><strong>ASC 330 LCNRV (<code>ASU 2015-11</code>):</strong> Measure <strong>FIFO</strong> and <strong>WAC</strong> at <span class="math-inline"><span class="math-fn">min</span>(<span class="math-text">Cost</span>, <span class="math-text">NRV</span>)</span> where <span class="math-inline"><span class="math-text">NRV</span> = <span class="math-text">EstPrice</span> - <span class="math-text">SellCost</span></span> (<code>WriteDown = max(0, Cost - NRV)</code>). <strong>LIFO</strong> stays on <strong>Lower of Cost or Market (LCM)</strong>.</li><li><strong>2026 <code>$32M</code> §263A Exemption &amp; Form 1125-A:</strong> Under <strong>Rev. Proc. 2025-32</strong>, the <strong>2026 IRC §448(c)</strong> 3-year average gross receipts threshold rises to <strong><code>$32,000,000</code></strong> (up from <code>$31M</code> in 2025). Exempt businesses post <strong>Form 1125-A Line 4 = <code>$0.00</code></strong> and tie <strong>Line 8 COGS</strong> via <code>L1 + L2 + L3 + L4 + L5 - L7</code>.</li></ul>
+<h2 id="3-runnable-nodejs-integer-cent-inventory-form-1125-a-engine">3. Runnable Node.js Integer-Cent Inventory &amp; Form 1125-A Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const fmt = (c) =&gt; `${c &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${(Math.abs(c) / 100).toFixed(2)}`;
+
+export function allocLanded(lines, landedC, basis = &#x27;VALUE&#x27;) {
+  const w = lines.map((l) =&gt; (basis === &#x27;VALUE&#x27; ? l.q * l.fob : basis === &#x27;WEIGHT&#x27; ? l.q * l.kg : l.q));
+  const totW = w.reduce((a, b) =&gt; a + b, 0); let rem = landedC;
+  return lines.map((l, i) =&gt; {
+    const sh = i === lines.length - 1 ? rem : Math.round((landedC * w[i]) / totW); rem -= sh;
+    const tot = l.q * l.fob + sh;
+    return [l.sku, fmt(sh), fmt(tot), fmt(Math.round(tot / l.q))];
+  });
+}
+
+export function runInv(txns, method = &#x27;FIFO&#x27;) {
+  const lots = []; let beg = 0, pur = 0, cogs = 0, shr = 0, pQ = 0, pC = 0;
+  for (const [tp, q, uC = 0, lC = 0] of txns) {
+    if (tp === &#x27;OPEN&#x27; || tp === &#x27;BUY&#x27;) {
+      const add = q * uC + lC; if (tp === &#x27;OPEN&#x27;) beg += add; else pur += add;
+      lots.push({ q, c: add }); pQ += q; pC += add;
+    } else {
+      let need = q, out = 0;
+      if (method === &#x27;WAC_MOVING&#x27;) { out = need === pQ ? pC : Math.round((pC * need) / pQ); pQ -= need; pC -= out; }
+      else while (need &gt; 0) {
+        const lot = method === &#x27;FIFO&#x27; ? lots[0] : lots[lots.length - 1], take = Math.min(need, lot.q);
+        const tc = take === lot.q ? lot.c : Math.round((lot.c * take) / lot.q);
+        lot.q -= take; lot.c -= tc; out += tc; need -= take;
+        if (!lot.q) method === &#x27;FIFO&#x27; ? lots.shift() : lots.pop();
+      }
+      if (tp === &#x27;SALE&#x27;) cogs += out; else shr += out;
+    }
+  }
+  const endQ = method === &#x27;WAC_MOVING&#x27; ? pQ : lots.reduce((s, l) =&gt; s + l.q, 0);
+  const endC = method === &#x27;WAC_MOVING&#x27; ? pC : lots.reduce((s, l) =&gt; s + l.c, 0);
+  return { m: method, av: beg + pur, cogs, shr, endQ, endC, tie: (beg + pur) - (cogs + shr + endC) };
+}
+
+const ship = [{ sku: &#x27;PACK&#x27;, q: 200, fob: 4000, kg: 1.2 }, { sku: &#x27;STOVE&#x27;, q: 100, fob: 6000, kg: 0.6 }];
+for (const b of [&#x27;VALUE&#x27;, &#x27;WEIGHT&#x27;, &#x27;UNITS&#x27;]) console.log(b, allocLanded(ship, 360000, b));
+
+const tx = [[&#x27;OPEN&#x27;,100,4200,0],[&#x27;BUY&#x27;,200,4800,60000],[&#x27;SALE&#x27;,180],[&#x27;BUY&#x27;,150,5600,60000],[&#x27;SALE&#x27;,140],[&#x27;SHRINK&#x27;,10]];
+const res = [&#x27;FIFO&#x27;, &#x27;LIFO&#x27;, &#x27;WAC_MOVING&#x27;].map((m) =&gt; runInv(tx, m)), nrvU = 6200 - 700;
+console.log(res.map((r) =&gt; {
+  const nrv = r.endQ * nrvU, wd = r.m === &#x27;LIFO&#x27; ? 0 : Math.max(0, r.endC - nrv), l7 = r.endC - wd;
+  return { m: r.m, av: fmt(r.av), cogs: fmt(r.cogs), shr: fmt(r.shr), end: fmt(r.endC), wd: fmt(wd), l7: fmt(l7), l8: fmt(r.av - l7), tie: fmt(r.tie) };
+}));
+const lifoRes = res[0].endC - res[1].endC;
+console.log(&#x27;LIFO Reserve:&#x27;, fmt(lifoRes), &#x27;| 24% Tax Delta:&#x27;, fmt(Math.round(lifoRes * 0.24)));</code></pre></div>
+<h2 id="4-verified-2026-schedule-form-1125-a-balanced-erp-jes">4. Verified 2026 Schedule, Form 1125-A &amp; Balanced ERP JEs</h2>
+<div class="table-wrap"><table><thead><tr><th>Basis (<code>$3,600.00</code> Shared)</th><th style="text-align:right"><code>PACK</code> (<code>200u</code>, <code>$40</code> FOB, <code>1.2kg</code>)</th><th style="text-align:right"><code>PACK</code> / Unit</th><th style="text-align:right"><code>STOVE</code> (<code>100u</code>, <code>$60</code> FOB, <code>0.6kg</code>)</th><th style="text-align:right"><code>STOVE</code> / Unit</th><th style="text-align:center">Drift</th></tr></thead><tbody><tr><td><strong><code>VALUE</code></strong> (<code>$8K/$6K</code>)</td><td style="text-align:right"><code>$2,057.14</code> (<code>$10,057.14</code>)</td><td style="text-align:right"><code>$50.29</code></td><td style="text-align:right"><code>$1,542.86</code> (<code>$7,542.86</code>)</td><td style="text-align:right"><code>$75.43</code></td><td style="text-align:center"><strong><code>$0.00</code></strong></td></tr><tr><td><strong><code>WEIGHT</code></strong> (<code>240/60kg</code>)</td><td style="text-align:right"><code>$2,880.00</code> (<code>$10,880.00</code>)</td><td style="text-align:right"><code>$54.40</code></td><td style="text-align:right"><code>$720.00</code> (<code>$6,720.00</code>)</td><td style="text-align:right"><code>$67.20</code></td><td style="text-align:center"><strong><code>$0.00</code></strong></td></tr><tr><td><strong><code>UNITS</code></strong> (<code>200/100</code>)</td><td style="text-align:right"><code>$2,400.00</code> (<code>$10,400.00</code>)</td><td style="text-align:right"><code>$52.00</code></td><td style="text-align:right"><code>$1,200.00</code> (<code>$7,200.00</code>)</td><td style="text-align:right"><code>$72.00</code></td><td style="text-align:center"><strong><code>$0.00</code></strong></td></tr></tbody></table></div>
+<p><strong>2026 SKU Rollforward (<code>120</code> ending units; Year-End NRV = <code>$55.00/u</code> = <code>$6,600.00</code>; <code>$4.85M</code> avg receipts → 2026 <code>$32M</code> §263A Exempt, Line 4 = <code>$0.00</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th style="text-align:right">Goods Avail. (<code>L6</code>)</th><th style="text-align:right">Sales COGS</th><th style="text-align:right">Shrink</th><th style="text-align:right">Pre-LCNRV End</th><th style="text-align:right">LCNRV</th><th style="text-align:right"><strong>1125-A L7</strong></th><th style="text-align:right"><strong>1125-A L8</strong></th><th style="text-align:center">Proof</th></tr></thead><tbody><tr><td><strong>FIFO</strong></td><td style="text-align:right"><code>$23,400.00</code></td><td style="text-align:right"><code>$15,600.00</code></td><td style="text-align:right"><code>$600.00</code></td><td style="text-align:right"><code>$7,200.00</code></td><td style="text-align:right"><strong><code>$600.00</code></strong></td><td style="text-align:right"><strong><code>$6,600.00</code></strong></td><td style="text-align:right"><strong><code>$16,800.00</code></strong></td><td style="text-align:center"><strong><code>$0.00</code></strong></td></tr><tr><td><strong>LIFO</strong></td><td style="text-align:right"><code>$23,400.00</code></td><td style="text-align:right"><code>$17,580.00</code></td><td style="text-align:right"><code>$600.00</code></td><td style="text-align:right"><strong><code>$5,220.00</code></strong></td><td style="text-align:right"><code>$0.00</code> (LCM)</td><td style="text-align:right"><strong><code>$5,220.00</code></strong></td><td style="text-align:right"><strong><code>$18,180.00</code></strong></td><td style="text-align:center"><strong><code>$0.00</code></strong></td></tr><tr><td><strong>Moving WAC</strong></td><td style="text-align:right"><code>$23,400.00</code></td><td style="text-align:right"><code>$16,293.33</code></td><td style="text-align:right"><code>$546.67</code></td><td style="text-align:right"><code>$6,560.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$6,560.00</code></strong></td><td style="text-align:right"><strong><code>$16,840.00</code></strong></td><td style="text-align:center"><strong><code>$0.00</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>LIFO Reserve &amp; Tax Delta:</strong> <code>$7,200.00 - $5,220.00 = $1,980.00</code> → <strong><code>$475.20</code></strong> tax deferral at <code>24%</code> (under <strong>IRC §472(c)</strong> conformity).</li><li><strong>Balanced Year-End FIFO Adjusting JEs (QBO / Xero / NetSuite):</strong> <code>JE-1</code> DR <code>5000 COGS</code> <strong><code>$15,600.00</code></strong> / CR <code>1200 Inventory</code> <strong><code>$15,600.00</code></strong>; <code>JE-2</code> DR <code>5110 Shrinkage</code> <strong><code>$600.00</code></strong> / CR <code>1200 Inventory</code> <strong><code>$600.00</code></strong>; <code>JE-3</code> DR <code>5120 LCNRV Write-Down</code> <strong><code>$600.00</code></strong> / CR <code>1290 LCNRV Allowance</code> <strong><code>$600.00</code></strong> (<strong>Total DR <code>$16,800.00</code> === CR <code>$16,800.00</code></strong>, exact Form 1125-A Line 8 tie-out).</li></ul>
+<blockquote><p><em>Disclaimer: Technical inventory-costing and tax-schedule modeling reference only—not CPA, audit, tax, or legal advice. Verify IRC §472 LIFO elections (Form 970), §448(c)/§263A aggregation rules, ASC 330 LCNRV/LCM definitions, and state tax nexus with a qualified CPA or tax advisor.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/fifo-lifo-cogs-1125a-cli" target="_blank" rel="noopener noreferrer">fifo-lifo-cogs-1125a-cli</a> and browser-local inventory valuation tool <a href="https://cogssheet.hanzilla.co" target="_blank" rel="noopener noreferrer">COGSSheet</a> running these integer-cent FIFO/LIFO/WAC lot layers, landed-cost allocations, Form 1125-A tie-outs, and QBO/Xero/NetSuite journal exports client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>COGSSheet:</strong> Perpetual FIFO, LIFO &amp; Weighted-Average inventory valuation, landed-cost layer rollups, ASC 330 LCNRV write-downs, LIFO Reserve &amp; IRS Form 1125-A tie-out.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://cogssheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch COGSSheet (cogssheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/fifo-lifo-cogs-1125a-cli" target="_blank" rel="noopener noreferrer">MIT CLI: fifo-lifo-cogs-1125a-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../20-month-end-bank-gl-reconciliation-subset-sum-transposition-math/"><span class="pager-dir">&larr; Previous Guide (20)</span><span class="pager-title">Engineering a 3-Pass Bank-to-GL Reconciliation Engine in Node.js…</span></a><a class="pager-link" href="../22-saas-tiered-sales-commission-marginal-accelerator-asc340-math/"><span class="pager-dir">Next Guide (22) &rarr;</span><span class="pager-title">Designing a Zero-Dispute B2B SaaS Sales Commission Engine: Marginal Bracket…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

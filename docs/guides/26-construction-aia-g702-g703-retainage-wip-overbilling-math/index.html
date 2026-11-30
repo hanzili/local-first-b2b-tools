@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modeling AIA G702/G703 Progress Billing, 10%→5% Retainage…</title>
+  <meta name="description" content="Engineering spec for construction accounting in JavaScript: integer-cent AIA G702/G703 continuation sheets, 50%-complete retainage step-downs (10% to 5%)…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/26-construction-aia-g702-g703-retainage-wip-overbilling-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Modeling AIA G702/G703 Progress Billing, 10%→5% Retainage…" />
+  <meta property="og:description" content="Engineering spec for construction accounting in JavaScript: integer-cent AIA G702/G703 continuation sheets, 50%-complete retainage step-downs (10% to 5%)…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/26-construction-aia-g702-g703-retainage-wip-overbilling-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Modeling AIA G702/G703 Progress Billing, 10%→5% Retainage…" />
+  <meta name="twitter:description" content="Engineering spec for construction accounting in JavaScript: integer-cent AIA G702/G703 continuation sheets, 50%-complete retainage step-downs (10% to 5%)…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Modeling AIA G702/G703 Progress Billing, 10%→5% Retainage Step-Downs & ASC 606 Construction WIP Overbilling/Underbilling in JavaScript","description":"Engineering spec for construction accounting in JavaScript: integer-cent AIA G702/G703 continuation sheets, 50%-complete retainage step-downs (10% to 5%)…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/26-construction-aia-g702-g703-retainage-wip-overbilling-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/26-construction-aia-g702-g703-retainage-wip-overbilling-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, construction, accounting, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 26</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Modeling AIA G702/G703 Progress Billing, 10%→5% Retainage Step-Downs &amp; ASC 606 Construction WIP Overbilling/Underbilling in JavaScript</h1>
+        <div class="article-meta">
+          <span>Guide 26 of 42</span>
+          <span>&middot;</span>
+          <span>7 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/26-construction-aia-g702-g703-retainage-wip-overbilling-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">construction</span><span class="tag">accounting</span><span class="tag">fintech</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BuildPay:</strong> AIA-style G702/G703 construction progress pay applications, retainage tracking, next-draw rollover &amp; 20-state lien waivers.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://payapp.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BuildPay (payapp.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/aia-g702-calc" target="_blank" rel="noopener noreferrer">MIT CLI: aia-g702-calc</a><a class="btn btn-primary" href="https://bidtakeoff.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BidTakeoff (bidtakeoff.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/construction-takeoff-cli" target="_blank" rel="noopener noreferrer">MIT CLI: construction-takeoff-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Construction job-costing workbooks break at the seam between <strong>field progress billing</strong> and <strong>GAAP month-end close</strong>: double-billing <strong>stored materials</strong> when equipment moves from the laydown yard into installed work on an <strong>AIA G703</strong>; conflating the two legal variants of a <strong>50%-complete <code>10% → 5%</code> retainage step-down</strong> (a flat <code>5%</code> cumulative cap vs. a retroactive <code>5%</code> rate cut releasing cash immediately); inflating <strong>ASC 606 Percentage-of-Completion</strong> profit by keeping <strong>uninstalled stored materials</strong> inside the cost-to-cost ratio (<strong>ASC 606-10-55-21(b)</strong>); or netting one job&#x27;s <strong>Overbilling liability</strong> against another job&#x27;s <strong>Underbilling asset</strong> (<strong>ASC 606-10-45-1</strong>). Running both schedules in integer-cent Node.js keeps bid/SOV data local while proving <code>$0.00</code> journal tie-outs.</p>
+<h2 id="1-integer-cent-aia-g702g703-rollover-10-5-retainage-clauses">1. Integer-Cent AIA G702/G703 Rollover &amp; <code>10% → 5%</code> Retainage Clauses</h2>
+<p>Each <strong>G703</strong> line $i$ tracks Previous Work (<span class="math-inline">D<sub>i</sub></span>), This Period Installed (<span class="math-inline">E<sub>i</sub></span>), and Materials Presently Stored (<span class="math-inline">F<sub>i</sub></span>, excluded from <span class="math-inline">D<sub>i</sub>, E<sub>i</sub></span>), with <span class="math-inline">G<sub>i</sub> = D<sub>i</sub> + E<sub>i</sub> + F<sub>i</sub></span> summing to <strong>G702 Line 4</strong> (<span class="math-inline">L<sub>4</sub></span>). When Draw #4 installs <code>$50,000</code> of switchgear billed in Column F on Draw #3, <code>$50,000</code> enters <span class="math-inline">E<sub>i</sub></span> while <span class="math-inline">F<sub>i</sub></span> drops to <code>$0</code>, so gross current-draw billing is <span class="math-inline">Δ L<sub>4</sub> = <span class="math-op">∑</span> E<sub>i</sub> + <span class="math-op">∑</span> F<sub>i</sub> - <span class="math-op">∑</span> F<sub>i,<span class="math-text">prev</span></sub></span>—preventing a <code>$50,000</code> double-bill.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">AIA G702/G703 Pay App -&gt; ASC 606 WIP Close Pipeline
+ ├─ G702 L1-L4:  OrigSum (L1) + NetCO (L2) = SumToDate (L3) | TotComp&amp;Stored (L4 = ΣG)
+ ├─ Retainage:   FLAT_10: 10%*(Work+Stored)
+ │               CAP_50_ZERO_AFTER: min(10%*L4, 5%*L3)  [0% withheld past 50% complete]
+ │               STEPDOWN_5_RETRO:  5%*L4 at &gt;=50%      [immediate negative ΔRet release]
+ ├─ Due &amp; Tie:   L6 = L4 - L5 | L8 = L6 - L7 (Prev Certs) | Proof: L8 + ΔRet === GrossDraw
+ └─ ASC 606 WIP: Exclude Uninstalled Stored ($S) from Cost-to-Cost % -&gt; Add $S at 0% margin
+                 Billed &gt; Earned -&gt; BIE Liab (2350) | Earned &gt; Billed -&gt; CIEB Asset (1260)</code></pre></div>
+<p>Once completion (<span class="math-inline">L<sub>4</sub> / L<sub>3</sub></span>) crosses <code>50%</code>, <strong><code>CAP_50_ZERO_AFTER</code></strong> caps cumulative retainage at <code>5% × L3</code> (<code>0%</code> held thereafter), whereas <strong><code>STEPDOWN_5_RETRO</code></strong> cuts cumulative retainage to <code>5% × L4</code>, producing <span class="math-inline">Δ R &lt; 0</span> and releasing previously withheld retainage into <strong>Line 8 Current Payment Due</strong>.</p>
+<h2 id="2-asc-606-cost-to-cost-wip-overbilling-bie-vs-underbilling-cieb">2. ASC 606 Cost-to-Cost WIP Overbilling (BIE) vs. Underbilling (CIEB)</h2>
+<p>Under <strong>ASC 606-10-55-21(b)</strong>, exclude significant <strong>uninstalled stored materials</strong> ($S$) from the cost-to-cost fraction and recognize $S$ at <strong>zero gross margin</strong> until installed:</p>
+<div class="math-block" role="math" aria-label="p = min(1, (Cincurred - S) / (Cest) - S), ; ;  Revearned = round((Pcontract - S)· p) + S">p = <span class="math-fn">min</span><span class="math-paren">(</span>1,&thinsp;<span class="math-frac"><span class="math-num">C<sub><span class="math-text">incurred</span></sub> - S</span><span class="math-den">C<sub><span class="math-text">est</span></sub> - S</span></span><span class="math-paren">)</span>, &emsp;&emsp; <span class="math-text">Rev</span><sub><span class="math-text">earned</span></sub> = <span class="math-text">round</span><span class="math-paren">(</span>(P<sub><span class="math-text">contract</span></sub> - S)· p<span class="math-paren">)</span> + S</div>
+<p>Evaluate <span class="math-inline"><span class="math-text">Rev</span><sub><span class="math-text">earned</span></sub> - L<sub>4</sub></span> <strong>per contract</strong> (never netting across jobs per <strong>ASC 606-10-45-1</strong>):</p>
+<ul><li><strong>Overbilling (<code>BIE</code> Liability <code>2350</code>):</strong> <span class="math-inline">L<sub>4</sub> &gt; <span class="math-text">Rev</span><sub><span class="math-text">earned</span></sub></span> → defer excess billing (<code>DR 4010 / CR 2350</code>).</li><li><strong>Underbilling (<code>CIEB</code> Asset <code>1260</code>):</strong> <span class="math-inline"><span class="math-text">Rev</span><sub><span class="math-text">earned</span></sub> &gt; L<sub>4</sub></span> → accrue unbilled revenue (<code>DR 1260 / CR 4010</code>).</li><li><strong>Loss Contract (<code>ASC 605-35</code>):</strong> If <span class="math-inline">C<sub><span class="math-text">est</span></sub> &gt; P<sub><span class="math-text">contract</span></sub></span>, accrue <code>100%</code> of the remaining projected loss immediately.</li></ul>
+<h2 id="3-runnable-nodejs-aia-g702g703-retainage-step-down-asc-606-wip-engine">3. Runnable Node.js AIA G702/G703, Retainage Step-Down &amp; ASC 606 WIP Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const fmt = (c) =&gt; `${c &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${(Math.abs(c) / 100).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+export function runG702({ origC, cosC, prevCertC, lines, pol = &#x27;FLAT_10&#x27;, sRate = 0.10 }) {
+  const l3 = origC + cosC.reduce((a, b) =&gt; a + b, 0);
+  const workC = lines.reduce((s, l) =&gt; s + l.p + l.t, 0), stC = lines.reduce((s, l) =&gt; s + l.s, 0);
+  const l4 = workC + stC, pct = l4 / l3;
+  let r5a = 0, r5b = 0;
+  if (pol === &#x27;FLAT_10&#x27;) { r5a = Math.round(workC * 0.10); r5b = Math.round(stC * sRate); }
+  else if (pol === &#x27;CAP_50_ZERO_AFTER&#x27;) {
+    const cap = Math.round(l3 * 0.05), a = Math.round(workC * 0.10), b = Math.round(stC * sRate);
+    if (a + b &lt;= cap) { r5a = a; r5b = b; } else { r5b = Math.min(b, cap); r5a = Math.max(0, cap - r5b); }
+  } else { const r = pct &gt;= 0.50 ? 0.05 : 0.10; r5a = Math.round(workC * r); r5b = Math.round(stC * r); }
+  const l5 = r5a + r5b, l6 = l4 - l5, l8 = l6 - prevCertC, l9 = l3 - l6;
+  const gross = lines.reduce((s, l) =&gt; s + l.t, 0) + stC - lines.reduce((s, l) =&gt; s + l.ps, 0);
+  const dRet = l5 - ((l4 - gross) - prevCertC);
+  return { pol, l3, l4, pct: Math.round(pct * 10000) / 100, r5a, r5b, l5, l6, l8, l9, gross, dRet, tie: l8 + dRet - gross };
+}
+
+export function runWip({ priceC, estC, incC, uninstC, billedC }) {
+  const pct = Math.min(1, (incC - uninstC) / (estC - uninstC));
+  const earnedC = Math.round((priceC - uninstC) * pct) + uninstC, v = earnedC - billedC;
+  return { pct: Math.round(pct * 10000) / 100, earnedC, billedC, gpC: earnedC - incC, ciebC: v &gt; 0 ? v : 0, bieC: v &lt; 0 ? -v : 0 };
+}
+
+const d4 = {
+  origC: 120_000_000, cosC: [6_500_000, -1_500_000], prevCertC: 54_000_000,
+  lines: [
+    { id: &#x27;01&#x27;, sc: 30_000_000, p: 27_000_000, t: 3_000_000,  s: 0,         ps: 0 },
+    { id: &#x27;02&#x27;, sc: 35_000_000, p: 20_000_000, t: 10_000_000, s: 0,         ps: 0 },
+    { id: &#x27;03&#x27;, sc: 30_000_000, p: 8_000_000,  t: 12_000_000, s: 0,         ps: 5_000_000 },
+    { id: &#x27;04&#x27;, sc: 25_000_000, p: 0,          t: 5_000_000,  s: 4_000_000, ps: 0 },
+    { id: &#x27;05&#x27;, sc: 5_000_000,  p: 0,          t: 2_500_000,  s: 0,         ps: 0 },
+  ],
+};
+for (const pol of [&#x27;FLAT_10&#x27;, &#x27;CAP_50_ZERO_AFTER&#x27;, &#x27;STEPDOWN_5_RETRO&#x27;]) {
+  const r = runG702({ ...d4, pol });
+  console.log(pol, { l4: fmt(r.l4), pct: r.pct, r5a: fmt(r.r5a), r5b: fmt(r.r5b), l5: fmt(r.l5), l6: fmt(r.l6), l8: fmt(r.l8), l9: fmt(r.l9), gross: fmt(r.gross), dRet: fmt(r.dRet), tie: r.tie });
+}
+const wA = runWip({ priceC: 125_000_000, estC: 100_000_000, incC: 68_800_000, uninstC: 4_000_000, billedC: 91_500_000 });
+const wB = runWip({ priceC: 80_000_000,  estC: 64_000_000,  incC: 48_000_000, uninstC: 0,         billedC: 52_000_000 });
+console.log(&#x27;WIP A:&#x27;, { pct: wA.pct, earned: fmt(wA.earnedC), gp: fmt(wA.gpC), bie: fmt(wA.bieC) });
+console.log(&#x27;WIP B:&#x27;, { pct: wB.pct, earned: fmt(wB.earnedC), gp: fmt(wB.gpC), cieb: fmt(wB.ciebC) });</code></pre></div>
+<h2 id="4-verified-draw-4-retainage-comparison-asc-606-wip-balanced-jes">4. Verified Draw #4 Retainage Comparison, ASC 606 WIP &amp; Balanced JEs</h2>
+<p><strong>Draw #4 Pay App (<code>$1,250,000</code> Contract Sum, <code>$915,000.00</code> Line 4 = <code>73.20%</code>, <code>$540,000.00</code> Prev Certs, <code>$315,000.00</code> Gross Draw after <code>$50K</code> Switchgear Stored Rollover):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Retainage Clause</th><th style="text-align:right"><code>5a</code> Work</th><th style="text-align:right"><code>5b</code> Stored</th><th style="text-align:right">Line 5 Ret.</th><th style="text-align:right">Line 6 Net</th><th style="text-align:right"><strong>Line 8 Due</strong></th><th style="text-align:right"><strong><span class="math-inline">Δ</span> Ret.</strong></th><th style="text-align:right">Line 9 Bal.</th><th style="text-align:center">Tie</th></tr></thead><tbody><tr><td><strong><code>FLAT_10</code></strong> (<code>10%</code>)</td><td style="text-align:right"><code>$87,500.00</code></td><td style="text-align:right"><code>$4,000.00</code></td><td style="text-align:right"><code>$91,500.00</code></td><td style="text-align:right"><code>$823,500.00</code></td><td style="text-align:right"><strong><code>$283,500.00</code></strong></td><td style="text-align:right"><code>+$31,500.00</code></td><td style="text-align:right"><code>$426,500.00</code></td><td style="text-align:center"><code>$0.00</code></td></tr><tr><td><strong><code>CAP_50_ZERO_AFTER</code></strong></td><td style="text-align:right"><code>$58,500.00</code></td><td style="text-align:right"><code>$4,000.00</code></td><td style="text-align:right"><code>$62,500.00</code></td><td style="text-align:right"><code>$852,500.00</code></td><td style="text-align:right"><strong><code>$312,500.00</code></strong></td><td style="text-align:right"><code>+$2,500.00</code></td><td style="text-align:right"><code>$397,500.00</code></td><td style="text-align:center"><code>$0.00</code></td></tr><tr><td><strong><code>STEPDOWN_5_RETRO</code></strong></td><td style="text-align:right"><code>$43,750.00</code></td><td style="text-align:right"><code>$2,000.00</code></td><td style="text-align:right"><code>$45,750.00</code></td><td style="text-align:right"><code>$869,250.00</code></td><td style="text-align:right"><strong><code>$329,250.00</code></strong></td><td style="text-align:right"><strong><code>-$14,250.00</code></strong></td><td style="text-align:right"><code>$380,750.00</code></td><td style="text-align:center"><code>$0.00</code></td></tr></tbody></table></div>
+<p><strong>2-Job Month-End ASC 606 WIP Schedule (Non-Netted per <code>ASC 606-10-45-1</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Contract</th><th style="text-align:right">Price</th><th style="text-align:right">Est. Cost</th><th style="text-align:right">Incurred (Stored)</th><th style="text-align:center">Cost %</th><th style="text-align:right"><strong>Earned Rev.</strong></th><th style="text-align:right">Billed (<code>L4</code>)</th><th style="text-align:right">Gross Profit</th><th style="text-align:right"><strong>BIE (<code>2350</code>)</strong></th><th style="text-align:right"><strong>CIEB (<code>1260</code>)</strong></th></tr></thead><tbody><tr><td><strong>Job A (Draw #4)</strong></td><td style="text-align:right"><code>$1,250,000.00</code></td><td style="text-align:right"><code>$1,000,000.00</code></td><td style="text-align:right"><code>$688,000.00</code> (<code>$40K</code>)</td><td style="text-align:center"><code>67.50%</code></td><td style="text-align:right"><strong><code>$856,750.00</code></strong></td><td style="text-align:right"><code>$915,000.00</code></td><td style="text-align:right"><code>$168,750.00</code></td><td style="text-align:right"><strong><code>$58,250.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td><strong>Job B (TI Build)</strong></td><td style="text-align:right"><code>$800,000.00</code></td><td style="text-align:right"><code>$640,000.00</code></td><td style="text-align:right"><code>$480,000.00</code> (<code>$0</code>)</td><td style="text-align:center"><code>75.00%</code></td><td style="text-align:right"><strong><code>$600,000.00</code></strong></td><td style="text-align:right"><code>$520,000.00</code></td><td style="text-align:right"><code>$120,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$80,000.00</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>Balanced Contractor JEs (Job A <code>STEPDOWN_5_RETRO</code> Draw #4 + Cumulative WIP Adjustments):</strong></li><li><code>JE-1</code> (Draw #4 w/ Retainage Release): DR <code>1200 Progress AR</code> <strong><code>$329,250.00</code></strong> / CR <code>4010 Progress Billings</code> <strong><code>$315,000.00</code></strong>, CR <code>1210 Retainage Receivable</code> <strong><code>$14,250.00</code></strong>.</li><li><code>JE-2</code> (Job A Overbilling): DR <code>4010 Construction Revenue</code> <strong><code>$58,250.00</code></strong> / CR <code>2350 BIE Liability</code> <strong><code>$58,250.00</code></strong>.</li><li><code>JE-3</code> (Job B Underbilling): DR <code>1260 CIEB Asset</code> <strong><code>$80,000.00</code></strong> / CR <code>4010 Construction Revenue</code> <strong><code>$80,000.00</code></strong> (<strong>Total DR <code>$467,500.00</code> === CR <code>$467,500.00</code></strong>, <code>$0.00</code> drift).</li></ul>
+<blockquote><p><em>Disclaimer: Technical construction progress-billing and WIP accounting reference only—not CPA, audit, surety, or legal advice. &quot;AIA&quot;, &quot;G702&quot;, and &quot;G703&quot; are registered trademarks of The American Institute of Architects; verify state prompt-pay retainage statutes, lien waivers, and ASC 606 contract-combination rules with a construction CPA or counsel.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/aia-g702-calc" target="_blank" rel="noopener noreferrer">aia-g702-calc</a> and browser-local construction suite <a href="https://payapp.hanzilla.co" target="_blank" rel="noopener noreferrer">BuildPay</a> (AIA-style G702/G703 progress billing &amp; lien waivers) and <a href="https://bidtakeoff.hanzilla.co" target="_blank" rel="noopener noreferrer">BidTakeoff</a> (CSI bid takeoff &amp; leveling) running these schedules client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BuildPay:</strong> AIA-style G702/G703 construction progress pay applications, retainage tracking, next-draw rollover &amp; 20-state lien waivers.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://payapp.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BuildPay (payapp.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/aia-g702-calc" target="_blank" rel="noopener noreferrer">MIT CLI: aia-g702-calc</a><a class="btn btn-primary" href="https://bidtakeoff.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BidTakeoff (bidtakeoff.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/construction-takeoff-cli" target="_blank" rel="noopener noreferrer">MIT CLI: construction-takeoff-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../25-quickbooks-desktop-sunset-qbo-web-connect-ol222-fitid-math/"><span class="pager-dir">&larr; Previous Guide (25)</span><span class="pager-title">Fixing QuickBooks Web Connect OL-222 &amp; OL-221 Errors: Engineering a…</span></a><a class="pager-link" href="../27-2026-irs-schedule-e-27-5-year-macrs-bonus-depreciation-qbi-safe-harbor-math/"><span class="pager-dir">Next Guide (27) &rarr;</span><span class="pager-title">Engineering a 2026 IRS Schedule E Engine in JavaScript: Pub. 527 Basis…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

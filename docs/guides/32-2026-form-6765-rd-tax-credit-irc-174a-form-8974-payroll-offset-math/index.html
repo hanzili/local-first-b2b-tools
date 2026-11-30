@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 Form 6765 R&amp;D Tax Credit &amp; IRC §174A Engine…</title>
+  <meta name="description" content="Deterministic 2026 IRS Form 6765 R&amp;D tax credit and P.L. 119-21 IRC §174A engine in JavaScript: IRC §41(b)(2)(B) 80% substantially-all wage rule, 65% US vs 0%…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/32-2026-form-6765-rd-tax-credit-irc-174a-form-8974-payroll-offset-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 Form 6765 R&amp;D Tax Credit &amp; IRC §174A Engine…" />
+  <meta property="og:description" content="Deterministic 2026 IRS Form 6765 R&amp;D tax credit and P.L. 119-21 IRC §174A engine in JavaScript: IRC §41(b)(2)(B) 80% substantially-all wage rule, 65% US vs 0%…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/32-2026-form-6765-rd-tax-credit-irc-174a-form-8974-payroll-offset-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 Form 6765 R&amp;D Tax Credit &amp; IRC §174A Engine…" />
+  <meta name="twitter:description" content="Deterministic 2026 IRS Form 6765 R&amp;D tax credit and P.L. 119-21 IRC §174A engine in JavaScript: IRC §41(b)(2)(B) 80% substantially-all wage rule, 65% US vs 0%…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Form 6765 R&D Tax Credit & IRC §174A Engine in JavaScript: 80% Wage Rule, 65%/0% Offshore, §280C(c)(2) & Form 8974 $500K Offset","description":"Deterministic 2026 IRS Form 6765 R&D tax credit and P.L. 119-21 IRC §174A engine in JavaScript: IRC §41(b)(2)(B) 80% substantially-all wage rule, 65% US vs 0%…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/32-2026-form-6765-rd-tax-credit-irc-174a-form-8974-payroll-offset-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/32-2026-form-6765-rd-tax-credit-irc-174a-form-8974-payroll-offset-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, tax, startups, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 32</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 Form 6765 R&amp;D Tax Credit &amp; IRC §174A Engine in JavaScript: 80% Wage Rule, 65%/0% Offshore, §280C(c)(2) &amp; Form 8974 $500K Offset</h1>
+        <div class="article-meta">
+          <span>Guide 32 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/32-2026-form-6765-rd-tax-credit-irc-174a-form-8974-payroll-offset-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">tax</span><span class="tag">startups</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>RDCreditSheet:</strong> 2026 Form 6765 R&amp;D tax credit (ASC 14% vs Regular 20%), P.L. 119-21 §174A domestic R&amp;E expensing, §280C(c)(3) election &amp; $500K Form 8974 QSB payroll offset.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://rdcredit.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch RDCreditSheet (rdcredit.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/form6765-rd-credit-174a-cli" target="_blank" rel="noopener noreferrer">MIT CLI: form6765-rd-credit-174a-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Startup R&amp;D sheets misstate <strong>IRS Form 6765</strong> and <strong>Form 8974</strong> across five rules: skipping the <strong>IRC §41(b)(2)(B)</strong> <strong><code>80%</code> substantially-all wage lift</strong> (<code>100%</code> QRE when R&amp;D time <code>&gt;= 80%</code>); mixing <strong><code>65%</code> U.S. contract research</strong> with <strong><code>0%</code> offshore contractors</strong> (trapped in <strong>15-yr Foreign §174</strong> <code>3.33%</code> Yr-1 amortization); using <strong>Regular <code>20%</code></strong> without checking <strong>ASC <code>14%</code></strong>; blindly checking <strong>IRC §280C(c)(2) <code>79%</code> Reduced Credit</strong> inside a loss-making <strong>QSB</strong> (burning <code>21%</code> of <strong>Form 8974</strong> payroll cash); and keeping <strong>TCJA 5-yr</strong> amortization instead of <strong>P.L. 119-21 IRC §174A</strong> <strong><code>100%</code> immediate domestic expensing</strong>. Running locally keeps W-2 payroll and contractor ledgers private.</p>
+<h2 id="1-qre-80-wage-lift-650-contracts-pl-119-21-irc-174a">1. QRE <code>80%</code> Wage Lift, <code>65%</code>/<code>0%</code> Contracts &amp; P.L. 119-21 IRC §174A</h2>
+<p>Under <strong>IRC §41(b)</strong>, Qualified Research Expenses (<code>QRE</code>) follow exact statutory rules: <strong>W-2 wages (<code>§41(b)(2)(B)</code>)</strong> get <strong><code>100%</code></strong> QRE if R&amp;D time <code>&gt;= 80%</code> (else exact <code>W * pct</code>); <strong>supplies &amp; dev cloud (<code>§41(b)(2)(C)</code>)</strong> qualify at <code>100%</code>; <strong>U.S. contract research (<code>§41(b)(3)</code>)</strong> qualifies at <strong><code>65%</code></strong> while <strong>offshore contractors (<code>§41(d)(4)(F)</code>)</strong> get <strong><code>0%</code></strong> QRE. Under <strong>P.L. 119-21 IRC §174A</strong>, domestic R&amp;E is <strong><code>100%</code> immediately deductible</strong> in Year 1 (vs. old TCJA 5-yr mid-year <code>10%</code>), while <strong>foreign R&amp;E stays on 15-yr §174 mid-point amortization</strong> (<code>1/30 = 3.3333%</code> Yr 1):</p>
+<div class="math-block" role="math" aria-label="Δ D174A = Ddom - 0.10· Ddom = 0.90· Ddom, ; ;  Dfor, Yr1 = (Efor) / (30)">Δ D<sub>174<span class="math-text">A</span></sub> = D<sub><span class="math-text">dom</span></sub> - 0.10· D<sub><span class="math-text">dom</span></sub> = 0.90· D<sub><span class="math-text">dom</span></sub>, &emsp;&emsp; D<sub><span class="math-text">for, Yr1</span></sub> = <span class="math-frac"><span class="math-num">E<sub><span class="math-text">for</span></sub></span><span class="math-den">30</span></span></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Form 6765 + IRC §174A + Form 8974 Pipeline
+ ├─ 1. QRE Rollup:  Wages (&gt;=80% -&gt; 100%) + Supplies (100%) + US Contract (65%) + Foreign (0%)
+ ├─ 2. §174A / 174: Domestic -&gt; 100% Yr-1 (§174A) | Foreign -&gt; 3.33% Yr-1 (15-yr mid-point)
+ ├─ 3. Form 6765:   max(ASC 14% over 50% 3-yr avg, Regular 20% over max(FBP*4yrGR, 50%*QRE))
+ ├─ 4. §280C(c)(2): Profitable C-Corp -&gt; 79% saves state tax | Loss QSB -&gt; FULL 100% (+21% cash)
+ └─ 5. Form 8974:   QSB (&lt;$5M GR, &lt;=5 yrs) -&gt; Up to $500K/yr ($250K OASDI + $250K Medicare)</code></pre></div>
+<h2 id="2-asc-14-vs-regular-20-280cc2-form-8974-500k-cap">2. ASC <code>14%</code> vs. Regular <code>20%</code>, §280C(c)(2) &amp; Form 8974 <code>$500K</code> Cap</h2>
+<ul><li><strong>ASC (<code>14%</code>) vs. Regular (<code>20%</code>):</strong> With three prior nonzero <code>QRE</code> years, ASC yields <code>14%</code> above <code>50%</code> of the 3-yr average (<code>6%</code> flat otherwise). Regular yields <code>20%</code> above <span class="math-inline"><span class="math-fn">max</span>(<span class="math-text">FBP</span>·<span class="math-over"><span class="math-text">GR</span></span><sub>4<span class="math-text">yr</span></sub>,&thinsp; 0.50·<span class="math-text">QRE</span>)</span>—so the <strong><code>50%</code> floor (<code>§41(c)(2)</code>)</strong> caps Regular at <code>10%</code> of <code>QRE</code>, making <strong>ASC <code>14%</code></strong> stronger for fast-growing teams.</li><li><strong>§280C(c)(2) Trap:</strong> Profitable <code>21%</code> C-Corps equalize federal tax under <code>79%</code> Reduced Credit vs. Full Credit + add-back while avoiding state add-backs. <strong>Loss-making QSBs electing Form 8974</strong> owe <code>0%</code> current income tax, so checking §280C(c)(2) forfeits <strong><code>21%</code> of immediate payroll cash</strong>.</li><li><strong>Form 8974 (<code>§41(h)</code> / <code>§3111(f)</code>):</strong> QSBs (<code>&lt; $5M</code> gross receipts, <code>0</code> prior to 5-yr window) offset up to <strong><code>$500K/yr</code></strong> of Form 941 employer FICA—applied <strong>first to OASDI (<code>6.2%</code>, <code>$250K</code> cap)</strong> and <strong>second to Medicare (<code>1.45%</code>, <code>$250K</code> cap)</strong>, rolling excess forward.</li></ul>
+<h2 id="3-runnable-nodejs-2026-form-6765-irc-174a-form-8974-engine">3. Runnable Node.js 2026 Form 6765, IRC §174A &amp; Form 8974 Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+
+export function calcQre174({ wages, supplies, usCon, forCon }) {
+  const rows = wages.map(([role, w2, pct]) =&gt; {
+    const qre = r2(pct &gt;= 0.80 ? w2 : w2 * pct); // IRC §41(b)(2)(B) 80% rule
+    return { role, w2, pct, qre, lift80: r2(qre - w2 * pct) };
+  });
+  const qreW = r2(rows.reduce((s, w) =&gt; s + w.qre, 0)), qreC = r2(usCon * 0.65);
+  const totalQre = r2(qreW + supplies + qreC);
+  const domRe = r2(wages.reduce((s, [, w2, p]) =&gt; s + w2 * p, 0) + supplies + usCon);
+  const yr1Tcja = r2(domRe * 0.10), yr1For = r2(forCon / 30), dedDelta = r2(domRe - yr1Tcja);
+  return {
+    rows, qreW, supplies, qreC, totalQre, domRe, forRe: forCon,
+    yr1Dom174A: domRe, yr1Tcja, yr1For, dedDelta,
+    cashSaved21: r2(dedDelta * 0.21), forDrag21: r2((forCon - yr1For) * 0.21),
+  };
+}
+
+export function calc6765({ totalQre, prior3, avg4Gr, fbp = 0.03, rate = 0.21 }) {
+  const h3 = prior3.length === 3 &amp;&amp; prior3.every((x) =&gt; x &gt; 0);
+  const ascBase = h3 ? r2((prior3.reduce((a, b) =&gt; a + b, 0) / 3) * 0.50) : 0;
+  const ascGross = h3 ? r2(Math.max(0, totalQre - ascBase) * 0.14) : r2(totalQre * 0.06);
+  const regBase = r2(Math.max(avg4Gr * fbp, totalQre * 0.50));
+  const regGross = r2(Math.max(0, totalQre - regBase) * 0.20);
+  const gross = Math.max(ascGross, regGross), red280C = r2(gross * (1 - rate));
+  return { ascBase, ascGross, regBase, regGross, best: ascGross &gt;= regGross ? &#x27;ASC_14&#x27; : &#x27;REG_20&#x27;, gross, red280C, qsbDelta: r2(gross - red280C) };
+}
+
+export function calc8974({ elected, qOasdi, qMed, currGr, zeroPre5 = true }) {
+  const ok = currGr &lt; 5_000_000 &amp;&amp; zeroPre5;
+  let rem = ok ? Math.min(elected, 500_000) : 0, cO = 250_000, cM = 250_000;
+  const qtrs = [1, 2, 3, 4].map((q) =&gt; {
+    const uO = r2(Math.min(rem, qOasdi, cO)); rem = r2(rem - uO); cO = r2(cO - uO);
+    const uM = r2(Math.min(rem, qMed, cM)); rem = r2(rem - uM); cM = r2(cM - uM);
+    return { q, uO, uM, tot: r2(uO + uM), rem };
+  });
+  return {
+    ok, elected: ok ? Math.min(elected, 500_000) : 0,
+    yrOasdi: r2(qtrs.reduce((s, x) =&gt; s + x.uO, 0)),
+    yrMed: r2(qtrs.reduce((s, x) =&gt; s + x.uM, 0)),
+    yrTot: r2(qtrs.reduce((s, x) =&gt; s + x.tot, 0)), carryOut: rem, qtrs,
+  };
+}
+
+const qre = calcQre174({
+  wages: [[&#x27;Staff ML&#x27;, 220_000, 0.85], [&#x27;Backend&#x27;, 180_000, 0.80], [&#x27;Product&#x27;, 165_000, 0.72], [&#x27;Eng Mgr&#x27;, 190_000, 0.40]],
+  supplies: 95_000, usCon: 200_000, forCon: 180_000,
+});
+const c = calc6765({ totalQre: qre.totalQre, prior3: [260_000, 340_000, 420_000], avg4Gr: 1_850_000 });
+const fFull = calc8974({ elected: c.gross, qOasdi: 42_000, qMed: 11_500, currGr: 3_400_000 });
+const fRed = calc8974({ elected: c.red280C, qOasdi: 42_000, qMed: 11_500, currGr: 3_400_000 });
+const fCap = calc8974({ elected: 340_000, qOasdi: 75_000, qMed: 22_000, currGr: 4_200_000 });
+console.log(&#x27;QRE:&#x27;, qre);
+console.log(&#x27;F6765:&#x27;, c);
+console.log(&#x27;F8974_FULL:&#x27;, fFull, &#x27;F8974_RED:&#x27;, fRed, &#x27;F8974_CAP:&#x27;, fCap);</code></pre></div>
+<h2 id="4-verified-2026-form-6765-174a-form-8974-tie-out">4. Verified 2026 Form 6765, §174A &amp; Form 8974 Tie-Out</h2>
+<p><strong>QRE &amp; IRC §174A / §174 Breakdown (<code>Total QRE = $819,800.00</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Cost Bucket</th><th style="text-align:right">Gross Spend</th><th style="text-align:center">Rule / Alloc.</th><th style="text-align:right">Form 6765 QRE</th><th style="text-align:right"><code>80%</code> Lift</th><th style="text-align:right">2026 §174A/§174 Yr-1 Ded.</th></tr></thead><tbody><tr><td>Staff ML + Backend (<code>&gt;=80%</code>)</td><td style="text-align:right"><code>$400,000.00</code></td><td style="text-align:center"><code>85%</code>/<code>80%</code> → <strong><code>100%</code></strong></td><td style="text-align:right"><strong><code>$400,000.00</code></strong></td><td style="text-align:right"><strong><code>+$69,000.00</code></strong></td><td style="text-align:right"><code>$331,000.00</code> (<code>100%</code> §174A)</td></tr><tr><td>Product + Eng Mgr (<code>&lt;80%</code>)</td><td style="text-align:right"><code>$355,000.00</code></td><td style="text-align:center"><code>72%</code> / <code>40%</code> exact</td><td style="text-align:right"><code>$194,800.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$194,800.00</code> (<code>100%</code> §174A)</td></tr><tr><td>Supplies / Dev Cloud</td><td style="text-align:right"><code>$95,000.00</code></td><td style="text-align:center"><code>100%</code> qualified</td><td style="text-align:right"><code>$95,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$95,000.00</code> (<code>100%</code> §174A)</td></tr><tr><td>U.S. Contract Research</td><td style="text-align:right"><code>$200,000.00</code></td><td style="text-align:center"><strong><code>65%</code></strong> QRE / <code>100%</code> §174A</td><td style="text-align:right"><strong><code>$130,000.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$200,000.00</code> (<code>100%</code> §174A)</td></tr><tr><td>Offshore Contractors</td><td style="text-align:right"><code>$180,000.00</code></td><td style="text-align:center"><strong><code>0%</code></strong> QRE / <code>15-yr</code> §174</td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$6,000.00</code></strong> (<code>3.33%</code> Yr 1)</td></tr><tr><td><strong>Totals</strong></td><td style="text-align:right"><strong><code>$1,230,000.00</code></strong></td><td style="text-align:center">—</td><td style="text-align:right"><strong><code>$819,800.00</code></strong></td><td style="text-align:right"><strong><code>+$69,000.00</code></strong></td><td style="text-align:right"><strong><code>$826,800.00</code></strong> (<code>$820.8K</code> Dom)</td></tr></tbody></table></div>
+<ul><li><strong>P.L. 119-21 §174A Delta:</strong> Immediate domestic expensing (<code>$820,800.00</code>) vs. TCJA 5-yr (<code>$82,080.00</code>) adds <strong><code>+$738,720.00</code></strong> in Yr-1 deductions (<strong><code>$155,131.20</code></strong> C-Corp tax saved at <code>21%</code>). Offshore spend (<code>$180K</code>) yields <code>$0</code> QRE and defers <code>$174,000.00</code> (<strong><code>$36,540.00</code></strong> Yr-1 drag at <code>21%</code>).</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Form 6765 / Form 8974 Scenario</th><th style="text-align:right">Base</th><th style="text-align:right">Credit / Elected</th><th style="text-align:right">OASDI Offset</th><th style="text-align:right">Medicare</th><th style="text-align:right">Yr-1 Relief</th><th style="text-align:right">Carryout</th></tr></thead><tbody><tr><td><strong>Regular <code>20%</code></strong> (<code>50%</code> floor)</td><td style="text-align:right"><code>$409,900.00</code></td><td style="text-align:right"><code>$81,980.00</code></td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td></tr><tr><td><strong>ASC <code>14%</code> — Full Credit</strong> (<code>QSB</code>)</td><td style="text-align:right"><code>$170,000.00</code></td><td style="text-align:right"><strong><code>$90,972.00</code></strong></td><td style="text-align:right"><code>$79,472.00</code></td><td style="text-align:right"><code>$11,500.00</code></td><td style="text-align:right"><strong><code>$90,972.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td><strong>ASC <code>14%</code> — §280C <code>79%</code></strong> (<code>QSB</code>)</td><td style="text-align:right"><code>$170,000.00</code></td><td style="text-align:right"><code>$71,867.88</code></td><td style="text-align:right"><code>$60,367.88</code></td><td style="text-align:right"><code>$11,500.00</code></td><td style="text-align:right"><code>$71,867.88</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td><strong>Scaled QSB (<code>$340K</code> Cap)</strong></td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>$340,000.00</code></strong></td><td style="text-align:right"><strong><code>$250,000.00</code></strong></td><td style="text-align:right"><strong><code>$88,000.00</code></strong></td><td style="text-align:right"><strong><code>$338,000.00</code></strong></td><td style="text-align:right"><strong><code>$2,000.00</code></strong></td></tr></tbody></table></div>
+<p><strong>ASC <code>14%</code></strong> beats <strong>Regular <code>20%</code></strong> by <strong><code>+$8,992.00</code></strong>, skipping §280C(c)(2) saves <strong><code>+$19,104.12</code></strong> in QSB payroll cash, and the scaled QSB caps OASDI at <strong><code>$250,000.00</code></strong> in Q4 while offsetting <code>$88,000.00</code> Medicare (<code>$2,000.00</code> carryout).</p>
+<blockquote><p><em>Disclaimer: Technical Form 6765, IRC §174A, and Form 8974 engineering reference only—not CPA, tax, or legal advice. Confirm Section G business-component reporting, controlled-group aggregation, state §174 conformity, and timely original-return elections with a qualified CPA.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/form6765-rd-credit-174a-cli" target="_blank" rel="noopener noreferrer">form6765-rd-credit-174a-cli</a> and browser-local R&amp;D workbook <a href="https://rdcredit.hanzilla.co" target="_blank" rel="noopener noreferrer">RDCreditSheet</a> running these 2026 Form 6765, IRC §174A, §280C(c)(2), and Form 8974 rules client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>RDCreditSheet:</strong> 2026 Form 6765 R&amp;D tax credit (ASC 14% vs Regular 20%), P.L. 119-21 §174A domestic R&amp;E expensing, §280C(c)(3) election &amp; $500K Form 8974 QSB payroll offset.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://rdcredit.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch RDCreditSheet (rdcredit.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/form6765-rd-credit-174a-cli" target="_blank" rel="noopener noreferrer">MIT CLI: form6765-rd-credit-174a-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../31-2026-form-1040-es-form-2210-schedule-ai-december-w2-catchup-math/"><span class="pager-dir">&larr; Previous Guide (31)</span><span class="pager-title">Engineering a 2026 Form 1040-ES &amp; Form 2210 Schedule AI Engine in…</span></a><a class="pager-link" href="../33-2026-dmarc-rua-xml-spf-10-lookup-dkim-2048-alignment-math/"><span class="pager-dir">Next Guide (33) &rarr;</span><span class="pager-title">Engineering a 2026 DMARC RUA XML, Public Suffix Alignment, DKIM-2048 &amp; RFC…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

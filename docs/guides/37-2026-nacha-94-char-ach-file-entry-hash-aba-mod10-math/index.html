@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 Nacha 94-Char ACH File Engine in JavaScript</title>
+  <meta name="description" content="Deterministic 2026 Nacha Operating Rules 94-character fixed-width ACH file engine in JavaScript: Records 1/5/6/7(05)/8/9 and Blocking Factor 10 padding…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/37-2026-nacha-94-char-ach-file-entry-hash-aba-mod10-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 Nacha 94-Char ACH File Engine in JavaScript" />
+  <meta property="og:description" content="Deterministic 2026 Nacha Operating Rules 94-character fixed-width ACH file engine in JavaScript: Records 1/5/6/7(05)/8/9 and Blocking Factor 10 padding…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/37-2026-nacha-94-char-ach-file-entry-hash-aba-mod10-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 Nacha 94-Char ACH File Engine in JavaScript" />
+  <meta name="twitter:description" content="Deterministic 2026 Nacha Operating Rules 94-character fixed-width ACH file engine in JavaScript: Records 1/5/6/7(05)/8/9 and Blocking Factor 10 padding…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Nacha 94-Char ACH File Engine in JavaScript: BigInt Entry Hash Overflow, ABA Mod-10 Checksum, Offset 27/22 & Same-Day $1M Cap","description":"Deterministic 2026 Nacha Operating Rules 94-character fixed-width ACH file engine in JavaScript: Records 1/5/6/7(05)/8/9 and Blocking Factor 10 padding…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/37-2026-nacha-94-char-ach-file-entry-hash-aba-mod10-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/37-2026-nacha-94-char-ach-file-entry-hash-aba-mod10-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, fintech, payments, banking","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 37</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 Nacha 94-Char ACH File Engine in JavaScript: BigInt Entry Hash Overflow, ABA Mod-10 Checksum, Offset 27/22 &amp; Same-Day $1M Cap</h1>
+        <div class="article-meta">
+          <span>Guide 37 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/37-2026-nacha-94-char-ach-file-entry-hash-aba-mod10-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">fintech</span><span class="tag">payments</span><span class="tag">banking</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>ACHBatchSheet:</strong> NACHA 94-character fixed-width .ach file generator &amp; byte-offset validator, 10-digit Entry Hash modulo-10^10 check, ABA Mod-10 routing verification &amp; PPD/CCD batch control.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://achbatch.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ACHBatchSheet (achbatch.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/nacha-ach-file-generator-cli" target="_blank" rel="noopener noreferrer">MIT CLI: nacha-ach-file-generator-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Commercial bank portals reject hand-rolled <strong><code>.ach</code></strong> payroll and AP batches over four byte-level defects: breaking the strict <strong>94-character fixed-width</strong> spec across Records <code>1</code>, <code>5</code>, <code>6</code>, <code>7</code> (<code>05</code> addenda), <code>8</code>, and <code>9</code> or omitting <strong>Blocking Factor 10</strong> (<code>9999...9999</code>) padding; summing the <strong>10-digit Entry Hash</strong> in IEEE-754 <code>Number</code> where high-volume payroll runs silently overflow <code>Number.MAX_SAFE_INTEGER</code>; trusting raw 9-digit strings without <strong>ABA Mod-10 (<code>3-7-1</code>)</strong> and Federal Reserve prefix checks; and mismatching <strong>Service Class <code>200</code>/<code>220</code>/<code>225</code></strong>, <strong>balanced offsets (<code>27</code>/<code>22</code>)</strong>, <strong>Same-Day ACH <code>$1,000,000</code></strong> caps, or <strong><code>$0.00</code> prenotes (<code>23</code>/<code>28</code>)</strong>. Generating <code>.ach</code> files locally keeps employee bank accounts and EINs off external servers.</p>
+<h2 id="1-strict-94-char-records-bigint-entry-hash-blocking-factor-10">1. Strict 94-Char Records, <code>BigInt</code> Entry Hash &amp; Blocking Factor 10</h2>
+<p>Every line in a <strong>2026 Nacha Operating Rules</strong> file must measure <strong>exactly <code>94</code> printable 7-bit ASCII bytes</strong> (<code>0x20–0x7E</code>; multi-byte UTF-8 shifts downstream column offsets and aborts ODFI ingestion). A single-batch file spans File Header (<code>1</code>, cols <code>04–13</code> Immediate Destination with leading space + 9-digit ABA), Batch Header (<code>5</code>, cols <code>54–63</code> enforcing the March 20, 2026 standardized <code>PAYROLL</code> entry description for PPD direct deposit), Entry Detail (<code>6</code>, cols <code>04–11</code> 8-digit RDFI, col <code>12</code> check digit, cols <code>30–39</code> 10-digit amount in cents, col <code>79</code> addenda indicator, cols <code>80–94</code> 15-digit trace number), optional Addenda (<code>7</code> Type <code>05</code>, cols <code>04–83</code> 80-char payment remittance plus cols <code>88–94</code> matching entry sequence), Batch Control (<code>8</code>), and File Control (<code>9</code>), padded to a multiple of <code>10</code> lines with <code>94</code> ASCII <code>&#x27;9&#x27;</code> characters:</p>
+<div class="math-block" role="math" aria-label="Blocks = ⌈ (Rraw) / (10) ⌉, ; ;  Rpad = 10 · Blocks - Rraw"><span class="math-text">Blocks</span> = <span class="math-paren">⌈</span> <span class="math-frac"><span class="math-num">R<sub><span class="math-text">raw</span></sub></span><span class="math-den">10</span></span> <span class="math-paren">⌉</span>, &emsp;&emsp; R<sub><span class="math-text">pad</span></sub> = 10 · <span class="math-text">Blocks</span> - R<sub><span class="math-text">raw</span></sub></div>
+<p>The <strong>10-digit Entry Hash</strong> in Records <code>8</code> (cols <code>11–20</code>) and <code>9</code> (cols <code>22–31</code>) sums the <strong>first 8 digits</strong> (Receiving DFI ID, omitting the 9th check digit) of every Type <code>6</code> record—including balanced offsets—modulo <span class="math-inline">10<sup>10</sup></span>:</p>
+<div class="math-block" role="math" aria-label="H = ( ∑k=1n RDFI8,k )  mod  1010">H = <span class="math-paren">(</span> <span class="math-op">∑</span><sub>k=1</sub><sup>n</sup> <span class="math-text">RDFI</span><sub>8,k</sub> <span class="math-paren">)</span>  <span class="math-fn">mod</span>  10<sup>10</sup></div>
+<p>JavaScript&#x27;s <code>Number.MAX_SAFE_INTEGER</code> is <span class="math-inline">2<sup>53</sup>-1 = 9{,}007{,}199{,}254{,}740{,}991</span>. Large payroll aggregators summing unreduced <code>Number</code> totals past <span class="math-inline">2<sup>53</sup></span> suffer IEEE-754 round-to-even drift, flipping the terminal hash digit and triggering ODFI rejection. Accumulating in <code>BigInt</code> (<code>(hash + BigInt(rdfi8)) % 10_000_000_000n</code>) guarantees zero precision loss.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Nacha 94-Character .ach File Pipeline
+ ├─ 1. ABA Guard:    3*(d0+d3+d6) + 7*(d1+d4+d7) + 1*(d2+d5+d8) === 0 (mod 10) + Fed Prefix
+ ├─ 2. Records 1-7:  1(Hdr) -&gt; 5(Batch/Svc) -&gt; 6(Detail) + 705(Addenda) [+ Offset 27/22]
+ ├─ 3. Controls 8-9: BigInt Entry Hash mod 10^10 | 12-digit Debit/Credit Cents | Block Count
+ └─ 4. Rules &amp; Pad:  Same-Day &lt;= $1,000,000.00 | Prenote 23/28 === $0.00 | Pad &#x27;9&#x27;x94 to mod 10</code></pre></div>
+<h2 id="2-aba-mod-10-3-7-1-balanced-offsets-2722-same-day-prenotes">2. ABA Mod-10 (<code>3-7-1</code>), Balanced Offsets (<code>27</code>/<code>22</code>), Same-Day &amp; Prenotes</h2>
+<ul><li><strong>ABA Mod-10 + Fed Prefix:</strong> Valid 9-digit routing numbers satisfy <span class="math-inline">3(d<sub>0</sub>+d<sub>3</sub>+d<sub>6</sub>)+7(d<sub>1</sub>+d<sub>4</sub>+d<sub>7</sub>)+(d<sub>2</sub>+d<sub>5</sub>+d<sub>8</sub>) ≡ 0  <span class="math-fn">(mod 10)</span></span> <strong>and</strong> carry an assigned 2-digit Federal Reserve prefix (<code>00–12</code>, <code>21–32</code>, <code>61–72</code>, or <code>80</code>). Mod-10 alone misses spoofed prefixes like <code>451000028</code> whose weighted sum equals <code>70</code>.</li><li><strong>Balanced (<code>200</code>) vs. Unbalanced (<code>220</code>/<code>225</code>):</strong> Unbalanced ODFI profiles (Chase Access, SVB) accept <code>220</code> (Credits Only) or <code>225</code> (Debits Only). Balanced profiles (BofA CashPro, Wells CEO) require an explicit offsetting Type <code>6</code> row—<code>27</code> Checking Debit vs. net credits or <code>22</code> Checking Credit vs. net debits—switching Service Class to <code>200</code> so <code>Debits === Credits</code> and updating Entry Count, Entry Hash, and padding lines.</li><li><strong>Same-Day <code>$1M</code> Cap &amp; <code>$0.00</code> Prenotes (<code>23</code>/<code>28</code>):</strong> Same-Day ACH rejects any entry <code>&gt; $1,000,000.00</code> (<code>100_000_000</code> cents). Zero-dollar prenotes map <code>22 → 23</code> and <code>27 → 28</code>, enforce <code>$0.00</code>, and suppress offsets since <code>Debits === Credits === $0.00</code>.</li></ul>
+<h2 id="3-runnable-nodejs-2026-nacha-94-char-ach-aba-engine">3. Runnable Node.js 2026 Nacha 94-Char ACH &amp; ABA Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const MOD = 10_000_000_000n;
+const pL = (s, n) =&gt; String(s).toUpperCase().replace(/[^\x20-\x7E]/g, &#x27;&#x27;).padEnd(n, &#x27; &#x27;).slice(0, n);
+const pZ = (v, n) =&gt; String(v).replace(/\D/g, &#x27;&#x27;).padStart(n, &#x27;0&#x27;).slice(-n);
+const pImm = (s) =&gt; (/^\d{9}$/.test(s) ? ` ${s}` : pL(s, 10));
+
+export function validateAba(rtn) {
+  if (!/^\d{9}$/.test(rtn)) return { rtn, valid: false, fedOk: false, sum: 0, mod10: null, exp: null };
+  const p2 = Number(rtn.slice(0, 2)), fedOk = p2 &lt;= 12 || (p2 &gt;= 21 &amp;&amp; p2 &lt;= 32) || (p2 &gt;= 61 &amp;&amp; p2 &lt;= 72) || p2 === 80;
+  const d = [...rtn].map(Number), sum = 3 * (d[0] + d[3] + d[6]) + 7 * (d[1] + d[4] + d[7]) + (d[2] + d[5] + d[8]);
+  return { rtn, valid: fedOk &amp;&amp; sum % 10 === 0, fedOk, sum, mod10: sum % 10, exp: (10 - ((sum - d[8]) % 10)) % 10, got: d[8] };
+}
+
+export function buildNacha(cfg, rows) {
+  const errs=[], entries=[]; let dr=0n, cr=0n, seq=1;
+  for (const r of rows) {
+    const tx=cfg.prenote?(r.tx===&#x27;27&#x27;?&#x27;28&#x27;:&#x27;23&#x27;):r.tx, isPre=tx===&#x27;23&#x27;||tx===&#x27;28&#x27;, amt=isPre?0:Math.round(r.amt*100);
+    if (!validateAba(r.rtn).valid) errs.push(`BAD_ABA:${r.rtn}`);
+    if (!isPre&amp;&amp;amt&lt;=0) errs.push(`ZERO_LIVE:${r.id}`);
+    if (cfg.sameDay&amp;&amp;amt&gt;100_000_000) errs.push(`SAME_DAY_CAP:${r.id}`);
+    if (tx===&#x27;22&#x27;||tx===&#x27;23&#x27;) cr+=BigInt(amt); else dr+=BigInt(amt);
+    entries.push({...r,tx,amt,trace:`${cfg.odfi8}${pZ(seq++,7)}`});
+  }
+  if (cfg.balanced&amp;&amp;!cfg.prenote&amp;&amp;cr!==dr) {
+    const needDr=cr&gt;dr, offAmt=Number(needDr?cr-dr:dr-cr), tx=needDr?&#x27;27&#x27;:&#x27;22&#x27;;
+    if (needDr) dr+=BigInt(offAmt); else cr+=BigInt(offAmt);
+    entries.push({tx,rtn:cfg.offRtn,acct:cfg.offAcct,amt:offAmt,id:&#x27;BALANCINGOFFSET&#x27;,name:cfg.coName,trace:`${cfg.odfi8}${pZ(seq++,7)}`});
+  }
+  const hasCr=entries.some((e)=&gt;e.tx===&#x27;22&#x27;||e.tx===&#x27;23&#x27;), hasDr=entries.some((e)=&gt;e.tx===&#x27;27&#x27;||e.tx===&#x27;28&#x27;);
+  const svc=hasCr&amp;&amp;hasDr?&#x27;200&#x27;:hasCr?&#x27;220&#x27;:&#x27;225&#x27;;
+
+  const r1=`101${pImm(cfg.destRtn)}${pImm(cfg.origId)}${cfg.date}${cfg.time}A094101${pL(cfg.destName,23)}${pL(cfg.coName,23)}${&#x27; &#x27;.repeat(8)}`;
+  const r5=`5${svc}${pL(cfg.coName,16)}${&#x27; &#x27;.repeat(20)}${pL(cfg.coId,10)}${pL(cfg.sec,3)}${pL(cfg.desc,10)}${&#x27; &#x27;.repeat(6)}${cfg.effDate}   1${cfg.odfi8}0000001`;
+  let hash=0n, eaCnt=0; const det=[];
+  for (const e of entries) {
+    const rdfi8=e.rtn.slice(0,8), hasAdd=Boolean(e.addenda);
+    hash=(hash+BigInt(rdfi8))%MOD;
+    det.push(`6${e.tx}${rdfi8}${e.rtn[8]}${pL(e.acct,17)}${pZ(e.amt,10)}${pL(e.id,15)}${pL(e.name,22)}  ${hasAdd?&#x27;1&#x27;:&#x27;0&#x27;}${e.trace}`);
+    eaCnt++;
+    if (hasAdd) { det.push(`705${pL(e.addenda,80)}0001${e.trace.slice(-7)}`); eaCnt++; }
+  }
+  const hashStr=hash.toString().padStart(10,&#x27;0&#x27;);
+  const r8=`8${svc}${pZ(eaCnt,6)}${hashStr}${pZ(dr,12)}${pZ(cr,12)}${pL(cfg.coId,10)}${&#x27; &#x27;.repeat(25)}${cfg.odfi8}0000001`;
+  const rawLen=4+det.length, blocks=Math.ceil(rawLen/10), padCnt=blocks*10-rawLen;
+  const r9=`9000001${pZ(blocks,6)}${pZ(eaCnt,8)}${hashStr}${pZ(dr,12)}${pZ(cr,12)}${&#x27; &#x27;.repeat(39)}`;
+  const lines=[r1,r5,...det,r8,r9,...Array(padCnt).fill(&#x27;9&#x27;.repeat(94))];
+  return {svc,eaCnt,hashStr,dr:Number(dr)/100,cr:Number(cr)/100,rawLen,blocks,padCnt,totalLines:lines.length,all94:lines.every((l)=&gt;l.length===94),errs};
+}
+
+const bigN=750_000_001n, rdfiOdd=12_100_025n;
+const exactBigHash=((bigN*rdfiOdd)%MOD).toString().padStart(10,&#x27;0&#x27;);
+const floatCorruptHash=String((Number(bigN)*Number(rdfiOdd))%1e10).padStart(10,&#x27;0&#x27;);
+
+const cfgBase={destRtn:&#x27;021000021&#x27;,origId:&#x27;1123456789&#x27;,destName:&#x27;JPMORGAN CHASE BANK&#x27;,coName:&#x27;ACME ROBOTICS&#x27;,
+  coId:&#x27;1123456789&#x27;,sec:&#x27;PPD&#x27;,desc:&#x27;PAYROLL&#x27;,date:&#x27;261201&#x27;,time:&#x27;0930&#x27;,effDate:&#x27;261202&#x27;,odfi8:&#x27;02100002&#x27;,offRtn:&#x27;021000021&#x27;,offAcct:&#x27;8800123456&#x27;};
+const rows=[
+  {tx:&#x27;22&#x27;,rtn:&#x27;021000021&#x27;,acct:&#x27;400192837&#x27;,amt:4850.25,id:&#x27;EMP001&#x27;,name:&#x27;ALICE CHEN&#x27;,addenda:&#x27;RMR*IV*PR-2026-24**4850.25\\&#x27;},
+  {tx:&#x27;22&#x27;,rtn:&#x27;121000248&#x27;,acct:&#x27;998120341&#x27;,amt:6210.50,id:&#x27;EMP002&#x27;,name:&#x27;MARCUS VANCE&#x27;},
+  {tx:&#x27;22&#x27;,rtn:&#x27;026009593&#x27;,acct:&#x27;774209182&#x27;,amt:5400.00,id:&#x27;EMP003&#x27;,name:&#x27;PRIYA PATEL&#x27;},
+];
+
+console.log(&#x27;ABA:&#x27;,[&#x27;021000021&#x27;,&#x27;021000022&#x27;,&#x27;121000284&#x27;,&#x27;451000028&#x27;].map(validateAba));
+console.log(&#x27;OVERFLOW:&#x27;,{maxSafe:Number.MAX_SAFE_INTEGER,exactProduct:String(bigN*rdfiOdd),exactBigHash,floatCorruptHash});
+console.log(&#x27;UNBAL:&#x27;,buildNacha({...cfgBase,balanced:false,prenote:false,sameDay:true},rows));
+console.log(&#x27;BAL:&#x27;,buildNacha({...cfgBase,balanced:true,prenote:false,sameDay:true},rows));
+console.log(&#x27;PRE:&#x27;,buildNacha({...cfgBase,balanced:true,prenote:true,sameDay:false},rows));
+console.log(&#x27;CAP_FAIL:&#x27;,buildNacha({...cfgBase,balanced:false,prenote:false,sameDay:true},[{tx:&#x27;22&#x27;,rtn:&#x27;021000021&#x27;,acct:&#x27;111222333&#x27;,amt:1_050_000,id:&#x27;VND99&#x27;,name:&#x27;APEX SUPPLY&#x27;}]).errs);</code></pre></div>
+<h2 id="4-verified-2026-nacha-ach-file-bigint-hash-aba-tie-out">4. Verified 2026 Nacha <code>.ach</code> File, <code>BigInt</code> Hash &amp; ABA Tie-Out</h2>
+<p><strong>ABA Routing Mod-10 (<code>3-7-1</code>) &amp; Federal Reserve Prefix Matrix:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Candidate Routing</th><th style="text-align:center">Fed Prefix</th><th style="text-align:right">Sum (<code>3-7-1</code>)</th><th style="text-align:center"><code>mod 10</code></th><th style="text-align:center">Exp / Got</th><th>Verdict</th></tr></thead><tbody><tr><td><strong><code>021000021</code></strong> (JPMorgan Chase)</td><td style="text-align:center">Yes (<code>02</code>)</td><td style="text-align:right"><code>30</code></td><td style="text-align:center"><code>0</code></td><td style="text-align:center"><code>1</code> / <code>1</code></td><td><strong>PASS</strong></td></tr><tr><td><strong><code>021000022</code></strong> (1-Digit Typo)</td><td style="text-align:center">Yes (<code>02</code>)</td><td style="text-align:right"><code>31</code></td><td style="text-align:center"><code>1</code></td><td style="text-align:center"><code>1</code> / <code>2</code></td><td><strong>REJECT</strong> (Mod-10 fail)</td></tr><tr><td><strong><code>121000284</code></strong> (Swap <code>48→84</code>)</td><td style="text-align:center">Yes (<code>12</code>)</td><td style="text-align:right"><code>84</code></td><td style="text-align:center"><code>4</code></td><td style="text-align:center"><code>0</code> / <code>4</code></td><td><strong>REJECT</strong> (Transposition)</td></tr><tr><td><strong><code>451000028</code></strong> (Mod-10 Spoof)</td><td style="text-align:center"><strong>No (<code>45</code>)</strong></td><td style="text-align:right"><code>70</code></td><td style="text-align:center"><code>0</code></td><td style="text-align:center"><code>8</code> / <code>8</code></td><td><strong>REJECT</strong> (Invalid Fed prefix)</td></tr></tbody></table></div>
+<p><strong>Generated 94-Char <code>.ach</code> Batch Modes (<code>3</code> Credits + <code>1</code> Addenda <code>05</code>, <code>all94 === true</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>File Mode</th><th style="text-align:center">Svc</th><th style="text-align:center">Entry/Add</th><th style="text-align:center">10-Digit Entry Hash</th><th style="text-align:right">Debits</th><th style="text-align:right">Credits</th><th style="text-align:center">Raw / Pad / Lines</th></tr></thead><tbody><tr><td><strong>Unbalanced PPD</strong></td><td style="text-align:center"><code>220</code></td><td style="text-align:center"><code>4</code></td><td style="text-align:center"><strong><code>0016800985</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$16,460.75</code></td><td style="text-align:center"><code>8</code> / <code>2</code> / <code>10</code> (<code>1</code> block)</td></tr><tr><td><strong>Balanced (<code>27</code> Offset)</strong></td><td style="text-align:center"><code>200</code></td><td style="text-align:center"><code>5</code></td><td style="text-align:center"><strong><code>0018900987</code></strong></td><td style="text-align:right"><strong><code>$16,460.75</code></strong></td><td style="text-align:right"><strong><code>$16,460.75</code></strong></td><td style="text-align:center"><code>9</code> / <code>1</code> / <code>10</code> (<code>1</code> block)</td></tr><tr><td><strong>Prenote (<code>22→23</code>)</strong></td><td style="text-align:center"><code>220</code></td><td style="text-align:center"><code>4</code></td><td style="text-align:center"><strong><code>0016800985</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:center"><code>8</code> / <code>2</code> / <code>10</code> (<code>1</code> block)</td></tr></tbody></table></div>
+<ul><li><strong><code>BigInt</code> Entry Hash Overflow Proof:</strong> <code>750,000,001 × 12,100,025 = 9,075,018,762,100,025</code> exceeds <code>Number.MAX_SAFE_INTEGER</code> (<code>9,007,199,254,740,991</code>). Exact <code>BigInt</code> mod <span class="math-inline">10<sup>10</sup></span> yields <strong><code>8762100025</code></strong>, whereas IEEE-754 <code>Number</code> silently corrupts the terminal digit to <strong><code>8762100024</code></strong>.</li><li><strong>Same-Day <code>$1M</code> Guard:</strong> <code>$1,050,000.00</code> (<code>VND99</code>) with <code>sameDay: true</code> trips <strong><code>SAME_DAY_CAP:VND99</code></strong> against the <code>$1,000,000.00</code> per-entry limit.</li></ul>
+<blockquote><p><em>Disclaimer: Technical Nacha 94-character ACH formatting and ABA validation engineering reference only—not banking, treasury, legal, or compliance advice. Confirm ODFI balanced-offset profiles, Immediate Origin formatting, and 2026 Nacha Operating Rules fraud-monitoring obligations with your originating bank before releasing live funds.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/nacha-ach-file-generator-cli" target="_blank" rel="noopener noreferrer">nacha-ach-file-generator-cli</a> and browser-local <code>.ach</code> generator <a href="https://achbatch.hanzilla.co" target="_blank" rel="noopener noreferrer">ACHBatchSheet</a> running these 94-byte Nacha builders, <code>BigInt</code> Entry Hash checks, and ABA Mod-10 guards client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>ACHBatchSheet:</strong> NACHA 94-character fixed-width .ach file generator &amp; byte-offset validator, 10-digit Entry Hash modulo-10^10 check, ABA Mod-10 routing verification &amp; PPD/CCD batch control.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://achbatch.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ACHBatchSheet (achbatch.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/nacha-ach-file-generator-cli" target="_blank" rel="noopener noreferrer">MIT CLI: nacha-ach-file-generator-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../36-2026-asc-470-debt-schedule-maturity-footnote-mca-true-apr-math/"><span class="pager-dir">&larr; Previous Guide (36)</span><span class="pager-title">Engineering a 2026 ASC 470 Debt Schedule &amp; MCA True APR Engine in…</span></a><a class="pager-link" href="../38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math/"><span class="pager-dir">Next Guide (38) &rarr;</span><span class="pager-title">Engineering a 2026 B2B SaaS MRR Waterfall &amp; Cohort Retention Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

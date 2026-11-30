@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 ACORD 25 COI &amp; Workers&#x27; Comp Uninsured…</title>
+  <meta name="description" content="Deterministic 2026 ACORD 25 COI and GC Workers&#x27; Compensation audit exposure engine in JavaScript: NCCI class codes (5403 Carpentry, 5190 Electrical, 5551…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/34-2026-acord-25-coi-workers-comp-uninsured-subcontractor-audit-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 ACORD 25 COI &amp; Workers&#x27; Comp Uninsured…" />
+  <meta property="og:description" content="Deterministic 2026 ACORD 25 COI and GC Workers&#x27; Compensation audit exposure engine in JavaScript: NCCI class codes (5403 Carpentry, 5190 Electrical, 5551…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/34-2026-acord-25-coi-workers-comp-uninsured-subcontractor-audit-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 ACORD 25 COI &amp; Workers&#x27; Comp Uninsured…" />
+  <meta name="twitter:description" content="Deterministic 2026 ACORD 25 COI and GC Workers&#x27; Compensation audit exposure engine in JavaScript: NCCI class codes (5403 Carpentry, 5190 Electrical, 5551…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 ACORD 25 COI & Workers' Comp Uninsured Subcontractor Audit Engine in JavaScript: NCCI Class Codes, EMR, Schedule Credit Loss & ISO Endorsements","description":"Deterministic 2026 ACORD 25 COI and GC Workers' Compensation audit exposure engine in JavaScript: NCCI class codes (5403 Carpentry, 5190 Electrical, 5551…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/34-2026-acord-25-coi-workers-comp-uninsured-subcontractor-audit-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/34-2026-acord-25-coi-workers-comp-uninsured-subcontractor-audit-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, construction, insurance, compliance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 34</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 ACORD 25 COI &amp; Workers&#x27; Comp Uninsured Subcontractor Audit Engine in JavaScript: NCCI Class Codes, EMR, Schedule Credit Loss &amp; ISO Endorsements</h1>
+        <div class="article-meta">
+          <span>Guide 34 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/34-2026-acord-25-coi-workers-comp-uninsured-subcontractor-audit-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">construction</span><span class="tag">insurance</span><span class="tag">compliance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>COICheck:</strong> ACORD 25 subcontractor COI 4-policy compliance auditing, ISO CG 20 10/20 37/24 04/20 01 endorsement draw gates, NCCI Workers&#x27; Comp audit exposure &amp; RFC 5545 .ics renewal alerts.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://coicheck.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch COICheck (coicheck.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/acord25-coi-tracker-cli" target="_blank" rel="noopener noreferrer">MIT CLI: acord25-coi-tracker-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>General contractors take five-figure <strong>Workers&#x27; Compensation year-end audit hits</strong> despite collecting <strong>ACORD 25</strong> PDFs at contract award. Four gaps drive almost every surcharge: letting sub WC policies lapse mid-job (shifting <strong><code>100%</code></strong> of gross payments into <strong>NCCI codes</strong> <strong><code>5551</code> Roofing</strong>, <strong><code>5403</code> Carpentry</strong>, <strong><code>5022</code> Masonry</strong>, and <strong><code>5190</code> Electrical</strong>); ignoring <strong>Experience Modification Rate (<code>EMR</code>)</strong> and <strong><code>-15%</code> Schedule Credit revocation</strong> across the GC&#x27;s entire base policy; trusting ACORD 25 checkboxes over attached <strong>ISO <code>CG 20 10</code> / <code>CG 20 37</code> / <code>CG 24 04</code></strong> endorsements; and skipping <strong>GL + Umbrella aggregate tower</strong> and <strong><code>CG 25 03</code></strong> per-project checks. Auditing locally keeps EINs and subcontracts private.</p>
+<h2 id="1-ncci-uninsured-sub-surcharge-emr-schedule-credit-loss">1. NCCI Uninsured Sub Surcharge, EMR &amp; Schedule Credit Loss</h2>
+<p>Without a valid, date-overlapping WC COI (or verified state exemption), auditors add <strong><code>100%</code> of gross sub payments</strong> (unless itemized labor-only contracts prove a lower share) into NCCI manual rates (<code>5551</code> <code>$19.80</code>, <code>5403</code> <code>$9.40</code>, <code>5022</code> <code>$8.75</code>, <code>5190</code> <code>$3.60</code> per <code>$100</code>—illustrative rates):</p>
+<div class="math-block" role="math" aria-label="Pman = ∑i ∈ unins (SubPayi · βi) / (100) · RNCCI, i, ; ;  Pmod = Pman · EMR">P<sub><span class="math-text">man</span></sub> = <span class="math-op">∑</span><sub>i ∈ <span class="math-text">unins</span></sub> <span class="math-frac"><span class="math-num"><span class="math-text">SubPay</span><sub>i</sub> · β<sub>i</sub></span><span class="math-den">100</span></span> · R<sub><span class="math-text">NCCI</span>, i</sub>, &emsp;&emsp; P<sub><span class="math-text">mod</span></sub> = P<sub><span class="math-text">man</span></sub> · <span class="math-text">EMR</span></div>
+<p>Stopping at <span class="math-inline">P<sub><span class="math-text">mod</span></sub></span> misses <strong>Schedule Rating Credit revocation</strong>: breaching uninsured-sub limits (<code>&gt; 5%</code> of GC base payroll or any uninsured high-hazard <code>5551</code> Roofing sub) can strip a GC&#x27;s <strong><code>-15%</code> Schedule Credit</strong> (<code>0.85 -&gt; 1.00</code>) on both the audit bill <strong>and</strong> the <code>$185,000</code> base modified WC policy:</p>
+<div class="math-block" role="math" aria-label="TotalAuditShock = Pmod + 1revoked · (Pbase, mod · csched)"><span class="math-text">TotalAuditShock</span> = P<sub><span class="math-text">mod</span></sub> + <strong>1</strong><sub><span class="math-text">revoked</span></sub> · <span class="math-paren">(</span>P<sub><span class="math-text">base, mod</span></sub> · c<sub><span class="math-text">sched</span></sub><span class="math-paren">)</span></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 GC ACORD 25 &amp; WC Audit Exposure Pipeline
+ ├─ 1. WC Audit Base: Missing/Expired COI -&gt; 100% Gross Pay -&gt; NCCI (5551/5403/5022/5190)
+ ├─ 2. Policy Scaling: Manual Prem * EMR (1.18) -&gt; Revoked -15% Credit hits Sub Audit + GC Base Policy
+ ├─ 3. ISO Gap Matrix: Attached CG 20 10 (Ongoing) + CG 20 37 (Completed) + CG 24 04 (Waiver)
+ └─ 4. Limit Towers:   GL &gt;= $1M/$2M + Umbrella (Std $3M/$4M; Roofing $5M/$6M) + CG 25 03 Per-Project</code></pre></div>
+<h2 id="2-iso-endorsement-gap-matrix-aggregate-tower-adequacy">2. ISO Endorsement Gap Matrix &amp; Aggregate Tower Adequacy</h2>
+<p>Because ACORD 25 <em>&quot;confers no rights upon the certificate holder,&quot;</em> AP pay-hold gates must verify attached endorsements and stacked limits: <strong><code>CG 20 10</code></strong> (Ongoing Operations) and <strong><code>CG 20 37</code></strong> (Completed Operations—most frequently omitted, leaving latent post-completion defects uncovered); <strong><code>CG 24 04</code></strong> (Waiver of Subrogation); and <strong>GL <code>$1M/$2M</code> + Umbrella</strong> stacking to <code>$3M/$4M</code> (<code>$5M/$6M</code> for <code>5551</code> Roofing) plus <strong><code>CG 25 03</code></strong> (Per-Project Aggregate) so another GC&#x27;s claim cannot exhaust your sub&#x27;s shared <code>$2M</code> GL aggregate.</p>
+<h2 id="3-runnable-nodejs-2026-acord-25-wc-audit-exposure-engine">3. Runnable Node.js 2026 ACORD 25 &amp; WC Audit Exposure Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const NCCI = {
+  &#x27;5551&#x27;: { t: &#x27;Roofing&#x27;, r: 19.80, hi: true }, &#x27;5403&#x27;: { t: &#x27;Carpentry&#x27;, r: 9.40, hi: false },
+  &#x27;5022&#x27;: { t: &#x27;Masonry&#x27;, r: 8.75, hi: false }, &#x27;5190&#x27;: { t: &#x27;Electrical&#x27;, r: 3.60, hi: false },
+};
+const dTo = (e, a) =&gt; Math.round((Date.parse(`${e}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+
+export function auditGc({ subs, asOf, emr, baseMod, basePay, credit = 0.15, thr = 0.05 }) {
+  let uPay = 0, manSub = 0;
+  const rows = subs.map((s) =&gt; {
+    const c = NCCI[s.ncci], d = s.wcExp ? dTo(s.wcExp, asOf) : null;
+    const unins = !s.exOk &amp;&amp; (d === null || d &lt; 0);
+    const base = unins ? r2(s.paid * s.basis) : 0, man = r2((base / 100) * c.r), mod = r2(man * emr);
+    if (unins) { uPay = r2(uPay + base); manSub = r2(manSub + man); }
+    const iso = [[&#x27;CG 20 10&#x27;, s.c10], [&#x27;CG 20 37&#x27;, s.c37], [&#x27;CG 24 04&#x27;, s.c04]].filter(([, ok]) =&gt; !ok).map(([k]) =&gt; k);
+    const mO = c.hi ? 5e6 : 3e6, mA = c.hi ? 6e6 : 4e6, occ = s.glO + s.uO, agg = s.glA + s.uA;
+    const lim = [];
+    if (s.glO &lt; 1e6) lim.push(&#x27;GL_OCC&lt;1M&#x27;); if (s.glA &lt; 2e6) lim.push(&#x27;GL_AGG&lt;2M&#x27;);
+    if (occ &lt; mO) lim.push(`OCC&lt;${mO / 1e6}M`); if (agg &lt; mA) lim.push(`AGG&lt;${mA / 1e6}M`);
+    if (!s.c2503) lim.push(&#x27;NO_CG2503&#x27;);
+    return { name: s.name, ncci: s.ncci, rate: c.r, paid: s.paid, unins, base, man, mod, iso, lim, gate: unins || iso.length || lim.length ? &#x27;PAY_HOLD&#x27; : &#x27;PASS&#x27; };
+  });
+  const subMod = r2(manSub * emr), uPct = r2((uPay / basePay) * 100);
+  const rev = (uPay / basePay) &gt; thr || rows.some((r) =&gt; r.unins &amp;&amp; NCCI[r.ncci].hi);
+  const retained = r2(subMod * (1 - credit)), lostBase = rev ? r2(baseMod * credit) : 0;
+  const labor60 = r2(rows.reduce((a, r) =&gt; a + (r.unins ? r2(((r.paid * 0.60) / 100) * r.rate * emr) : 0), 0));
+  return { rows, uPay, uPct, manSub, subMod, rev, retained, lostBase, totalShock: r2(subMod + lostBase), labor60, splitSaved: r2(subMod - labor60) };
+}
+
+const subs = [
+  { name: &#x27;Apex Roofing LLC&#x27;, ncci: &#x27;5551&#x27;, paid: 145_000, basis: 1, wcExp: &#x27;2026-09-30&#x27;, exOk: 0, glO: 1e6, glA: 2e6, uO: 2e6, uA: 2e6, c10: 1, c37: 0, c04: 0, c2503: 0 },
+  { name: &#x27;Timberline Carpentry&#x27;, ncci: &#x27;5403&#x27;, paid: 110_000, basis: 1, wcExp: null, exOk: 0, glO: 1e6, glA: 2e6, uO: 2e6, uA: 2e6, c10: 1, c37: 0, c04: 1, c2503: 1 },
+  { name: &#x27;StoneCrest Masonry&#x27;, ncci: &#x27;5022&#x27;, paid: 88_000, basis: 1, wcExp: &#x27;2026-10-15&#x27;, exOk: 0, glO: 1e6, glA: 1e6, uO: 1e6, uA: 1e6, c10: 0, c37: 0, c04: 1, c2503: 0 },
+  { name: &#x27;VoltLine Electric&#x27;, ncci: &#x27;5190&#x27;, paid: 95_000, basis: 1, wcExp: null, exOk: 0, glO: 1e6, glA: 2e6, uO: 2e6, uA: 2e6, c10: 1, c37: 1, c04: 0, c2503: 0 },
+  { name: &#x27;Summit Electrical Co&#x27;, ncci: &#x27;5190&#x27;, paid: 120_000, basis: 1, wcExp: &#x27;2027-06-30&#x27;, exOk: 0, glO: 1e6, glA: 2e6, uO: 3e6, uA: 3e6, c10: 1, c37: 1, c04: 1, c2503: 1 },
+];
+console.log(JSON.stringify(auditGc({ subs, asOf: &#x27;2026-11-30&#x27;, emr: 1.18, baseMod: 185_000, basePay: 1_500_000 }), null, 2));</code></pre></div>
+<h2 id="4-verified-2026-gc-workers-comp-audit-endorsement-tie-out">4. Verified 2026 GC Workers&#x27; Comp Audit &amp; Endorsement Tie-Out</h2>
+<p><strong>Subcontractor Audit &amp; ISO/Tower Matrix (<code>asOf = 2026-11-30</code>, <code>EMR = 1.18</code>, <code>GC Base Payroll = $1.5M</code>, <code>Base Mod Prem = $185K</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Subcontractor (<code>NCCI</code> / Rate)</th><th style="text-align:right">Gross Paid</th><th style="text-align:right">Audit Base</th><th style="text-align:right">Manual Prem</th><th style="text-align:right">Mod Prem (<code>×1.18</code>)</th><th>Missing ISO</th><th>Limit / <code>CG 25 03</code> Gaps</th><th style="text-align:center">Gate</th></tr></thead><tbody><tr><td><strong>Apex Roofing</strong> (<code>5551</code> / <code>$19.80</code>)</td><td style="text-align:right"><code>$145,000.00</code></td><td style="text-align:right"><code>$145,000.00</code></td><td style="text-align:right"><code>$28,710.00</code></td><td style="text-align:right"><strong><code>$33,877.80</code></strong></td><td><code>CG 20 37</code>, <code>CG 24 04</code></td><td><code>OCC&lt;5M</code>, <code>AGG&lt;6M</code>, <code>NO_CG2503</code></td><td style="text-align:center"><code>PAY_HOLD</code></td></tr><tr><td><strong>Timberline Carp.</strong> (<code>5403</code> / <code>$9.40</code>)</td><td style="text-align:right"><code>$110,000.00</code></td><td style="text-align:right"><code>$110,000.00</code></td><td style="text-align:right"><code>$10,340.00</code></td><td style="text-align:right"><strong><code>$12,201.20</code></strong></td><td><code>CG 20 37</code></td><td>None (<code>$3M/$4M</code> + <code>CG 25 03</code>)</td><td style="text-align:center"><code>PAY_HOLD</code></td></tr><tr><td><strong>StoneCrest Mas.</strong> (<code>5022</code> / <code>$8.75</code>)</td><td style="text-align:right"><code>$88,000.00</code></td><td style="text-align:right"><code>$88,000.00</code></td><td style="text-align:right"><code>$7,700.00</code></td><td style="text-align:right"><strong><code>$9,086.00</code></strong></td><td><code>CG 20 10</code>, <code>CG 20 37</code></td><td><code>GL_AGG&lt;2M</code>, <code>OCC&lt;3M</code>, <code>AGG&lt;4M</code>, <code>NO_CG2503</code></td><td style="text-align:center"><code>PAY_HOLD</code></td></tr><tr><td><strong>VoltLine Elec.</strong> (<code>5190</code> / <code>$3.60</code>)</td><td style="text-align:right"><code>$95,000.00</code></td><td style="text-align:right"><code>$95,000.00</code></td><td style="text-align:right"><code>$3,420.00</code></td><td style="text-align:right"><strong><code>$4,035.60</code></strong></td><td><code>CG 24 04</code></td><td><code>NO_CG2503</code></td><td style="text-align:center"><code>PAY_HOLD</code></td></tr><tr><td><strong>Summit Elec.</strong> (<code>5190</code> / <code>$3.60</code>)</td><td style="text-align:right"><code>$120,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td>None</td><td>None (<code>$4M/$5M</code> + <code>CG 25 03</code>)</td><td style="text-align:center"><strong><code>PASS</code></strong></td></tr><tr><td><strong>Portfolio Total</strong></td><td style="text-align:right"><strong><code>$558,000.00</code></strong></td><td style="text-align:right"><strong><code>$438,000.00</code></strong></td><td style="text-align:right"><strong><code>$50,170.00</code></strong></td><td style="text-align:right"><strong><code>$59,200.60</code></strong></td><td>—</td><td><code>4 PAY_HOLD / 1 PASS</code></td><td style="text-align:center">—</td></tr></tbody></table></div>
+<ul><li><strong>EMR &amp; Schedule Credit Revocation:</strong> Four lapsed/missing COIs shift <strong><code>$438,000.00</code></strong> (<code>29.20%</code> of GC base payroll) into NCCI classes, producing <code>$50,170.00</code> manual and <strong><code>$59,200.60</code></strong> modified premium (<code>1.18</code> EMR). Retaining the <code>-15%</code> schedule credit (<code>0.85</code>) bills <code>$50,320.51</code>; stripping it (<code>0.85 -&gt; 1.00</code>) jumps sub audit to <strong><code>$59,200.60</code></strong> (<code>+$8,880.09</code>) <em>plus</em> <strong><code>$27,750.00</code></strong> lost schedule credit on the <code>$185,000</code> base policy—an <strong><code>$86,950.60</code></strong> total audit shock.</li><li><strong>Labor-Split Mitigation:</strong> Documenting a <strong><code>60%</code> labor-only split</strong> reduces modified sub surcharge from <code>$59,200.60</code> to <strong><code>$35,520.36</code></strong> (saving <strong><code>$23,680.24</code></strong>), while pre-draw <code>PAY_HOLD</code> gates prevent the <code>$86,950.60</code> hit entirely.</li></ul>
+<blockquote><p><em>Disclaimer: Technical ACORD 25, NCCI Workers&#x27; Compensation, and ISO endorsement engineering reference only—not insurance brokerage, CPA, or legal advice. Verify state bureau WC manual rates, statutory labor/material splits, EMR factors, and carrier endorsement editions with a licensed broker and construction attorney.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/acord25-coi-tracker-cli" target="_blank" rel="noopener noreferrer">acord25-coi-tracker-cli</a> and browser-local compliance tracker <a href="https://coicheck.hanzilla.co" target="_blank" rel="noopener noreferrer">COICheck</a> running these ACORD 25, NCCI Workers&#x27; Comp audit, ISO endorsement, and aggregate limit checks client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>COICheck:</strong> ACORD 25 subcontractor COI 4-policy compliance auditing, ISO CG 20 10/20 37/24 04/20 01 endorsement draw gates, NCCI Workers&#x27; Comp audit exposure &amp; RFC 5545 .ics renewal alerts.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://coicheck.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch COICheck (coicheck.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/acord25-coi-tracker-cli" target="_blank" rel="noopener noreferrer">MIT CLI: acord25-coi-tracker-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../33-2026-dmarc-rua-xml-spf-10-lookup-dkim-2048-alignment-math/"><span class="pager-dir">&larr; Previous Guide (33)</span><span class="pager-title">Engineering a 2026 DMARC RUA XML, Public Suffix Alignment, DKIM-2048 &amp; RFC…</span></a><a class="pager-link" href="../35-2026-sba-7a-sop-50-10-8-equity-injection-dscr-mspp-math/"><span class="pager-dir">Next Guide (35) &rarr;</span><span class="pager-title">Engineering a 2026 SBA 7(a) SOP 50 10 8 Underwriting Engine in JavaScript…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

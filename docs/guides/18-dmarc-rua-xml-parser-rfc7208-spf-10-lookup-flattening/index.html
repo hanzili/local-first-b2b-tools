@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="Parsing Gzipped DMARC RUA XML Reports &amp; Fixing RFC 7208 SPF…" />
   <meta name="twitter:description" content="Engineering spec for local DMARC RUA (.xml.gz) parsing and RFC 7208 SPF auditing in Node.js/browser: relaxed vs. strict DKIM/SPF identifier alignment…" />
   <link rel="stylesheet" href="../../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Parsing Gzipped DMARC RUA XML Reports & Fixing RFC 7208 SPF 10-DNS-Lookup PermError Limits Locally","description":"Engineering spec for local DMARC RUA (.xml.gz) parsing and RFC 7208 SPF auditing in Node.js/browser: relaxed vs. strict DKIM/SPF identifier alignment…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, security, devops, email","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Parsing Gzipped DMARC RUA XML Reports & Fixing RFC 7208 SPF 10-DNS-Lookup PermError Limits Locally","description":"Engineering spec for local DMARC RUA (.xml.gz) parsing and RFC 7208 SPF auditing in Node.js/browser: relaxed vs. strict DKIM/SPF identifier alignment…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, security, devops, email","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
         <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -46,7 +46,7 @@
       <header>
         <h1>Parsing Gzipped DMARC RUA XML Reports &amp; Fixing RFC 7208 SPF 10-DNS-Lookup PermError Limits Locally</h1>
         <div class="article-meta">
-          <span>Guide 18 of 18</span>
+          <span>Guide 18 of 42</span>
           <span>&middot;</span>
           <span>6 min read</span>
           <span>&middot;</span>
@@ -54,6 +54,8 @@
           <div class="tag-list"><span class="tag">nodejs</span><span class="tag">security</span><span class="tag">devops</span><span class="tag">email</span></div>
         </div>
       </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DMARCLens:</strong> Offline DMARC RUA XML/GZ report analyzer, RFC 7208 SPF 10-DNS-lookup tree auditor &amp; CIDR flattener, and DMARC/MTA-STS/TLS-RPT/BIMI DNS generator.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://dmarc.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DMARCLens (dmarc.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/dmarc-rua-spf-cli" target="_blank" rel="noopener noreferrer">MIT CLI: dmarc-rua-spf-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
 
       <div class="article-body">
         <p>Flipping a domain from <code>p=none</code> to <code>p=reject</code> without auditing <strong>DMARC RUA (RFC 7489)</strong> aggregate XML reports routinely drops invoices and ERP alerts into spam—or silently breaks SPF for <strong>every</strong> sender when an extra <code>include:</code> pushes the root <strong>SPF (RFC 7208)</strong> record past <strong>10 DNS lookups</strong> (<code>PermError</code>). Because RUA attachments expose internal mail IPs, SaaS vendors, and daily send volumes, decompressing <code>.xml.gz</code> reports and auditing SPF trees locally in Node.js or the browser keeps mail-topology telemetry off third-party clouds.</p>
@@ -151,10 +153,12 @@ console.log(&#x27;Offloaded:&#x27;, auditSpf(&#x27;acme.example&#x27;, { ...zone
 <blockquote><p><em>Disclaimer: Technical email-authentication and DNS engineering reference only—not information-security, compliance, or legal advice. Always phase DMARC enforcement (<code>p=quarantine; pct=10</code> → <code>100</code> → <code>p=reject</code>), validate Public Suffix List boundaries, and monitor automated SPF flattening TTLs before modifying production DNS zones.</em></p></blockquote>
 <p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/dmarc-rua-spf-cli" target="_blank" rel="noopener noreferrer">dmarc-rua-spf-cli</a> and browser-local DMARC RUA &amp; SPF analyzer <a href="https://dmarc.hanzilla.co" target="_blank" rel="noopener noreferrer">DMARCLens</a> running these <code>.xml.gz</code> alignment audits, <code>p=reject</code> readiness scores, and RFC 7208 SPF lookup checks client-side.</em></p>
       </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DMARCLens:</strong> Offline DMARC RUA XML/GZ report analyzer, RFC 7208 SPF 10-DNS-lookup tree auditor &amp; CIDR flattener, and DMARC/MTA-STS/TLS-RPT/BIMI DNS generator.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://dmarc.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DMARCLens (dmarc.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/dmarc-rua-spf-cli" target="_blank" rel="noopener noreferrer">MIT CLI: dmarc-rua-spf-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
     </article>
 
     <nav class="pager" aria-label="Guide navigation">
-      <a class="pager-link" href="../17-2026-form-1065-k1-item-l-tax-capital-705-basis-461l-math/"><span class="pager-dir">&larr; Previous Guide (17)</span><span class="pager-title">Modeling 2026 IRS Form 1065 Schedule K-1 Item L Tax Capital, IRC §705…</span></a>
+      <a class="pager-link" href="../17-2026-form-1065-k1-item-l-tax-capital-705-basis-461l-math/"><span class="pager-dir">&larr; Previous Guide (17)</span><span class="pager-title">Modeling 2026 IRS Form 1065 Schedule K-1 Item L Tax Capital, IRC §705…</span></a><a class="pager-link" href="../19-asc606-ifrs15-saas-deferred-revenue-waterfall-ssp-math/"><span class="pager-dir">Next Guide (19) &rarr;</span><span class="pager-title">Implementing a Zero-Drift ASC 606 &amp; IFRS 15 SaaS Deferred Revenue Waterfall…</span></a>
     </nav>
   </main>
   <footer class="site-footer">

@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="Implementing a Zero-Drift ASC 842 &amp; IFRS 16 Lease Liability &amp;…" />
   <meta name="twitter:description" content="Engineering spec for deterministic ASC 842 (Operating &amp; Finance) and IFRS 16 lease schedules in JavaScript: Annuity Due vs. Ordinary Annuity PV, escalating…" />
   <link rel="stylesheet" href="../../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implementing a Zero-Drift ASC 842 & IFRS 16 Lease Liability & ROU Asset Amortization Engine in JavaScript","description":"Engineering spec for deterministic ASC 842 (Operating & Finance) and IFRS 16 lease schedules in JavaScript: Annuity Due vs. Ordinary Annuity PV, escalating…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/15-asc842-ifrs16-lease-rou-amortization-schedule-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/15-asc842-ifrs16-lease-rou-amortization-schedule-math/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, accounting, fintech, compliance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implementing a Zero-Drift ASC 842 & IFRS 16 Lease Liability & ROU Asset Amortization Engine in JavaScript","description":"Engineering spec for deterministic ASC 842 (Operating & Finance) and IFRS 16 lease schedules in JavaScript: Annuity Due vs. Ordinary Annuity PV, escalating…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/15-asc842-ifrs16-lease-rou-amortization-schedule-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/15-asc842-ifrs16-lease-rou-amortization-schedule-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, fintech, compliance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
         <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -46,7 +46,7 @@
       <header>
         <h1>Implementing a Zero-Drift ASC 842 &amp; IFRS 16 Lease Liability &amp; ROU Asset Amortization Engine in JavaScript</h1>
         <div class="article-meta">
-          <span>Guide 15 of 18</span>
+          <span>Guide 15 of 42</span>
           <span>&middot;</span>
           <span>6 min read</span>
           <span>&middot;</span>
@@ -54,6 +54,8 @@
           <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">fintech</span><span class="tag">compliance</span></div>
         </div>
       </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>ASC842Sheet:</strong> FASB ASC 842 (Operating &amp; Finance) &amp; IFRS 16 lease liability/ROU amortization, 5-criteria classification, 5-year maturity footnotes &amp; balanced QBO/Xero/NetSuite JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://asc842.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ASC842Sheet (asc842.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc842-ifrs16-lease-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc842-ifrs16-lease-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
 
       <div class="article-body">
         <p>Spreadsheet lease schedules fail audit tie-outs in four places: discounting Day-1 rent with Excel&#x27;s Ordinary Annuity <code>PV()</code> instead of Annuity Due, omitting Tenant Improvement (TI) allowances or Initial Direct Costs (IDC) from the opening ROU Asset, letting cent rounding leave a Month-60 residual, or breaking the <strong>ASC 842-20-50</strong> maturity footnote tie-out. Running the engine locally in JavaScript keeps lease contracts off third-party clouds while guaranteeing <strong><code>$0.00</code></strong> maturity balances and balanced ERP journal entries.</p>
@@ -128,6 +130,8 @@ console.log(&#x27;Footnote:&#x27;, { op: footnoteAsOf(opBeg, 12), finRou: finBeg
 <blockquote><p><em>Disclaimer: Technical lease-accounting modeling reference only—not CPA, audit, tax, or legal advice. Verify lease classification (ASC 842-10-25-2), IBR determinations, embedded leases, modifications, and financial footnotes with a qualified CPA or auditor.</em></p></blockquote>
 <p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/asc842-ifrs16-lease-cli" target="_blank" rel="noopener noreferrer">asc842-ifrs16-lease-cli</a> and browser-local lease accounting tool <a href="https://asc842.hanzilla.co" target="_blank" rel="noopener noreferrer">ASC842Sheet</a> running these ASC 842 and IFRS 16 schedules, footnote tie-outs, and QBO/Xero/NetSuite journal exports client-side.</em></p>
       </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>ASC842Sheet:</strong> FASB ASC 842 (Operating &amp; Finance) &amp; IFRS 16 lease liability/ROU amortization, 5-criteria classification, 5-year maturity footnotes &amp; balanced QBO/Xero/NetSuite JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://asc842.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ASC842Sheet (asc842.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc842-ifrs16-lease-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc842-ifrs16-lease-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
     </article>
 
     <nav class="pager" aria-label="Guide navigation">

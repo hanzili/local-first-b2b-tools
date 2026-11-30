@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 13-Week Direct Cash Flow &amp; ABL Borrowing…</title>
+  <meta name="description" content="Deterministic 2026 13-week direct cash flow and Asset-Based Lending (ABL) Borrowing Base Certificate (BBC) engine in JavaScript: zero-drift integer-cent…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/42-2026-13-week-direct-cash-flow-abl-borrowing-base-cross-aging-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 13-Week Direct Cash Flow &amp; ABL Borrowing…" />
+  <meta property="og:description" content="Deterministic 2026 13-week direct cash flow and Asset-Based Lending (ABL) Borrowing Base Certificate (BBC) engine in JavaScript: zero-drift integer-cent…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/42-2026-13-week-direct-cash-flow-abl-borrowing-base-cross-aging-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 13-Week Direct Cash Flow &amp; ABL Borrowing…" />
+  <meta name="twitter:description" content="Deterministic 2026 13-week direct cash flow and Asset-Based Lending (ABL) Borrowing Base Certificate (BBC) engine in JavaScript: zero-drift integer-cent…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 13-Week Direct Cash Flow & ABL Borrowing Base Engine in JavaScript: Zero-Drift Rollforward, >25% Cross-Aging Taint, Revolver Sweep & FCCR","description":"Deterministic 2026 13-week direct cash flow and Asset-Based Lending (ABL) Borrowing Base Certificate (BBC) engine in JavaScript: zero-drift integer-cent…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/42-2026-13-week-direct-cash-flow-abl-borrowing-base-cross-aging-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/42-2026-13-week-direct-cash-flow-abl-borrowing-base-cross-aging-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, finance, treasury, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 42</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 13-Week Direct Cash Flow &amp; ABL Borrowing Base Engine in JavaScript: Zero-Drift Rollforward, &gt;25% Cross-Aging Taint, Revolver Sweep &amp; FCCR</h1>
+        <div class="article-meta">
+          <span>Guide 42 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/42-2026-13-week-direct-cash-flow-abl-borrowing-base-cross-aging-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">finance</span><span class="tag">treasury</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>CashFlow13Week:</strong> Zero-drift 13-week direct cash flow rollforward, revolver auto-sweep/paydown, ABL Borrowing Base Certificate (&gt;25% cross-aging taint, 20% debtor cap) &amp; FCCR covenant tracker.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://cashflow13.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch CashFlow13Week (cashflow13.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/cashflow-13week-abl-bbc-cli" target="_blank" rel="noopener noreferrer">MIT CLI: cashflow-13week-abl-bbc-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>13-Week Direct Cash Flow (<code>TWCF</code>)</strong> and <strong>Asset-Based Lending (ABL)</strong> workbooks trigger surprise bank over-advances across four math bugs: letting floating-point rounding drift break the weekly cash bridge (<code>Beg + Receipts - Disbursements + Financing !== End</code>); modeling an ABL <strong>Borrowing Base Certificate (BBC)</strong> by deducting only <code>&gt; 90</code>-day invoices while missing the <strong><code>&gt; 25%</code> cross-aging full-customer taint rule</strong>—where one past-due invoice disqualifies <code>100%</code> of that customer&#x27;s current AR; applying the <strong><code>20%</code> single-debtor concentration cap</strong> to gross AR instead of the post-ineligible pool; and omitting <strong>Fixed Charge Coverage Ratio (<code>FCCR</code>)</strong> covenant checks against peak revolver draws. Running treasury models locally keeps AR aging ledgers, payroll runs, and credit agreements private.</p>
+<h2 id="1-abl-borrowing-base-waterfall-25-cross-aging-taint-zero-drift-rollforward">1. ABL Borrowing Base Waterfall, <code>&gt; 25%</code> Cross-Aging Taint &amp; Zero-Drift Rollforward</h2>
+<p>Commercial ABL credit agreements enforce a <strong>non-overlapping AR eligibility waterfall</strong> in integer cents (<code>AR Drift === $0.00</code>). For each customer $k$ with total AR <span class="math-inline">A<sub>k</sub></span> and <code>&gt; 90</code>-day past-due AR <span class="math-inline">P<sub>k</sub></span>, the <strong>cross-aging trigger</strong> fires whenever <span class="math-inline">P<sub>k</sub> / A<sub>k</sub> &gt; 0.25</span>:</p>
+<div class="math-block" role="math" aria-label="Taintedk = 1[(Pk) / (Ak) &amp;gt; 0.25] ⇒ CrossAgingk = Taintedk · ∑i ∈ k:  clean ai"><span class="math-text">Tainted</span><sub>k</sub> = <strong>1</strong><span class="math-paren">[</span><span class="math-frac"><span class="math-num">P<sub>k</sub></span><span class="math-den">A<sub>k</sub></span></span> &gt; 0.25<span class="math-paren">]</span> ⇒ <span class="math-text">CrossAging</span><sub>k</sub> = <span class="math-text">Tainted</span><sub>k</sub> · <span class="math-op">∑</span><sub>i ∈ k:&thinsp; <span class="math-text">clean</span></sub> a<sub>i</sub></div>
+<p>Every clean invoice of a tainted customer (<code>Apex Industrial</code>, <code>30.0% &gt; 25%</code>) is disqualified in full, while a customer at <code>20.0% &lt;= 25%</code> (<code>Beacon Logistics</code>) retains its clean invoices. After removing <code>&gt; 90d</code>, Foreign, Contra, and Cross-Aging AR, the remaining pool <span class="math-inline">E<sub><span class="math-text">pre</span></sub></span> sets the <strong><code>20%</code> single-debtor cap</strong> <span class="math-inline">C<sub><span class="math-fn">max</span></sub> = <span class="math-text">round</span>(0.20&thinsp;E<sub><span class="math-text">pre</span></sub>)</span>. Net Eligible AR advances at <strong><code>80%</code></strong>, paired with <strong><code>50%</code></strong> of net eligible inventory (capped at sublimit), less reserves, capped at facility limit:</p>
+<div class="math-block" role="math" aria-label="BBcap = min(Lfac,  max(0,  0.80 Enet + min(0.50 Inet,  Sinv) - Rbank)), ; ;  Avail = BBcap - Brev - LC"><span class="math-text">BB</span><sub><span class="math-text">cap</span></sub> = <span class="math-fn">min</span><span class="math-paren">(</span>L<sub><span class="math-text">fac</span></sub>,&thinsp; <span class="math-fn">max</span><span class="math-paren">(</span>0,&thinsp; 0.80&thinsp;E<sub><span class="math-text">net</span></sub> + <span class="math-fn">min</span>(0.50&thinsp;I<sub><span class="math-text">net</span></sub>,&thinsp; S<sub><span class="math-text">inv</span></sub>) - R<sub><span class="math-text">bank</span></sub><span class="math-paren">)</span><span class="math-paren">)</span>, &emsp;&emsp; <span class="math-text">Avail</span> = <span class="math-text">BB</span><sub><span class="math-text">cap</span></sub> - B<sub><span class="math-text">rev</span></sub> - <span class="math-text">LC</span></div>
+<p>If <span class="math-inline"><span class="math-text">Avail</span> &lt; 0</span>, the borrower faces an immediate <strong>Over-Advance</strong>. Across Weeks <code>1–13</code>, weekly integer-cent cash conservation around minimum operating floor $F$ enforces <code>$0.00</code> bridge drift:</p>
+<div class="math-block" role="math" aria-label="Cwpre = Cw-1 + Rw - Dw - Iwrev, ; ;  Cw = Cw-1 + Rw - Dw + Draww - Payw - Iwrev">C<sub>w</sub><sup><span class="math-text">pre</span></sup> = C<sub>w-1</sub> + R<sub>w</sub> - D<sub>w</sub> - I<sub>w</sub><sup><span class="math-text">rev</span></sup>, &emsp;&emsp; C<sub>w</sub> = C<sub>w-1</sub> + R<sub>w</sub> - D<sub>w</sub> + <span class="math-text">Draw</span><sub>w</sub> - <span class="math-text">Pay</span><sub>w</sub> - I<sub>w</sub><sup><span class="math-text">rev</span></sup></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 13-Week Direct Cash Flow &amp; ABL Borrowing Base Pipeline
+ ├─ 1. AR Waterfall: Gross AR -&gt; &gt;90d -&gt; Foreign/Contra -&gt; &gt;25% Cross-Aging Taint -&gt; 20% Cap ($0 drift)
+ ├─ 2. Borrowing Base: 80% Net AR + min(50% Net Inv, Sublimit) - Reserves -&gt; Cap vs Revolver + LCs
+ ├─ 3. 13W Auto-Sweep: Weekly Receipts - Disbursements - Revolver Int -&gt; Floor Draw / Excess Paydown
+ └─ 4. Bank Covenants: FCCR (&gt;= 1.15x) | Min Liquidity Trough | Peak Funded Leverage | Over-Advance</code></pre></div>
+<h2 id="2-revolver-auto-sweep-cross-aging-cliff-fccr-covenants">2. Revolver Auto-Sweep, Cross-Aging Cliff &amp; FCCR Covenants</h2>
+<ul><li><strong>Automatic Revolver Sweep / Paydown:</strong> Weekly interest accrues as <code>round(BegRevolver × Rate / 52)</code>. When pre-sweep cash falls below the <code>$150,000.00</code> floor, the engine draws <code>min(Floor - PreSweep, LineCap - BegRevolver - LCs)</code>; surplus cash automatically pays down active revolver principal.</li><li><strong>Discontinuous Cross-Aging Over-Advance Cliff:</strong> One <code>$12,000</code> invoice slipping past Day <code>90</code> pushes <code>Beacon Logistics</code> from <code>20.0%</code> to <code>25.7% &gt; 25%</code>—disqualifying <code>$156,000</code> of current AR, shrinking <span class="math-inline">E<sub><span class="math-text">pre</span></sub></span> so the <code>20%</code> cap tightens from <code>$183,600</code> to <code>$150,000</code> (capping both <code>Meridian</code> and <code>Harbor</code> for <code>$180,000.00</code> total!), slashing the Borrowing Base by <strong><code>$169,280.00</code></strong> and throwing Peak Week 7 into a <strong><code>$56,682.80</code> Over-Advance</strong>.</li><li><strong>FCCR Bank Covenant:</strong> Lenders test <code>(TTM EBITDA - Unfunded CapEx - Cash Taxes - Distributions) / (TTM Interest + Scheduled Principal)</code> against <code>&gt;= 1.15x</code>, alongside <strong>Minimum Liquidity</strong> (<code>Ending Cash + Unused ABL</code>) and <strong>Peak Leverage</strong> (<code>(Term Debt + Peak Revolver) / TTM EBITDA</code>).</li></ul>
+<h2 id="3-runnable-nodejs-2026-13-week-cash-flow-abl-engine">3. Runnable Node.js 2026 13-Week Cash Flow &amp; ABL Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const $ = (c) =&gt; `${c&lt;0?&#x27;-&#x27;:&#x27;&#x27;}$${(Math.abs(c)/100).toLocaleString(&#x27;en-US&#x27;,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+
+export function computeBbc(invs, cfg) {
+  const byC=new Map();
+  for (const x of invs) { const k=x.c.toLowerCase(); if (!byC.has(k)) byC.set(k,{n:x.c,l:[]}); byC.get(k).l.push(x); }
+  let gross=0, pd=0, cross=0, fgn=0, con=0, pre=0; const rows=[];
+  for (const g of byC.values()) {
+    const tot=g.l.reduce((s,x)=&gt;s+x.a,0), rawPd=g.l.filter((x)=&gt;x.d&gt;cfg.dLim).reduce((s,x)=&gt;s+x.a,0);
+    const taint=tot&gt;0&amp;&amp;(rawPd/tot)*100&gt;cfg.xPct;
+    let cPd=0,cF=0,cC=0,cX=0,cE=0;
+    for (const x of g.l) { if (x.d&gt;cfg.dLim) cPd+=x.a; else if (x.f) cF+=x.a; else if (x.k) cC+=x.a; else if (taint) cX+=x.a; else cE+=x.a; }
+    gross+=tot; pd+=cPd; fgn+=cF; con+=cC; cross+=cX; pre+=cE; rows.push({n:g.n,cE});
+  }
+  const capLim=Math.round(pre*cfg.cPct/100); let conc=0, netAr=0;
+  for (const r of rows) { const ex=r.cE&gt;capLim?r.cE-capLim:0; conc+=ex; netAr+=r.cE-ex; }
+  const arDrift=gross-(pd+fgn+con+cross+conc+netAr), arAv=Math.round(netAr*cfg.arAdv/100);
+  const invAv=Math.min(Math.round((cfg.gInv-cfg.iInv)*cfg.invAdv/100),cfg.invSub);
+  const lineCap=Math.min(Math.max(0,arAv+invAv-cfg.res),cfg.facLim), excess=lineCap-cfg.rev-cfg.lc;
+  return { gross, pd, fgn, con, cross, pre, capLim, conc, netAr, arDrift, arAv, invAv, lineCap, excess, overAdv:excess&lt;0?-excess:0 };
+}
+
+export function run13W(startC, revBal, cap, lc, floor, rt, arW, apW, r) {
+  let cash=startC, unfun=startC, rev=revBal, maxD=0, tR=0, tD=0, tDr=0, tP=0, tI=0, lowL=Infinity, lowW=1, pkR=revBal, pkW=1;
+  const wks=[];
+  for (let w=1;w&lt;=13;w++) {
+    const beg=cash, bRev=rev, rec=(arW[w-1]||0)+r.cs;
+    const disb=(w%2===1?r.pay:0)+(apW[w-1]||0)+(w%4===1?r.rent:0)+(w%4===3?r.tax:0)+(w%4===0?r.debt:0)+r.po+r.opex;
+    const nocf=rec-disb, intC=bRev&gt;0?Math.round((bRev*(rt/100))/52):0;
+    unfun+=nocf-intC; const pre=beg+nocf-intC; let draw=0, pay=0;
+    if (pre&lt;floor) draw=Math.min(floor-pre,Math.max(0,cap-bRev-lc));
+    else if (pre&gt;floor&amp;&amp;bRev&gt;0) pay=Math.min(pre-floor,bRev);
+    const end=beg+nocf+draw-pay-intC; rev=bRev+draw-pay;
+    maxD=Math.max(maxD,Math.abs(end-(beg+rec-disb+draw-pay-intC)));
+    const liq=end+Math.max(0,cap-rev-lc); if (liq&lt;lowL) { lowL=liq; lowW=w; } if (rev&gt;pkR) { pkR=rev; pkW=w; }
+    tR+=rec; tD+=disb; tDr+=draw; tP+=pay; tI+=intC;
+    wks.push({w,rec,disb,draw,pay,intC,end,unfun,rev,liq}); cash=end;
+  }
+  return { wks, tR, tD, nocf:tR-tD, tDr, tP, tI, endC:cash, endR:rev, lowL, lowW, pkR, pkW, maxD };
+}
+
+const invs = [
+  {c:&#x27;Apex&#x27;,a:108e5,d:96},{c:&#x27;Apex&#x27;,a:252e5,d:28},{c:&#x27;Meridian&#x27;,a:320e5,d:35},{c:&#x27;Nordic&#x27;,a:140e5,d:40,f:1},
+  {c:&#x27;Summit&#x27;,a:80e5,d:22,k:1},{c:&#x27;Summit&#x27;,a:120e5,d:18},{c:&#x27;Beacon&#x27;,a:42e5,d:95},{c:&#x27;Beacon&#x27;,a:168e5,d:30},
+  {c:&#x27;Harbor&#x27;,a:160e5,d:25},{c:&#x27;Crestline&#x27;,a:150e5,d:15},
+];
+const cfg={dLim:90,xPct:25,cPct:20,arAdv:80,gInv:68e6,iInv:12e6,invAdv:50,invSub:30e6,res:45e5,facLim:120e6,rev:58e6,lc:5e6};
+const bbc=computeBbc(invs,cfg);
+const arW=[145e5,95e5,110e5,85e5,130e5,90e5,105e5,125e5,160e5,145e5,155e5,170e5,180e5];
+const apW=[42e5,38e5,55e5,48e5,40e5,52e5,44e5,39e5,35e5,36e5,38e5,34e5,32e5];
+const cf=run13W(18e6,cfg.rev,bbc.lineCap,cfg.lc,15e6,9.5,arW,apW,{cs:25e5,pay:82e5,rent:24e5,tax:18e5,debt:22e5,po:34e5,opex:12e5});
+
+const stressInvs=invs.map((x,i)=&gt;i===6?{...x,a:54e5}:i===7?{...x,a:156e5}:x);
+const bbcS=computeBbc(stressInvs,{...cfg,rev:cf.pkR});
+const fccr=(eb)=&gt;{ const n=eb-11e6-145e5-6e6, d=58e6; return {eb:$(eb),n:$(n),r:+(n/d).toFixed(2),c:$(Math.round(n-1.15*d)),st:n/d&gt;=1.15?&#x27;PASS&#x27;:&#x27;BREACH&#x27;}; };
+
+console.log(&#x27;BBC:&#x27;,{gross:$(bbc.gross),pd:$(bbc.pd),fgn:$(bbc.fgn),con:$(bbc.con),cross:$(bbc.cross),capLim:$(bbc.capLim),conc:$(bbc.conc),netAr:$(bbc.netAr),drift:$(bbc.arDrift),arAv:$(bbc.arAv),invAv:$(bbc.invAv),lineCap:$(bbc.lineCap),excess:$(bbc.excess)});
+console.log(&#x27;BBC_STRESS:&#x27;,{cross:$(bbcS.cross),capLim:$(bbcS.capLim),conc:$(bbcS.conc),netAr:$(bbcS.netAr),lineCap:$(bbcS.lineCap),drop:$(bbc.lineCap-bbcS.lineCap),excess:$(bbcS.excess),overAdv:$(bbcS.overAdv)});
+console.log(&#x27;CF13:&#x27;,{tR:$(cf.tR),tD:$(cf.tD),nocf:$(cf.nocf),tDr:$(cf.tDr),tP:$(cf.tP),tI:$(cf.tI),endC:$(cf.endC),endR:$(cf.endR),lowL:$(cf.lowL),lowW:cf.lowW,pkR:$(cf.pkR),pkW:cf.pkW,maxD:$(cf.maxD)});
+console.log(&#x27;CF_KEY:&#x27;,[0,2,6,7,12].map((i)=&gt;{const x=cf.wks[i]; return {w:x.w,rec:$(x.rec),disb:$(x.disb),draw:$(x.draw),pay:$(x.pay),intC:$(x.intC),end:$(x.end),unfun:$(x.unfun),rev:$(x.rev),liq:$(x.liq)};}));
+console.log(&#x27;COV:&#x27;,{base:fccr(104e6),stress:fccr(97e6),peakLev:+((165e6+cf.pkR)/104e6).toFixed(2)});</code></pre></div>
+<h2 id="4-verified-2026-13-week-cash-flow-abl-bbc-fccr-tie-out">4. Verified 2026 13-Week Cash Flow, ABL BBC &amp; FCCR Tie-Out</h2>
+<p><strong>ABL Borrowing Base Waterfall (<code>$1,540,000.00</code> Gross AR, <code>AR Reconciliation Drift === $0.00</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>BBC Waterfall Step</th><th style="text-align:right">Baseline</th><th style="text-align:right">Stress (<code>Beacon +$12K &gt;90d</code>)</th><th>Mechanics</th></tr></thead><tbody><tr><td><strong>Past Due <code>&gt; 90d</code> / Foreign / Contra</strong></td><td style="text-align:right"><code>$150K</code> / <code>$140K</code> / <code>$80K</code></td><td style="text-align:right"><code>$162K</code> / <code>$140K</code> / <code>$80K</code></td><td>Non-overlapping exclusions</td></tr><tr><td><strong><code>&gt; 25%</code> Cross-Aging Taint</strong></td><td style="text-align:right"><strong><code>$252,000.00</code></strong> (<code>Apex</code> <code>30.0%</code>)</td><td style="text-align:right"><strong><code>$408,000.00</code></strong> (<code>+Beacon</code> <code>25.7%</code>)</td><td><code>100%</code> customer current AR</td></tr><tr><td><strong><code>20%</code> Concentration Cap</strong></td><td style="text-align:right"><strong><code>$136,400.00</code></strong> (cap <code>$183,600.00</code>)</td><td style="text-align:right"><strong><code>$180,000.00</code></strong> (cap <code>$150,000.00</code>)</td><td>Caps <code>Meridian</code> (<code>$170K</code>) + <code>Harbor</code> (<code>$10K</code>)</td></tr><tr><td><strong>Net Eligible AR (<code>× 80%</code>)</strong></td><td style="text-align:right"><code>$781,600.00</code> → <strong><code>$625,280.00</code></strong></td><td style="text-align:right"><code>$570,000.00</code> → <strong><code>$456,000.00</code></strong></td><td><code>-$169,280.00</code> Borrowing Base hit</td></tr><tr><td><strong>Line Cap (<code>+$280K</code> Inv − <code>$45K</code> Res)</strong></td><td style="text-align:right"><strong><code>$860,280.00</code></strong></td><td style="text-align:right"><strong><code>$691,000.00</code></strong></td><td><code>50% × $560K</code> net inventory</td></tr><tr><td><strong>Excess Availability / Over-Advance</strong></td><td style="text-align:right"><strong><code>+$230,280.00</code></strong> (<code>$580K</code> Rev + <code>$50K</code> LC)</td><td style="text-align:right"><strong><code>-$56,682.80</code> OVER-ADVANCE</strong></td><td>At Peak W7 Rev. (<code>$697,682.80</code> + <code>$50K</code> LC)</td></tr></tbody></table></div>
+<p><strong>Zero-Drift 13-Week Rollforward (<code>$180K</code> Start, <code>$150K</code> Floor, <code>maxDrift === $0.00</code>; 13W Totals: <code>$2,020,000.00</code> Rec − <code>$1,921,000.00</code> Disb = <code>+$99,000.00</code> NOCF; Draws <code>$181,624.88</code>, Paydowns <code>$296,277.42</code>, Interest <code>$14,347.46</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Wk</th><th style="text-align:right">Receipts</th><th style="text-align:right">Disb.</th><th style="text-align:right">Draw / (Pay)</th><th style="text-align:right">Interest</th><th style="text-align:right">End Cash</th><th style="text-align:right">Unfunded</th><th style="text-align:right">Revolver</th><th style="text-align:right"><strong>Total Liq.</strong></th></tr></thead><tbody><tr><td style="text-align:center"><strong>W1</strong></td><td style="text-align:right"><code>$170,000.00</code></td><td style="text-align:right"><code>$194,000.00</code></td><td style="text-align:right"><code>($4,940.38)</code></td><td style="text-align:right"><code>$1,059.62</code></td><td style="text-align:right"><code>$150,000.00</code></td><td style="text-align:right"><code>$154,940.38</code></td><td style="text-align:right"><code>$575,059.62</code></td><td style="text-align:right"><code>$385,220.38</code></td></tr><tr><td style="text-align:center"><strong>W3</strong></td><td style="text-align:right"><code>$135,000.00</code></td><td style="text-align:right"><code>$201,000.00</code></td><td style="text-align:right"><code>+$66,986.74</code></td><td style="text-align:right"><code>$986.74</code></td><td style="text-align:right"><code>$150,000.00</code></td><td style="text-align:right"><code>$122,903.05</code></td><td style="text-align:right"><code>$607,096.95</code></td><td style="text-align:right"><code>$353,183.05</code></td></tr><tr><td style="text-align:center"><strong>W7</strong></td><td style="text-align:right"><code>$130,000.00</code></td><td style="text-align:right"><code>$190,000.00</code></td><td style="text-align:right"><code>+$61,162.87</code></td><td style="text-align:right"><code>$1,162.87</code></td><td style="text-align:right"><code>$150,000.00</code></td><td style="text-align:right"><code>$32,317.20</code></td><td style="text-align:right"><strong><code>$697,682.80</code></strong></td><td style="text-align:right"><strong><code>$262,597.20</code></strong></td></tr><tr><td style="text-align:center"><strong>W8</strong></td><td style="text-align:right"><code>$150,000.00</code></td><td style="text-align:right"><code>$107,000.00</code></td><td style="text-align:right"><code>($41,725.39)</code></td><td style="text-align:right"><code>$1,274.61</code></td><td style="text-align:right"><code>$150,000.00</code></td><td style="text-align:right"><code>$74,042.59</code></td><td style="text-align:right"><code>$655,957.41</code></td><td style="text-align:right"><code>$304,322.59</code></td></tr><tr><td style="text-align:center"><strong>W13</strong></td><td style="text-align:right"><code>$205,000.00</code></td><td style="text-align:right"><code>$184,000.00</code></td><td style="text-align:right"><code>($20,113.10)</code></td><td style="text-align:right"><code>$886.90</code></td><td style="text-align:right"><code>$150,000.00</code></td><td style="text-align:right"><code>$264,652.54</code></td><td style="text-align:right"><strong><code>$465,347.46</code></strong></td><td style="text-align:right"><code>$494,932.54</code></td></tr></tbody></table></div>
+<ul><li><strong>Bank Covenant Suite (<code>$580K</code> Fixed Charges, <code>$1.65M</code> Term Debt):</strong> Base <code>$1,040,000.00</code> EBITDA yields <code>$725,000.00</code> numerator = <strong><code>1.25x</code> (<code>+$58,000.00</code> cushion, PASS)</strong> and <strong><code>2.26x</code></strong> Peak Leverage; stressed <code>$970,000.00</code> EBITDA drops numerator to <code>$655,000.00</code> = <strong><code>1.13x</code> (<code>-$12,000.00</code> shortfall, BREACH)</strong>.</li></ul>
+<blockquote><p><em>Disclaimer: Technical 13-week direct cash flow, ABL Borrowing Base Certificate, and bank covenant engineering reference only—not CPA, treasury advisory, legal, or commercial lending advice. Verify credit-agreement definitions of Eligible Accounts, cross-aging thresholds, dilution reserves, and FCCR add-backs with your ABL lender and counsel.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/cashflow-13week-abl-bbc-cli" target="_blank" rel="noopener noreferrer">cashflow-13week-abl-bbc-cli</a> and browser-local treasury workbench <a href="https://cashflow13.hanzilla.co" target="_blank" rel="noopener noreferrer">CashFlow13Week</a> alongside the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these zero-drift 13-week rollforwards, &gt;25% cross-aging ABL borrowing bases, and FCCR covenant tests client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>CashFlow13Week:</strong> Zero-drift 13-week direct cash flow rollforward, revolver auto-sweep/paydown, ABL Borrowing Base Certificate (&gt;25% cross-aging taint, 20% debtor cap) &amp; FCCR covenant tracker.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://cashflow13.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch CashFlow13Week (cashflow13.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/cashflow-13week-abl-bbc-cli" target="_blank" rel="noopener noreferrer">MIT CLI: cashflow-13week-abl-bbc-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../41-2026-iso-amt-crossover-point-form-6251-83b-qsbs-1202-math/"><span class="pager-dir">&larr; Previous Guide (41)</span><span class="pager-title">Engineering a 2026 ISO AMT Crossover Point, §83(b) &amp; QSBS §1202 Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

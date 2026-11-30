@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 3-Pass Bank-to-GL Reconciliation Engine in Node.js</title>
+  <meta name="description" content="Engineering spec for deterministic month-end Bank-to-GL cash reconciliation in Node.js: 3-pass matching (exact 1-to-1, clearing-lag windows, bounded…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/20-month-end-bank-gl-reconciliation-subset-sum-transposition-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 3-Pass Bank-to-GL Reconciliation Engine in Node.js" />
+  <meta property="og:description" content="Engineering spec for deterministic month-end Bank-to-GL cash reconciliation in Node.js: 3-pass matching (exact 1-to-1, clearing-lag windows, bounded…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/20-month-end-bank-gl-reconciliation-subset-sum-transposition-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 3-Pass Bank-to-GL Reconciliation Engine in Node.js" />
+  <meta name="twitter:description" content="Engineering spec for deterministic month-end Bank-to-GL cash reconciliation in Node.js: 3-pass matching (exact 1-to-1, clearing-lag windows, bounded…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 3-Pass Bank-to-GL Reconciliation Engine in Node.js: Clearing-Lag Windows, Bounded Subset-Sum Stripe Matching, Divisible-by-9 Transposition Detection & $0.00 GAAP Proof","description":"Engineering spec for deterministic month-end Bank-to-GL cash reconciliation in Node.js: 3-pass matching (exact 1-to-1, clearing-lag windows, bounded…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/20-month-end-bank-gl-reconciliation-subset-sum-transposition-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/20-month-end-bank-gl-reconciliation-subset-sum-transposition-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, algorithms, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 20</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 3-Pass Bank-to-GL Reconciliation Engine in Node.js: Clearing-Lag Windows, Bounded Subset-Sum Stripe Matching, Divisible-by-9 Transposition Detection &amp; $0.00 GAAP Proof</h1>
+        <div class="article-meta">
+          <span>Guide 20 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/20-month-end-bank-gl-reconciliation-subset-sum-transposition-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">algorithms</span><span class="tag">fintech</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BankRecSheet:</strong> Offline 3-pass bank-to-GL reconciliation (exact, clearing lag, subset-sum many-to-one), mod-9 transposition detector &amp; $0.00 proof adjusting JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://bankrec.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BankRecSheet (bankrec.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/bank-gl-reconciler-cli" target="_blank" rel="noopener noreferrer">MIT CLI: bank-gl-reconciler-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Month-end cash close stalls where <code>VLOOKUP</code> fails: <strong>Stripe</strong> and <strong>Shopify</strong> settle 2–5 GL receipts into one net payout (<strong>many-to-one</strong>), ACH/check clearing lags shift settlement <code>3–14</code> days, and one typo—keying <strong><code>-$2,540.00</code></strong> for <strong><code>-$2,450.00</code></strong> or sliding <strong><code>-$45.00</code></strong> to <strong><code>-$450.00</code></strong>—leaves an unexplained variance. Running an integer-cent 3-pass engine locally keeps bank feeds and GL ledgers off third-party clouds while proving <strong><code>Adjusted Bank === Adjusted Book</code></strong> to <strong><code>$0.00</code></strong>.</p>
+<h2 id="1-the-3-pass-pipeline-bounded-subset-sum-math">1. The 3-Pass Pipeline &amp; Bounded Subset-Sum Math</h2>
+<p>Store bank and GL amounts as signed <strong>integer cents</strong> (<code>Math.round(amt * 100)</code>) and match in descending confidence order:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Signed Integer-Cent Bank &amp; GL Lines
+ ├─ Pass 1 EXACT 1-TO-1:     bankC === glC AND (|daysGap| === 0 OR (exactRef AND |daysGap| &lt;= 1))
+ ├─ Pass 2 CLEARING-LAG:     sameSign AND |bankC-glC| &lt;= tolC AND |daysGap| &lt;= (exactRef ? 30 : 5)
+ ├─ Pass 3 SUBSET-SUM (M:1): Unmatched bank deposit B &gt; 0 vs GL receipts &gt; 0 in [B.dt-10d, B.dt+1d]
+ │                           DFS k in [2..5], desc sort + suffix-sum pruning -&gt; Σ gl_i === B
+ └─ Pass 4 MOD-9 SCANNER:    Remaining same-sign pairs where |bankC - glC| % 9 === 0</code></pre></div>
+<p>Descending sort plus suffix-sum pruning (<code>rem &lt; 0 || rem &gt; suf[i]</code>) solves bounded <code>k ∈ [2, 5]</code> payouts in <code>&lt; 2 ms</code>.</p>
+<h2 id="2-divisible-by-9-proof-check-aging-000-gaap-proof">2. Divisible-by-9 Proof, Check Aging &amp; <code>$0.00</code> GAAP Proof</h2>
+<ul><li><strong>Adjacent Transposition:</strong> Swapping digits $a, b$ at <span class="math-inline">10<sup>k+1</sup>, 10<sup>k</sup></span> yields <span class="math-inline">|Δ| = 9|a-b|· 10<sup>k</sup> ≡ 0  <span class="math-fn">(mod 9)</span></span> (<code>-$2,450</code> vs. <code>-$2,540</code> → <code>9,000 % 9 === 0</code>, <code>&#x27;45&#x27; &lt;-&gt; &#x27;54&#x27;</code>).</li><li><strong>Decimal Slide (<code>10x</code>/<code>100x</code>):</strong> Shifting $x$ to <span class="math-inline">10<sup>m</sup> x</span> yields <span class="math-inline">|Δ| = (10<sup>m</sup> - 1)x ≡ 0  <span class="math-fn">(mod 9)</span></span> (<code>-$45</code> vs. <code>-$450</code> → <code>40,500 % 9 === 0</code>).</li><li><strong>Aging &amp; Proof:</strong> Unmatched GL outflows are <strong>Outstanding Checks</strong> (<code>&gt;90d</code> <strong><code>STALE_90</code></strong>, <code>&gt;=180d</code> <strong><code>ESCHEAT_180</code></strong> unclaimed-property risk). Unmatched GL inflows are <strong>Deposits in Transit (<code>+DIT</code>)</strong>; unmatched bank fees, NSF returns, interest, and mod-9 fixes drive <strong>Book Adjustments</strong> and balanced ERP AJEs (<code>DR === CR</code> to <code>$0.00</code>).</li></ul>
+<h2 id="3-runnable-nodejs-3-pass-reconciler-mod-9-scanner">3. Runnable Node.js 3-Pass Reconciler &amp; Mod-9 Scanner</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const toC = (d) =&gt; Math.round(d * 100), fmt = (c) =&gt; `${c &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${(Math.abs(c) / 100).toFixed(2)}`;
+const days = (a, b) =&gt; Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+
+function mod9(bC, gC) {
+  const d = Math.abs(bC - gC); if (!d || d % 9) return null;
+  const a = String(Math.abs(bC)), b = String(Math.abs(gC));
+  if (a.length === b.length) {
+    const p = [...a].map((ch, i) =&gt; (ch !== b[i] ? i : -1)).filter((i) =&gt; i &gt;= 0);
+    if (p.length === 2 &amp;&amp; p[1] === p[0] + 1 &amp;&amp; a[p[0]] === b[p[1]] &amp;&amp; a[p[1]] === b[p[0]])
+      return { type: &#x27;TRANSPOSITION&#x27;, pat: `&#x27;${a.slice(p[0], p[0] + 2)}&#x27; &lt;-&gt; &#x27;${b.slice(p[0], p[0] + 2)}&#x27;` };
+  }
+  const hi = Math.max(Math.abs(bC), Math.abs(gC)), lo = Math.min(Math.abs(bC), Math.abs(gC));
+  return lo &amp;&amp; (hi === lo * 10 || hi === lo * 100) ? { type: &#x27;SLIDE_10X&#x27;, pat: `${hi / lo}x slide` } : { type: &#x27;MOD9&#x27;, pat: fmt(d) };
+}
+
+function subset(t, pool, minK = 2, maxK = 5) {
+  const it = [...pool].sort((a, b) =&gt; b.c - a.c), suf = Array(it.length + 1).fill(0), pk = [];
+  for (let i = it.length - 1; i &gt;= 0; i--) suf[i] = suf[i + 1] + it[i].c;
+  const dfs = (i, r) =&gt; {
+    if (!r &amp;&amp; pk.length &gt;= minK) return true;
+    if (i &gt;= it.length || pk.length &gt;= maxK || r &lt; 0 || r &gt; suf[i]) return false;
+    pk.push(it[i]); if (dfs(i + 1, r - it[i].c)) return true;
+    pk.pop(); return dfs(i + 1, r);
+  };
+  return dfs(0, t) ? [...pk] : null;
+}
+
+export function reconcile({ closeDate, endBank, endGL, bank, gl, win = 5, tol = 0 }) {
+  const B = bank.map(([id, dt, amt, ref]) =&gt; ({ id, dt, c: toC(amt), ref, m: false }));
+  const G = gl.map(([id, dt, amt, ref]) =&gt; ({ id, dt, c: toC(amt), ref, m: false }));
+  const matches = [], trans = [];
+  for (const b of B) {
+    const g = G.find((x) =&gt; !x.m &amp;&amp; x.c === b.c &amp;&amp; (!days(x.dt, b.dt) || (b.ref === x.ref &amp;&amp; Math.abs(days(x.dt, b.dt)) &lt;= 1)));
+    if (g) { b.m = g.m = true; matches.push([1, b.id, g.id, fmt(b.c)]); }
+  }
+  for (const b of B.filter((x) =&gt; !x.m)) {
+    const g = G.filter((x) =&gt; !x.m &amp;&amp; Math.sign(x.c) === Math.sign(b.c) &amp;&amp; Math.abs(b.c - x.c) &lt;= tol &amp;&amp; Math.abs(days(x.dt, b.dt)) &lt;= (b.ref === x.ref ? 30 : win))
+      .sort((x, y) =&gt; Math.abs(b.c - x.c) - Math.abs(b.c - y.c) || Math.abs(days(x.dt, b.dt)) - Math.abs(days(y.dt, b.dt)))[0];
+    if (g) { b.m = g.m = true; matches.push([2, b.id, g.id, fmt(b.c)]); }
+  }
+  for (const b of B.filter((x) =&gt; !x.m &amp;&amp; x.c &gt; 0)) {
+    const h = subset(b.c, G.filter((x) =&gt; !x.m &amp;&amp; x.c &gt; 0 &amp;&amp; days(x.dt, b.dt) &gt;= -1 &amp;&amp; days(x.dt, b.dt) &lt;= 10));
+    if (h) { b.m = true; h.forEach((x) =&gt; (x.m = true)); matches.push([3, b.id, h.map((x) =&gt; x.id).join(&#x27;+&#x27;), fmt(b.c)]); }
+  }
+  for (const b of B.filter((x) =&gt; !x.m)) for (const g of G.filter((x) =&gt; !x.m &amp;&amp; Math.sign(x.c) === Math.sign(b.c))) {
+    const h = mod9(b.c, g.c);
+    if (h &amp;&amp; (b.ref === g.ref || Math.abs(days(g.dt, b.dt)) &lt;= 5)) { b.m = g.m = true; trans.push({ b: b.id, g: g.id, ref: b.ref, adj: fmt(b.c - g.c), ...h, adjC: b.c - g.c }); break; }
+  }
+  const unB = B.filter((x) =&gt; !x.m), unG = G.filter((x) =&gt; !x.m), dit = unG.filter((x) =&gt; x.c &gt; 0);
+  const os = unG.filter((x) =&gt; x.c &lt; 0).map((x) =&gt; { const age = days(x.dt, closeDate); return [x.id, x.ref, age, age &gt;= 180 ? &#x27;ESCHEAT_180&#x27; : age &gt; 90 ? &#x27;STALE_90&#x27; : &#x27;NORMAL&#x27;, fmt(x.c), x.c]; });
+  const aB = toC(endBank) + dit.reduce((s, x) =&gt; s + x.c, 0) + os.reduce((s, x) =&gt; s + x[5], 0);
+  const aG = toC(endGL) + unB.reduce((s, x) =&gt; s + x.c, 0) + trans.reduce((s, x) =&gt; s + x.adjC, 0);
+  return { matches, trans, dit: dit.map((x) =&gt; [x.id, fmt(x.c)]), os, unB: unB.map((x) =&gt; [x.id, x.ref, fmt(x.c)]), proof: [fmt(aB), fmt(aG), fmt(aB - aG)] };
+}
+
+console.log(reconcile({
+  closeDate: &#x27;2026-11-30&#x27;, endBank: 248400, endGL: 255510.40,
+  bank: [[&#x27;B1&#x27;,&#x27;2026-11-05&#x27;,18500,&#x27;ACH-901&#x27;],[&#x27;B2&#x27;,&#x27;2026-11-12&#x27;,-4200,&#x27;CHK-1160&#x27;],[&#x27;B3&#x27;,&#x27;2026-11-18&#x27;,14820,&#x27;ST-9942&#x27;],[&#x27;B4&#x27;,&#x27;2026-11-20&#x27;,-2450,&#x27;CHK-1174&#x27;],[&#x27;B5&#x27;,&#x27;2026-11-24&#x27;,-45,&#x27;POS-882&#x27;],[&#x27;B6&#x27;,&#x27;2026-11-28&#x27;,-1450,&#x27;NSF-31&#x27;],[&#x27;B7&#x27;,&#x27;2026-11-30&#x27;,-35,&#x27;FEE-11&#x27;],[&#x27;B8&#x27;,&#x27;2026-11-30&#x27;,214.8,&#x27;INT-11&#x27;]],
+  gl: [[&#x27;G1&#x27;,&#x27;2026-11-05&#x27;,18500,&#x27;ACH-901&#x27;],[&#x27;G2&#x27;,&#x27;2026-11-02&#x27;,-4200,&#x27;CHK-1160&#x27;],[&#x27;G3&#x27;,&#x27;2026-11-15&#x27;,6180,&#x27;INV-9104&#x27;],[&#x27;G4&#x27;,&#x27;2026-11-16&#x27;,3400,&#x27;INV-9108&#x27;],[&#x27;G5&#x27;,&#x27;2026-11-16&#x27;,5240,&#x27;INV-9101&#x27;],[&#x27;G6&#x27;,&#x27;2026-11-19&#x27;,-2540,&#x27;CHK-1174&#x27;],[&#x27;G7&#x27;,&#x27;2026-11-24&#x27;,-450,&#x27;POS-882&#x27;],[&#x27;G8&#x27;,&#x27;2026-11-29&#x27;,12630.2,&#x27;DEP-119&#x27;],[&#x27;G9&#x27;,&#x27;2026-08-12&#x27;,-1680,&#x27;CHK-1014&#x27;],[&#x27;G10&#x27;,&#x27;2026-05-15&#x27;,-865,&#x27;CHK-0942&#x27;],[&#x27;G11&#x27;,&#x27;2026-11-26&#x27;,-3750,&#x27;CHK-1182&#x27;]],
+}));</code></pre></div>
+<h2 id="4-verified-month-end-close-2026-11-30-balanced-adjusting-jes">4. Verified Month-End Close (<code>2026-11-30</code>) &amp; Balanced Adjusting JEs</h2>
+<div class="table-wrap"><table><thead><tr><th>Pass / Diagnostic</th><th>Bank</th><th>GL</th><th style="text-align:right">Amt / Adj</th><th>Audit Evidence</th></tr></thead><tbody><tr><td><strong>Pass 1 (Exact)</strong></td><td><code>B1</code></td><td><code>G1</code></td><td style="text-align:right"><code>+$18,500.00</code></td><td>Exact amount + same-day ACH</td></tr><tr><td><strong>Pass 2 (Window)</strong></td><td><code>B2</code></td><td><code>G2</code></td><td style="text-align:right"><code>-$4,200.00</code></td><td><code>10d</code> lag, <code>CHK-1160</code> (<code>&lt;=30d</code>)</td></tr><tr><td><strong>Pass 3 (Subset)</strong></td><td><code>B3</code></td><td><code>G3+G5+G4</code></td><td style="text-align:right"><strong><code>+$14,820.00</code></strong></td><td><code>$6,180+$5,240+$3,400</code> Stripe (<code>$0.00</code>)</td></tr><tr><td><strong>Mod-9 <code>TRANSP.</code></strong></td><td><code>B4</code> (<code>-$2,450</code>)</td><td><code>G6</code> (<code>-$2,540</code>)</td><td style="text-align:right"><strong><code>+$90.00</code></strong></td><td><code>CHK-1174</code>: <code>9,000%9=0</code>, <code>&#x27;45&#x27;&lt;-&gt;&#x27;54&#x27;</code></td></tr><tr><td><strong>Mod-9 <code>SLIDE</code></strong></td><td><code>B5</code> (<code>-$45</code>)</td><td><code>G7</code> (<code>-$450</code>)</td><td style="text-align:right"><strong><code>+$405.00</code></strong></td><td><code>POS-882</code>: <code>40,500%9=0</code>, <code>10x</code> slide</td></tr><tr><td><strong>Check Aging</strong></td><td>—</td><td><code>G9</code>/<code>G10</code>/<code>G11</code></td><td style="text-align:right"><code>-$6,295.00</code></td><td><code>110d</code> <code>STALE_90</code>, <code>199d</code> <code>ESCHEAT_180</code>, <code>4d</code></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Bank Proof</th><th style="text-align:right">Amount</th><th>Book Proof (<code>1010</code>)</th><th style="text-align:right">Amount</th><th>Balanced AJEs (QBO/Xero/NetSuite)</th></tr></thead><tbody><tr><td>End Bank</td><td style="text-align:right"><code>$248,400.00</code></td><td>Unadj. GL</td><td style="text-align:right"><code>$255,510.40</code></td><td><code>AJE-1</code> DR <code>1010</code> <code>$214.80</code>/CR <code>7010</code> <code>$214.80</code></td></tr><tr><td>(+) DIT (<code>G8</code>)</td><td style="text-align:right"><code>+$12,630.20</code></td><td>(+) Int. (<code>B8</code>)</td><td style="text-align:right"><code>+$214.80</code></td><td><code>AJE-2</code> DR <code>6420</code> <code>$35.00</code>/CR <code>1010</code> <code>$35.00</code></td></tr><tr><td>(-) O/S (<code>3</code>)</td><td style="text-align:right"><code>-$6,295.00</code></td><td>(-) Fee (<code>B7</code>)</td><td style="text-align:right"><code>-$35.00</code></td><td><code>AJE-3</code> DR <code>1200</code> <code>$1,450.00</code>/CR <code>1010</code> <code>$1,450.00</code></td></tr><tr><td>Bank Errors</td><td style="text-align:right"><code>$0.00</code></td><td>(-) NSF (<code>B6</code>)</td><td style="text-align:right"><code>-$1,450.00</code></td><td><code>AJE-4</code> DR <code>1010</code> <code>$90.00</code>/CR <code>2000</code> <code>$90.00</code></td></tr><tr><td></td><td style="text-align:right"></td><td>(+) Mod-9</td><td style="text-align:right"><code>+$495.00</code></td><td><code>AJE-5</code> DR <code>1010</code> <code>$405.00</code>/CR <code>6310</code> <code>$405.00</code></td></tr><tr><td><strong>Adj. Bank</strong></td><td style="text-align:right"><strong><code>$254,735.20</code></strong></td><td><strong>Adj. Book</strong></td><td style="text-align:right"><strong><code>$254,735.20</code></strong></td><td><strong>DR <code>$2,194.80</code> === CR <code>$2,194.80</code> (Net <code>-$775.20</code>)</strong></td></tr><tr><td><strong>Variance</strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td><strong>Status</strong></td><td style="text-align:right"><strong>PASS (<code>$0.00</code>)</strong></td><td><strong>Post-AJE GL <code>1010</code> = <code>$254,735.20</code></strong></td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical cash-reconciliation reference only—not CPA, audit, tax, or legal advice. Verify state escheatment dormancy periods, NSF collectibility, and adjusting journal mappings with a qualified CPA or controller.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/bank-gl-reconciler-cli" target="_blank" rel="noopener noreferrer">bank-gl-reconciler-cli</a> and browser-local tool <a href="https://bankrec.hanzilla.co" target="_blank" rel="noopener noreferrer">BankRecSheet</a> running these 3-pass matches, bounded subset-sum batch payouts, mod-9 transposition scans, and QBO/Xero/NetSuite AJE exports client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BankRecSheet:</strong> Offline 3-pass bank-to-GL reconciliation (exact, clearing lag, subset-sum many-to-one), mod-9 transposition detector &amp; $0.00 proof adjusting JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://bankrec.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BankRecSheet (bankrec.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/bank-gl-reconciler-cli" target="_blank" rel="noopener noreferrer">MIT CLI: bank-gl-reconciler-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../19-asc606-ifrs15-saas-deferred-revenue-waterfall-ssp-math/"><span class="pager-dir">&larr; Previous Guide (19)</span><span class="pager-title">Implementing a Zero-Drift ASC 606 &amp; IFRS 15 SaaS Deferred Revenue Waterfall…</span></a><a class="pager-link" href="../21-year-end-fifo-lifo-weighted-average-form-1125a-lcnrv-math/"><span class="pager-dir">Next Guide (21) &rarr;</span><span class="pager-title">Building an Integer-Cent FIFO, LIFO &amp; Moving Weighted-Average Inventory…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Implementing a 2026 CBP Form 7501 Tariff, MPF ($32.71–$634.62)…</title>
+  <meta name="description" content="Deterministic 2026 US CBP Form 7501 engine in JavaScript: additive Base MFN + Section 301 List 1-4A + Section 232 + Reciprocal tariff stacking, FY2026 MPF…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/30-2026-cbp-section-301-reciprocal-tariff-mpf-hmf-landed-cost-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Implementing a 2026 CBP Form 7501 Tariff, MPF ($32.71–$634.62)…" />
+  <meta property="og:description" content="Deterministic 2026 US CBP Form 7501 engine in JavaScript: additive Base MFN + Section 301 List 1-4A + Section 232 + Reciprocal tariff stacking, FY2026 MPF…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/30-2026-cbp-section-301-reciprocal-tariff-mpf-hmf-landed-cost-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Implementing a 2026 CBP Form 7501 Tariff, MPF ($32.71–$634.62)…" />
+  <meta name="twitter:description" content="Deterministic 2026 US CBP Form 7501 engine in JavaScript: additive Base MFN + Section 301 List 1-4A + Section 232 + Reciprocal tariff stacking, FY2026 MPF…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implementing a 2026 CBP Form 7501 Tariff, MPF ($32.71–$634.62), Ocean HMF & DDP-vs-FOB Landed Cost Engine in JavaScript","description":"Deterministic 2026 US CBP Form 7501 engine in JavaScript: additive Base MFN + Section 301 List 1-4A + Section 232 + Reciprocal tariff stacking, FY2026 MPF…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/30-2026-cbp-section-301-reciprocal-tariff-mpf-hmf-landed-cost-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/30-2026-cbp-section-301-reciprocal-tariff-mpf-hmf-landed-cost-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, supplychain, fintech, ecommerce","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 30</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Implementing a 2026 CBP Form 7501 Tariff, MPF ($32.71–$634.62), Ocean HMF &amp; DDP-vs-FOB Landed Cost Engine in JavaScript</h1>
+        <div class="article-meta">
+          <span>Guide 30 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/30-2026-cbp-section-301-reciprocal-tariff-mpf-hmf-landed-cost-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">supplychain</span><span class="tag">fintech</span><span class="tag">ecommerce</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>TariffSheet:</strong> FY 2027 US CBP MPF ($34.58–$670.86 at 0.3464%) &amp; 0.125% Ocean HMF, 5-layer Section 301/232/Reciprocal duty stacking, FTA exemptions, BOM landed cost &amp; reshoring break-even FOB.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://tariff.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch TariffSheet (tariff.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/cbp-tariff-mpf-cli" target="_blank" rel="noopener noreferrer">MIT CLI: cbp-tariff-mpf-cli</a><a class="btn btn-primary" href="https://exportdocs.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ExportDocs (exportdocs.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/trade-customs-calc" target="_blank" rel="noopener noreferrer">MIT CLI: trade-customs-calc</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Import landed-cost workbooks misstate unit margins by <strong>5–15%</strong> across five <strong>CBP Form 7501</strong> bugs: compounding <strong>Base MFN</strong>, <strong>Section 301 (Lists 1–4A)</strong>, <strong>Section 232 (Steel/Aluminum)</strong>, and <strong>Reciprocal</strong> tariffs <strong>multiplicatively</strong> instead of <strong>additively</strong>; taxing <strong>CIF value</strong> (<code>FOB + freight + insurance</code>) instead of U.S. <strong>FOB Transaction Value (<code>19 U.S.C. §1401a</code>)</strong>; clamping <strong>Merchandise Processing Fee (<code>MPF</code>, <code>0.3464%</code>)</strong> per SKU rather than once per formal entry (<code>$32.71</code> min / <code>$634.62</code> max); charging <strong><code>0.125%</code> Harbor Maintenance Fee (<code>HMF</code>)</strong> on <strong>air</strong> shipments (<strong><code>19 CFR 24.24</code></strong> exempts air/truck/rail); and quoting fixed <strong>DDP</strong> wholesale prices without modeling tariff margin compression versus <strong>FOB Origin</strong>. Running Form 7501 locally keeps factory BOMs and margins off third-party clouds.</p>
+<h2 id="1-form-7501-additive-stacking-fy2026-mpf-clamp-ocean-only-hmf">1. Form 7501 Additive Stacking, FY2026 MPF Clamp &amp; Ocean-Only HMF</h2>
+<p>On <strong>CBP Form 7501</strong>, each HTSUS line&#x27;s <strong>Entered Customs Value</strong> <span class="math-inline">V<sub>i</sub> = Q<sub>i</sub> · <span class="math-text">FOB</span><sub>i</sub></span> excludes international freight and marine insurance. Trade-remedy layers stack <strong>additively</strong>:</p>
+<div class="math-block" role="math" aria-label="Di = Vi · (rMFN,i + r301,i + r232,i + rrecip,i)">D<sub>i</sub> = V<sub>i</sub> · <span class="math-paren">(</span>r<sub><span class="math-text">MFN</span>,i</sub> + r<sub>301,i</sub> + r<sub>232,i</sub> + r<sub><span class="math-text">recip</span>,i</sub><span class="math-paren">)</span></div>
+<ul><li><strong>MPF (<code>19 CFR 24.23</code>, formal <code>&gt; $2,500</code>):</strong> <code>0.3464%</code> of non-FTA entry value, clamped <strong>per entry</strong> to <strong><code>$32.71</code> min</strong> (<code>&lt;= $9,442.84</code>) and <strong><code>$634.62</code> max</strong> (<code>&gt;= $183,204.39</code>). Parameterize <code>[mpfMin, mpfMax]</code> since CBP indexes bounds annually every October 1 (<code>19 CFR 24.23(c)(1)(v)</code>).</li><li><strong>HMF (<code>19 CFR 24.24</code>):</strong> <code>0.125%</code> of total entered value for <strong>ocean</strong> entries (uncapped, no FTA exemption); strictly <strong><code>$0.00</code> for air, truck, and rail</strong>.</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">CBP Form 7501 -&gt; Landed Cost &amp; Incoterms Margin Pipeline
+ ├─ 1. Customs Val: V_i = Qty_i * FOB_i   [US FOB Valuation; excl. intl freight &amp; marine ins.]
+ ├─ 2. Add. Duty:   D_i = round2(V_i*MFN) + round2(V_i*301) + round2(V_i*232) + round2(V_i*Recip)
+ ├─ 3. User Fees:   MPF = clamp(NonFTA*0.003464, $32.71, $634.62) | HMF = ocean ? 0.125%*V : $0
+ ├─ 4. Landed Cost: CIF_i (= V_i + Fr_i + Ins_i) + D_i + MPF_i + HMF_i + Dray_i  [$0.00 residual]
+ └─ 5. DDP vs FOB:  FOB GM = (FOB-COGS)/FOB | DDP GM = (DDP-COGS-ImpCost)/DDP</code></pre></div>
+<h2 id="2-customs-value-vs-cif-ddp-vs-fob-gross-margin-compression">2. Customs Value vs. CIF &amp; DDP vs. FOB Gross Margin Compression</h2>
+<p>Under <strong>Incoterms® 2020</strong>, <strong>FOB Origin</strong> shifts freight, duties, MPF/HMF, and drayage to the buyer, whereas <strong>DDP Destination</strong> absorbs all import overhead <span class="math-inline">I<sub><span class="math-text">unit</span></sub></span> inside the seller&#x27;s invoice price. To preserve target FOB gross margin <span class="math-inline">m<sub><span class="math-text">FOB</span></sub> = (<span class="math-text">FOB</span> - C)/<span class="math-text">FOB</span></span> when stacked tariffs jump, the seller must reprice DDP to:</p>
+<div class="math-block" role="math" aria-label="PDDP,req = (C + Iunit) / (1 - mFOB)">P<sub><span class="math-text">DDP,req</span></sub> = <span class="math-frac"><span class="math-num">C + I<sub><span class="math-text">unit</span></sub></span><span class="math-den">1 - m<sub><span class="math-text">FOB</span></sub></span></span></div>
+<h2 id="3-runnable-nodejs-cbp-form-7501-mpfhmf-ddp-vs-fob-margin-engine">3. Runnable Node.js CBP Form 7501, MPF/HMF &amp; DDP-vs-FOB Margin Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const CBP = { r: 0.003464, min: 32.71, max: 634.62, hmf: 0.00125 };
+
+const alloc = (tot, ws) =&gt; {
+  const s = ws.reduce((a, b) =&gt; a + b, 0); let rem = tot;
+  return ws.map((w, i) =&gt; (i === ws.length - 1 ? r2(rem) : (() =&gt; { const v = r2(tot * w / s); rem = r2(rem - v); return v; })()));
+};
+
+export function mpfHmf(val, mode = &#x27;ocean&#x27;, fta = false) {
+  const raw = val * CBP.r;
+  const mpf = fta || val &lt;= 0 ? 0 : raw &lt; CBP.min ? CBP.min : raw &gt; CBP.max ? CBP.max : r2(raw);
+  const clamp = fta ? &#x27;FTA&#x27; : raw &lt; CBP.min ? &#x27;MIN&#x27; : raw &gt; CBP.max ? &#x27;MAX&#x27; : &#x27;LIN&#x27;;
+  const hmf = mode === &#x27;ocean&#x27; ? r2(val * CBP.hmf) : 0;
+  return { val, mode, clamp, mpf, hmf, tot: r2(mpf + hmf) };
+}
+
+export function run7501(lines, { mode = &#x27;ocean&#x27;, fr = 0, ins = 0, dray = 0 }) {
+  const cvs = lines.map((l) =&gt; r2(l[1] * l[2])), totV = r2(cvs.reduce((a, b) =&gt; a + b, 0));
+  const f = mpfHmf(totV, mode), fA = alloc(fr, cvs), iA = alloc(ins, cvs), dA = alloc(dray, cvs);
+  const mA = alloc(f.mpf, cvs), hA = alloc(f.hmf, cvs);
+  const rows = lines.map(([sku, q, , m, s3, s2, rc], i) =&gt; {
+    const cv = cvs[i], cif = r2(cv + fA[i] + iA[i]), sr = r2(m + s3 + s2 + rc);
+    const duty = r2(r2(cv * m / 100) + r2(cv * s3 / 100) + r2(cv * s2 / 100) + r2(cv * rc / 100));
+    const mr = ((1 + m / 100) * (1 + s3 / 100) * (1 + s2 / 100) * (1 + rc / 100) - 1) * 100;
+    const landed = r2(cif + duty + mA[i] + hA[i] + dA[i]);
+    return { sku, cv, cif, sr, duty, mErr: r2(r2(cv * mr / 100) - duty), cErr: r2(r2(cif * sr / 100) - duty), mpf: mA[i], hmf: hA[i], landed, uL: r2(landed / q) };
+  });
+  const sum = (k) =&gt; r2(rows.reduce((s, r) =&gt; s + r[k], 0));
+  return { mode, totV, cif: r2(totV + fr + ins), f, duty: sum(&#x27;duty&#x27;), mErr: sum(&#x27;mErr&#x27;), cErr: sum(&#x27;cErr&#x27;), cbp: r2(sum(&#x27;duty&#x27;) + f.tot), landed: sum(&#x27;landed&#x27;), rows };
+}
+
+export function ddpMargin(q, cogs, fob, ddp, fr, ins, dray, sr) {
+  const cv = r2(q * fob), f = mpfHmf(cv, &#x27;ocean&#x27;), duty = r2(cv * sr / 100);
+  const imp = r2(fr + ins + dray + duty + f.tot), bc = r2(q * cogs);
+  const fobGp = r2(cv - bc), fobGm = r2(fobGp / cv * 100);
+  const ddpRev = r2(q * ddp), ddpCost = r2(bc + imp), ddpGp = r2(ddpRev - ddpCost), ddpGm = r2(ddpGp / ddpRev * 100);
+  return { duty, fees: f.tot, imp, impU: r2(imp / q), fobGp, fobGm, ddpGp, ddpGm, bps: Math.round((ddpGm - fobGm) * 100), reqDdp: r2((ddpCost / (1 - fobGm / 100)) / q) };
+}
+
+console.log(&#x27;CLAMPS:&#x27;, [mpfHmf(6e3), mpfHmf(85e3), mpfHmf(260e3), mpfHmf(260e3, &#x27;air&#x27;)]);
+const skus = [[&#x27;AL-FRAME&#x27;,1500,28,5,25,25,10], [&#x27;PCB-CTRL&#x27;,2000,19.5,0,25,0,10], [&#x27;TEX-CASE&#x27;,3000,8.5,12,7.5,0,10], [&#x27;ST-BRKT&#x27;,4000,6.25,2.5,25,25,10]];
+const oc = run7501(skus, { mode:&#x27;ocean&#x27;, fr:5200, ins:420, dray:1480 }), ar = run7501(skus, { mode:&#x27;air&#x27;, fr:14800, ins:420, dray:650 });
+console.log(&#x27;OCEAN:&#x27;, { totV: oc.totV, cif: oc.cif, f: oc.f, duty: oc.duty, mErr: oc.mErr, cErr: oc.cErr, cbp: oc.cbp, landed: oc.landed });
+console.table(oc.rows);
+console.log(&#x27;AIR:&#x27;, { f: ar.f, cbp: ar.cbp, landed: ar.landed });
+console.log(&#x27;DDP65:&#x27;, ddpMargin(1500, 18, 28, 48, 1664.12, 134.41, 473.63, 65));
+console.log(&#x27;DDP30:&#x27;, ddpMargin(1500, 18, 28, 48, 1664.12, 134.41, 473.63, 30));</code></pre></div>
+<h2 id="4-verified-form-7501-entry-mpf-clamps-ocean-vs-air-ddp-margin-tie-out">4. Verified Form 7501 Entry, MPF Clamps, Ocean vs. Air &amp; DDP Margin Tie-Out</h2>
+<ul><li><strong>MPF Clamps &amp; Air HMF Exemption:</strong> <code>$6K</code> ocean → <strong><code>MIN</code> <code>$32.71</code></strong> + <code>$7.50</code> HMF (<code>$40.21</code>); <code>$85K</code> ocean → <strong><code>LIN</code> <code>$294.44</code></strong> + <code>$106.25</code> HMF (<code>$400.69</code>); <code>$260K</code> ocean → <strong><code>MAX</code> <code>$634.62</code></strong> + <code>$325.00</code> HMF (<code>$959.62</code>); <code>$260K</code> air → <strong><code>$634.62</code></strong> + <strong><code>$0.00</code> HMF</strong> (<code>$634.62</code>).</li></ul>
+<p><strong>4-SKU Ocean Entry (<code>$131,500.00</code> FOB, <code>$137,120.00</code> CIF, <code>$5,200</code> Freight, <code>$420</code> Ins., <code>$1,480</code> Broker/Dray):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>SKU (Qty)</th><th style="text-align:right">Entered FOB</th><th style="text-align:right">CIF Value</th><th style="text-align:center">Stack %</th><th style="text-align:right"><strong>Add. Duty</strong></th><th style="text-align:right">MPF / HMF</th><th style="text-align:right"><strong>Landed</strong></th><th style="text-align:right"><strong>Unit Landed</strong></th></tr></thead><tbody><tr><td><code>AL-FRAME</code> (1,500)</td><td style="text-align:right"><code>$42,000.00</code></td><td style="text-align:right"><code>$43,794.98</code></td><td style="text-align:center"><code>65.0%</code></td><td style="text-align:right"><strong><code>$27,300.00</code></strong></td><td style="text-align:right"><code>$145.49</code> / <code>$52.50</code></td><td style="text-align:right"><strong><code>$71,765.67</code></strong></td><td style="text-align:right"><strong><code>$47.84</code></strong></td></tr><tr><td><code>PCB-CTRL</code> (2,000)</td><td style="text-align:right"><code>$39,000.00</code></td><td style="text-align:right"><code>$40,666.77</code></td><td style="text-align:center"><code>35.0%</code></td><td style="text-align:right"><strong><code>$13,650.00</code></strong></td><td style="text-align:right"><code>$135.10</code> / <code>$48.75</code></td><td style="text-align:right"><strong><code>$54,939.56</code></strong></td><td style="text-align:right"><strong><code>$27.47</code></strong></td></tr><tr><td><code>TEX-CASE</code> (3,000)</td><td style="text-align:right"><code>$25,500.00</code></td><td style="text-align:right"><code>$26,589.81</code></td><td style="text-align:center"><code>29.5%</code></td><td style="text-align:right"><strong><code>$7,522.50</code></strong></td><td style="text-align:right"><code>$88.33</code> / <code>$31.88</code></td><td style="text-align:right"><strong><code>$34,519.52</code></strong></td><td style="text-align:right"><strong><code>$11.51</code></strong></td></tr><tr><td><code>ST-BRKT</code> (4,000)</td><td style="text-align:right"><code>$25,000.00</code></td><td style="text-align:right"><code>$26,068.44</code></td><td style="text-align:center"><code>62.5%</code></td><td style="text-align:right"><strong><code>$15,625.00</code></strong></td><td style="text-align:right"><code>$86.60</code> / <code>$31.25</code></td><td style="text-align:right"><strong><code>$42,092.65</code></strong></td><td style="text-align:right"><strong><code>$10.52</code></strong></td></tr><tr><td><strong>Total</strong></td><td style="text-align:right"><strong><code>$131,500.00</code></strong></td><td style="text-align:right"><strong><code>$137,120.00</code></strong></td><td style="text-align:center">—</td><td style="text-align:right"><strong><code>$64,097.50</code></strong></td><td style="text-align:right"><strong><code>$455.52</code> / <code>$164.38</code></strong></td><td style="text-align:right"><strong><code>$203,317.40</code></strong></td><td style="text-align:right"><strong>CBP <code>$64,717.40</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>Bug Impact &amp; Air Mode:</strong> Multiplicative stacking overstates duty by <strong><code>+$11,639.55</code></strong> (<code>+$6,496.88</code> on <code>AL-FRAME</code>); taxing CIF overstates duty by <strong><code>+$2,739.38</code></strong>. Air mode (<code>$14,800</code> freight, <code>$650</code> broker) drops HMF to <strong><code>$0.00</code></strong> (<code>CBP $64,553.02</code>, landed <strong><code>$211,923.02</code></strong>).</li><li><strong>DDP vs. FOB (<code>AL-FRAME</code>, <code>1,500</code> u, <code>$18</code> COGS, <code>$28</code> FOB, <code>$48</code> DDP):</strong> At <code>30%</code> duty (<code>$15,070.15</code> import = <code>$10.05/u</code>), FOB holds <strong><code>35.71%</code></strong> GM (<code>$15,000.00</code>) vs. DDP <strong><code>41.57%</code></strong> (<code>$29,929.85</code>, <code>+586 bps</code>). At <code>65%</code> duty (<code>$29,770.15</code> = <strong><code>$19.85/u</code></strong>), fixed DDP collapses to <strong><code>21.15%</code> GM</strong> (<code>$15,229.85</code>, <strong><code>-1,456 bps</code></strong> vs. FOB), requiring <strong><code>$58.87/unit</code></strong> DDP to defend <code>35.71%</code> margin.</li></ul>
+<blockquote><p><em>Disclaimer: Technical CBP Form 7501 landed-cost and Incoterms reference only—not customs brokerage, trade-law, or accounting advice. Verify HTSUS classifications, Section 301/232/reciprocal proclamations, annual Oct 1 MPF CPI updates, and AD/CVD orders with a licensed U.S. Customs Broker.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/cbp-tariff-mpf-cli" target="_blank" rel="noopener noreferrer">cbp-tariff-mpf-cli</a> and browser-local trade tools <a href="https://tariff.hanzilla.co" target="_blank" rel="noopener noreferrer">TariffSheet</a> and <a href="https://exportdocs.hanzilla.co" target="_blank" rel="noopener noreferrer">ExportDocs</a> running these CBP Form 7501 stacking, MPF/HMF, and DDP-vs-FOB margin calculations client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>TariffSheet:</strong> FY 2027 US CBP MPF ($34.58–$670.86 at 0.3464%) &amp; 0.125% Ocean HMF, 5-layer Section 301/232/Reciprocal duty stacking, FTA exemptions, BOM landed cost &amp; reshoring break-even FOB.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://tariff.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch TariffSheet (tariff.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/cbp-tariff-mpf-cli" target="_blank" rel="noopener noreferrer">MIT CLI: cbp-tariff-mpf-cli</a><a class="btn btn-primary" href="https://exportdocs.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ExportDocs (exportdocs.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/trade-customs-calc" target="_blank" rel="noopener noreferrer">MIT CLI: trade-customs-calc</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math/"><span class="pager-dir">&larr; Previous Guide (29)</span><span class="pager-title">Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax Engine in…</span></a><a class="pager-link" href="../31-2026-form-1040-es-form-2210-schedule-ai-december-w2-catchup-math/"><span class="pager-dir">Next Guide (31) &rarr;</span><span class="pager-title">Engineering a 2026 Form 1040-ES &amp; Form 2210 Schedule AI Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

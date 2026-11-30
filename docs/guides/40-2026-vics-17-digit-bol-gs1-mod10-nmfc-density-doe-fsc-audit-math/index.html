@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 VICS 17-Digit BOL &amp; Freight Audit Engine in…</title>
+  <meta name="description" content="Deterministic 2026 VICS 17-digit Bill of Lading and LTL/FTL freight invoice audit engine in JavaScript: GS1 right-to-left 3-1 Modulo-10 check digit (and…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 VICS 17-Digit BOL &amp; Freight Audit Engine in…" />
+  <meta property="og:description" content="Deterministic 2026 VICS 17-digit Bill of Lading and LTL/FTL freight invoice audit engine in JavaScript: GS1 right-to-left 3-1 Modulo-10 check digit (and…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 VICS 17-Digit BOL &amp; Freight Audit Engine in…" />
+  <meta name="twitter:description" content="Deterministic 2026 VICS 17-digit Bill of Lading and LTL/FTL freight invoice audit engine in JavaScript: GS1 right-to-left 3-1 Modulo-10 check digit (and…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 VICS 17-Digit BOL & Freight Audit Engine in JavaScript: GS1 Mod-10, 18-Tier NMFC Density, DOE Diesel FSC & Carrier Recovery Proof","description":"Deterministic 2026 VICS 17-digit Bill of Lading and LTL/FTL freight invoice audit engine in JavaScript: GS1 right-to-left 3-1 Modulo-10 check digit (and…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, logistics, freight, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 40</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 VICS 17-Digit BOL &amp; Freight Audit Engine in JavaScript: GS1 Mod-10, 18-Tier NMFC Density, DOE Diesel FSC &amp; Carrier Recovery Proof</h1>
+        <div class="article-meta">
+          <span>Guide 40 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">logistics</span><span class="tag">freight</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BillOfLadingSheet:</strong> VICS 17-digit BOL generator with GS1 Mod-10 check digit, NMFC density freight class calculator &amp; carrier invoice / DOE diesel FSC overcharge auditor.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://bolsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BillOfLadingSheet (bolsheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/vics-bol-freight-fsc-audit-cli" target="_blank" rel="noopener noreferrer">MIT CLI: vics-bol-freight-fsc-audit-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>LTL and FTL carrier invoices</strong> leak <code>3%–8%</code> of freight spend through four math bugs: computing the <strong>VICS 17-digit BOL</strong> GS1 Modulo-10 check digit left-to-right instead of <strong>right-to-left <code>3-1</code></strong> (causing EDI 210 rejections); absorbing carrier re-weigh/re-class penalties without verifying <strong>2026 18-tier NMFC PCF density (<code>Classes 50–500</code>)</strong>; evaluating <strong>DOE National Average Diesel Fuel Surcharge (FSC)</strong> step tables with naive <code>Math.floor((doe - peg) / inc)</code> that drops a full step on IEEE-754 binaries like <code>(3.65 - 1.25) / 0.05 = 47.99999999999999</code>; and missing punctuated <strong>duplicate PRO numbers</strong>, paying twice or double-counting line variances. Auditing locally keeps tariff discounts and consignee lists private.</p>
+<h2 id="1-vics-17-digit-gs1-mod-10-2026-18-tier-nmfc-density-math">1. VICS 17-Digit GS1 Mod-10 &amp; 2026 18-Tier NMFC Density Math</h2>
+<p>A <strong>VICS Bill of Lading</strong> number joins <code>16</code> data digits (GS1 Company Prefix + zero-padded shipper serial) with <code>1</code> <strong>GS1 Modulo-10</strong> check digit. Walking <strong>right-to-left</strong> (<code>pos 1..16</code>), odd positions take weight <code>3</code> and even positions take weight <code>1</code>:</p>
+<div class="math-block" role="math" aria-label="S = ∑i=015 di · w(16 - i), ; ;  w(p) = {3p ≡ 1  (mod 2)1p ≡ 0  (mod 2), ; ;  c = (10 - (S  mod  10))  mod  10">S = <span class="math-op">∑</span><sub>i=0</sub><sup>15</sup> d<sub>i</sub> · w(16 - i), &emsp;&emsp; w(p) = <span class="math-cases"><span class="math-brace">{</span><span class="math-cases-body"><span class="math-case-row"><span>3</span><span class="math-case-cond">p ≡ 1  <span class="math-fn">(mod 2)</span></span></span><span class="math-case-row"><span>1</span><span class="math-case-cond">p ≡ 0  <span class="math-fn">(mod 2)</span></span></span></span></span>, &emsp;&emsp; c = (10 - (S  <span class="math-fn">mod</span>  10))  <span class="math-fn">mod</span>  10</div>
+<p>Swapping adjacent digits $(a, b)$ shifts $S$ by <span class="math-inline">± 2(a - b)</span>, so GS1 Mod-10 catches <strong>100% of single-digit typos</strong> and every adjacent transposition <strong>except</strong> pairs with <span class="math-inline">|a - b| = 5</span> (<code>0↔5</code>, <code>1↔6</code>, <code>2↔7</code>, <code>3↔8</code>, <code>4↔9</code>), where <span class="math-inline">2· 5 ≡ 0  <span class="math-fn">(mod 10)</span></span>.</p>
+<p>Under the <strong>2026 18-tier NMFC density scale (<code>50–500</code>)</strong>, pallet cube divides cubic inches by <code>1728</code> (<span class="math-inline">12<sup>3</sup></span>) and maps <strong>PCF</strong> downward (<code>50+→50</code>, <code>35→55</code>, <code>30→60</code>, <code>22.5→65</code>, <code>15→70</code>, <code>13.5→77.5</code>, <code>12→85</code>, <code>10.5→92.5</code>, <code>9→100</code>, <code>8→110</code>, <code>7→125</code>, <code>6→150</code>, <code>5→175</code>, <code>4→200</code>, <code>3→250</code>, <code>2→300</code>, <code>1→400</code>, <code>&lt;1→500</code>):</p>
+<div class="math-block" role="math" aria-label="Cubetot = (L · W · H) / (1728) · U, ; ;  PCF = (Weightlbs) / (Cube)tot"><span class="math-text">Cube</span><sub><span class="math-text">tot</span></sub> = <span class="math-frac"><span class="math-num">L · W · H</span><span class="math-den">1728</span></span> · U, &emsp;&emsp; <span class="math-text">PCF</span> = <span class="math-frac"><span class="math-num"><span class="math-text">Weight</span><sub><span class="math-text">lbs</span></sub></span><span class="math-den"><span class="math-text">Cube</span><sub><span class="math-text">tot</span></sub></span></span></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 VICS BOL &amp; Carrier Freight Invoice Audit Pipeline
+ ├─ 1. VICS BOL:   16-digit Prefix+Serial -&gt; R-to-L 3-1 GS1 Mod-10 check digit (flags !=5 swaps)
+ ├─ 2. Density:    Cube = (L*W*H/1728)*U -&gt; PCF = Wt/Cube -&gt; 18-Tier NMFC Class (50-500)
+ ├─ 3. DOE FSC:    LTL Base% + Step%*floor((DOE-Peg+1e-9)/Inc) | FTL ((DOE-Peg)/MPG)*Miles
+ └─ 4. Recovery:   Normalized PRO Dedup (100% reject) + Linehaul/FSC/Re-Class/Detention/Acc Proof</code></pre></div>
+<h2 id="2-ltlftl-doe-fuel-surcharges-detention-recovery-proof">2. LTL/FTL DOE Fuel Surcharges, Detention &amp; Recovery Proof</h2>
+<ul><li><strong>LTL <code>% of Linehaul</code> Step Table &amp; IEEE-754 Guard:</strong> <code>steps = Math.floor((doe - peg + 1e-9) / inc)</code> computes <code>BasePct + StepPct × steps</code>. At DOE <code>$3.65</code> (<code>$1.25</code> peg, <code>$0.05</code> step), <code>(3.65 - 1.25) / 0.05</code> equals <code>47.99999999999999</code>; <code>+1e-9</code> preserves step <code>48</code> (<code>39.0%</code>) instead of truncating to <code>47</code> (<code>38.5%</code>).</li><li><strong>FTL <code>$/Mile</code> Linear Formula:</strong> Truckload FSC pays <code>((DOE - BasePeg) / MPG) × Miles</code>, rounded once at invoice total.</li><li><strong>False Re-Class &amp; Detention Overbilling:</strong> When verified PCF qualifies for Class <code>70</code> (<code>15.0</code> PCF) yet the carrier charges a Class <code>85</code> re-class fee (<code>billedClass &gt; verifiedClass</code>), <code>100%</code> of the fee is recoverable. Detention bills only <code>max(0, WaitMin - FreeMin) / 60 × Rate/hr</code>.</li><li><strong>Normalized Duplicate PRO Partitioning:</strong> Canonicalizing <code>trim().toUpperCase().replace(/[^A-Z0-9]/g, &#x27;&#x27;)</code> catches <code>pro-884 120-a</code> matching <code>PRO884120A</code>, setting <code>expected = $0.00</code> and <code>overcharge = 100%</code> billed without double-counting sub-variances (<code>TotalBilled - TotalExpected - TotalOvercharge === $0.00</code>).</li></ul>
+<h2 id="3-runnable-nodejs-2026-vics-bol-freight-audit-engine">3. Runnable Node.js 2026 VICS BOL &amp; Freight Audit Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (v) =&gt; Math.round((v+Number.EPSILON)*100)/100, r4 = (v) =&gt; Math.round((v+Number.EPSILON)*1e4)/1e4;
+const $ = (v) =&gt; `$${r2(v).toLocaleString(&#x27;en-US&#x27;,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+const normPro = (p) =&gt; p.trim().toUpperCase().replace(/[^A-Z0-9]/g,&#x27;&#x27;);
+
+const NMFC = [[50,50],[35,55],[30,60],[22.5,65],[15,70],[13.5,77.5],[12,85],[10.5,92.5],[9,100],[8,110],[7,125],[6,150],[5,175],[4,200],[3,250],[2,300],[1,400],[0,500]];
+export const nmfcClass = (pcf) =&gt; (NMFC.find(([m])=&gt;pcf&gt;=m)??[0,500])[1];
+export function gs1Check(b) {
+  let s=0; for (let i=0;i&lt;b.length;i++) s+=(b.charCodeAt(i)-48)*((b.length-i)%2===1?3:1);
+  return { sum:s, check:(10-(s%10))%10 };
+}
+export const genVics = (pre,ser) =&gt; { const b16=(pre+ser.padStart(16-pre.length,&#x27;0&#x27;)).slice(0,16), g=gs1Check(b16); return { bol:b16+g.check, ...g }; };
+export const valVics = (raw) =&gt; { const c=raw.replace(/[\s-]/g,&#x27;&#x27;); if (!/^\d{17}$/.test(c)) return { valid:false }; const exp=gs1Check(c.slice(0,16)).check, act=+c[16]; return { valid:exp===act, exp, act }; };
+export const cubePcf = (u,l,w,h,wt) =&gt; { const c=(l*w*h)/1728, totC=c*u, pcf=totC&gt;0?wt/totC:0; return { totC:r4(totC), pcf:r4(pcf), cls:nmfcClass(pcf) }; };
+export const ltlFsc = (lh,doe,peg,inc,bP,sP) =&gt; { const naive=Math.floor((doe-peg)/inc), steps=Math.floor((doe-peg+1e-9)/inc), pct=r4(bP+sP*steps); return { naive, steps, pct, fsc:r2(lh*pct/100) }; };
+export const ftlFsc = (mi,doe,peg,mpg) =&gt; { const pm=(doe-peg)/mpg; return { pm:r4(pm), fsc:r2(pm*mi) }; };
+export const detFee = (w,f,rt) =&gt; { const m=Math.max(0,Math.round(w-f)); return { m, fee:r2((m/60)*rt) }; };
+
+const bol=genVics(&#x27;0841295&#x27;,&#x27;402918&#x27;), typoSwap=bol.bol.slice(0,14)+&#x27;81&#x27;+bol.bol[16];
+const blind=genVics(&#x27;0841295&#x27;,&#x27;402949&#x27;), blindMut=blind.bol.slice(0,14)+&#x27;94&#x27;+blind.bol[16];
+const ieee=ltlFsc(1280,3.65,1.25,0.05,15,0.5);
+
+const batch = [
+  { id:&#x27;INV-101&#x27;, pro:&#x27;PRO884120A&#x27;, mode:&#x27;LTL&#x27;, u:3, l:48, w:40, h:48, wt:2400, bCls:85, qLh:1280, bLh:1365, doe:3.65, peg:1.25, inc:0.05, bP:15, sP:0.5, bFsc:575.5, bRc:185, wait:105, free:120, dRt:80, bDet:0, bAcc:95, aAcc:0 },
+  { id:&#x27;INV-102&#x27;, pro:&#x27;FRT-551902&#x27;, mode:&#x27;FTL&#x27;, mi:740, qLh:2450, bLh:2450, doe:3.85, peg:1.25, mpg:6, bFsc:370, bRc:0, wait:165, free:120, dRt:80, bDet:240, bAcc:75, aAcc:75 },
+  { id:&#x27;INV-103&#x27;, pro:&#x27;pro-884 120-a&#x27;, mode:&#x27;LTL&#x27;, u:3, l:48, w:40, h:48, wt:2400, bCls:85, qLh:1280, bLh:1365, doe:3.65, peg:1.25, inc:0.05, bP:15, sP:0.5, bFsc:575.5, bRc:185, wait:105, free:120, dRt:80, bDet:0, bAcc:95, aAcc:0 },
+];
+const seen=new Map();
+const audited = batch.map((x) =&gt; {
+  const k=normPro(x.pro), dupOf=seen.get(k)??null; if (!dupOf) seen.set(k,x.id);
+  const billed=r2(x.bLh+x.bFsc+x.bDet+x.bRc+x.bAcc);
+  if (dupOf) return { id:x.id, status:&#x27;DUPLICATE&#x27;, dupOf, billed, expected:0, over:billed };
+  const dens=x.mode===&#x27;LTL&#x27;?cubePcf(x.u,x.l,x.w,x.h,x.wt):null;
+  const fsc=x.mode===&#x27;LTL&#x27;?ltlFsc(x.qLh,x.doe,x.peg,x.inc,x.bP,x.sP):ftlFsc(x.mi,x.doe,x.peg,x.mpg);
+  const det=detFee(x.wait,x.free,x.dRt), lhOv=Math.max(0,r2(x.bLh-x.qLh)), fscOv=Math.max(0,r2(x.bFsc-fsc.fsc));
+  const rcOv=x.mode===&#x27;LTL&#x27;&amp;&amp;x.bRc&gt;0&amp;&amp;x.bCls&gt;dens.cls?r2(x.bRc):0;
+  const detOv=Math.max(0,r2(x.bDet-det.fee)), accOv=Math.max(0,r2(x.bAcc-x.aAcc));
+  const expected=r2(x.qLh+fsc.fsc+det.fee+(rcOv&gt;0?0:x.bRc)+x.aAcc), over=r2(lhOv+fscOv+rcOv+detOv+accOv);
+  return { id:x.id, mode:x.mode, dens, fsc, det, lhOv, fscOv, rcOv, detOv, accOv, billed, expected, over };
+});
+const totB=r2(audited.reduce((s,r)=&gt;s+r.billed,0)), totE=r2(audited.reduce((s,r)=&gt;s+r.expected,0)), totO=r2(audited.reduce((s,r)=&gt;s+r.over,0));
+console.log(&#x27;VICS:&#x27;, { bol, validOrig:valVics(bol.bol), typoSwap, validTypo:valVics(typoSwap), blind:blind.bol, blindMut, validBlind:valVics(blindMut) });
+console.log(&#x27;IEEE_STEP:&#x27;, { rawDiv:(3.65-1.25)/0.05, ...ieee });
+console.log(&#x27;AUDIT:&#x27;, audited);
+console.log(&#x27;SUMMARY:&#x27;, { totB:$(totB), totE:$(totE), totO:$(totO), diff:$(r2(totB-totE-totO)), recovPct:r2((totO/totB)*100) });</code></pre></div>
+<h2 id="4-verified-2026-vics-bol-fsc-freight-recovery-tie-out">4. Verified 2026 VICS BOL, FSC &amp; Freight Recovery Tie-Out</h2>
+<p><strong>VICS 17-Digit GS1 Mod-10 &amp; IEEE-754 Step-Boundary Proofs:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Check</th><th>Input</th><th>Output</th><th>Finding</th></tr></thead><tbody><tr><td><strong>Valid VICS BOL</strong></td><td>Prefix <code>0841295</code> + Serial <code>402918</code> (<code>sum = 123</code>)</td><td><strong><code>08412950004029187</code></strong> (<code>check = 7</code>)</td><td><code>valid: true</code> (<code>exp === act === 7</code>)</td></tr><tr><td><strong>Caught Swap (<code>18→81</code>)</strong></td><td><code>08412950004029817</code> (<code>\|1−8\| = 7 ≠ 5</code>)</td><td><code>valid: false</code> (<code>exp = 1</code>, <code>act = 7</code>)</td><td>Rejected pre-EDI</td></tr><tr><td><strong>Blind Spot (<code>49→94</code>)</strong></td><td><code>08412950004029491</code> → <code>08412950004029941</code></td><td><code>valid: true</code> (<code>exp === act === 1</code>)</td><td><code>\|4−9\| = 5</code> requires scan</td></tr><tr><td><strong>IEEE-754 LTL FSC</strong></td><td>DOE <code>$3.65</code>, Peg <code>$1.25</code>, <code>$0.05</code> step (<code>$1,280</code> LH)</td><td><strong><code>48</code> steps → <code>39%</code> = <code>$499.20</code></strong></td><td>Naive <code>floor</code> drops to <code>47</code> (<code>47.99999999999999</code>)</td></tr></tbody></table></div>
+<p><strong>Carrier Freight Audit Batch (<code>3</code> Invoices, <code>TotalBilled − TotalExpected − TotalOvercharge === $0.00</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Invoice / PRO</th><th style="text-align:center">Mode</th><th>Variance Breakdown</th><th style="text-align:right">Billed</th><th style="text-align:right">Expected</th><th style="text-align:right"><strong>Recoverable</strong></th></tr></thead><tbody><tr><td><strong><code>INV-101</code> (<code>PRO884120A</code>)</strong></td><td style="text-align:center">LTL</td><td><code>$85.00</code> LH + <code>$76.30</code> FSC (<code>39%</code>=<code>$499.20</code>) + <code>$185.00</code> False Class <code>85</code> (<code>15.0</code> PCF = Class <code>70</code>, <code>160</code> cu ft) + <code>$95.00</code> unauth. liftgate</td><td style="text-align:right"><code>$2,220.50</code></td><td style="text-align:right"><code>$1,779.20</code></td><td style="text-align:right"><strong><code>$441.30</code></strong></td></tr><tr><td><strong><code>INV-102</code> (<code>FRT-551902</code>)</strong></td><td style="text-align:center">FTL</td><td><code>$49.33</code> FSC (<code>$0.4333/mi × 740</code> mi = <code>$320.67</code> vs. <code>$370.00</code>) + <code>$180.00</code> Detention (<code>45</code> min @ <code>$80/hr</code> = <code>$60.00</code> vs. <code>$240.00</code>)</td><td style="text-align:right"><code>$3,135.00</code></td><td style="text-align:right"><code>$2,905.67</code></td><td style="text-align:right"><strong><code>$229.33</code></strong></td></tr><tr><td><strong><code>INV-103</code> (<code>pro-884 120-a</code>)</strong></td><td style="text-align:center">LTL</td><td><strong>Normalized Duplicate PRO</strong> matching <code>INV-101</code> (<code>100%</code> rejected, zero double-count)</td><td style="text-align:right"><code>$2,220.50</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$2,220.50</code></strong></td></tr><tr><td><strong>Batch Total (<code>$0.00</code> Diff)</strong></td><td style="text-align:center">All</td><td><strong><code>38.16%</code></strong> total carrier recovery across <code>3</code> invoices</td><td style="text-align:right"><strong><code>$7,576.00</code></strong></td><td style="text-align:right"><strong><code>$4,684.87</code></strong></td><td style="text-align:right"><strong><code>$2,891.13</code></strong></td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical VICS BOL, GS1 Modulo-10, NMFC density, and DOE diesel FSC engineering reference only—not transportation legal, freight brokerage, hazmat compliance, or CPA advice. Confirm carrier-specific NMFC item exceptions, tariff rules, and 180-day 49 U.S.C. §13710(a)(3)(B) billing-dispute deadlines against executed carrier contracts.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/vics-bol-freight-fsc-audit-cli" target="_blank" rel="noopener noreferrer">vics-bol-freight-fsc-audit-cli</a> and browser-local workbench <a href="https://bolsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">BillOfLadingSheet</a> running these VICS 17-digit check digits, 18-tier NMFC density lookups, DOE FSC tables, and carrier overcharge audits client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BillOfLadingSheet:</strong> VICS 17-digit BOL generator with GS1 Mod-10 check digit, NMFC density freight class calculator &amp; carrier invoice / DOE diesel FSC overcharge auditor.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://bolsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BillOfLadingSheet (bolsheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/vics-bol-freight-fsc-audit-cli" target="_blank" rel="noopener noreferrer">MIT CLI: vics-bol-freight-fsc-audit-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../39-2026-alta-settlement-statement-property-tax-proration-1099s-math/"><span class="pager-dir">&larr; Previous Guide (39)</span><span class="pager-title">Engineering a 2026 ALTA Settlement Statement &amp; IRS Form 1099-S Engine in…</span></a><a class="pager-link" href="../41-2026-iso-amt-crossover-point-form-6251-83b-qsbs-1202-math/"><span class="pager-dir">Next Guide (41) &rarr;</span><span class="pager-title">Engineering a 2026 ISO AMT Crossover Point, §83(b) &amp; QSBS §1202 Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

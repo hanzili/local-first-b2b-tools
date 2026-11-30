@@ -404,6 +404,37 @@ tbody tr:hover td {
   color: var(--ink-soft);
 }
 
+/* Tool CTA Banner on Guide Pages */
+.tool-cta {
+  margin: 20px 0 28px;
+  padding: 16px 18px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+}
+
+.tool-cta-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+  margin-bottom: 6px;
+}
+
+.tool-cta-desc {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.tool-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Article Typography */
 .breadcrumbs {
   display: flex;
@@ -424,8 +455,8 @@ tbody tr:hover td {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin: 12px 0 26px;
-  padding-bottom: 18px;
+  margin: 12px 0 20px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--border-subtle);
   font-size: 13.5px;
   color: var(--muted);
@@ -501,10 +532,16 @@ tbody tr:hover td {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   color: var(--ink);
   text-align: center;
   white-space: nowrap;
+}
+
+.math-inline {
+  font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+  font-size: 0.98em;
+  color: var(--ink);
 }
 
 .math-frac {
@@ -531,9 +568,68 @@ tbody tr:hover td {
   font-size: 0.92em;
 }
 
-.math-paren {
-  font-size: 1.3em;
+.math-op {
+  font-size: 1.15em;
   vertical-align: middle;
+}
+
+.math-over {
+  text-decoration: overline;
+}
+
+.math-paren {
+  font-size: 1.25em;
+  vertical-align: middle;
+}
+
+.math-cases {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.math-brace {
+  font-size: 2.1em;
+  line-height: 1;
+  font-weight: 300;
+}
+
+.math-cases-body {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.math-case-row {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.math-case-cond {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.math-underbrace {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+}
+
+.math-ub-top {
+  border-bottom: 1.5px solid var(--accent);
+  padding: 0 4px 2px;
+}
+
+.math-ub-label {
+  font-size: 0.78em;
+  color: var(--muted);
+  padding-top: 2px;
 }
 
 blockquote {

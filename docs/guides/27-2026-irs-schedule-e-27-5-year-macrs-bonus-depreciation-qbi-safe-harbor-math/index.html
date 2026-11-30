@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 IRS Schedule E Engine in JavaScript | Hanzilla</title>
+  <meta name="description" content="Deterministic 2026 IRS Schedule E engine in JavaScript: Pub. 527 land/building basis allocation, 27.5-year mid-month MACRS (Table A-6), 5-/15-yr cost…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/27-2026-irs-schedule-e-27-5-year-macrs-bonus-depreciation-qbi-safe-harbor-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 IRS Schedule E Engine in JavaScript | Hanzilla" />
+  <meta property="og:description" content="Deterministic 2026 IRS Schedule E engine in JavaScript: Pub. 527 land/building basis allocation, 27.5-year mid-month MACRS (Table A-6), 5-/15-yr cost…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/27-2026-irs-schedule-e-27-5-year-macrs-bonus-depreciation-qbi-safe-harbor-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 IRS Schedule E Engine in JavaScript | Hanzilla" />
+  <meta name="twitter:description" content="Deterministic 2026 IRS Schedule E engine in JavaScript: Pub. 527 land/building basis allocation, 27.5-year mid-month MACRS (Table A-6), 5-/15-yr cost…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 IRS Schedule E Engine in JavaScript: Pub. 527 Basis, 27.5-Yr MACRS, 5-/15-Yr 100% Bonus, Rev. Proc. 2019-38 QBI & §469 PAL","description":"Deterministic 2026 IRS Schedule E engine in JavaScript: Pub. 527 land/building basis allocation, 27.5-year mid-month MACRS (Table A-6), 5-/15-yr cost…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/27-2026-irs-schedule-e-27-5-year-macrs-bonus-depreciation-qbi-safe-harbor-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/27-2026-irs-schedule-e-27-5-year-macrs-bonus-depreciation-qbi-safe-harbor-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, realestate, accounting, tax","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 27</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 IRS Schedule E Engine in JavaScript: Pub. 527 Basis, 27.5-Yr MACRS, 5-/15-Yr 100% Bonus, Rev. Proc. 2019-38 QBI &amp; §469 PAL</h1>
+        <div class="article-meta">
+          <span>Guide 27 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/27-2026-irs-schedule-e-27-5-year-macrs-bonus-depreciation-qbi-safe-harbor-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">realestate</span><span class="tag">accounting</span><span class="tag">tax</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>ScheduleESheet:</strong> 2026 IRS Schedule E landlord workpapers, 27.5/39-yr MACRS &amp; P.L. 119-21 100%/20% bonus depreciation, 72.5¢/76.0¢ split-year mileage &amp; §199A QBI / §469 PAL limits.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://schedulee.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ScheduleESheet (schedulee.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/schedule-e-macrs-cli" target="_blank" rel="noopener noreferrer">MIT CLI: schedule-e-macrs-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Landlord spreadsheets drift from <strong>IRS Schedule E</strong> and <strong>Form 4562</strong> across five rules: omitting <strong>Pub. 527</strong> capitalizable closing costs or county-assessor land carve-outs; approximating <strong>27.5-year MACRS</strong> as <code>1/27.5</code> instead of <strong>Pub. 946 Table A-6</strong> <strong>mid-month</strong> rates; conflating <strong>5-year</strong>, <strong>15-year</strong>, and <strong>27.5-year</strong> classes under <strong>P.L. 119-21 <code>100%</code> bonus depreciation</strong> (<strong>IRC §168(k)</strong> / <strong>Notice 2026-11</strong>); counting financing/travel hours inside the <strong>Rev. Proc. 2019-38</strong> <strong>250-hour §199A QBI safe harbor</strong>; and missing <strong>§469(i) passive activity loss (<code>PAL</code>)</strong> phase-outs between <strong><code>$100K</code>–<code>$150K</code> MAGI</strong>. Running this locally keeps closing disclosures, rent rolls, and taxpayer MAGI off third-party clouds.</p>
+<h2 id="1-pub-527-basis-allocation-275-yr-mid-month-macrs-5-15-yr-100-bonus">1. Pub. 527 Basis Allocation, 27.5-Yr Mid-Month MACRS &amp; 5-/15-Yr <code>100%</code> Bonus</h2>
+<p>Under <strong>Pub. 527</strong>, acquisition basis equals purchase price plus capitalizable closing costs (title insurance, recording, legal, survey—excluding loan points and escrows). Carve out non-depreciable land via the county assessor ratio:</p>
+<div class="math-block" role="math" aria-label="Btotal = P + Ccap, ; ;  Bland = Btotal · (Vland) / (Vland) + Vbldg, ; ;  Bimpr = Btotal - Bland">B<sub><span class="math-text">total</span></sub> = P + C<sub><span class="math-text">cap</span></sub>, &emsp;&emsp; B<sub><span class="math-text">land</span></sub> = B<sub><span class="math-text">total</span></sub> · <span class="math-frac"><span class="math-num">V<sub><span class="math-text">land</span></sub></span><span class="math-den">V<sub><span class="math-text">land</span></sub> + V<sub><span class="math-text">bldg</span></sub></span></span>, &emsp;&emsp; B<sub><span class="math-text">impr</span></sub> = B<sub><span class="math-text">total</span></sub> - B<sub><span class="math-text">land</span></sub></div>
+<p>Cost segregation splits <span class="math-inline">B<sub><span class="math-text">impr</span></sub></span> into <strong>5-year personal property</strong> (appliances/carpets—Table A-1 HY: <code>20.0%</code> Yr 1, <code>32.0%</code> Yr 2), <strong>15-year land improvements</strong> (driveways/fencing—Table A-1 HY: <code>5.0%</code> Yr 1, <code>9.5%</code> Yr 2), and the <strong>27.5-year residential shell</strong> (bonus-ineligible, <strong>Table A-6</strong> mid-month: <span class="math-inline">(12.5 - m)/330</span> in Year 1—e.g., <strong><code>2.273%</code></strong> for Month 5—then <strong><code>3.636%</code></strong> Years 2–9, alternating <code>3.637%</code>/<code>3.636%</code> Years 10–27, stub Year 28/29). Under <strong>P.L. 119-21</strong>, 5-year and 15-year additions acquired after <strong>Jan 19, 2025</strong> qualify for <strong><code>100%</code> bonus</strong> unless opted out under <strong>§168(k)(7)</strong>.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Schedule E Pipeline
+ ├─ 1. Pub. 527:  $620K + $12.5K Cap Close = $632,500 | 20% Land ($126,500) -&gt; $506,000 Impr
+ ├─ 2. Cost Seg:  5-Yr (18%=$91,080) &amp; 15-Yr (7%=$35,420) -&gt; 100% Bonus | 27.5-Yr ($379,500) -&gt; A-6
+ ├─ 3. Mileage:   H1 (&lt; Jul 1) * $0.725/mi + H2 (&gt;= Jul 1) * $0.760/mi -&gt; Sched E Line 6
+ └─ 4. QBI / PAL: Net&gt;0 -&gt; Rev. Proc. 2019-38 250h QBI (20%) | Net&lt;0 -&gt; §469(i) / Form 8582</code></pre></div>
+<h2 id="2-rev-proc-2019-38-250-hour-qbi-2026-mileage-469i-pal-phase-out">2. Rev. Proc. 2019-38 <code>250</code>-Hour QBI, 2026 Mileage &amp; §469(i) PAL Phase-Out</h2>
+<ul><li><strong>Rev. Proc. 2019-38 (<code>§199A</code>):</strong> Requires (1) separate books/records, (2) <strong><code>&gt;= 250</code> qualifying hours</strong> (leasing, rent collection, maintenance, management—<strong>excluding</strong> financing, acquisitions, financial review, and travel), (3) contemporaneous logs, and (4) no NNN leases or <code>&gt; 14</code>-day personal use (<strong>§280A</strong>). Below 2026 <strong>Rev. Proc. 2025-32</strong> thresholds (<code>$201,750</code> Single / <code>$403,500</code> MFJ), QBI equals <span class="math-inline"><span class="math-fn">min</span>(0.20·<span class="math-text">NetRent</span>,&thinsp; 0.20·(<span class="math-text">TI</span>-<span class="math-text">CapGain</span>))</span>.</li><li><strong>2026 Split Mileage (<code>Line 6</code>):</strong> <strong><code>$0.725/mi</code></strong> H1 (<strong>Notice 2026-10</strong>) and <strong><code>$0.760/mi</code></strong> H2 (<strong>Announcement 2026-11</strong>).</li><li><strong>§469(i) PAL Phase-Out:</strong> Active-participation landlords (<code>&gt;= 10%</code> stake) deduct up to <code>$25,000</code> (<code>$12,500</code> MFS apart; <code>$0</code> together), phased out at <code>50%</code> of MAGI over <code>$100,000</code> (zero at <code>$150,000</code>):</li></ul>
+<div class="math-block" role="math" aria-label="A469 = max(0,  $25{,}000 - 0.50·max(0, MAGI-$100{,}000)), ; ;  S8582 = max(0, |Lnet| - A469)">A<sub>469</sub> = <span class="math-fn">max</span><span class="math-paren">(</span>0,&thinsp; $25{,}000 - 0.50·<span class="math-fn">max</span>(0,&thinsp;<span class="math-text">MAGI</span>-$100{,}000)<span class="math-paren">)</span>, &emsp;&emsp; S<sub>8582</sub> = <span class="math-fn">max</span>(0,&thinsp;|L<sub><span class="math-text">net</span></sub>| - A<sub>469</sub>)</div>
+<h2 id="3-runnable-nodejs-2026-schedule-e-macrs-qbi-469-pal-engine">3. Runnable Node.js 2026 Schedule E, MACRS, QBI &amp; §469 PAL Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const A6 = [3.485, 3.182, 2.879, 2.576, 2.273, 1.970, 1.667, 1.364, 1.061, 0.758, 0.455, 0.152];
+
+export function allocBasis(price, capClose, aLand, aBldg, p5, p15) {
+  const tot = r2(price + capClose), lr = aLand / (aLand + aBldg), land = r2(tot * lr), impr = r2(tot - land);
+  const b5 = r2(impr * p5 / 100), b15 = r2(impr * p15 / 100);
+  return { tot, landPct: r2(lr * 100), land, impr, b5, b15, b275: r2(impr - b5 - b15) };
+}
+
+export function depr2026(a, mo, bon = true) {
+  const m1 = A6[mo - 1], y1B = r2(a.b275 * m1 / 100), y2B = r2(a.b275 * 3.636 / 100);
+  const b5 = bon ? a.b5 : 0, b15 = bon ? a.b15 : 0;
+  const r5_1 = bon ? 0 : r2(a.b5 * 0.20), r15_1 = bon ? 0 : r2(a.b15 * 0.05);
+  const r5_2 = bon ? 0 : r2(a.b5 * 0.32), r15_2 = bon ? 0 : r2(a.b15 * 0.095);
+  return { m1, y1B, b5, b15, r5_1, r15_1, y1Tot: r2(y1B + b5 + b15 + r5_1 + r15_1), y2B, r5_2, r15_2, y2Tot: r2(y2B + r5_2 + r15_2) };
+}
+
+export function mileage2026(trips) {
+  let h1 = 0, h2 = 0;
+  for (const [d, m] of trips) (d &lt; &#x27;2026-07-01&#x27; ? (h1 += m) : (h2 += m));
+  const d1 = r2(h1 * 0.725), d2 = r2(h2 * 0.76);
+  return { h1: r2(h1), d1, h2: r2(h2), d2, mi: r2(h1 + h2), ded: r2(d1 + d2) };
+}
+
+export function qbiPal({ net, mfj, ti, magi, logs, books = true, nnn = false, pers = 0 }) {
+  const qH = r2(logs.filter((x) =&gt; x[1]).reduce((s, x) =&gt; s + x[0], 0));
+  const xH = r2(logs.filter((x) =&gt; !x[1]).reduce((s, x) =&gt; s + x[0], 0));
+  const sh = books &amp;&amp; !nnn &amp;&amp; pers &lt;= 14 &amp;&amp; qH &gt;= 250;
+  const qbi = sh &amp;&amp; net &gt; 0 &amp;&amp; ti &lt;= (mfj ? 403_500 : 201_750) ? r2(Math.min(r2(net * 0.2), r2(ti * 0.2))) : 0;
+  const cap = r2(Math.max(0, 25_000 - r2(Math.max(0, (magi - 100_000) * 0.5))));
+  const loss = net &lt; 0 ? -net : 0, allow = r2(Math.min(loss, cap));
+  return { net, qH, xH, sh, qbi, cap, allow, susp8582: r2(loss - allow) };
+}
+
+const a = allocBasis(620_000, 12_500, 112_000, 448_000, 18, 7);
+const dBon = depr2026(a, 5, true), dStd = depr2026(a, 5, false);
+const mi = mileage2026([[&#x27;2026-01-18&#x27;,84.5],[&#x27;2026-04-09&#x27;,142],[&#x27;2026-06-25&#x27;,93.5],[&#x27;2026-07-14&#x27;,118],[&#x27;2026-09-28&#x27;,164.5],[&#x27;2026-11-19&#x27;,127.5]]);
+const noi = r2(58_800 - 18_200 - mi.ded);
+const lOk = [[68,1],[124,1],[72,1],[46,0]], lNo = [[68,1],[124,1],[28,1],[46,0]];
+console.log(&#x27;ALLOC:&#x27;, a);
+console.log(&#x27;BONUS:&#x27;, dBon, &#x27;STD:&#x27;, dStd);
+console.log(&#x27;MILEAGE:&#x27;, mi, &#x27;NOI:&#x27;, noi);
+console.log(&#x27;PAL:&#x27;, qbiPal({ net: r2(noi - dBon.y1Tot), mfj: 1, ti: 128_000, magi: 132_000, logs: lOk }));
+console.log(&#x27;QBI_OK:&#x27;, qbiPal({ net: r2(noi - dStd.y1Tot), mfj: 1, ti: 128_000, magi: 132_000, logs: lOk }));
+console.log(&#x27;QBI_FAIL:&#x27;, qbiPal({ net: r2(noi - dStd.y1Tot), mfj: 1, ti: 128_000, magi: 132_000, logs: lNo }));</code></pre></div>
+<h2 id="4-verified-2026-schedule-e-tie-out-bonus-vs-opt-out-mileage-qbi-pal">4. Verified 2026 Schedule E Tie-Out: Bonus vs. Opt-Out, Mileage, QBI &amp; PAL</h2>
+<p><strong>Pub. 527 Basis &amp; MACRS (<code>$620K</code> + <code>$12.5K</code> = <code>$632,500</code>; <code>20%</code> Land = <code>$126,500</code>; Placed in Service May 2026 — Mo <code>5</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Asset Class</th><th style="text-align:right">Basis</th><th style="text-align:right">Yr 1 (<code>100%</code> Bon.)</th><th style="text-align:right">Yr 1 (Opt-Out)</th><th style="text-align:right">Yr 2 (<code>100%</code> Bon.)</th><th style="text-align:right">Yr 2 (Opt-Out)</th></tr></thead><tbody><tr><td><code>5-Yr</code> Personal (<code>18%</code>)</td><td style="text-align:right"><code>$91,080.00</code></td><td style="text-align:right"><strong><code>$91,080.00</code></strong></td><td style="text-align:right"><code>$18,216.00</code> (<code>20%</code>)</td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$29,145.60</code> (<code>32%</code>)</td></tr><tr><td><code>15-Yr</code> Land Imp. (<code>7%</code>)</td><td style="text-align:right"><code>$35,420.00</code></td><td style="text-align:right"><strong><code>$35,420.00</code></strong></td><td style="text-align:right"><code>$1,771.00</code> (<code>5%</code>)</td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$3,364.90</code> (<code>9.5%</code>)</td></tr><tr><td><code>27.5-Yr</code> Bldg (<code>75%</code>)</td><td style="text-align:right"><code>$379,500.00</code></td><td style="text-align:right"><code>$8,626.04</code> (<code>2.273%</code>)</td><td style="text-align:right"><code>$8,626.04</code> (<code>2.273%</code>)</td><td style="text-align:right"><code>$13,798.62</code> (<code>3.636%</code>)</td><td style="text-align:right"><code>$13,798.62</code> (<code>3.636%</code>)</td></tr><tr><td><strong>Form 4562 Total</strong></td><td style="text-align:right"><strong><code>$506,000.00</code></strong></td><td style="text-align:right"><strong><code>$135,126.04</code></strong></td><td style="text-align:right"><strong><code>$28,613.04</code></strong></td><td style="text-align:right"><strong><code>$13,798.62</code></strong></td><td style="text-align:right"><strong><code>$46,309.12</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>2026 Mileage (<code>Line 6</code>):</strong> <code>320.0 mi</code> H1 (<code>$232.00</code>) + <code>410.0 mi</code> H2 (<code>$311.60</code>) = <strong><code>730.0 mi</code> / <code>$543.60</code></strong>. With <code>$58,800</code> rent and <code>$18,200</code> cash OpEx, pre-depreciation NOI is <strong><code>$40,056.40</code></strong>.</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Scenario (MFJ, <code>$128K</code> TI, <code>$132K</code> MAGI → <code>$9,000</code> PAL Cap)</th><th style="text-align:right">Line 21 Net</th><th style="text-align:center">Qual / Excl Hrs</th><th style="text-align:center">Safe Harbor</th><th style="text-align:right">§199A QBI</th><th style="text-align:right">§469 Allowed</th><th style="text-align:right">Form 8582 Susp.</th></tr></thead><tbody><tr><td><strong><code>100%</code> Bonus</strong> (<code>264h</code> qual)</td><td style="text-align:right"><strong><code>-$95,069.64</code></strong></td><td style="text-align:center"><code>264h</code> / <code>46h</code></td><td style="text-align:center">Pass</td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$9,000.00</code></strong></td><td style="text-align:right"><strong><code>$86,069.64</code></strong></td></tr><tr><td><strong>Opt-Out MACRS</strong> (<code>264h</code> qual)</td><td style="text-align:right"><strong><code>+$11,443.36</code></strong></td><td style="text-align:center"><code>264h</code> / <code>46h</code></td><td style="text-align:center"><strong>Pass</strong></td><td style="text-align:right"><strong><code>$2,288.67</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td><strong>Opt-Out MACRS</strong> (<code>220h</code> qual)</td><td style="text-align:right"><code>+$11,443.36</code></td><td style="text-align:center"><code>220h</code> / <code>46h</code></td><td style="text-align:center"><strong>Fail</strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr></tbody></table></div>
+<p><code>100%</code> bonus adds <strong><code>+$106,513.00</code></strong> in Year-1 depreciation, yet <strong><code>$86,069.64</code></strong> traps on <strong>Form 8582</strong> at <code>$132K</code> MAGI for non-REPS; meanwhile, counting <code>46</code> financing/travel hours inside a <code>220h</code> log fails <strong>Rev. Proc. 2019-38</strong> and forfeits <strong><code>$2,288.67</code></strong> of QBI.</p>
+<blockquote><p><em>Disclaimer: Technical Schedule E and MACRS engineering reference only—not CPA, tax, or legal advice. Confirm cost segregation, §168(k)(7) opt-outs, Rev. Proc. 2019-38 elections, Form 8582 carryforwards, and state bonus conformity with a qualified CPA.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/schedule-e-macrs-cli" target="_blank" rel="noopener noreferrer">schedule-e-macrs-cli</a> and browser-local landlord workbook <a href="https://schedulee.hanzilla.co" target="_blank" rel="noopener noreferrer">ScheduleESheet</a> running these 2026 Schedule E, MACRS, mileage, QBI, and §469 PAL rules client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>ScheduleESheet:</strong> 2026 IRS Schedule E landlord workpapers, 27.5/39-yr MACRS &amp; P.L. 119-21 100%/20% bonus depreciation, 72.5¢/76.0¢ split-year mileage &amp; §199A QBI / §469 PAL limits.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://schedulee.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ScheduleESheet (schedulee.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/schedule-e-macrs-cli" target="_blank" rel="noopener noreferrer">MIT CLI: schedule-e-macrs-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../26-construction-aia-g702-g703-retainage-wip-overbilling-math/"><span class="pager-dir">&larr; Previous Guide (26)</span><span class="pager-title">Modeling AIA G702/G703 Progress Billing, 10%→5% Retainage Step-Downs &amp; ASC…</span></a><a class="pager-link" href="../28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math/"><span class="pager-dir">Next Guide (28) &rarr;</span><span class="pager-title">Building a 2026 50-State US Economic Sales Tax Nexus Engine in JavaScript…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

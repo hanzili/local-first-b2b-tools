@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 ALTA Settlement Statement &amp; IRS Form 1099-S…</title>
+  <meta name="description" content="Deterministic 2026 ALTA combined Buyer/Seller settlement statement engine in JavaScript: integer-cent double-entry escrow proof (Inflows===Outflows to $0.00)…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/39-2026-alta-settlement-statement-property-tax-proration-1099s-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 ALTA Settlement Statement &amp; IRS Form 1099-S…" />
+  <meta property="og:description" content="Deterministic 2026 ALTA combined Buyer/Seller settlement statement engine in JavaScript: integer-cent double-entry escrow proof (Inflows===Outflows to $0.00)…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/39-2026-alta-settlement-statement-property-tax-proration-1099s-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 ALTA Settlement Statement &amp; IRS Form 1099-S…" />
+  <meta name="twitter:description" content="Deterministic 2026 ALTA combined Buyer/Seller settlement statement engine in JavaScript: integer-cent double-entry escrow proof (Inflows===Outflows to $0.00)…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 ALTA Settlement Statement & IRS Form 1099-S Engine in JavaScript: Double-Entry Escrow Proof, Tax Proration, §121/§1250 & §1031 Boot","description":"Deterministic 2026 ALTA combined Buyer/Seller settlement statement engine in JavaScript: integer-cent double-entry escrow proof (Inflows===Outflows to $0.00)…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/39-2026-alta-settlement-statement-property-tax-proration-1099s-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/39-2026-alta-settlement-statement-property-tax-proration-1099s-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, realestate, finance, tax","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 39</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 ALTA Settlement Statement &amp; IRS Form 1099-S Engine in JavaScript: Double-Entry Escrow Proof, Tax Proration, §121/§1250 &amp; §1031 Boot</h1>
+        <div class="article-meta">
+          <span>Guide 39 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/39-2026-alta-settlement-statement-property-tax-proration-1099s-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">realestate</span><span class="tag">finance</span><span class="tag">tax</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>ClosingSheet:</strong> Real estate ALTA settlement statement &amp; Closing Disclosure engine, exact-day property tax/HOA/rent prorations, 50-state transfer tax, $0.00 escrow proof &amp; IRS Form 1099-S.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://closing.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ClosingSheet (closing.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/alta-closing-proration-1099s-cli" target="_blank" rel="noopener noreferrer">MIT CLI: alta-closing-proration-1099s-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>ALTA Combined Settlement Statements</strong> fail escrow reconciliation across four recurring math bugs: treating internal Buyer↔Seller adjustments (taxes, rent, security deposits) as third-party disbursements—breaking <code>Inflows === Outflows</code>; conflating <strong>arrears vs. advance</strong> property tax direction across <strong><code>Actual/365</code></strong>, <strong><code>Actual/366</code></strong>, and <strong><code>30/360</code></strong> or flipping <strong>Seller-owns vs. Buyer-owns closing day</strong>; misreporting <strong>IRS Form 1099-S Box 2</strong> net of commissions or populating <strong>Box 6</strong> on arrears closings; and letting <strong>IRC §121 (<code>$250K</code>/<code>$500K</code>)</strong> shield <strong>unrecaptured §1250</strong> depreciation or mis-netting <strong>IRC §1031 mortgage boot</strong>. Running closing math locally keeps wires, payoff letters, and SSNs private.</p>
+<h2 id="1-double-entry-escrow-proof-property-tax-proration">1. Double-Entry Escrow Proof &amp; Property Tax Proration</h2>
+<p>An ALTA ledger pairs mirrored Buyer <code>(Debit, Credit)</code> and Seller <code>(Debit, Credit)</code> columns backed by one trust account. Each line is an <strong>external inflow</strong> (earnest money, new loan), an <strong>internal Buyer↔Seller transfer</strong> (<code>bDr - bCr + sDr - sCr = 0</code>), or a <strong>third-party disbursement</strong> (payoff, commissions, title, escrow, recording, transfer tax). Odd-penny <code>50/50</code> splits assign <code>floor(c/2)</code> to Buyer and <code>c - floor(c/2)</code> to Seller so zero cents vanish. Because internal transfers cancel identically, integer-cent conservation holds unconditionally:</p>
+<div class="math-block" role="math" aria-label="EMD + Loan + max(0, Bcash) + max(0, -Snet)Total Escrow Inflows - (∑ Disb3rd + max(0, Snet) + max(0, -Bcash))Total Escrow Outflows = $0.00"><span class="math-underbrace"><span class="math-ub-top"><span class="math-text">EMD</span> + <span class="math-text">Loan</span> + <span class="math-fn">max</span>(0, B<sub><span class="math-text">cash</span></sub>) + <span class="math-fn">max</span>(0, -S<sub><span class="math-text">net</span></sub>)</span><span class="math-ub-label"><span class="math-text">Total Escrow Inflows</span></span></span> - <span class="math-underbrace"><span class="math-ub-top"><span class="math-paren">(</span><span class="math-op">∑</span> <span class="math-text">Disb</span><sub>3<span class="math-text">rd</span></sub> + <span class="math-fn">max</span>(0, S<sub><span class="math-text">net</span></sub>) + <span class="math-fn">max</span>(0, -B<sub><span class="math-text">cash</span></sub>)<span class="math-paren">)</span></span><span class="math-ub-label"><span class="math-text">Total Escrow Outflows</span></span></span> = $0.00</div>
+<p>For annual property tax $T$ over <span class="math-inline">[d<sub>0</sub>, d<sub>1</sub>]</span> closing on <span class="math-inline">d<sub>c</sub></span>, let <span class="math-inline">D<sub><span class="math-text">tot</span></sub> ∈ {365, 366, 360}</span> and <span class="math-inline">d<sub><span class="math-text">incl</span></sub></span> be inclusive days from <span class="math-inline">d<sub>0</sub></span> through <span class="math-inline">d<sub>c</sub></span>. Seller days equal <span class="math-inline">n<sub>S</sub> = d<sub><span class="math-text">incl</span></sub></span> (Seller owns closing day) or <span class="math-inline">n<sub>S</sub> = d<sub><span class="math-text">incl</span></sub> - 1</span> (Buyer owns closing day), and <span class="math-inline">n<sub>B</sub> = D<sub><span class="math-text">tot</span></sub> - n<sub>S</sub></span>. <strong>Arrears</strong> multiplies by <span class="math-inline">n<sub>S</sub></span> (<code>Seller Dr / Buyer Cr</code>); <strong>Advance</strong> multiplies by <span class="math-inline">n<sub>B</sub></span> (<code>Buyer Dr / Seller Cr</code>):</p>
+<div class="math-block" role="math" aria-label="Ptax = round((T) / (Dtot) · nactive), ; ;  nactive = {nSarrears (S Dr / B Cr)nBadvance (B Dr / S Cr)">P<sub><span class="math-text">tax</span></sub> = <span class="math-text">round</span><span class="math-paren">(</span><span class="math-frac"><span class="math-num">T</span><span class="math-den">D<sub><span class="math-text">tot</span></sub></span></span> · n<sub><span class="math-text">active</span></sub><span class="math-paren">)</span>, &emsp;&emsp; n<sub><span class="math-text">active</span></sub> = <span class="math-cases"><span class="math-brace">{</span><span class="math-cases-body"><span class="math-case-row"><span>n<sub>S</sub></span><span class="math-case-cond"><span class="math-text">arrears (S Dr / B Cr)</span></span></span><span class="math-case-row"><span>n<sub>B</sub></span><span class="math-case-cond"><span class="math-text">advance (B Dr / S Cr)</span></span></span></span></span></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 ALTA Settlement, Proration &amp; IRS Form 1099-S Pipeline
+ ├─ 1. Prorations:  Tax (Arrears/Advance × 365/366/360 × S/B Close Day) + Rent + 100% Deposit
+ ├─ 2. Payoff/Fees: Principal + Per-Diem (365 vs 360) + Wire/Release + Odd-Penny 50/50 Splits
+ ├─ 3. Escrow Proof: Inflows (EMD + Loan + Buyer Cash) === Outflows (3rd Party + Seller Net)
+ └─ 4. Tax Engine:  1099-S Box 2 &amp; Box 6 | §121 ($250K/$500K) + §1250 Guard | §1031 Boot Netting</code></pre></div>
+<h2 id="2-rent-payoff-per-diem-form-1099-s-12112501031-rules">2. Rent, Payoff Per-Diem, Form 1099-S &amp; §121/§1250/§1031 Rules</h2>
+<ul><li><strong>Rent &amp; <code>100%</code> Security Deposit:</strong> Collected closing-month rent prorates <code>(Rent / DaysInMonth) × BuyerDays</code> (<code>Seller Dr / Buyer Cr</code>). Security deposits never prorate—<strong><code>100%</code></strong> transfers internally (<code>Seller Dr / Buyer Cr</code>, zero third-party disbursement).</li><li><strong>Payoff Per-Diem (<code>365</code> vs. <code>360</code>):</strong> Daily interest <code>Principal × Rate / DayBasis</code> charges <code>+1.39%</code> more on <code>Actual/360</code> commercial notes than <code>Actual/365</code> residential notes across wire-cushion days.</li><li><strong>Form 1099-S Box 2 &amp; Box 6:</strong> <strong>Box 2</strong> reports gross contract price before commissions or payoffs. <strong>Box 6</strong> (<code>Buyer&#x27;s Part of Real Estate Tax</code>) reports Buyer reimbursement <strong>only</strong> on <strong>advance</strong> tax closings (<code>$0.00</code> in arrears).</li><li><strong>IRC §121 + §1250 Guard &amp; §1031 Boot:</strong> Under <strong>§121(d)(6)</strong>, <code>$250K</code>/<code>$500K</code> exclusions cannot shelter <strong>unrecaptured §1250 depreciation</strong> (<code>min(RealizedGain, PriorDepr)</code>). Under <strong>§1031</strong>, net mortgage boot equals <code>max(0, RawDebtRelief - ExtraCashContributed)</code>—extra replacement cash offsets debt reduction, whereas cash boot received is always recognized (<code>min(RealizedGain, CashBoot + MortgageBoot)</code>).</li></ul>
+<h2 id="3-runnable-nodejs-2026-alta-proration-1099-s-engine">3. Runnable Node.js 2026 ALTA, Proration &amp; 1099-S Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const $ = (c) =&gt; `${c&lt;0?&#x27;-&#x27;:&#x27;&#x27;}$${(Math.abs(c)/100).toLocaleString(&#x27;en-US&#x27;,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+const ms = (s) =&gt; { const [y,m,d]=s.split(&#x27;-&#x27;).map(Number); return Date.UTC(y,m-1,d); };
+const actD = (a,b) =&gt; Math.max(0, Math.round((ms(b)-ms(a))/864e5)+1);
+const d360 = (a,b) =&gt; { const [y1,m1,d1]=a.split(&#x27;-&#x27;).map(Number),[y2,m2,d2]=b.split(&#x27;-&#x27;).map(Number); return Math.max(0,(y2-y1)*360+(m2-m1)*30+(Math.min(30,d2)-Math.min(30,d1))+1); };
+
+export function prorateTax(amtC, close, s0, s1, mode, conv, own) {
+  const tot = conv===&#x27;30/360&#x27;?d360(s0,s1):conv===&#x27;Actual/366&#x27;?366:365;
+  const incl = conv===&#x27;30/360&#x27;?d360(s0,close):actD(s0,close);
+  const sD = Math.min(tot, Math.max(0, own===&#x27;seller&#x27;?incl:incl-1)), bD = tot-sD;
+  return { conv, own, mode, sD, bD, amt: Math.round((amtC/tot)*(mode===&#x27;arrears&#x27;?sD:bD)) };
+}
+
+const tax=984000, cl=&#x27;2026-06-15&#x27;, p0=&#x27;2026-01-01&#x27;, p1=&#x27;2026-12-31&#x27;;
+const matrix = [[&#x27;Actual/365&#x27;,&#x27;seller&#x27;,&#x27;arrears&#x27;],[&#x27;Actual/365&#x27;,&#x27;buyer&#x27;,&#x27;arrears&#x27;],[&#x27;Actual/365&#x27;,&#x27;seller&#x27;,&#x27;advance&#x27;],[&#x27;Actual/366&#x27;,&#x27;seller&#x27;,&#x27;arrears&#x27;],[&#x27;30/360&#x27;,&#x27;seller&#x27;,&#x27;arrears&#x27;],[&#x27;30/360&#x27;,&#x27;buyer&#x27;,&#x27;advance&#x27;]]
+  .map(([c,o,m]) =&gt; { const r=prorateTax(tax,cl,p0,p1,m,c,o); return { ...r, fmt:$(r.amt) }; });
+
+const price=685e5, emd=25e5, loan=51375000, conc=5e5, taxP=prorateTax(tax,cl,p0,p1,&#x27;arrears&#x27;,&#x27;Actual/365&#x27;,&#x27;seller&#x27;);
+const rentP=Math.round((42e4/30)*15), secDep=6e5, payP=31245000, rate=0.06125, pDays=18;
+const int365=Math.round((payP*rate/365)*pDays), int360=Math.round((payP*rate/360)*pDays), payTot=payP+int365+4500+6500;
+const listC=Math.round(price*0.025), buyC=Math.round(price*0.025), ownT=215e3, lndT=112500;
+const escB=Math.floor(195001/2), escS=195001-escB, recF=28500, xfer=Math.round(price*0.007);
+
+const lines = [
+  [&#x27;int&#x27;,price,0,0,price], [&#x27;in&#x27;,0,emd,0,0], [&#x27;in&#x27;,0,loan,0,0], [&#x27;int&#x27;,0,conc,conc,0],
+  [&#x27;int&#x27;,0,taxP.amt,taxP.amt,0], [&#x27;int&#x27;,0,rentP,rentP,0], [&#x27;int&#x27;,0,secDep,secDep,0],
+  [&#x27;tp&#x27;,0,0,payTot,0], [&#x27;tp&#x27;,0,0,listC+buyC,0], [&#x27;tp&#x27;,lndT,0,ownT,0], [&#x27;tp&#x27;,escB,0,escS,0], [&#x27;tp&#x27;,recF,0,0,0], [&#x27;tp&#x27;,0,0,xfer,0],
+];
+const sum = (i) =&gt; lines.reduce((a,r)=&gt;a+r[i],0);
+const bDr=sum(1), bCr=sum(2), sDr=sum(3), sCr=sum(4), bCash=bDr-bCr, sNet=sCr-sDr;
+const tpDisb=lines.filter((r)=&gt;r[0]===&#x27;tp&#x27;).reduce((a,r)=&gt;a+(r[1]-r[2])+(r[3]-r[4]),0);
+const inf=emd+loan+Math.max(0,bCash)+Math.max(0,-sNet), out=tpDisb+Math.max(0,sNet)+Math.max(0,-bCash);
+
+const sellExp=listC+buyC+conc+ownT+escS+xfer, adjB=34e6+35e5-78e5, realAmt=price-sellExp, gain=realAmt-adjB;
+const u1250=Math.min(Math.max(0,gain),78e5), elig121=Math.max(0,gain-u1250);
+const exS=Math.min(elig121,25e6), exM=Math.min(elig121,50e6);
+const boot1031 = (rP,rD,cB) =&gt; {
+  const relief=Math.max(0,payP-rD), exCash=Math.max(0,Math.max(0,rP-rD)-Math.max(0,sNet-cB));
+  const mBoot=Math.max(0,relief-exCash), rec=Math.min(gain,cB+mBoot);
+  return { relief:$(relief), exCash:$(exCash), mBoot:$(mBoot), rec:$(rec), def:$(gain-rec) };
+};
+
+console.log(&#x27;MATRIX:&#x27;, matrix);
+console.log(&#x27;ALTA:&#x27;, { bDr:$(bDr), bCr:$(bCr), bCash:$(bCash), sDr:$(sDr), sCr:$(sCr), sNet:$(sNet), tpDisb:$(tpDisb), inf:$(inf), out:$(out), diff:$(inf-out), escB:$(escB), escS:$(escS) });
+console.log(&#x27;PAYOFF:&#x27;, { int365:$(int365), int360:$(int360), basisDiff:$(int360-int365), payTot:$(payTot), rentP:$(rentP) });
+console.log(&#x27;1099S:&#x27;, { box2:$(price), box6Arr:$(0), box6Adv:$(matrix[2].amt), sellExp:$(sellExp), adjB:$(adjB), realAmt:$(realAmt), gain:$(gain), u1250:$(u1250), taxS:$(gain-exS), exM:$(exM), taxM:$(gain-exM) });
+console.log(&#x27;1031:&#x27;, { tradeDown:boot1031(56e6,25e6,25e5), cashOffset:boot1031(72e6,28e6,0) });</code></pre></div>
+<h2 id="4-verified-2026-alta-proration-1099-s-tie-out">4. Verified 2026 ALTA, Proration &amp; 1099-S Tie-Out</h2>
+<p><strong>Property Tax Proration Matrix (<code>$9,840.00</code> Annual Tax, <code>2026-01-01</code>–<code>2026-12-31</code>, Closing <code>2026-06-15</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Convention</th><th>Owner</th><th>Mode</th><th style="text-align:center">S / B Days</th><th style="text-align:right">Amount</th><th>Ledger Direction</th></tr></thead><tbody><tr><td><strong><code>Actual/365</code></strong></td><td>Seller</td><td>Arrears</td><td style="text-align:center"><code>166</code> / <code>199</code></td><td style="text-align:right"><strong><code>$4,475.18</code></strong></td><td>Seller Dr / Buyer Cr</td></tr><tr><td><strong><code>Actual/365</code></strong></td><td>Buyer</td><td>Arrears</td><td style="text-align:center"><code>165</code> / <code>200</code></td><td style="text-align:right"><strong><code>$4,448.22</code></strong></td><td>Seller Dr / Buyer Cr (<code>-$26.96</code>)</td></tr><tr><td><strong><code>Actual/365</code></strong></td><td>Seller</td><td>Advance</td><td style="text-align:center"><code>166</code> / <code>199</code></td><td style="text-align:right"><strong><code>$5,364.82</code></strong></td><td>Buyer Dr / Seller Cr (<strong>1099-S Box 6</strong>)</td></tr><tr><td><strong><code>Actual/366</code></strong></td><td>Seller</td><td>Arrears</td><td style="text-align:center"><code>166</code> / <code>200</code></td><td style="text-align:right"><strong><code>$4,462.95</code></strong></td><td>Seller Dr / Buyer Cr (<code>-$12.23</code>)</td></tr><tr><td><strong><code>30/360</code></strong></td><td>Seller</td><td>Arrears</td><td style="text-align:center"><code>165</code> / <code>195</code></td><td style="text-align:right"><strong><code>$4,510.00</code></strong></td><td>Seller Dr / Buyer Cr (<code>+$34.82</code>)</td></tr><tr><td><strong><code>30/360</code></strong></td><td>Buyer</td><td>Advance</td><td style="text-align:center"><code>164</code> / <code>196</code></td><td style="text-align:right"><strong><code>$5,357.33</code></strong></td><td>Buyer Dr / Seller Cr</td></tr></tbody></table></div>
+<p><strong>Double-Entry Escrow &amp; Tax Tie-Out (<code>$685,000.00</code> Sale, <code>$1,950.01</code> Split <code>$975.00</code>/<code>$975.01</code>, <code>$2,100.00</code> Rent + <code>$6,000.00</code> Deposit):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Check</th><th>Components</th><th style="text-align:right">Output</th><th>Proof / Rule</th></tr></thead><tbody><tr><td><strong>Buyer Cash / Seller Net</strong></td><td>B: <code>$687,385.00</code> Dr − <code>$556,325.18</code> Cr; S: <code>$685,000.00</code> Cr − <code>$373,248.96</code> Dr</td><td style="text-align:right"><strong><code>$131,059.82</code> / <code>$311,751.04</code></strong></td><td>Net wire in / out</td></tr><tr><td><strong>Escrow Proof</strong></td><td>Inflows <code>$669,809.82</code> vs. Outflows (<code>$358,058.78</code> 3rd-party + <code>$311,751.04</code> Net)</td><td style="text-align:right"><strong><code>$0.00</code> diff</strong></td><td><strong>Exact conservation</strong></td></tr><tr><td><strong>Payoff (<code>18</code>d @ <code>6.125%</code>)</strong></td><td><code>$312,450.00</code>: <code>$943.77</code> (<code>365</code>) vs. <code>$956.88</code> (<code>360</code>, <code>+$13.11</code>) + <code>$110</code> fees</td><td style="text-align:right"><strong><code>$313,503.77</code></strong></td><td>Servicer payoff</td></tr><tr><td><strong>1099-S / Realized Gain</strong></td><td>Box 2 <code>$685,000.00</code> − <code>$47,170.01</code> Exp = <code>$637,829.99</code> − <code>$297,000.00</code> Basis</td><td style="text-align:right"><strong><code>$340,829.99</code></strong></td><td>Box 6: <code>$0.00</code> / <code>$5,364.82</code></td></tr><tr><td><strong>IRC §121 + §1250 Guard</strong></td><td><code>$78,000.00</code> §1250 non-excludable; MFJ excludes <code>$262,829.99</code></td><td style="text-align:right"><strong><code>$90,829.99</code> (S) / <code>$78,000.00</code> (MFJ)</strong></td><td>§1250 stays taxable</td></tr><tr><td><strong>§1031 Trade-Down</strong></td><td><code>$560K</code> Rep / <code>$250K</code> Debt / <code>$25K</code> Cash (<code>$62,450.00</code> relief − <code>$23,248.96</code> cash)</td><td style="text-align:right"><strong><code>$64,201.04</code> boot</strong></td><td><code>$39,201.04</code> Mtg; <code>$276,628.95</code> def.</td></tr><tr><td><strong>§1031 Cash Offset</strong></td><td><code>$720K</code> Rep / <code>$280K</code> Debt / <code>$0</code> Cash (<code>$32,450.00</code> relief vs. <code>$128,248.96</code> cash)</td><td style="text-align:right"><strong><code>$0.00</code> boot</strong></td><td><strong><code>$340,829.99</code></strong> (<code>100%</code>) def.</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical ALTA settlement accounting, tax proration, and IRS Form 1099-S/§121/§1031 engineering reference only—not CPA, legal, title, escrow, or qualified-intermediary advice. Verify local county tax proration customs, payoff quotes, and §1031 exchange documentation with licensed title counsel and a CPA.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/alta-closing-proration-1099s-cli" target="_blank" rel="noopener noreferrer">alta-closing-proration-1099s-cli</a> and browser-local workbench <a href="https://closing.hanzilla.co" target="_blank" rel="noopener noreferrer">ClosingSheet</a> running these ALTA double-entry proofs, proration matrices, 1099-S worksheets, and §1031 boot calculations client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>ClosingSheet:</strong> Real estate ALTA settlement statement &amp; Closing Disclosure engine, exact-day property tax/HOA/rent prorations, 50-state transfer tax, $0.00 escrow proof &amp; IRS Form 1099-S.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://closing.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ClosingSheet (closing.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/alta-closing-proration-1099s-cli" target="_blank" rel="noopener noreferrer">MIT CLI: alta-closing-proration-1099s-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math/"><span class="pager-dir">&larr; Previous Guide (38)</span><span class="pager-title">Engineering a 2026 B2B SaaS MRR Waterfall &amp; Cohort Retention Engine in…</span></a><a class="pager-link" href="../40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math/"><span class="pager-dir">Next Guide (40) &rarr;</span><span class="pager-title">Engineering a 2026 VICS 17-Digit BOL &amp; Freight Audit Engine in JavaScript…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

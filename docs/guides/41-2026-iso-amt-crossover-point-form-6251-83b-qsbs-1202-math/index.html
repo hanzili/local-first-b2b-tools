@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 ISO AMT Crossover Point, §83(b) &amp; QSBS §1202…</title>
+  <meta name="description" content="Deterministic 2026 startup equity tax engine in JavaScript: Regular Tax vs Form 6251 AMT ($90,100/$140,200 exemption, P.L. 119-21 $40K SALT Line 2a add-back…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/41-2026-iso-amt-crossover-point-form-6251-83b-qsbs-1202-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 ISO AMT Crossover Point, §83(b) &amp; QSBS §1202…" />
+  <meta property="og:description" content="Deterministic 2026 startup equity tax engine in JavaScript: Regular Tax vs Form 6251 AMT ($90,100/$140,200 exemption, P.L. 119-21 $40K SALT Line 2a add-back…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/41-2026-iso-amt-crossover-point-form-6251-83b-qsbs-1202-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 ISO AMT Crossover Point, §83(b) &amp; QSBS §1202…" />
+  <meta name="twitter:description" content="Deterministic 2026 startup equity tax engine in JavaScript: Regular Tax vs Form 6251 AMT ($90,100/$140,200 exemption, P.L. 119-21 $40K SALT Line 2a add-back…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 ISO AMT Crossover Point, §83(b) & QSBS §1202 Engine in JavaScript: Form 6251 Binary Search, P.L. 119-21 $40K SALT Trap & Form 8801 MTC","description":"Deterministic 2026 startup equity tax engine in JavaScript: Regular Tax vs Form 6251 AMT ($90,100/$140,200 exemption, P.L. 119-21 $40K SALT Line 2a add-back…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/41-2026-iso-amt-crossover-point-form-6251-83b-qsbs-1202-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/41-2026-iso-amt-crossover-point-form-6251-83b-qsbs-1202-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, equity, tax, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 41</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 ISO AMT Crossover Point, §83(b) &amp; QSBS §1202 Engine in JavaScript: Form 6251 Binary Search, P.L. 119-21 $40K SALT Trap &amp; Form 8801 MTC</h1>
+        <div class="article-meta">
+          <span>Guide 41 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/41-2026-iso-amt-crossover-point-form-6251-83b-qsbs-1202-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">equity</span><span class="tag">tax</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>EquityGrantSheet:</strong> 2026 ISO AMT crossover point binary-search solver, Form 6251/3921/8801 MTC schedule, 30-day IRC §83(b) election generator &amp; P.L. 119-21 §1202 QSBS planner.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://equitygrant.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch EquityGrantSheet (equitygrant.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/iso-amt-crossover-83b-qsbs-cli" target="_blank" rel="noopener noreferrer">MIT CLI: iso-amt-crossover-83b-qsbs-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Startup equity spreadsheets</strong> fail across four 2026 tax bugs: approximating the <strong>ISO AMT Crossover Point</strong> linearly instead of running an exact integer binary search over <strong>IRS Form 6251</strong>—missing how <strong>P.L. 119-21</strong>&#x27;s expanded <strong><code>$40,000</code> SALT cap</strong> creates a massive <strong>Line 2a add-back</strong> that collapses zero-AMT exercise room; mismodeling Form 6251&#x27;s <strong><code>$500K</code>/<code>$1M</code></strong> exemption phase-out and <strong><code>26%/28%</code></strong> breakpoint (<code>$244,500</code>) alongside <strong>Form 8801 MTC</strong> recovery; ignoring the <strong><code>22%</code> supplemental withholding gap</strong> on <strong>RSU/NSO</strong> vests; and missing <strong>IRC §83(b)</strong> <code>30</code>-day <strong>§7503</strong> holiday roll-forwards or <strong>P.L. 119-21</strong>&#x27;s tiered <code>3/4/5</code>-year <strong><code>$15M</code> QSBS §1202</strong> exclusion. Modeling locally keeps 409A valuations, W-2 wages, and grant letters private.</p>
+<h2 id="1-2026-form-6251-amt-pl-119-21-40k-salt-trap-binary-search-crossover">1. 2026 Form 6251 AMT, P.L. 119-21 <code>$40K</code> SALT Trap &amp; Binary-Search Crossover</h2>
+<p>Under <strong>Rev. Proc. 2025-32</strong> and <strong>P.L. 119-21 (OBBBA)</strong> for 2026, <strong>Form 6251</strong> builds <strong>AMTI</strong> from Regular Taxable Income plus <strong>Line 2a</strong> (SALT deducted if itemizing, or the <code>$16,100</code>/<code>$32,200</code> standard deduction) plus <strong>Line 2i</strong> (ISO bargain element <span class="math-inline">N(<span class="math-text">FMV</span><sub>409<span class="math-text">A</span></sub> - K)</span>). Because P.L. 119-21 lifts the SALT cap to <strong><code>$40,000</code></strong> (<code>30%</code> phase-down above <code>$500K</code> MAGI to <code>$10K</code>), itemizers simultaneously cut Regular Tax and inflate Line 2a, compressing AMT headroom sharply.</p>
+<p>Form 6251 subtracts the 2026 exemption (<strong><code>$90,100</code></strong> Single / <strong><code>$140,200</code></strong> MFJ), phased out above <strong><code>$500,000</code></strong> Single / <strong><code>$1,000,000</code></strong> MFJ at slope <span class="math-inline">α ∈ {0.25, 0.50}</span> (<code>25%</code> classic vs. <code>50%</code> OBBBA). Tentative Minimum Tax (<strong>TMT</strong>) taxes excess at <strong><code>26%</code></strong> up to <strong><code>$244,500</code></strong> and <strong><code>28%</code></strong> above:</p>
+<div class="math-block" role="math" aria-label="AMTI(N) = Yreg + A2a + N(FMV - K), ; ;  E(N) = max(0,  E0 - αmax(0, AMTI(N) - P0))"><span class="math-text">AMTI</span>(N) = Y<sub><span class="math-text">reg</span></sub> + A<sub><span class="math-text">2a</span></sub> + N(<span class="math-text">FMV</span> - K), &emsp;&emsp; E(N) = <span class="math-fn">max</span><span class="math-paren">(</span>0,&thinsp; E<sub>0</sub> - α<span class="math-fn">max</span>(0, <span class="math-text">AMTI</span>(N) - P<sub>0</sub>)<span class="math-paren">)</span></div>
+<div class="math-block" role="math" aria-label="AMT(N) = max(0,  TMT(AMTI(N) - E(N)) - Treg) ⇒ N* = max{N ∈ ℤ≥ 0 : AMT(N) = 0}"><span class="math-text">AMT</span>(N) = <span class="math-fn">max</span><span class="math-paren">(</span>0,&thinsp; <span class="math-text">TMT</span>(<span class="math-text">AMTI</span>(N) - E(N)) - T<sub><span class="math-text">reg</span></sub><span class="math-paren">)</span> ⇒ N<sup>*</sup> = <span class="math-fn">max</span>{N ∈ <span class="math-bb">ℤ</span><sub>≥ 0</sub> : <span class="math-text">AMT</span>(N) = 0}</div>
+<p>Monotonicity in integer shares $N$ guarantees exact convergence via binary search to <code>AMT(N*) === $0.00</code> and <code>AMT(N* + 1) &gt; $0.00</code>.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Startup Equity, Form 6251 AMT, §83(b) &amp; QSBS §1202 Pipeline
+ ├─ 1. Form 6251:  Regular Tax vs TMT ($90.1K/$140.2K Ex., $40K SALT Add-Back, 26%/28% @ $244.5K)
+ ├─ 2. Crossover:  Exact integer binary search -&gt; AMT(N*) === $0.00 and AMT(N* + 1) &gt; $0.00
+ ├─ 3. MTC &amp; RSU:  Form 8801 MTC Recovery (Cushion + 26% Sale Boost) | 22% RSU Withholding Gap
+ └─ 4. §83(b)/1202: 30-Day §7503 Roll-Forward | Classic ($10M/5yr) vs P.L. 119-21 ($15M 3/4/5yr)</code></pre></div>
+<h2 id="2-form-8801-mtc-rsu-22-gap-83b-7503-qsbs-1202">2. Form 8801 MTC, RSU <code>22%</code> Gap, §83(b) §7503 &amp; QSBS §1202</h2>
+<ul><li><strong>Form 8801 MTC Recovery:</strong> ISO AMT generates a credit carryforward recovered up to <code>RegularTax - TMT</code> annually. A <strong>Qualifying Disposition</strong> (<code>&gt; 2</code> yrs from grant, <code>&gt; 1</code> yr from exercise) creates a negative AMT basis adjustment unlocking <code>~26% × BargainElement</code> of extra recovery room.</li><li><strong>RSU/NSO <code>22%</code> Gap &amp; 2026 FICA:</strong> Employers withhold flat <strong><code>22%</code></strong> up to <code>$1M</code> YTD supplemental wages (<code>37%</code> above) while stacked W-2 + vest income hits <code>32%–35%</code> brackets. OASDI (<code>6.2%</code>) caps at <strong><code>$184,500</code></strong>, while Medicare (<code>1.45%</code>) and Additional Medicare (<code>0.9% &gt; $200K/$250K</code>) stay uncapped.</li><li><strong>IRC §83(b) §7503 Roll-Forward:</strong> If Day <code>30</code> after transfer lands on Saturday, Sunday, or a federal holiday, <strong>§7503</strong> rolls the statutory deadline to the next business day.</li><li><strong>Classic vs. P.L. 119-21 QSBS §1202:</strong> Pre-<code>2025-07-05</code> stock uses a <code>5</code>-year cliff (<code>$10M</code> / <code>$50M</code> gross assets). Post-<code>2025-07-04</code> stock lifts caps to <strong><code>$15M</code></strong> / <code>$75M</code> with <strong><code>50%</code> (<code>3</code> yr)</strong>, <strong><code>75%</code> (<code>4</code> yr)</strong>, and <strong><code>100%</code> (<code>5</code> yr)</strong> tiers—while non-conforming <strong>California</strong> still taxes <code>100%</code> at <code>13.3%</code>.</li></ul>
+<h2 id="3-runnable-nodejs-2026-iso-amt-83b-qsbs-engine">3. Runnable Node.js 2026 ISO AMT, §83(b) &amp; QSBS Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n+Number.EPSILON)*100)/100;
+const $ = (n) =&gt; `$${r2(n).toLocaleString(&#x27;en-US&#x27;,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+
+const STD={single:16100,mfj:32200}, AMT_EX={single:90100,mfj:140200}, AMT_PO={single:5e5,mfj:1e6}, NIIT={single:2e5,mfj:25e4};
+const ORD={single:[[12400,.1],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[640600,.35],[Infinity,.37]],mfj:[[24800,.1],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]]};
+const LTCG={single:[49450,545500],mfj:[98900,613700]};
+
+const ordTax = (inc,st) =&gt; { let p=0,t=0; for (const [u,r] of ORD[st]) { if (inc&lt;=p) break; t+=(Math.min(inc,u)-p)*r; p=u; } return r2(t); };
+const ltcgTax = (b,g,st) =&gt; { if (g&lt;=0) return 0; const [z,f]=LTCG[st], z0=Math.min(g,Math.max(0,z-b)), rm=g-z0, f15=Math.min(rm,Math.max(0,f-Math.max(b,z))); return r2(f15*.15+Math.max(0,rm-f15)*.2); };
+
+export function calc2026(p, bargain=0) {
+  const agi=r2(p.w2+(p.ltcg||0)), saltCap=Math.max(1e4,r2(4e4-Math.max(0,agi-5e5)*.3));
+  const saltDed=Math.min(p.saltPaid,saltCap), item=r2(saltDed+p.otherItem), std=STD[p.st];
+  const useItem=p.mode===&#x27;std&#x27;?false:item&gt;std, regTaxable=Math.max(0,r2(agi-(useItem?item:std)));
+  const regTax=ordTax(regTaxable,p.st), addBack=useItem?saltDed:std, amti=r2(regTaxable+addBack+bargain);
+  const exRed=Math.min(AMT_EX[p.st],r2(Math.max(0,amti-AMT_PO[p.st])*(p.obbba50?.5:.25)));
+  const exAllow=Math.max(0,r2(AMT_EX[p.st]-exRed)), amtEx=Math.max(0,r2(amti-exAllow));
+  const tmt=r2(amtEx&lt;=244500?amtEx*.26:244500*.26+(amtEx-244500)*.28);
+  return { agi, addBack, regTaxable, regTax, amti, exAllow, tmt, amt:Math.max(0,r2(tmt-regTax)) };
+}
+export function solveCrossover(p, strike, fmv, vested) {
+  const sp=r2(fmv-strike), f=(n)=&gt;calc2026(p,r2(n*sp));
+  let lo=0, hi=Math.max(vested,1000); while (f(hi).amt&lt;=0) { lo=hi; hi*=2; }
+  while (lo&lt;hi) { const m=Math.floor((lo+hi+1)/2); if (f(m).amt&lt;=0) lo=m; else hi=m-1; }
+  return { n:lo, atN:f(lo), atN1:f(lo+1) };
+}
+
+const prof={st:&#x27;single&#x27;,w2:225e3,saltPaid:42e3,otherItem:18e3,obbba50:false};
+const cxItem=solveCrossover(prof,2.5,18.5,25e3), cxStd=solveCrossover({...prof,mode:&#x27;std&#x27;},2.5,18.5,25e3);
+const full25=calc2026(prof,25e3*16), full50=calc2026({...prof,obbba50:true},25e3*16);
+
+const ex15=calc2026(prof,15e3*16), base0=calc2026(prof,0), cush=Math.max(0,r2(base0.regTax-base0.tmt));
+let rem=ex15.amt, mtc=[];
+for (let y=1;y&lt;=4&amp;&amp;rem&gt;.01;y++) { const rm=r2(cush+(y===2?24e4*.26:0)), rec=Math.min(rem,rm); mtc.push({yr:2026+y,beg:$(rem),rm:$(rm),rec:$(rec),end:$(rem-rec)}); rem=r2(rem-rec); }
+
+const rsu=18e4, incFed=r2(calc2026({...prof,w2:225e3+rsu},0).regTax-base0.regTax), supp22=r2(rsu*.22);
+const oasdi=r2(Math.min(rsu,Math.max(0,184500-225e3))*.062), med=r2(rsu*.0145), addMed=r2(rsu*.009);
+
+const hols=new Set([&#x27;2026-01-01&#x27;,&#x27;2026-01-19&#x27;,&#x27;2026-02-16&#x27;,&#x27;2026-05-25&#x27;,&#x27;2026-06-19&#x27;,&#x27;2026-07-03&#x27;,&#x27;2026-09-07&#x27;,&#x27;2026-10-12&#x27;,&#x27;2026-11-11&#x27;,&#x27;2026-11-26&#x27;,&#x27;2026-12-25&#x27;]);
+const roll83b = (ymd) =&gt; {
+  const [y,m,d]=ymd.split(&#x27;-&#x27;).map(Number), raw=new Date(Date.UTC(y,m-1,d+30)), a=new Date(raw);
+  while (a.getUTCDay()===0||a.getUTCDay()===6||hols.has(a.toISOString().slice(0,10))) a.setUTCDate(a.getUTCDate()+1);
+  return { t:ymd, raw30:raw.toISOString().slice(0,10), dl:a.toISOString().slice(0,10) };
+};
+const qsbs = (post,yrs,g=18e6,b=1e5) =&gt; {
+  const tier=post?(yrs&gt;=5?1:yrs&gt;=4?.75:yrs&gt;=3?.5:0):(yrs&gt;=5?1:0), cap=Math.max(post?15e6:1e7,b*10);
+  const excl=r2(Math.min(g,cap)*tier), tg=r2(g-excl);
+  const ft=(x)=&gt;r2(ltcgTax(base0.regTaxable,x,&#x27;single&#x27;)+Math.min(x,Math.max(0,base0.agi+x-NIIT.single))*.038);
+  const noQ=ft(g), wQ=ft(tg);
+  return { reg:post?&#x27;P.L.119-21&#x27;:&#x27;Classic&#x27;, yrs, pct:tier*100, excl:$(excl), tg:$(tg), wQ:$(wQ), sav:$(noQ-wQ), ca:$(g*.133) };
+};
+
+console.log(&#x27;CX_ITEM:&#x27;,{n:cxItem.n,sp:$(cxItem.n*16),reg:$(cxItem.atN.regTax),tmt:$(cxItem.atN.tmt),amtN:$(cxItem.atN.amt),amtN1:$(cxItem.atN1.amt)});
+console.log(&#x27;CX_STD:&#x27;,{n:cxStd.n,sp:$(cxStd.n*16),reg:$(cxStd.atN.regTax),tmt:$(cxStd.atN.tmt),amtN:$(cxStd.atN.amt),amtN1:$(cxStd.atN1.amt)});
+console.log(&#x27;FULL25K:&#x27;,{amti:$(full25.amti),ex25:$(full25.exAllow),amt25:$(full25.amt),ex50:$(full50.exAllow),amt50:$(full50.amt),delta:$(full50.amt-full25.amt)});
+console.log(&#x27;MTC15K:&#x27;,{amt15k:$(ex15.amt),cush:$(cush),mtc});
+console.log(&#x27;RSU:&#x27;,{incFed:$(incFed),supp22:$(supp22),gap:$(incFed-supp22),oasdi:$(oasdi),med:$(med),addMed:$(addMed)});
+console.log(&#x27;SEC83B:&#x27;,[roll83b(&#x27;2026-06-04&#x27;),roll83b(&#x27;2026-08-08&#x27;)]);
+console.log(&#x27;QSBS:&#x27;,[qsbs(false,3.5),qsbs(false,5.1),qsbs(true,3.5),qsbs(true,4.2),qsbs(true,5.1)]);</code></pre></div>
+<h2 id="4-verified-2026-iso-amt-rsu-83b-qsbs-tie-out">4. Verified 2026 ISO AMT, RSU, §83(b) &amp; QSBS Tie-Out</h2>
+<p><strong>Form 6251 ISO AMT Crossover (<code>$225K</code> W-2, Single, <code>$16.00/sh</code> Spread, <code>25,000</code> Vested ISOs):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th style="text-align:right">Line 2a Add-Back</th><th style="text-align:center">Crossover <code>N*</code></th><th style="text-align:right">Spread</th><th>Reg Tax vs. TMT</th><th>AMT at <code>N*</code> / <code>N*+1</code></th></tr></thead><tbody><tr><td><strong>Itemized (<code>$40K</code> SALT + <code>$18K</code>)</strong></td><td style="text-align:right"><strong><code>$40,000.00</code></strong></td><td style="text-align:center"><strong><code>549</code> sh</strong></td><td style="text-align:right"><code>$8,784.00</code></td><td><code>$32,678.00</code> vs. <code>$32,677.84</code></td><td><strong><code>$0.00</code></strong> / <strong><code>$4.00</code></strong></td></tr><tr><td><strong>Standard (<code>$16,100</code>)</strong></td><td style="text-align:right"><code>$16,100.00</code></td><td style="text-align:center"><strong><code>1,978</code> sh</strong></td><td style="text-align:right"><code>$31,648.00</code></td><td><code>$43,304.00</code> vs. <code>$43,302.48</code></td><td><strong><code>$0.00</code></strong> / <strong><code>$2.64</code></strong></td></tr><tr><td><strong>Full <code>25K</code> (<code>25%</code> vs. <code>50%</code> PO)</strong></td><td style="text-align:right"><code>$40,000.00</code></td><td style="text-align:center">AMTI <code>$607,000.00</code></td><td style="text-align:right"><code>$400,000.00</code></td><td>Ex. <code>$63,350.00</code> vs. <code>$36,600.00</code></td><td><strong><code>$114,654.00</code></strong> vs. <strong><code>$122,144.00</code></strong> (<code>+$7,490.00</code>)</td></tr></tbody></table></div>
+<ul><li><strong>Form 8801 MTC (<code>15K</code> ISOs, <code>$240K</code> Spread):</strong> Exercise creates <strong><code>$62,364.00</code></strong> AMT credit; <code>2027</code> recovers <strong><code>$2,284.00</code></strong> (ending <strong><code>$60,080.00</code></strong>), and <code>2028</code> qualifying sale opens <strong><code>$64,684.00</code></strong> room to recover the entire <strong><code>$60,080.00</code></strong> to <strong><code>$0.00</code></strong>.</li><li><strong>RSU <code>22%</code> Gap (<code>$180K</code> Vest on <code>$225K</code> W-2):</strong> Flat <code>22%</code> withholds <strong><code>$39,600.00</code></strong> vs. <strong><code>$57,541.25</code></strong> incremental federal tax—a <strong><code>$17,941.25</code></strong> gap (<code>$0.00</code> OASDI, <code>$2,610.00</code> Medicare, <code>$1,620.00</code> Add. Medicare).</li><li><strong>IRC §83(b) §7503 Roll-Forward:</strong> <code>2026-06-04</code> (<code>Day 30 = 2026-07-04</code> Sat) → <strong><code>2026-07-06</code></strong> (Mon); <code>2026-08-08</code> (<code>Day 30 = 2026-09-07</code> Labor Day) → <strong><code>2026-09-08</code></strong> (Tue).</li></ul>
+<p><strong>Classic (<code>$10M</code>) vs. P.L. 119-21 (<code>$15M</code>) QSBS §1202 (<code>$18M</code> Gain, <code>$100K</code> Basis, Single):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Regime &amp; Hold</th><th style="text-align:center">Tier</th><th style="text-align:right">Excluded Gain</th><th style="text-align:right">Taxable Gain</th><th style="text-align:right">Federal Tax</th><th style="text-align:right"><strong>Fed. Saved</strong></th><th style="text-align:right">CA Tax (<code>13.3%</code>)</th></tr></thead><tbody><tr><td><strong>Classic (<code>3.5</code> yrs)</strong></td><td style="text-align:center"><code>0%</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$18,000,000.00</code></td><td style="text-align:right"><code>$4,265,075.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$2,394,000.00</code></td></tr><tr><td><strong>Classic (<code>5.1</code> yrs)</strong></td><td style="text-align:center"><code>100%</code></td><td style="text-align:right"><code>$10,000,000.00</code></td><td style="text-align:right"><code>$8,000,000.00</code></td><td style="text-align:right"><code>$1,885,075.00</code></td><td style="text-align:right"><strong><code>$2,380,000.00</code></strong></td><td style="text-align:right"><code>$2,394,000.00</code></td></tr><tr><td><strong>P.L. 119-21 (<code>3.5</code> yrs)</strong></td><td style="text-align:center"><code>50%</code></td><td style="text-align:right"><code>$7,500,000.00</code></td><td style="text-align:right"><code>$10,500,000.00</code></td><td style="text-align:right"><code>$2,480,075.00</code></td><td style="text-align:right"><strong><code>$1,785,000.00</code></strong></td><td style="text-align:right"><code>$2,394,000.00</code></td></tr><tr><td><strong>P.L. 119-21 (<code>4.2</code> yrs)</strong></td><td style="text-align:center"><code>75%</code></td><td style="text-align:right"><code>$11,250,000.00</code></td><td style="text-align:right"><code>$6,750,000.00</code></td><td style="text-align:right"><code>$1,587,575.00</code></td><td style="text-align:right"><strong><code>$2,677,500.00</code></strong></td><td style="text-align:right"><code>$2,394,000.00</code></td></tr><tr><td><strong>P.L. 119-21 (<code>5.1</code> yrs)</strong></td><td style="text-align:center"><code>100%</code></td><td style="text-align:right"><code>$15,000,000.00</code></td><td style="text-align:right"><code>$3,000,000.00</code></td><td style="text-align:right"><code>$695,075.00</code></td><td style="text-align:right"><strong><code>$3,570,000.00</code></strong></td><td style="text-align:right"><code>$2,394,000.00</code></td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical 2026 Form 6251 AMT, Form 8801 MTC, IRC §83(b), and QSBS §1202 engineering reference only—not CPA, tax, legal, or financial advice. Verify final IRS 2026 forms, state QSBS conformity, and Certified Mail §83(b) filing deadlines with a qualified tax advisor.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/iso-amt-crossover-83b-qsbs-cli" target="_blank" rel="noopener noreferrer">iso-amt-crossover-83b-qsbs-cli</a> and browser-local workbench <a href="https://equitygrant.hanzilla.co" target="_blank" rel="noopener noreferrer">EquityGrantSheet</a> running these 2026 Form 6251 binary-search crossovers, Form 8801 MTC schedules, §83(b) deadlines, and QSBS §1202 models client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>EquityGrantSheet:</strong> 2026 ISO AMT crossover point binary-search solver, Form 6251/3921/8801 MTC schedule, 30-day IRC §83(b) election generator &amp; P.L. 119-21 §1202 QSBS planner.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://equitygrant.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch EquityGrantSheet (equitygrant.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/iso-amt-crossover-83b-qsbs-cli" target="_blank" rel="noopener noreferrer">MIT CLI: iso-amt-crossover-83b-qsbs-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../40-2026-vics-17-digit-bol-gs1-mod10-nmfc-density-doe-fsc-audit-math/"><span class="pager-dir">&larr; Previous Guide (40)</span><span class="pager-title">Engineering a 2026 VICS 17-Digit BOL &amp; Freight Audit Engine in JavaScript…</span></a><a class="pager-link" href="../42-2026-13-week-direct-cash-flow-abl-borrowing-base-cross-aging-math/"><span class="pager-dir">Next Guide (42) &rarr;</span><span class="pager-title">Engineering a 2026 13-Week Direct Cash Flow &amp; ABL Borrowing Base Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

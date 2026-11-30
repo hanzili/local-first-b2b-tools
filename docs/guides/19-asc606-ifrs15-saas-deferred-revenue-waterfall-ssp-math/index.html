@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Implementing a Zero-Drift ASC 606 &amp; IFRS 15 SaaS Deferred…</title>
+  <meta name="description" content="Engineering spec for deterministic ASC 606 &amp; IFRS 15 SaaS revenue recognition in JavaScript: Step-4 relative SSP bundle allocation, Exact-Day vs. Whole-Month…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/19-asc606-ifrs15-saas-deferred-revenue-waterfall-ssp-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Implementing a Zero-Drift ASC 606 &amp; IFRS 15 SaaS Deferred…" />
+  <meta property="og:description" content="Engineering spec for deterministic ASC 606 &amp; IFRS 15 SaaS revenue recognition in JavaScript: Step-4 relative SSP bundle allocation, Exact-Day vs. Whole-Month…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/19-asc606-ifrs15-saas-deferred-revenue-waterfall-ssp-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Implementing a Zero-Drift ASC 606 &amp; IFRS 15 SaaS Deferred…" />
+  <meta name="twitter:description" content="Engineering spec for deterministic ASC 606 &amp; IFRS 15 SaaS revenue recognition in JavaScript: Step-4 relative SSP bundle allocation, Exact-Day vs. Whole-Month…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implementing a Zero-Drift ASC 606 & IFRS 15 SaaS Deferred Revenue Waterfall, Step-4 SSP Allocator & ASC 340-40 Commissions Engine in JavaScript","description":"Engineering spec for deterministic ASC 606 & IFRS 15 SaaS revenue recognition in JavaScript: Step-4 relative SSP bundle allocation, Exact-Day vs. Whole-Month…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/19-asc606-ifrs15-saas-deferred-revenue-waterfall-ssp-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/19-asc606-ifrs15-saas-deferred-revenue-waterfall-ssp-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, saas, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 19</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Implementing a Zero-Drift ASC 606 &amp; IFRS 15 SaaS Deferred Revenue Waterfall, Step-4 SSP Allocator &amp; ASC 340-40 Commissions Engine in JavaScript</h1>
+        <div class="article-meta">
+          <span>Guide 19 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/19-asc606-ifrs15-saas-deferred-revenue-waterfall-ssp-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">saas</span><span class="tag">fintech</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>RevRecSheet:</strong> ASC 606 &amp; IFRS 15 SaaS deferred revenue waterfalls, Contract Assets, RPO/cRPO disclosures, Step-4 SSP allocation, ASC 340-40 commissions &amp; balanced QBO/Xero/NetSuite JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://revrec.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch RevRecSheet (revrec.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc606-revrec-waterfall-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc606-revrec-waterfall-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>SaaS revenue close breaks in five places inside spreadsheets: booking discounted bundles at nominal invoice prices instead of <strong>ASC 606-10-32-29 / IFRS 15 ¶74</strong> relative Standalone Selling Price (<strong>SSP</strong>), conflating <strong>Exact-Day</strong> and <strong>Whole-Month</strong> proration across February, netting <strong>Contract Assets (Unbilled AR)</strong> against <strong>Deferred Revenue</strong> across customers (<strong>ASC 606-10-45-1</strong>), leaking cent rounding into terminal balances, or expensing multi-year commissions under <strong>ASC 340-40</strong>. Running the engine locally keeps pricing off third-party clouds while proving <strong><code>$0.00</code></strong> terminal tie-outs and balanced ERP journal entries.</p>
+<h2 id="1-step-4-ssp-allocation-exact-day-vs-whole-month-proration">1. Step-4 SSP Allocation &amp; Exact-Day vs. Whole-Month Proration</h2>
+<p>Allocate bundled price $T$ by relative SSP, plugging final-line cents so <span class="math-inline"><span class="math-op">∑</span> A<sub>i</sub> = T</span>:</p>
+<div class="math-block" role="math" aria-label="Ai = round2(T · (SSPi) / (∑)j SSPj), ; ;  Ak = T - ∑i=1k-1 Ai">A<sub>i</sub> = <span class="math-text">round</span><sub>2</sub><span class="math-paren">(</span>T · <span class="math-frac"><span class="math-num"><span class="math-text">SSP</span><sub>i</sub></span><span class="math-den"><span class="math-op">∑</span><sub>j</sub> <span class="math-text">SSP</span><sub>j</sub></span></span><span class="math-paren">)</span>, &emsp;&emsp; A<sub>k</sub> = T - <span class="math-op">∑</span><sub>i=1</sub><sup>k-1</sup> A<sub>i</sub></div>
+<p>For <strong>Over-Time</strong> subscriptions spanning $[S, E]$ ($D$ days) with monthly overlap <span class="math-inline">d<sub>m</sub></span> out of calendar length <span class="math-inline">L<sub>m</sub></span>:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">ASC 606 / IFRS 15 Waterfall &amp; Rollforward
+ ├─ Step 4 SSP:        $80K Bundle ($80K SaaS + $20K Impl) -&gt; 80%/20% = $64K OT + $16K PIT
+ ├─ Proration (m&lt;M):   EXACT_DAY: round2(Alloc*d_m/D) | WHOLE_MONTH: round2(Alloc*(d_m/L_m)/Σw)
+ ├─ Terminal Plug (M): Rev_M = Alloc - Σ_{m&lt;M} Rev_m   [guarantees $0.00 ending balance]
+ ├─ Contract Net_c:    CumBilled_c - CumRec_c (&gt;0 DefRev Curr&lt;=12m / NonCurr&gt;12m | &lt;0 Unbilled AR)
+ └─ ASC 340-40 Comm:   &lt;=12m + Expedient -&gt; Expense Day 1 | &gt;12m -&gt; Capitalize / 36m Benefit</code></pre></div>
+<p>On a <code>$64,000.00</code> annual subscription starting <code>2026-01-15</code> (<code>365d</code>), <strong>Exact-Day</strong> recognizes <strong><code>$4,909.59</code></strong> in February (<code>28/365</code>) vs. <strong><code>$5,333.33</code></strong> under <strong>Whole-Month</strong>—a <strong><code>$423.74</code></strong> P&amp;L swing.</p>
+<h2 id="2-balance-sheet-split-rpo-crpo-asc-340-40-commissions">2. Balance-Sheet Split, RPO / cRPO &amp; ASC 340-40 Commissions</h2>
+<ul><li><strong>Non-Netting (<code>ASC 606-10-45-1</code>):</strong> Evaluate <code>Net_c = CumBilled_c - CumRec_c</code> <strong>per contract</strong>; never offset one customer&#x27;s Contract Asset (<code>1250</code>) against another&#x27;s Deferred Revenue (<code>2400</code>).</li><li><strong>Current / Non-Current &amp; RPO (<code>ASC 606-10-50-13</code>):</strong> With remaining scheduled revenue <code>RemTot</code> and next-12m revenue <code>Rem12</code>, set <code>DefCurr = min(DefRev, Rem12)</code>, <code>DefNon = DefRev - DefCurr</code>, <code>RPO = Σ RemTot</code>, and <code>cRPO = Σ Rem12</code>. Assert <code>CumRec + RPO === Total TCV</code> (<code>$0.00</code> variance).</li><li><strong>ASC 340-40:</strong> Apply the <code>&lt;=12m</code> practical expedient (<strong>ASC 340-40-25-4</strong>) for annual deals; capitalize multi-year commissions (<code>1450</code>) and amortize over the customer benefit period (<code>36m</code>).</li></ul>
+<h2 id="3-runnable-nodejs-zero-drift-asc-606-ifrs-15-engine">3. Runnable Node.js Zero-Drift ASC 606 / IFRS 15 Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const pD = (s) =&gt; Date.UTC(...s.split(&#x27;-&#x27;).map((v, i) =&gt; +v - (i === 1 ? 1 : 0)));
+const dim = (y, m) =&gt; new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+export function allocSSP(tx, ls) {
+  const tot = r2(ls.reduce((s, l) =&gt; s + l.ssp, 0)); let rem = tx;
+  return ls.map((l, i) =&gt; {
+    const alloc = i === ls.length - 1 ? r2(rem) : r2((tx * l.ssp) / tot);
+    rem = r2(rem - alloc); return { ...l, alloc };
+  });
+}
+
+export function waterfall(cs, m = &#x27;EXACT_DAY&#x27;) {
+  const ms = []; for (let y = 2026; y &lt;= 2027; y++) for (let mo = 1; mo &lt;= 12; mo++) ms.push(`${y}-${String(mo).padStart(2, &#x27;0&#x27;)}`);
+  return { ms, perC: cs.map((c) =&gt; {
+    const s = pD(c.s), e = pD(c.e), tD = Math.round((e - s) / 864e5) + 1, act = [];
+    for (const k of ms) {
+      const [y, mo] = k.split(&#x27;-&#x27;).map(Number);
+      const oS = Math.max(s, Date.UTC(y, mo - 1, 1)), oE = Math.min(e, Date.UTC(y, mo - 1, dim(y, mo)));
+      if (oS &lt;= oE) act.push({ k, ov: Math.round((oE - oS) / 864e5) + 1, d: dim(y, mo) });
+    }
+    const tW = act.reduce((a, b) =&gt; a + b.ov / b.d, 0); let rem = c.ot, cB = 0, cR = 0; const rows = {};
+    act.forEach((a, i) =&gt; {
+      const ot = i === act.length - 1 ? r2(rem) : m === &#x27;EXACT_DAY&#x27; ? r2((c.ot * a.ov) / tD) : r2(c.ot * (a.ov / a.d) / tW);
+      rem = r2(rem - ot); const rec = r2(ot + (a.k === c.pitM ? c.pit : 0)), bill = c.b[a.k] || 0;
+      cB = r2(cB + bill); cR = r2(cR + rec); const net = r2(cB - cR);
+      rows[a.k] = { ot, rec, def: net &gt; 0 ? net : 0, unb: net &lt; 0 ? r2(-net) : 0 };
+    });
+    return { ...c, act, rows };
+  }) };
+}
+
+export function snap(wf, asOf) {
+  const i = wf.ms.indexOf(asOf), n12 = new Set(wf.ms.slice(i + 1, i + 13));
+  let dC = 0, dN = 0, unb = 0, rpo = 0, crpo = 0, cR = 0, cB = 0;
+  for (const c of wf.perC) {
+    let r = 0, b = 0, rem = 0, r12 = 0;
+    for (const a of c.act) {
+      const x = c.rows[a.k];
+      if (a.k &lt;= asOf) { r = r2(r + x.rec); b = r2(b + (c.b[a.k] || 0)); }
+      else { rem = r2(rem + x.rec); if (n12.has(a.k)) r12 = r2(r12 + x.rec); }
+    }
+    const net = r2(b - r);
+    if (net &gt; 0) { const cur = r2(Math.min(net, r12)); dC = r2(dC + cur); dN = r2(dN + r2(net - cur)); }
+    else if (net &lt; 0) unb = r2(unb + r2(-net));
+    rpo = r2(rpo + rem); crpo = r2(crpo + r12); cR = r2(cR + r); cB = r2(cB + b);
+  }
+  return { asOf, cB, cR, defTot: r2(dC + dN), dC, dN, unb, rpo, crpo, backlog: r2(rpo - r2(dC + dN)) };
+}
+
+const ssp = allocSSP(80000, [{ n: &#x27;SaaS&#x27;, ssp: 80000 }, { n: &#x27;Impl&#x27;, ssp: 20000 }]);
+const pf = [
+  { id: &#x27;C-101&#x27;, s: &#x27;2026-01-15&#x27;, e: &#x27;2027-01-14&#x27;, ot: ssp[0].alloc, pit: ssp[1].alloc, pitM: &#x27;2026-01&#x27;, b: { &#x27;2026-01&#x27;: 80000 } },
+  { id: &#x27;C-102&#x27;, s: &#x27;2026-01-01&#x27;, e: &#x27;2027-12-31&#x27;, ot: 120000, pit: 0, b: { &#x27;2026-01&#x27;: 120000 } },
+  { id: &#x27;C-103&#x27;, s: &#x27;2026-01-01&#x27;, e: &#x27;2026-12-31&#x27;, ot: 36000, pit: 0, b: { &#x27;2026-06&#x27;: 18000, &#x27;2026-12&#x27;: 18000 } },
+];
+const ex = waterfall(pf, &#x27;EXACT_DAY&#x27;), wh = waterfall(pf, &#x27;WHOLE_MONTH&#x27;);
+console.log(&#x27;SSP:&#x27;, ssp);
+console.log(&#x27;C-101:&#x27;, [&#x27;2026-01&#x27;,&#x27;2026-02&#x27;,&#x27;2026-03&#x27;,&#x27;2026-06&#x27;,&#x27;2027-01&#x27;].map((k) =&gt; [k, ex.perC[0].rows[k].ot, wh.perC[0].rows[k].ot, ex.perC[0].rows[k].def]));
+console.log(&#x27;C-102/103:&#x27;, [&#x27;2026-01&#x27;,&#x27;2026-03&#x27;,&#x27;2026-06&#x27;,&#x27;2026-12&#x27;,&#x27;2027-12&#x27;].map((k) =&gt; [k, ex.perC[1].rows[k]?.rec ?? 0, ex.perC[2].rows[k]?.rec ?? 0, ex.perC[2].rows[k]?.unb ?? 0, ex.perC[2].rows[k]?.def ?? 0]));
+console.log(&#x27;Snap:&#x27;, [snap(ex, &#x27;2026-03&#x27;), snap(wh, &#x27;2026-03&#x27;), snap(ex, &#x27;2027-12&#x27;)]);</code></pre></div>
+<h2 id="4-verified-worked-3-contract-portfolio-236k-tcv">4. Verified Worked 3-Contract Portfolio (<code>$236K</code> TCV)</h2>
+<p><code>C-101</code> (<code>12m</code>, <code>$80K</code>: <code>$64K</code> OT + <code>$16K</code> PIT; <code>$6.4K</code> comm expensed <code>&lt;=12m</code>), <code>C-102</code> (<code>24m</code>, <code>$120K</code>; <code>$14.4K</code> comm capitalized at <code>$400/mo</code> over <code>36m</code>), <code>C-103</code> (<code>12m</code>, <code>$36K</code>, billed <code>$18K</code> Jun/Dec → Q1 <strong>Contract Asset</strong>).</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Period</th><th style="text-align:right"><code>C-101</code> Exact</th><th style="text-align:right"><code>C-101</code> Whole</th><th style="text-align:right"><code>C-101</code> DefRev</th><th style="text-align:right"><code>C-102</code> Rec</th><th style="text-align:right"><code>C-103</code> Rec</th><th style="text-align:right"><code>C-103</code> Unbilled</th></tr></thead><tbody><tr><td style="text-align:center"><code>2026-01</code></td><td style="text-align:right"><code>$2,980.82</code>+<code>$16K</code></td><td style="text-align:right"><code>$2,924.73</code>+<code>$16K</code></td><td style="text-align:right"><code>$61,019.18</code></td><td style="text-align:right"><code>$5,095.89</code></td><td style="text-align:right"><code>$3,057.53</code></td><td style="text-align:right"><code>$3,057.53</code></td></tr><tr><td style="text-align:center"><code>2026-02</code></td><td style="text-align:right"><code>$4,909.59</code></td><td style="text-align:right"><code>$5,333.33</code></td><td style="text-align:right"><code>$56,109.59</code></td><td style="text-align:right"><code>$4,602.74</code></td><td style="text-align:right"><code>$2,761.64</code></td><td style="text-align:right"><code>$5,819.17</code></td></tr><tr><td style="text-align:center"><code>2026-03</code></td><td style="text-align:right"><code>$5,435.62</code></td><td style="text-align:right"><code>$5,333.33</code></td><td style="text-align:right"><strong><code>$50,673.97</code></strong></td><td style="text-align:right"><code>$5,095.89</code></td><td style="text-align:right"><code>$3,057.53</code></td><td style="text-align:right"><strong><code>$8,876.70</code></strong></td></tr><tr><td style="text-align:center"><code>2026-06</code></td><td style="text-align:right"><code>$5,260.27</code></td><td style="text-align:right"><code>$5,333.33</code></td><td style="text-align:right"><code>$34,717.81</code></td><td style="text-align:right"><code>$4,931.51</code></td><td style="text-align:right"><code>$2,958.90</code></td><td style="text-align:right"><strong><code>$0.00</code></strong> (<code>$147.97</code> Def)</td></tr><tr><td style="text-align:center">Terminal</td><td style="text-align:right"><code>$2,454.79</code> (<code>27-01</code>)</td><td style="text-align:right"><code>$2,408.64</code> (<code>27-01</code>)</td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><code>$5,095.87</code> (<code>27-12</code>)</td><td style="text-align:right"><code>$3,057.58</code> (<code>26-12</code>)</td><td style="text-align:right"><strong><code>$0.00</code></strong></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th><code>2026-03-31</code> Close</th><th style="text-align:right"><strong>Exact-Day</strong></th><th style="text-align:right"><strong>Whole-Month</strong></th><th><code>2026-01</code> Balanced ERP JEs (QBO/Xero/NetSuite)</th></tr></thead><tbody><tr><td>Billed / Rec.</td><td style="text-align:right"><code>$200,000.00</code>/<code>$52,997.25</code></td><td style="text-align:right"><code>$200,000.00</code>/<code>$53,591.39</code></td><td><code>JE-1</code> DR <code>1200 AR</code> <code>$200K</code> / CR <code>2400 DefRev</code> <code>$200K</code></td></tr><tr><td><strong>DefRev Total</strong></td><td style="text-align:right"><strong><code>$155,879.45</code></strong></td><td style="text-align:right"><strong><code>$155,408.61</code></strong></td><td><code>JE-2</code> DR <code>2400</code> <code>$24,076.71</code> / CR <code>4000</code> <code>$8,076.71</code>+<code>4100</code> <code>$16K</code></td></tr><tr><td>Curr./Non-Curr.</td><td style="text-align:right"><code>$110,673.98</code>/<code>$45,205.47</code></td><td style="text-align:right"><code>$110,408.61</code>/<code>$45,000.00</code></td><td><code>JE-3</code> DR <code>1250 Unbilled</code> <code>$3,057.53</code> / CR <code>4000</code> <code>$3,057.53</code></td></tr><tr><td><strong>Contract Asset</strong></td><td style="text-align:right"><strong><code>$8,876.70</code></strong></td><td style="text-align:right"><strong><code>$9,000.00</code></strong></td><td><code>JE-4</code> DR <code>6100 Comm</code> <code>$6,400</code> / CR <code>2150</code> <code>$6,400</code></td></tr><tr><td><strong>RPO / cRPO</strong></td><td style="text-align:right"><strong><code>$183,002.75</code>/<code>$137,797.28</code></strong></td><td style="text-align:right"><code>$182,408.61</code>/<code>$137,408.61</code></td><td><code>JE-5</code> DR <code>1450 CapComm</code> <code>$14,400</code> / CR <code>2150</code> <code>$14,400</code></td></tr><tr><td>Unbilled Backlog</td><td style="text-align:right"><code>$27,123.30</code></td><td style="text-align:right"><code>$27,000.00</code></td><td><code>JE-6</code> DR <code>6110 Amort</code> <code>$400</code> / CR <code>1450</code> <code>$400</code></td></tr><tr><td><strong><code>2027-12</code> End</strong></td><td style="text-align:right"><strong><code>$0.00</code>/<code>$0.00</code></strong></td><td style="text-align:right"><strong><code>$0.00</code>/<code>$0.00</code></strong></td><td><strong>DR <code>$248,334.24</code> === CR <code>$248,334.24</code> (<code>$0.00</code>)</strong></td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical revenue-accounting reference only—not CPA, audit, tax, or legal advice. Verify performance obligations (ASC 606-10-25-14), SSP ranges, modifications, and ASC 340-40 benefit periods with a qualified CPA or auditor.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/asc606-revrec-waterfall-cli" target="_blank" rel="noopener noreferrer">asc606-revrec-waterfall-cli</a> and browser-local tool <a href="https://revrec.hanzilla.co" target="_blank" rel="noopener noreferrer">RevRecSheet</a> running these ASC 606 / IFRS 15 waterfalls, SSP allocations, RPO/cRPO rollforwards, and QBO/Xero/NetSuite journal exports client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>RevRecSheet:</strong> ASC 606 &amp; IFRS 15 SaaS deferred revenue waterfalls, Contract Assets, RPO/cRPO disclosures, Step-4 SSP allocation, ASC 340-40 commissions &amp; balanced QBO/Xero/NetSuite JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://revrec.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch RevRecSheet (revrec.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc606-revrec-waterfall-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc606-revrec-waterfall-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening/"><span class="pager-dir">&larr; Previous Guide (18)</span><span class="pager-title">Parsing Gzipped DMARC RUA XML Reports &amp; Fixing RFC 7208 SPF 10-DNS-Lookup…</span></a><a class="pager-link" href="../20-month-end-bank-gl-reconciliation-subset-sum-transposition-math/"><span class="pager-dir">Next Guide (20) &rarr;</span><span class="pager-title">Engineering a 3-Pass Bank-to-GL Reconciliation Engine in Node.js…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

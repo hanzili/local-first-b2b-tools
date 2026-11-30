@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 SBA 7(a) SOP 50 10 8 Underwriting Engine in…</title>
+  <meta name="description" content="Deterministic FY 2026/2027 SBA 7(a) and SBA 504 acquisition underwriting engine in JavaScript: fixed-point financed guaranty fee tie-out ($0.00…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/35-2026-sba-7a-sop-50-10-8-equity-injection-dscr-mspp-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 SBA 7(a) SOP 50 10 8 Underwriting Engine in…" />
+  <meta property="og:description" content="Deterministic FY 2026/2027 SBA 7(a) and SBA 504 acquisition underwriting engine in JavaScript: fixed-point financed guaranty fee tie-out ($0.00…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/35-2026-sba-7a-sop-50-10-8-equity-injection-dscr-mspp-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 SBA 7(a) SOP 50 10 8 Underwriting Engine in…" />
+  <meta name="twitter:description" content="Deterministic FY 2026/2027 SBA 7(a) and SBA 504 acquisition underwriting engine in JavaScript: fixed-point financed guaranty fee tie-out ($0.00…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 SBA 7(a) SOP 50 10 8 Underwriting Engine in JavaScript: Financed Guaranty Fee Fixed-Point, 5%+5% Equity, Global DSCR, MSPP & SBA 504","description":"Deterministic FY 2026/2027 SBA 7(a) and SBA 504 acquisition underwriting engine in JavaScript: fixed-point financed guaranty fee tie-out ($0.00…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/35-2026-sba-7a-sop-50-10-8-equity-injection-dscr-mspp-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/35-2026-sba-7a-sop-50-10-8-equity-injection-dscr-mspp-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, finance, sba, underwriting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 35</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 SBA 7(a) SOP 50 10 8 Underwriting Engine in JavaScript: Financed Guaranty Fee Fixed-Point, 5%+5% Equity, Global DSCR, MSPP &amp; SBA 504</h1>
+        <div class="article-meta">
+          <span>Guide 35 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/35-2026-sba-7a-sop-50-10-8-equity-injection-dscr-mspp-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">finance</span><span class="tag">sba</span><span class="tag">underwriting</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SBA7aSheet:</strong> SBA 7(a) &amp; 504 business acquisition underwriting, SOP 50 10 8 equity injection &amp; standby seller note rules, 1.25× global DSCR stress tests &amp; MSPP valuation sanity checks.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://sba7a.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SBA7aSheet (sba7a.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/sba7a-504-dscr-underwriter-cli" target="_blank" rel="noopener noreferrer">MIT CLI: sba7a-504-dscr-underwriter-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>SBA 7(a)</strong> buyout spreadsheets fail credit committee across four math bugs: computing the <strong>FY 2026/2027 tiered upfront guaranty fee</strong> in one pass instead of a fixed-point loop (leaving an unfinanced residual when rolled into the loan); misapplying <strong>SBA SOP 50 10 8</strong>&#x27;s <strong><code>10%</code></strong> equity rule by crediting partial-standby seller notes or breaching the <strong><code>5%</code></strong> cash floor; underwriting headline <strong>SDE</strong> instead of <strong>CFADS</strong> and <strong>Global DSCR (<code>1.25x</code>)</strong> under <strong><code>+200/+300 bps</code></strong> Prime shocks; and missing <strong>SBA 504 (<code>50/40/10</code>)</strong> interest savings when commercial real estate (<code>CRE</code>) anchors the deal. Underwriting locally keeps CIMs and returns private.</p>
+<h2 id="1-fy-20262027-financed-guaranty-fee-fixed-point-sop-50-10-8-equity">1. FY 2026/2027 Financed Guaranty Fee Fixed-Point &amp; SOP 50 10 8 Equity</h2>
+<p>For SBA 7(a) maturities <code>&gt; 12</code> months, the FY 2026/2027 statutory fee taxes the <strong>guaranteed portion</strong> <span class="math-inline">G(L) = <span class="math-fn">min</span>(<span class="math-text">round</span>(L·γ), $3.75<span class="math-text">M</span>)</span> (subject to the <code>$5M</code> gross cap): <code>85%</code> guaranty at <code>2.00%</code> (<code>&lt;= $150K</code>); <code>75%</code> guaranty at <code>3.00%</code> (<code>$150K–$700K</code>), <code>3.50%</code> (<code>$700K–$1M</code>), and <code>3.50%</code> on the first <code>$1M</code> guaranteed plus <strong><code>3.75%</code></strong> on guaranteed excess above <code>$1M</code>. Financing the fee makes $L$ depend recursively on $F(L)$, so one-pass multiplication leaves an unfinanced residual; integer-cent fixed-point iteration solves exact equilibrium:</p>
+<div class="math-block" role="math" aria-label="Lk+1 = Lbase + F(Lk) ;  until ;  Lk+1 = Lk ⇒ Sources - Uses = $0.00">L<sub>k+1</sub> = L<sub><span class="math-text">base</span></sub> + F(L<sub>k</sub>) &emsp; <span class="math-text">until</span> &emsp; L<sub>k+1</sub> = L<sub>k</sub> ⇒ <span class="math-text">Sources</span> - <span class="math-text">Uses</span> = $0.00</div>
+<p>Under <strong>SOP 50 10 8</strong>, full buyouts require <strong><code>10%</code></strong> equity on base project cost (<code>Purchase + Working Capital + Inventory + Closing</code>). A seller note counts for <strong>at most <code>50%</code></strong> of required equity (<code>5%</code> cap) <strong>only</strong> if on <strong>full standby (zero P&amp;I) for the entire SBA loan life</strong>, preserving a hard <strong><code>5%</code> buyer cash floor</strong>:</p>
+<div class="math-block" role="math" aria-label="Equal = Ecash + 1full-life·min(Nstandby, 0.50 Ereq), ; ;  Equal ≥ Ereq  ∧  Ecash ≥ 0.50 Ereq">E<sub><span class="math-text">qual</span></sub> = E<sub><span class="math-text">cash</span></sub> + <strong>1</strong><sub><span class="math-text">full-life</span></sub>·<span class="math-fn">min</span>(N<sub><span class="math-text">standby</span></sub>, 0.50&thinsp;E<sub><span class="math-text">req</span></sub>), &emsp;&emsp; E<sub><span class="math-text">qual</span></sub> ≥ E<sub><span class="math-text">req</span></sub> &thinsp;∧&thinsp; E<sub><span class="math-text">cash</span></sub> ≥ 0.50&thinsp;E<sub><span class="math-text">req</span></sub></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 SBA 7(a) &amp; 504 Acquisition Underwriting Pipeline
+ ├─ 1. Financed Fee:  L_{k+1} = L_base + Fee7a(L_k) -&gt; exact $0.00 Sources === Uses tie-out
+ ├─ 2. SOP 50 10 8:   10% Equity = min 5% Buyer Cash + max 5% Full-Life Standby Seller Note
+ ├─ 3. Cash Flow:     SDE - Buyer Draw = Adj. EBITDA - CapEx = CFADS -&gt; Project &amp; Global DSCR
+ └─ 4. Stress/504:    +200/+300 bps Shock | Algebraic MSPP (1.25x/1.15x) | 504 (50/40/10) Savings</code></pre></div>
+<h2 id="2-global-dscr-stress-algebraic-mspp-sba-504-504010-trade-offs">2. Global DSCR Stress, Algebraic MSPP &amp; SBA 504 (<code>50/40/10</code>) Trade-Offs</h2>
+<ul><li><strong>SDE → CFADS &amp; Global DSCR (<code>1.25x</code>):</strong> Banks deduct replacement operator draw and CapEx from SDE to obtain <strong>CFADS</strong>, then test Project DSCR (<span class="math-inline"><span class="math-text">CFADS</span>/<span class="math-text">ADS</span><sub><span class="math-text">proj</span></sub></span>) and Global DSCR (<span class="math-inline">(<span class="math-text">CFADS</span>+<span class="math-text">Outside Inc</span>)/(<span class="math-text">ADS</span><sub><span class="math-text">proj</span></sub>+<span class="math-text">Personal Debt</span>)</span>) against <strong><code>1.25x</code></strong> (<code>1.15x</code> SOP floor) under <strong><code>+200/+300 bps</code></strong> Prime shocks.</li><li><strong>Algebraic MSPP:</strong> With monthly payment factor <span class="math-inline">φ(r,n) = <span class="math-frac"><span class="math-num">r(1+r)<sup>n</sup></span><span class="math-den">(1+r)<sup>n</sup> - 1</span></span></span>, closed-form max SBA-only principal is <span class="math-inline">L<sub><span class="math-fn">max</span></sub> = <span class="math-frac"><span class="math-num"><span class="math-text">CFADS</span>/(<span class="math-text">DSCR</span><sup>*</sup>· 12)</span><span class="math-den">φ(r,n)</span></span></span>; bisection adds piecewise financed fees, soft costs, and active seller notes to return exact <strong>MSPP</strong>.</li><li><strong>SBA 504 (<code>50/40/10</code>) Advantage:</strong> On CRE-anchored deals, pairing a <code>50%</code> bank 1st lien (<code>25</code>-yr) with a <code>40%</code> fixed <strong>CDC debenture</strong> (<code>+2.65%</code> fee) and <code>10%</code> equity eliminates Prime float and slashes 5-year interest vs. <code>90%</code> LTV 7(a) <code>25</code>-yr debt.</li></ul>
+<h2 id="3-runnable-nodejs-2026-sba-7a-504-underwriting-engine">3. Runnable Node.js 2026 SBA 7(a) &amp; 504 Underwriting Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const $ = (c) =&gt; `$${(c / 100).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pmt = (p, rPct, n) =&gt; { const r = rPct / 100 / 12, f = (1 + r) ** n; return p &gt; 0 &amp;&amp; n &gt; 0 ? Math.round((p * r * f) / (f - 1)) : 0; };
+
+export function fee7a(gC) {
+  const gPct = gC &lt;= 15e6 ? 0.85 : 0.75, gty = Math.min(Math.round(gC * gPct), 375e6);
+  const fee = gC &lt;= 15e6 ? Math.round(gty * 0.02) : gC &lt;= 70e6 ? Math.round(gty * 0.03)
+    : gC &lt;= 100e6 ? Math.round(gty * 0.035)
+    : Math.round(Math.min(gty, 100e6) * 0.035) + Math.round(Math.max(0, gty - 100e6) * 0.0375);
+  return { gC, gty, fee };
+}
+export function solveFee(baseC) {
+  let g = baseC, it = 0;
+  for (; it &lt; 16; it++) { const t = fee7a(g), nx = baseC + t.fee; if (nx === g) return { ...t, it }; g = nx; }
+  return { ...fee7a(g), it };
+}
+const int5y = (p, rPct, n) =&gt; {
+  const mPmt = pmt(p, rPct, n), r = rPct / 100 / 12; let b = p, tot = 0;
+  for (let m = 0; m &lt; Math.min(60, n); m++) { const i = Math.round(b * r); b -= Math.min(b, Math.max(0, mPmt - i)); tot += i; }
+  return tot;
+};
+
+const baseCost=200e6, cashEq=10e6, standby=10e6, actS=10e6, baseLoan=baseCost-cashEq-standby-actS;
+const naive=fee7a(baseLoan), sol=solveFee(baseLoan), naiveRes=fee7a(baseLoan+naive.fee).fee-naive.fee;
+const uses=baseCost+sol.fee, srcs=sol.gC+cashEq+standby+actS;
+
+const sop = (cash, stby, full) =&gt; {
+  const req=Math.round(baseCost*0.1), cap=Math.round(req*0.5), qS=full?Math.min(stby,cap):0, qual=cash+qS;
+  return {qual:$(qual),cashShort:$(Math.max(0,cap-cash)),eqShort:$(Math.max(0,req-qual)),pass:qual&gt;=req&amp;&amp;cash&gt;=cap};
+};
+
+const sde=56e6, draw=12e6, capex=2.5e6, ebitda=sde-draw, cfads=ebitda-capex;
+const rate=10.25, term=120, sbaAds=pmt(sol.gC,rate,term)*12, selAds=pmt(actS,6,60)*12, projAds=sbaAds+selAds;
+const outInc=4.5e6, pDebt=5.4e6;
+const stress = [[&#x27;Base (10.25%)&#x27;,0,0],[&#x27;+200 bps (12.25%)&#x27;,200,0],[&#x27;+300 bps (13.25%)&#x27;,300,0],[&#x27;+200 bps &amp; -10% CFADS&#x27;,200,-10]]
+  .map(([sc,bps,drp]) =&gt; {
+    const ads=pmt(sol.gC,rate+bps/100,term)*12+selAds, c=Math.round(cfads*(1+drp/100));
+    return {sc,ads:$(ads),pDscr:+(c/ads).toFixed(2),gDscr:+((c+outInc)/(ads+pDebt)).toFixed(2)};
+  });
+
+const rM=rate/100/12, fac=(rM*(1+rM)**term)/((1+rM)**term-1), algMax125=Math.round((cfads/1.25/12)/fac);
+const mspp = (tgt) =&gt; {
+  let lo=0, hi=500e6;
+  for (let i=0; i&lt;42; i++) {
+    const mid=Math.round((lo+hi)/2), bC=mid+20e6, eq=Math.round(bC*0.1), aS=Math.round(mid*(actS/180e6));
+    const ads=pmt(solveFee(bC-eq-aS).gC,rate,term)*12+pmt(aS,6,60)*12;
+    if (cfads/ads&gt;=tgt) lo=mid; else hi=mid;
+  }
+  return Math.round(lo/1e5)*1e5;
+};
+
+const bank50=125e6, cdc40=100e6, cdcFee=Math.round(cdc40*0.0265), cdcG=cdc40+cdcFee;
+const ads504=(pmt(bank50,7.25,300)+pmt(cdcG,6.35,300))*12, int504=int5y(bank50,7.25,300)+int5y(cdcG,6.35,300);
+const cre7a=solveFee(225e6), ads7a=pmt(cre7a.gC,9.75,300)*12, int7a=int5y(cre7a.gC,9.75,300);
+
+console.log(&#x27;FEE:&#x27;,{baseLoan:$(baseLoan),naiveFee:$(naive.fee),naiveRes:$(naiveRes),gross:$(sol.gC),gty:$(sol.gty),fee:$(sol.fee),it:sol.it,uses:$(uses),srcs:$(srcs),var:$(srcs-uses)});
+console.log(&#x27;SOP:&#x27;,{pass:sop(cashEq,standby,true),noFull:sop(cashEq,standby,false),lowCash:sop(6e6,14e6,true)});
+console.log(&#x27;DSCR:&#x27;,{ebitda:$(ebitda),cfads:$(cfads),sbaAds:$(sbaAds),selAds:$(selAds),projAds:$(projAds),stress});
+console.log(&#x27;MSPP:&#x27;,{algMax125:$(algMax125),mspp125:$(mspp(1.25)),mspp115:$(mspp(1.15))});
+console.log(&#x27;504:&#x27;,{bank50:$(bank50),cdcG:$(cdcG),cdcFee:$(cdcFee),ads504:$(ads504),int504:$(int504),sba7aG:$(cre7a.gC),sba7aFee:$(cre7a.fee),ads7a:$(ads7a),int7a:$(int7a),annSav:$(ads7a-ads504),fiveYrSav:$(int7a-int504)});</code></pre></div>
+<h2 id="4-verified-2026-sba-7a-504-tie-out">4. Verified 2026 SBA 7(a) &amp; 504 Tie-Out</h2>
+<p><strong>Financed Fee &amp; SOP 50 10 8 Equity (<code>$2,000,000.00</code> Base Cost, <code>$1,700,000.00</code> Base Loan):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Check</th><th style="text-align:right">Naive / Trap</th><th style="text-align:right">Fixed-Point / Compliant</th><th>Variance / Status</th></tr></thead><tbody><tr><td><strong>FY 2026/2027 Fee</strong></td><td style="text-align:right"><code>$45,312.50</code> (1-pass)</td><td style="text-align:right"><strong><code>$46,623.79</code></strong> (<code>5</code> iters, <code>$1,309,967.84</code> gty)</td><td>Misses <strong><code>$1,274.41</code></strong> residual</td></tr><tr><td><strong>Gross Loan / Tie-Out</strong></td><td style="text-align:right">Unbalanced</td><td style="text-align:right"><strong><code>$1,746,623.79</code></strong> (<code>$2,046,623.79</code> Uses===Srcs)</td><td><strong><code>$0.00</code></strong> variance</td></tr><tr><td><strong><code>5%</code> Cash + <code>5%</code> Full Standby</strong></td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>$200,000.00</code></strong> qualifying (<code>$100K</code> + <code>$100K</code>)</td><td><strong>PASS</strong> (<code>$0.00</code> short)</td></tr><tr><td><strong>Partial Standby (2-Yr)</strong></td><td style="text-align:right"><code>$100,000.00</code> qual.</td><td style="text-align:right">Disallows <code>$100,000.00</code> note</td><td><strong>FAIL (<code>$100,000.00</code> short)</strong></td></tr><tr><td><strong><code>$60K</code> Cash + <code>$140K</code> Stby</strong></td><td style="text-align:right"><code>$160,000.00</code> qual.</td><td style="text-align:right">Standby capped at <code>$100,000.00</code> (<code>5%</code>)</td><td><strong>FAIL (<code>$40,000.00</code> cash short)</strong></td></tr></tbody></table></div>
+<p><strong>CFADS (<code>$560K</code> SDE − <code>$120K</code> Draw = <code>$440K</code> EBITDA − <code>$25K</code> CapEx = <code>$415,000.00</code>; Base ADS <code>$279,890.88</code> SBA + <code>$23,199.36</code> Seller = <code>$303,090.24</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th style="text-align:right">Project ADS</th><th style="text-align:center">Project DSCR</th><th style="text-align:center">Global DSCR (<code>+$45K</code>/<code>+$54K</code>)</th><th>Gate (<code>1.25x</code> / <code>1.15x</code>)</th></tr></thead><tbody><tr><td><strong>Base (<code>10.25%</code>)</strong></td><td style="text-align:right"><code>$303,090.24</code></td><td style="text-align:center"><strong><code>1.37x</code></strong></td><td style="text-align:center"><strong><code>1.29x</code></strong></td><td>Bankable (<code>&gt;= 1.25x</code>)</td></tr><tr><td><strong><code>+200 bps</code> (<code>12.25%</code>)</strong></td><td style="text-align:right"><code>$326,943.96</code></td><td style="text-align:center"><code>1.27x</code></td><td style="text-align:center"><strong><code>1.21x</code></strong></td><td>Breaches <code>1.25x</code> Global</td></tr><tr><td><strong><code>+300 bps</code> (<code>13.25%</code>)</strong></td><td style="text-align:right"><code>$339,245.16</code></td><td style="text-align:center"><code>1.22x</code></td><td style="text-align:center"><strong><code>1.17x</code></strong></td><td>Breaches <code>1.25x</code> both</td></tr><tr><td><strong><code>+200 bps</code> &amp; <code>-10%</code> CFADS</strong></td><td style="text-align:right"><code>$326,943.96</code></td><td style="text-align:center"><strong><code>1.14x</code></strong></td><td style="text-align:center"><strong><code>1.10x</code></strong></td><td><strong>Breaches <code>1.15x</code> SOP floor</strong></td></tr></tbody></table></div>
+<ul><li><strong>Algebraic MSPP:</strong> Closed-form max SBA-only principal at <code>1.25x</code> is <strong><code>$2,071,804.21</code></strong>; full capital-structure MSPP with financed fees and active seller debt is <strong><code>$1,990,000.00</code></strong> (<code>1.25x</code>) and <strong><code>$2,180,000.00</code></strong> (<code>1.15x</code>) vs. <code>$1,800,000.00</code> asking price.</li><li><strong>SBA 504 (<code>50/40/10</code>) vs. 7(a) (<code>$2.5M</code> CRE, <code>25</code>-Yr):</strong> <code>$1,250,000.00</code> bank 1st lien (<code>7.25%</code>) + <code>$1,026,500.00</code> CDC debenture (<code>6.35%</code>, <code>$26,500.00</code> fee) yields <strong><code>$190,442.28</code>/yr</strong> ADS vs. <strong><code>$247,294.92</code>/yr</strong> on 7(a) (<code>$2,312,540.19</code> gross at <code>9.75%</code>, <code>$62,540.19</code> fee)—saving <strong><code>$56,852.64</code>/yr</strong> and <strong><code>$350,018.71</code></strong> in 5-year interest (<code>$746,561.50</code> vs. <code>$1,096,580.21</code>).</li></ul>
+<blockquote><p><em>Disclaimer: Technical SBA 7(a), SOP 50 10 8, and SBA 504 engineering reference only—not CPA, legal, brokerage, or lending advice. Verify SBA fee notices, SOP lender overlays, and Prime/CDC rates with an SBA Preferred Lender and M&amp;A counsel.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/sba7a-504-dscr-underwriter-cli" target="_blank" rel="noopener noreferrer">sba7a-504-dscr-underwriter-cli</a> and browser-local workbench <a href="https://sba7a.hanzilla.co" target="_blank" rel="noopener noreferrer">SBA7aSheet</a> running these FY 2026/2027 guaranty fee, SOP 50 10 8 equity, Global DSCR, MSPP, and SBA 504 models client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SBA7aSheet:</strong> SBA 7(a) &amp; 504 business acquisition underwriting, SOP 50 10 8 equity injection &amp; standby seller note rules, 1.25× global DSCR stress tests &amp; MSPP valuation sanity checks.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://sba7a.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SBA7aSheet (sba7a.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/sba7a-504-dscr-underwriter-cli" target="_blank" rel="noopener noreferrer">MIT CLI: sba7a-504-dscr-underwriter-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../34-2026-acord-25-coi-workers-comp-uninsured-subcontractor-audit-math/"><span class="pager-dir">&larr; Previous Guide (34)</span><span class="pager-title">Engineering a 2026 ACORD 25 COI &amp; Workers&#x27; Comp Uninsured Subcontractor…</span></a><a class="pager-link" href="../36-2026-asc-470-debt-schedule-maturity-footnote-mca-true-apr-math/"><span class="pager-dir">Next Guide (36) &rarr;</span><span class="pager-title">Engineering a 2026 ASC 470 Debt Schedule &amp; MCA True APR Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -5,8 +5,8 @@
   "domains": [
     {
       "id": "accounting-tax-close",
-      "name": "Accounting & Tax Close",
-      "description": "Zero-upload accounting, bank conversion, payroll reconciliation, US federal/state tax compliance, lease & revenue recognition, and startup equity workbenches.",
+      "name": "Accounting & US Tax Close",
+      "description": "Zero-upload accounting, bank conversion, GL reconciliation, payroll tie-outs, 2026 IRS federal/state tax compliance, MACRS depreciation, R&D credits, GAAP/IFRS lease & revenue recognition, and COGS valuation.",
       "tools": [
         {
           "num": 1,
@@ -20,25 +20,25 @@
           "num": 2,
           "name": "BookBridge",
           "url": "https://qboconvert.hanzilla.co",
-          "summary": "CSV/Excel to QuickBooks .qbo/.iif/.ofx, IRS Pub 946 MACRS depreciation, 13-week cash flow & NACHA ACH validation",
+          "summary": "CSV/Excel to QuickBooks .qbo/.iif/.ofx, Web Connect OL-222 FITID repair, ledger merge & NACHA ACH validation",
           "cli_name": "csv-to-qbo-cli",
           "cli_url": "https://github.com/hanzili/csv-to-qbo-cli"
         },
         {
           "num": 3,
+          "name": "BankRecSheet",
+          "url": "https://bankrec.hanzilla.co",
+          "summary": "Offline 3-pass bank-to-GL reconciliation (exact, clearing lag, subset-sum many-to-one), mod-9 transposition detector & $0.00 proof adjusting JEs",
+          "cli_name": "bank-gl-reconciler-cli",
+          "cli_url": "https://github.com/hanzili/bank-gl-reconciler-cli"
+        },
+        {
+          "num": 4,
           "name": "PayOpsSheet",
           "url": "https://payops.hanzilla.co",
           "summary": "FLSA/CA overtime timesheets, tiered sales commissions, PTO accrual liability, employer payroll burden & severance",
           "cli_name": "payroll-ops-cli",
           "cli_url": "https://github.com/hanzili/payroll-ops-cli"
-        },
-        {
-          "num": 4,
-          "name": "CapSheet",
-          "url": "https://capsheet.hanzilla.co",
-          "summary": "Stacked YC Post-Money SAFEs, iterative Series A option pool shuffle, liquidation waterfalls, 83(b)/QSBS tax & SaaS runway",
-          "cli_name": "yc-safe-captable-cli",
-          "cli_url": "https://github.com/hanzili/yc-safe-captable-cli"
         },
         {
           "num": 5,
@@ -50,19 +50,19 @@
         },
         {
           "num": 6,
-          "name": "NexusSheet",
-          "url": "https://nexus.hanzilla.co",
-          "summary": "Late-2026 US 51-jurisdiction economic sales tax nexus scanner (Shopify/Stripe/WooCommerce/Amazon CSVs), IL HB 2755 & KY HB 757 deregistration checks & SaaS taxability matrix",
-          "cli_name": "us-sales-tax-nexus-cli",
-          "cli_url": "https://github.com/hanzili/us-sales-tax-nexus-cli"
-        },
-        {
-          "num": 7,
           "name": "Form941Sheet",
           "url": "https://form941.hanzilla.co",
           "summary": "2026 IRS Form 941-to-W-2/W-3 $0.00 reconciliation ($184,500 OASDI cap, $200K Addl Medicare, P.L. 119-21 $7,500 Dep Care) & CA 1.5% FUTA credit reduction ($147/CA employee)",
           "cli_name": "irs-941-w2-futa-cli",
           "cli_url": "https://github.com/hanzili/irs-941-w2-futa-cli"
+        },
+        {
+          "num": 7,
+          "name": "NexusSheet",
+          "url": "https://nexus.hanzilla.co",
+          "summary": "Late-2026 US 51-jurisdiction economic sales tax nexus scanner (Shopify/Stripe/WooCommerce/Amazon CSVs), IL HB 2755 & KY HB 757 deregistration checks & SaaS taxability matrix",
+          "cli_name": "us-sales-tax-nexus-cli",
+          "cli_url": "https://github.com/hanzili/us-sales-tax-nexus-cli"
         },
         {
           "num": 8,
@@ -74,11 +74,11 @@
         },
         {
           "num": 9,
-          "name": "ASC842Sheet",
-          "url": "https://asc842.hanzilla.co",
-          "summary": "FASB ASC 842 (Operating & Finance) & IFRS 16 lease liability/ROU amortization, 5-criteria classification, 5-year maturity footnotes & balanced QBO/Xero/NetSuite JEs",
-          "cli_name": "asc842-ifrs16-lease-cli",
-          "cli_url": "https://github.com/hanzili/asc842-ifrs16-lease-cli"
+          "name": "FixedAssetSheet",
+          "url": "https://depreciation.hanzilla.co",
+          "summary": "2026 Form 4562 fixed asset depreciation engine with IRS Pub 946 MACRS tables, $2.56M §179 limit, 100% bonus, 40% mid-quarter test & §1245 recapture",
+          "cli_name": "form4562-macrs-depreciation-cli",
+          "cli_url": "https://github.com/hanzili/form4562-macrs-depreciation-cli"
         },
         {
           "num": 10,
@@ -90,11 +90,122 @@
         },
         {
           "num": 11,
+          "name": "SCorpCompSheet",
+          "url": "https://scorp.hanzilla.co",
+          "summary": "2026 S-Corp reasonable compensation optimizer, §199A QBI phase-in curve, Solo 401(k) contribution planner & Form 7203 shareholder stock/debt basis tracking",
+          "cli_name": "scorp-reasonable-comp-7203-cli",
+          "cli_url": "https://github.com/hanzili/scorp-reasonable-comp-7203-cli"
+        },
+        {
+          "num": 12,
+          "name": "QuarterlyTaxSheet",
+          "url": "https://quarterlytax.hanzilla.co",
+          "summary": "2026 Form 1040-ES & Form 2210 Schedule AI annualized quarterly estimated tax, 100%/110% safe harbor, December W-2 withholding catch-up & underpayment penalty engine",
+          "cli_name": "form1040es-2210-quarterly-tax-cli",
+          "cli_url": "https://github.com/hanzili/form1040es-2210-quarterly-tax-cli"
+        },
+        {
+          "num": 13,
+          "name": "RDCreditSheet",
+          "url": "https://rdcredit.hanzilla.co",
+          "summary": "2026 Form 6765 R&D tax credit (ASC 14% vs Regular 20%), P.L. 119-21 §174A domestic R&E expensing, §280C(c)(3) election & $500K Form 8974 QSB payroll offset",
+          "cli_name": "form6765-rd-credit-174a-cli",
+          "cli_url": "https://github.com/hanzili/form6765-rd-credit-174a-cli"
+        },
+        {
+          "num": 14,
+          "name": "ASC842Sheet",
+          "url": "https://asc842.hanzilla.co",
+          "summary": "FASB ASC 842 (Operating & Finance) & IFRS 16 lease liability/ROU amortization, 5-criteria classification, 5-year maturity footnotes & balanced QBO/Xero/NetSuite JEs",
+          "cli_name": "asc842-ifrs16-lease-cli",
+          "cli_url": "https://github.com/hanzili/asc842-ifrs16-lease-cli"
+        },
+        {
+          "num": 15,
           "name": "RevRecSheet",
           "url": "https://revrec.hanzilla.co",
           "summary": "ASC 606 & IFRS 15 SaaS deferred revenue waterfalls, Contract Assets, RPO/cRPO disclosures, Step-4 SSP allocation, ASC 340-40 commissions & balanced QBO/Xero/NetSuite JEs",
           "cli_name": "asc606-revrec-waterfall-cli",
           "cli_url": "https://github.com/hanzili/asc606-revrec-waterfall-cli"
+        },
+        {
+          "num": 16,
+          "name": "COGSSheet",
+          "url": "https://cogssheet.hanzilla.co",
+          "summary": "Perpetual FIFO, LIFO & Weighted-Average inventory valuation, landed-cost layer rollups, ASC 330 LCNRV write-downs, LIFO Reserve & IRS Form 1125-A tie-out",
+          "cli_name": "fifo-lifo-cogs-1125a-cli",
+          "cli_url": "https://github.com/hanzili/fifo-lifo-cogs-1125a-cli"
+        }
+      ]
+    },
+    {
+      "id": "treasury-corporate-finance",
+      "name": "Corporate Finance, Treasury & Startup Equity",
+      "description": "13-week direct cash flow & ABL borrowing base certificates, ASC 470 debt schedules & MCA APR forensics, NACHA 94-char ACH files, SBA 7(a)/504 underwriting, SaaS MRR/NRR cohorts, sales commissions, YC SAFEs, and ISO AMT/QSBS equity planning.",
+      "tools": [
+        {
+          "num": 17,
+          "name": "CashFlow13Week",
+          "url": "https://cashflow13.hanzilla.co",
+          "summary": "Zero-drift 13-week direct cash flow rollforward, revolver auto-sweep/paydown, ABL Borrowing Base Certificate (>25% cross-aging taint, 20% debtor cap) & FCCR covenant tracker",
+          "cli_name": "cashflow-13week-abl-bbc-cli",
+          "cli_url": "https://github.com/hanzili/cashflow-13week-abl-bbc-cli"
+        },
+        {
+          "num": 18,
+          "name": "DebtScheduleSheet",
+          "url": "https://debtschedule.hanzilla.co",
+          "summary": "Corporate multi-loan rollforward, ASC 470 5-year maturity footnote, ASC 835-30 debt issuance cost amortization, DSCR/FCCR covenant monitor & MCA True-APR detector",
+          "cli_name": "asc470-debt-schedule-mca-apr-cli",
+          "cli_url": "https://github.com/hanzili/asc470-debt-schedule-mca-apr-cli"
+        },
+        {
+          "num": 19,
+          "name": "ACHBatchSheet",
+          "url": "https://achbatch.hanzilla.co",
+          "summary": "NACHA 94-character fixed-width .ach file generator & byte-offset validator, 10-digit Entry Hash modulo-10^10 check, ABA Mod-10 routing verification & PPD/CCD batch control",
+          "cli_name": "nacha-ach-file-generator-cli",
+          "cli_url": "https://github.com/hanzili/nacha-ach-file-generator-cli"
+        },
+        {
+          "num": 20,
+          "name": "SBA7aSheet",
+          "url": "https://sba7a.hanzilla.co",
+          "summary": "SBA 7(a) & 504 business acquisition underwriting, SOP 50 10 8 equity injection & standby seller note rules, 1.25× global DSCR stress tests & MSPP valuation sanity checks",
+          "cli_name": "sba7a-504-dscr-underwriter-cli",
+          "cli_url": "https://github.com/hanzili/sba7a-504-dscr-underwriter-cli"
+        },
+        {
+          "num": 21,
+          "name": "SaaSMetricsSheet",
+          "url": "https://saasmetrics.hanzilla.co",
+          "summary": "B2B SaaS zero-drift MRR/ARR waterfall (New/Expansion/Reactivation/Contraction/Churn), NRR/GRR cohort heatmaps, Rule of 40, Burn Multiple & Magic Number workbench",
+          "cli_name": "saas-mrr-cohort-nrr-cli",
+          "cli_url": "https://github.com/hanzili/saas-mrr-cohort-nrr-cli"
+        },
+        {
+          "num": 22,
+          "name": "SalesCommSheet",
+          "url": "https://commissions.hanzilla.co",
+          "summary": "B2B SaaS tiered sales commission calculator with marginal quota accelerators, recoverable/non-recoverable draws, clawbacks, ASC 340-40 capitalization & balanced ERP JEs",
+          "cli_name": "sales-commission-asc340-cli",
+          "cli_url": "https://github.com/hanzili/sales-commission-asc340-cli"
+        },
+        {
+          "num": 23,
+          "name": "CapSheet",
+          "url": "https://capsheet.hanzilla.co",
+          "summary": "Stacked YC Post-Money SAFEs, iterative Series A option pool shuffle, liquidation waterfalls, 83(b)/QSBS tax & SaaS runway",
+          "cli_name": "yc-safe-captable-cli",
+          "cli_url": "https://github.com/hanzili/yc-safe-captable-cli"
+        },
+        {
+          "num": 24,
+          "name": "EquityGrantSheet",
+          "url": "https://equitygrant.hanzilla.co",
+          "summary": "2026 ISO AMT crossover point binary-search solver, Form 6251/3921/8801 MTC schedule, 30-day IRC §83(b) election generator & P.L. 119-21 §1202 QSBS planner",
+          "cli_name": "iso-amt-crossover-83b-qsbs-cli",
+          "cli_url": "https://github.com/hanzili/iso-amt-crossover-83b-qsbs-cli"
         }
       ]
     },
@@ -104,7 +215,7 @@
       "description": "Offline internal controls, AP fraud analytics, subcontractor insurance draw-gate compliance, and court-ready fiduciary accounting.",
       "tools": [
         {
-          "num": 12,
+          "num": 25,
           "name": "ThreeWayAP",
           "url": "https://apmatch.hanzilla.co",
           "summary": "Offline AP 3-Way Match (PO/GRN/Invoice), 3-pass exact & fuzzy duplicate invoice detection, Split-PO threshold evasion & Benford's Law Chi-Square / Nigrini MAD forensics",
@@ -112,7 +223,7 @@
           "cli_url": "https://github.com/hanzili/ap-3way-match-benford-cli"
         },
         {
-          "num": 13,
+          "num": 26,
           "name": "COICheck",
           "url": "https://coicheck.hanzilla.co",
           "summary": "ACORD 25 subcontractor COI 4-policy compliance auditing, ISO CG 20 10/20 37/24 04/20 01 endorsement draw gates, NCCI Workers' Comp audit exposure & RFC 5545 .ics renewal alerts",
@@ -120,7 +231,7 @@
           "cli_url": "https://github.com/hanzili/acord25-coi-tracker-cli"
         },
         {
-          "num": 14,
+          "num": 27,
           "name": "ProbateSheet",
           "url": "https://probate.hanzilla.co",
           "summary": "Double-entry fiduciary estate accounting (Schedules A–F with $0.00 variance check), 50-state statutory probate fees & per stirpes distribution splits",
@@ -131,11 +242,11 @@
     },
     {
       "id": "trade-supply-chain",
-      "name": "Trade & Supply Chain",
-      "description": "US import tariff & landed cost modeling, customs documentation, 3D freight palletization, BOM/tech packs, thermal labeling, fleet IFTA tax, and e-commerce unit economics.",
+      "name": "Trade, Freight & Supply Chain",
+      "description": "US import tariff & landed cost modeling, customs documentation, 3D freight palletization, VICS BOL & FSC audits, fleet IFTA tax, BOM/tech packs, thermal labeling, and e-commerce unit economics.",
       "tools": [
         {
-          "num": 15,
+          "num": 28,
           "name": "TariffSheet",
           "url": "https://tariff.hanzilla.co",
           "summary": "FY 2027 US CBP MPF ($34.58–$670.86 at 0.3464%) & 0.125% Ocean HMF, 5-layer Section 301/232/Reciprocal duty stacking, FTA exemptions, BOM landed cost & reshoring break-even FOB",
@@ -143,7 +254,7 @@
           "cli_url": "https://github.com/hanzili/cbp-tariff-mpf-cli"
         },
         {
-          "num": 16,
+          "num": 29,
           "name": "ExportDocs",
           "url": "https://exportdocs.hanzilla.co",
           "summary": "6-in-1 international trade docs (PO, Proforma, Commercial Invoice, Packing List, BOL, Certificate of Origin) + Incoterms 2020 & CIF customs calculator",
@@ -151,7 +262,7 @@
           "cli_url": "https://github.com/hanzili/trade-customs-calc"
         },
         {
-          "num": 17,
+          "num": 30,
           "name": "FreightPack",
           "url": "https://pallet.hanzilla.co",
           "summary": "Isometric 3D palletization (Ti×Hi), 20ft/40ft container loading, pallet weight distribution & 18-tier NMFC LTL freight class calculator",
@@ -159,7 +270,23 @@
           "cli_url": "https://github.com/hanzili/pallet-nmfc-calc"
         },
         {
-          "num": 18,
+          "num": 31,
+          "name": "BillOfLadingSheet",
+          "url": "https://bolsheet.hanzilla.co",
+          "summary": "VICS 17-digit BOL generator with GS1 Mod-10 check digit, NMFC density freight class calculator & carrier invoice / DOE diesel FSC overcharge auditor",
+          "cli_name": "vics-bol-freight-fsc-audit-cli",
+          "cli_url": "https://github.com/hanzili/vics-bol-freight-fsc-audit-cli"
+        },
+        {
+          "num": 32,
+          "name": "IFTASheet",
+          "url": "https://ifta.hanzilla.co",
+          "summary": "4Q 2026 IFTA quarterly fuel tax calculator (58 US/Canada jurisdictions, KY/IN/VA surcharges, FX), ELD & fuel-card CSV auditor & net-of-tax fuel-stop optimizer",
+          "cli_name": "ifta-fuel-tax-cli",
+          "cli_url": "https://github.com/hanzili/ifta-fuel-tax-cli"
+        },
+        {
+          "num": 33,
           "name": "TechPackSheet",
           "url": "https://techpack.hanzilla.co",
           "summary": "Interactive flat-sketch callout canvas, multi-level BOM FOB rollups, graded POM specs, ANSI/ASQ Z1.4 AQL 2.5 QC & bilingual EN/CN factory Excel",
@@ -167,7 +294,7 @@
           "cli_url": "https://github.com/hanzili/bom-landed-cost-cli"
         },
         {
-          "num": 19,
+          "num": 34,
           "name": "LabelBatch",
           "url": "https://labelbatch.hanzilla.co",
           "summary": "Bulk CSV Code128/FNSKU/GS1-128 Avery & 4×6 thermal PDFs, batch QR/vCard & pure-JS offline Zebra ZPL II viewer",
@@ -175,7 +302,7 @@
           "cli_url": "https://github.com/hanzili/zpl-barcode-cli"
         },
         {
-          "num": 20,
+          "num": 35,
           "name": "MarginRadar",
           "url": "https://sellerfee.hanzilla.co",
           "summary": "2026 seller fee calculator across 20+ marketplaces (eBay, TikTok Shop, Etsy, FBA, Whatnot, StockX, Depop) + 5,000-SKU bulk repricer",
@@ -183,30 +310,22 @@
           "cli_url": "https://github.com/hanzili/marketplace-fee-cli"
         },
         {
-          "num": 21,
+          "num": 36,
           "name": "AdMarginSheet",
           "url": "https://admargin.hanzilla.co",
           "summary": "DTC CPM, Break-Even ROAS & CPM×CVR heatmap, Blended MER, CM1/CM2/CM3 contribution P&L & Meta/Google/TikTok CSV ad grader",
           "cli_name": "dtc-ad-margin-cli",
           "cli_url": "https://github.com/hanzili/dtc-ad-margin-cli"
-        },
-        {
-          "num": 22,
-          "name": "IFTASheet",
-          "url": "https://ifta.hanzilla.co",
-          "summary": "4Q 2026 IFTA quarterly fuel tax calculator (58 US/Canada jurisdictions, KY/IN/VA surcharges, FX), ELD & fuel-card CSV auditor & net-of-tax fuel-stop optimizer",
-          "cli_name": "ifta-fuel-tax-cli",
-          "cli_url": "https://github.com/hanzili/ifta-fuel-tax-cli"
         }
       ]
     },
     {
       "id": "real-estate-construction",
       "name": "Real Estate & Construction",
-      "description": "Multifamily & commercial underwriting, 95% gross-up CAM lease reconciliations, AIA G702/G703 progress billing, CSI MasterFormat takeoffs, and SOW contracting.",
+      "description": "Multifamily & commercial underwriting, ALTA settlement statements & 1099-S closings, 95% gross-up CAM lease reconciliations, AIA G702/G703 progress billing, CSI MasterFormat takeoffs, and SOW contracting.",
       "tools": [
         {
-          "num": 23,
+          "num": 37,
           "name": "RentRollSheet",
           "url": "https://rentroll.hanzilla.co",
           "summary": "Clean multifamily & commercial rent rolls with live Occupancy, GPR, NOI, Cap Rate, DSCR & lender-ready formula Excel/PDF exports",
@@ -214,7 +333,7 @@
           "cli_url": "https://github.com/hanzili/rentroll-noi-calc"
         },
         {
-          "num": 24,
+          "num": 38,
           "name": "DealSheet",
           "url": "https://dealcalc.hanzilla.co",
           "summary": "Mortgage recast, seller financing/balloon notes, BRRRR/flip, commercial DSCR stress tests, hard money & 1031 exchange underwriting",
@@ -222,7 +341,15 @@
           "cli_url": "https://github.com/hanzili/re-deal-underwriter-cli"
         },
         {
-          "num": 25,
+          "num": 39,
+          "name": "ClosingSheet",
+          "url": "https://closing.hanzilla.co",
+          "summary": "Real estate ALTA settlement statement & Closing Disclosure engine, exact-day property tax/HOA/rent prorations, 50-state transfer tax, $0.00 escrow proof & IRS Form 1099-S",
+          "cli_name": "alta-closing-proration-1099s-cli",
+          "cli_url": "https://github.com/hanzili/alta-closing-proration-1099s-cli"
+        },
+        {
+          "num": 40,
           "name": "LeaseAbstract",
           "url": "https://camlease.hanzilla.co",
           "summary": "Commercial lease abstract studio, 95% occupancy gross-up CAM reconciliation, controllable caps, 10-year NNN vs. Gross NPV & prorated rent",
@@ -230,7 +357,7 @@
           "cli_url": "https://github.com/hanzili/cre-cam-reconciler-cli"
         },
         {
-          "num": 26,
+          "num": 41,
           "name": "BuildPay",
           "url": "https://payapp.hanzilla.co",
           "summary": "AIA-style G702/G703 construction progress pay applications, retainage tracking, next-draw rollover & 20-state lien waivers",
@@ -238,7 +365,7 @@
           "cli_url": "https://github.com/hanzili/aia-g702-calc"
         },
         {
-          "num": 27,
+          "num": 42,
           "name": "BidTakeoff",
           "url": "https://bidtakeoff.hanzilla.co",
           "summary": "CSI MasterFormat construction estimates, concrete/drywall/roofing/lumber material takeoffs & 3-bid subcontractor leveling",
@@ -246,7 +373,7 @@
           "cli_url": "https://github.com/hanzili/construction-takeoff-cli"
         },
         {
-          "num": 28,
+          "num": 43,
           "name": "ScopeCraft",
           "url": "https://sowcraft.hanzilla.co",
           "summary": "Executive SOW, RFP response, MSA, Retainer, Change Order & SOP builder exporting white-label PDF & editable Word .docx",
@@ -261,7 +388,7 @@
       "description": "True pixel-burn legal redaction, Bates exhibit binders, zero-PHI HIPAA healthcare EDI/superbills, sanitized HAR/JSONL pipelines, and offline DMARC/SPF security auditing.",
       "tools": [
         {
-          "num": 29,
+          "num": 44,
           "name": "MailToPDF",
           "url": "https://mailpdf.hanzilla.co",
           "summary": "Convert Outlook .msg, .eml & .mbox files into Bates-numbered court exhibit PDF binders + SHA-256 audit index",
@@ -269,7 +396,7 @@
           "cli_url": "https://github.com/hanzili/eml-bates-pdf"
         },
         {
-          "num": 30,
+          "num": 45,
           "name": "RedactLocal",
           "url": "https://redact.hanzilla.co",
           "summary": "True 180-DPI pixel-burn PDF PII redaction (no reversible black boxes), XMP metadata scrubbing & batch Bates stamping",
@@ -277,7 +404,7 @@
           "cli_url": "https://github.com/hanzili/pdf-pii-bates-cli"
         },
         {
-          "num": 31,
+          "num": 46,
           "name": "SuperbillLocal",
           "url": "https://superbill.hanzilla.co",
           "summary": "Zero-PHI out-of-network Superbills & No Surprises Act Good Faith Estimates (GFE) PDFs with NPI/CPT/ICD-10 validation (no BAA needed)",
@@ -285,7 +412,7 @@
           "cli_url": "https://github.com/hanzili/superbill-npi-cli"
         },
         {
-          "num": 32,
+          "num": 47,
           "name": "EDISheet",
           "url": "https://edisheet.hanzilla.co",
           "summary": "Zero-PHI ASC X12 835 Healthcare ERA remittance parser, $0.00 BPR check reconciliation, CARC/RARC denial analytics & HIPAA Safe Harbor de-identification",
@@ -293,7 +420,7 @@
           "cli_url": "https://github.com/hanzili/x12-835-era-cli"
         },
         {
-          "num": 33,
+          "num": 48,
           "name": "HARLens",
           "url": "https://harlens.hanzilla.co",
           "summary": "Inspect HTTP .har traces offline, auto-redact JWTs/cookies/API keys, export sanitized cURL & CSV",
@@ -301,7 +428,7 @@
           "cli_url": "https://github.com/hanzili/har-sanitizer"
         },
         {
-          "num": 34,
+          "num": 49,
           "name": "JSONSheet",
           "url": "https://jsonsheet.hanzilla.co",
           "summary": "Flatten nested JSONL/NDJSON/JSON to RFC-4180 CSV & Excel locally with PII redaction/SHA-256 hashing and PostgreSQL/BigQuery/Snowflake DDL inference",
@@ -309,7 +436,7 @@
           "cli_url": "https://github.com/hanzili/jsonl-flatten-pii-cli"
         },
         {
-          "num": 35,
+          "num": 50,
           "name": "DMARCLens",
           "url": "https://dmarc.hanzilla.co",
           "summary": "Offline DMARC RUA XML/GZ report analyzer, RFC 7208 SPF 10-DNS-lookup tree auditor & CIDR flattener, and DMARC/MTA-STS/TLS-RPT/BIMI DNS generator",

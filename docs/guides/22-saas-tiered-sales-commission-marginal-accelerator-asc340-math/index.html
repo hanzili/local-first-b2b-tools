@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Designing a Zero-Dispute B2B SaaS Sales Commission Engine</title>
+  <meta name="description" content="Engineering spec for deterministic B2B SaaS sales commissions in Node.js: integer-cent marginal bracket splitting across quota tiers, marginal vs. retroactive…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/22-saas-tiered-sales-commission-marginal-accelerator-asc340-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Designing a Zero-Dispute B2B SaaS Sales Commission Engine" />
+  <meta property="og:description" content="Engineering spec for deterministic B2B SaaS sales commissions in Node.js: integer-cent marginal bracket splitting across quota tiers, marginal vs. retroactive…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/22-saas-tiered-sales-commission-marginal-accelerator-asc340-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Designing a Zero-Dispute B2B SaaS Sales Commission Engine" />
+  <meta name="twitter:description" content="Engineering spec for deterministic B2B SaaS sales commissions in Node.js: integer-cent marginal bracket splitting across quota tiers, marginal vs. retroactive…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Designing a Zero-Dispute B2B SaaS Sales Commission Engine: Marginal Bracket Splitting, Retroactive Cliff Deltas, Recoverable Draws, 90-Day Churn Clawbacks & ASC 340-40 Capitalization","description":"Engineering spec for deterministic B2B SaaS sales commissions in Node.js: integer-cent marginal bracket splitting across quota tiers, marginal vs. retroactive…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/22-saas-tiered-sales-commission-marginal-accelerator-asc340-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/22-saas-tiered-sales-commission-marginal-accelerator-asc340-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, saas, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 22</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Designing a Zero-Dispute B2B SaaS Sales Commission Engine: Marginal Bracket Splitting, Retroactive Cliff Deltas, Recoverable Draws, 90-Day Churn Clawbacks &amp; ASC 340-40 Capitalization</h1>
+        <div class="article-meta">
+          <span>Guide 22 of 42</span>
+          <span>&middot;</span>
+          <span>7 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/22-saas-tiered-sales-commission-marginal-accelerator-asc340-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">saas</span><span class="tag">fintech</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SalesCommSheet:</strong> B2B SaaS tiered sales commission calculator with marginal quota accelerators, recoverable/non-recoverable draws, clawbacks, ASC 340-40 capitalization &amp; balanced ERP JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://commissions.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SalesCommSheet (commissions.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/sales-commission-asc340-cli" target="_blank" rel="noopener noreferrer">MIT CLI: sales-commission-asc340-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Quarterly SaaS commission spreadsheets spark rep disputes and audit adjustments in five places: rating a quota-straddling deal at one flat tier instead of splitting it dollar-for-dollar across <strong>marginal brackets</strong>, confusing <strong>Marginal</strong> accelerators with <strong>Retroactive</strong> cliff payouts, mis-tracking <strong>recoverable ramp draw</strong> carryforwards vs. non-recoverable guarantees, omitting payroll and tax reversals on <strong>90-day early churn clawbacks</strong>, and expensing multi-year commissions (plus employer FICA) that <strong>ASC 340-40</strong> requires capitalizing. Running an integer-cent commission and capitalization engine locally in Node.js keeps rep compensation and CRM deal ledgers off third-party clouds while emitting balanced payroll and ERP journal entries.</p>
+<h2 id="1-marginal-bracket-splitting-retroactive-cliffs-multi-year-multipliers">1. Marginal Bracket Splitting, Retroactive Cliffs &amp; Multi-Year Multipliers</h2>
+<p>Represent each quota tier as an integer-cent interval <code>[lo_k, hi_k)</code> where <code>lo_k = round(QuotaC * minPct_k / 100)</code>. When a rep at cumulative ARR <code>cur</code> closes <code>arrC</code> cents, <strong>Marginal</strong> mode slices the single deal sequentially across every crossed bracket, then applies the contract-term multiplier (<code>12m = 1.00x</code>, <code>24m = 1.10x</code>, <code>36m = 1.25x</code>):</p>
+<div class="math-block" role="math" aria-label="BaseCommmarginal = ∑k round(slicek · rk), ; ;  DealComm = round(BaseComm · Mterm)"><span class="math-text">BaseComm</span><sub><span class="math-text">marginal</span></sub> = <span class="math-op">∑</span><sub>k</sub> <span class="math-text">round</span><span class="math-paren">(</span><span class="math-text">slice</span><sub>k</sub> · r<sub>k</sub><span class="math-paren">)</span>, &emsp;&emsp; <span class="math-text">DealComm</span> = <span class="math-text">round</span><span class="math-paren">(</span><span class="math-text">BaseComm</span> · M<sub><span class="math-text">term</span></sub><span class="math-paren">)</span></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Quota = $200,000 | Tiers: 0-50% @ 8% | 50-100% @ 10% | 100-125% @ 15% | 125%+ @ 20%
+ ├─ Marginal Split (D-102: $180K 36m deal straddling 40% -&gt; 130%)
+ │   ├─ $20K (40-50%) @ 8% = $1,600  | $100K (50-100%) @ 10% = $10,000
+ │   └─ $50K (100-125%) @ 15% = $7,500 | $10K (125-130%) @ 20% = $2,000
+ │      ──► Base $21,100.00 * 1.25 (36m) = $26,375.00
+ ├─ Retroactive Cliff: 20% across ALL $260K = $61,000.00 (+$28,225.00 cliff spike)
+ ├─ 90-Day Clawback:   daysActive &lt;= 90 -&gt; reverse priorComm (-$4,800) &amp; 7.65% FICA (-$367.20)
+ └─ Recoverable Draw:  offset = min(max(0, NetEarned), Draw); Carryforward = Draw - offset</code></pre></div>
+<p>Crossing <code>125.0%</code> by <code>$1</code> under <strong>Retroactive</strong> mode jumps every prior dollar straight to <code>20%</code>—creating a <strong><code>+$28,225.00</code></strong> cliff spike and quarter-end sandbagging incentive. Marginal splitting removes the cliff and yields an auditable per-slice ledger.</p>
+<h2 id="2-recoverable-draws-90-day-clawbacks-asc-340-40-capitalization">2. Recoverable Draws, 90-Day Clawbacks &amp; ASC 340-40 Capitalization</h2>
+<ul><li><strong>Recoverable vs. Non-Recoverable Ramp Draw:</strong> Book recoverable draws (<code>$6,000.00</code>) to <code>1350 Employee Commission Draw Advances</code>. At close, <code>offset = min(max(0, netEarned), draw)</code> reduces <code>2150 Accrued Commissions Payable</code>; unpaid shortfalls (<code>AE-02</code>: <code>$2,000.00</code>) carry forward as recoverable deficits. Non-recoverable guarantees forgive shortfalls (<code>carry = $0.00</code>).</li><li><strong>90-Day Early Churn Clawback:</strong> Cancellation within <code>90</code> days reverses the prior paid commission against <code>2150</code> and credits <code>6100 Commission Expense</code> (expensed <code>&lt;=12m</code> deals) or impairs unamortized <code>1450 Capitalized Contract Costs</code> (<strong>ASC 340-40-35-3</strong>), plus employer FICA (<code>7.65%</code>).</li><li><strong>ASC 340-40 Capitalization + Employer FICA:</strong> Incremental contract-acquisition costs include deal commissions <strong>plus <code>7.65%</code> employer FICA</strong> (<code>6.2%</code> OASDI + <code>1.45%</code> Medicare). Elect the <strong><code>&lt;= 12m</code> practical expedient</strong> (<strong>ASC 340-40-25-4</strong>) for annual deals; capitalize multi-year deals (<code>&gt; 12m</code>) into <code>1450</code> and amortize over the customer benefit period (<code>36m</code>, plugging <code>M36</code>).</li></ul>
+<h2 id="3-runnable-nodejs-commission-clawback-asc-340-40-engine">3. Runnable Node.js Commission, Clawback &amp; ASC 340-40 Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const toC = (d) =&gt; Math.round(d * 100), fmt = (c) =&gt; `${c &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${(Math.abs(c) / 100).toFixed(2)}`;
+const rC = (a, p) =&gt; Math.round((a * Math.round(p * 100)) / 10000);
+const TIERS = [[0, 50, 8], [50, 100, 10], [100, 125, 15], [125, Infinity, 20]];
+const mult = (m) =&gt; (m &gt;= 36 ? 1.25 : m &gt;= 24 ? 1.1 : 1);
+
+export function calcRep(rep, mode = &#x27;marginal&#x27;, cfg = { fica: 7.65, benM: 36, exp: true }) {
+  const qC = toC(rep.quota), tot = rep.deals.reduce((s, d) =&gt; s + toC(d.arr), 0), att = (tot / qC) * 100;
+  const topR = TIERS.find(([a, b]) =&gt; att &gt;= a &amp;&amp; att &lt; b)?.[2] ?? 20;
+  let cum = 0, gross = 0, capB = 0, immB = 0; const rows = [];
+  for (const d of rep.deals) {
+    const aC = toC(d.arr), m = mult(d.termM), sl = []; let base = 0;
+    if (mode === &#x27;retroactive&#x27;) { base = rC(aC, topR); sl.push([topR, fmt(aC), fmt(base)]); }
+    else {
+      let rem = aC, cur = cum;
+      for (const [mn, mx, rt] of TIERS) {
+        if (rem &lt;= 0) break;
+        const lo = Math.round(qC * mn / 100), hi = Number.isFinite(mx) ? Math.round(qC * mx / 100) : Infinity;
+        if (cur &gt;= hi) continue;
+        const tk = Math.min(rem, hi - Math.max(cur, lo)), sc = rC(tk, rt);
+        sl.push([rt, fmt(tk), fmt(sc)]); base += sc; cur += tk; rem -= tk;
+      }
+    }
+    cum += aC; const cm = Math.round(base * m); gross += cm;
+    if (d.termM &gt; 12 || !cfg.exp) capB += cm; else immB += cm;
+    rows.push({ id: d.id, base: fmt(base), cm: fmt(cm), sl });
+  }
+  const claw = (rep.claw || []).filter((c) =&gt; c.d &lt;= 90).reduce((s, c) =&gt; s + toC(c.c), 0);
+  const netE = gross - claw, drw = toC(rep.draw || 0), off = Math.min(Math.max(0, netE), drw);
+  const carry = rep.recov ? drw - off : 0, pay = netE - off;
+  const capF = rC(capB, cfg.fica), capT = capB + capF, am = Math.round(capT / cfg.benM);
+  return { id: rep.id, mode, att: +att.toFixed(1), gross, claw, off, carry, pay, capB, capF, capT, am, immB, immF: rC(immB, cfg.fica), clawF: rC(claw, cfg.fica), rows };
+}
+
+const ae1 = { id: &#x27;AE-01&#x27;, quota: 200000, draw: 6000, recov: true, deals: [{ id: &#x27;D-101&#x27;, arr: 80000, termM: 12 }, { id: &#x27;D-102&#x27;, arr: 180000, termM: 36 }], claw: [{ id: &#x27;D-098&#x27;, c: 4800, d: 62 }] };
+const ae2 = { id: &#x27;AE-02&#x27;, quota: 200000, draw: 6000, recov: true, deals: [{ id: &#x27;D-201&#x27;, arr: 50000, termM: 12 }], claw: [] };
+const m1 = calcRep(ae1, &#x27;marginal&#x27;), r1 = calcRep(ae1, &#x27;retroactive&#x27;), m2 = calcRep(ae2, &#x27;marginal&#x27;);
+console.log(&#x27;D-102 Slices:&#x27;, m1.rows[1].sl);
+console.log(&#x27;AE-01:&#x27;, { marg: fmt(m1.gross), retro: fmt(r1.gross), cliff: fmt(r1.gross - m1.gross), claw: fmt(m1.claw), off: fmt(m1.off), pay: fmt(m1.pay), retroPay: fmt(r1.pay) });
+console.log(&#x27;ASC340:&#x27;, { capB: fmt(m1.capB), capF: fmt(m1.capF), capT: fmt(m1.capT), am: fmt(m1.am), m36: fmt(m1.capT - m1.am * 35), immB: fmt(m1.immB), immF: fmt(m1.immF), clawF: fmt(m1.clawF) });
+console.log(&#x27;AE-02:&#x27;, { gross: fmt(m2.gross), off: fmt(m2.off), carry: fmt(m2.carry), pay: fmt(m2.pay), immF: fmt(m2.immF) });</code></pre></div>
+<h2 id="4-verified-q4-2026-payout-schedule-asc-340-40-balanced-erp-jes">4. Verified Q4 2026 Payout Schedule, ASC 340-40 &amp; Balanced ERP JEs</h2>
+<div class="table-wrap"><table><thead><tr><th>Rep / Mode</th><th style="text-align:center">Quota / Attain.</th><th style="text-align:right">Gross Earned</th><th style="text-align:right">90d Clawback</th><th style="text-align:right">Draw Offset</th><th style="text-align:right">Draw Carry</th><th style="text-align:right"><strong>Net Payout</strong></th><th>ASC 340-40 Treatment</th></tr></thead><tbody><tr><td><strong><code>AE-01</code> (Marginal)</strong></td><td style="text-align:center"><code>$200K</code> (<code>130.0%</code>)</td><td style="text-align:right"><strong><code>$32,775.00</code></strong></td><td style="text-align:right"><code>-$4,800.00</code></td><td style="text-align:right"><code>-$6,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$21,975.00</code></strong></td><td><code>D-101</code> Exp <code>$6.4K</code>; <code>D-102</code> Cap <strong><code>$28,392.69</code></strong></td></tr><tr><td><code>AE-01</code> (Retroactive)</td><td style="text-align:center"><code>$200K</code> (<code>130.0%</code>)</td><td style="text-align:right"><code>$61,000.00</code></td><td style="text-align:right"><code>-$4,800.00</code></td><td style="text-align:right"><code>-$6,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$50,200.00</code></td><td><strong><code>+$28,225.00</code> Retroactive Cliff Delta</strong></td></tr><tr><td><strong><code>AE-02</code> (Marginal)</strong></td><td style="text-align:center"><code>$200K</code> (<code>25.0%</code>)</td><td style="text-align:right"><code>$4,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>-$4,000.00</code></td><td style="text-align:right"><strong><code>$2,000.00</code></strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td><code>D-201</code> (<code>12m</code>) Exp <code>$4,000.00</code> + <code>$306.00</code> FICA</td></tr></tbody></table></div>
+<p><strong>Balanced Q4 Close ERP Journal Entries for <code>AE-01</code> (Marginal Mode — QBO / Xero / NetSuite):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">JE</th><th>Debit Account</th><th style="text-align:right">Debit</th><th>Credit Account</th><th style="text-align:right">Credit</th><th>Audit Tie-Out</th></tr></thead><tbody><tr><td style="text-align:center"><code>JE-1</code></td><td><code>1450 Cap. Contract Costs</code></td><td style="text-align:right"><code>$28,392.69</code></td><td><code>2150 Accrued Comm</code> + <code>2160 FICA</code></td><td style="text-align:right"><code>$26,375.00</code> + <code>$2,017.69</code></td><td><code>D-102</code> (<code>36m</code>) + <code>7.65%</code> FICA</td></tr><tr><td style="text-align:center"><code>JE-2</code></td><td><code>6100 Comm Exp</code> + <code>6120 Tax</code></td><td style="text-align:right"><code>$6,400.00</code> + <code>$489.60</code></td><td><code>2150 Accrued Comm</code> + <code>2160 FICA</code></td><td style="text-align:right"><code>$6,400.00</code> + <code>$489.60</code></td><td><code>D-101</code> (<code>&lt;=12m</code> expedient)</td></tr><tr><td style="text-align:center"><code>JE-3</code></td><td><code>2150 Accrued</code> + <code>2160 FICA</code></td><td style="text-align:right"><code>$4,800.00</code> + <code>$367.20</code></td><td><code>6100 Comm Exp</code> + <code>6120 Tax</code></td><td style="text-align:right"><code>$4,800.00</code> + <code>$367.20</code></td><td><code>D-098</code> (<code>62d</code> churn clawback)</td></tr><tr><td style="text-align:center"><code>JE-4</code></td><td><code>2150 Accrued Comm Payable</code></td><td style="text-align:right"><code>$6,000.00</code></td><td><code>1350 Employee Draw Advances</code></td><td style="text-align:right"><code>$6,000.00</code></td><td>Recoverable ramp draw offset</td></tr><tr><td style="text-align:center"><code>JE-5</code></td><td><code>6110 Commission Amort.</code></td><td style="text-align:right"><code>$788.69</code></td><td><code>1450 Cap. Contract Costs</code></td><td style="text-align:right"><code>$788.69</code></td><td>Month 1 of <code>36m</code> (<code>M36</code> <code>$788.54</code>)</td></tr><tr><td style="text-align:center"><strong>Sum</strong></td><td><strong>Balanced (<code>DR === CR</code>)</strong></td><td style="text-align:right"><strong><code>$47,238.18</code></strong></td><td><strong>Net <code>2150</code> Payable = <code>$21,975.00</code></strong></td><td style="text-align:right"><strong><code>$47,238.18</code></strong></td><td><strong>Exact <code>$0.00</code> GL &amp; Payroll Tie</strong></td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical sales-compensation and ASC 340-40 modeling reference only—not CPA, payroll-tax, employment-law, or legal advice. Verify state wage-payment and clawback rules (e.g., California Labor Code §2751), FICA OASDI caps, and ASC 340-40 benefit periods with qualified legal counsel and a CPA.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/sales-commission-asc340-cli" target="_blank" rel="noopener noreferrer">sales-commission-asc340-cli</a> and browser-local SaaS commission &amp; ASC 340-40 workbench <a href="https://commissions.hanzilla.co" target="_blank" rel="noopener noreferrer">SalesCommSheet</a> running these marginal bracket splits, draw/clawback ledgers, capitalization schedules, and QBO/Xero/NetSuite journal exports client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SalesCommSheet:</strong> B2B SaaS tiered sales commission calculator with marginal quota accelerators, recoverable/non-recoverable draws, clawbacks, ASC 340-40 capitalization &amp; balanced ERP JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://commissions.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SalesCommSheet (commissions.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/sales-commission-asc340-cli" target="_blank" rel="noopener noreferrer">MIT CLI: sales-commission-asc340-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../21-year-end-fifo-lifo-weighted-average-form-1125a-lcnrv-math/"><span class="pager-dir">&larr; Previous Guide (21)</span><span class="pager-title">Building an Integer-Cent FIFO, LIFO &amp; Moving Weighted-Average Inventory…</span></a><a class="pager-link" href="../23-2026-form-4562-macrs-40-percent-mid-quarter-section-179-math/"><span class="pager-dir">Next Guide (23) &rarr;</span><span class="pager-title">Implementing a 2026 IRS Form 4562 Fixed Asset Depreciation Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

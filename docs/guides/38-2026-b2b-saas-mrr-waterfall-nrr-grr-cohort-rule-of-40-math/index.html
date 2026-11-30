@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 B2B SaaS MRR Waterfall &amp; Cohort Retention…</title>
+  <meta name="description" content="Deterministic 2026 B2B SaaS MRR/ARR waterfall and investor diligence engine in JavaScript: zero-drift integer-cent MRR bridge, why naive cohort GRR hides…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 B2B SaaS MRR Waterfall &amp; Cohort Retention…" />
+  <meta property="og:description" content="Deterministic 2026 B2B SaaS MRR/ARR waterfall and investor diligence engine in JavaScript: zero-drift integer-cent MRR bridge, why naive cohort GRR hides…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 B2B SaaS MRR Waterfall &amp; Cohort Retention…" />
+  <meta name="twitter:description" content="Deterministic 2026 B2B SaaS MRR/ARR waterfall and investor diligence engine in JavaScript: zero-drift integer-cent MRR bridge, why naive cohort GRR hides…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 B2B SaaS MRR Waterfall & Cohort Retention Engine in JavaScript: $0.00 Bridge, True Per-Customer GRR, HHI, Rule of 40 & GM-Adjusted LTV:CAC","description":"Deterministic 2026 B2B SaaS MRR/ARR waterfall and investor diligence engine in JavaScript: zero-drift integer-cent MRR bridge, why naive cohort GRR hides…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, saas, analytics, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 38</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 B2B SaaS MRR Waterfall &amp; Cohort Retention Engine in JavaScript: $0.00 Bridge, True Per-Customer GRR, HHI, Rule of 40 &amp; GM-Adjusted LTV:CAC</h1>
+        <div class="article-meta">
+          <span>Guide 38 of 42</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/38-2026-b2b-saas-mrr-waterfall-nrr-grr-cohort-rule-of-40-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">saas</span><span class="tag">analytics</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SaaSMetricsSheet:</strong> B2B SaaS zero-drift MRR/ARR waterfall (New/Expansion/Reactivation/Contraction/Churn), NRR/GRR cohort heatmaps, Rule of 40, Burn Multiple &amp; Magic Number workbench.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://saasmetrics.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SaaSMetricsSheet (saasmetrics.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/saas-mrr-cohort-nrr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: saas-mrr-cohort-nrr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p>Series A/B data rooms and PE quality-of-earnings (<code>QoE</code>) reviews reject founder SaaS models over four recurring math bugs: floating-point <strong>MRR waterfalls</strong> that fail to tie out to <code>$0.00</code> across <code>New</code>, <code>Expansion</code>, <code>Reactivation</code>, <code>Contraction</code>, and <code>Churn</code>; computing <strong>Gross Revenue Retention (<code>GRR</code>)</strong> at the aggregate cohort level—hiding logo churn behind Enterprise upsells—instead of capping each customer at Month-0 MRR; overlooking <strong>Top-10 customer concentration</strong> and <strong>Herfindahl-Hirschman Index (<code>HHI</code>)</strong> fragility; and omitting <strong>Gross Margin</strong> from <strong>LTV:CAC</strong> and <strong>CAC Payback</strong> while misaligning <strong>SaaS Magic Number</strong> and <strong>Burn Multiple</strong>. Running ledgers locally keeps Stripe exports and customer pricing confidential.</p>
+<h2 id="1-zero-drift-integer-cent-mrr-bridge-per-customer-capped-grr">1. Zero-Drift Integer-Cent MRR Bridge &amp; Per-Customer Capped GRR</h2>
+<p>Operating strictly in integer cents guarantees an exact <code>$0.00</code> monthly bridge across every active customer $i$ moving from prior MRR <span class="math-inline">m<sub>i,t-1</sub></span> to current MRR <span class="math-inline">m<sub>i,t</sub></span>:</p>
+<div class="math-block" role="math" aria-label="Endt = Begt + Newt + Expt + Reactt - Contrt - Churnt ⇒ Driftt = $0.00"><span class="math-text">End</span><sub>t</sub> = <span class="math-text">Beg</span><sub>t</sub> + <span class="math-text">New</span><sub>t</sub> + <span class="math-text">Exp</span><sub>t</sub> + <span class="math-text">React</span><sub>t</sub> - <span class="math-text">Contr</span><sub>t</sub> - <span class="math-text">Churn</span><sub>t</sub> ⇒ <span class="math-text">Drift</span><sub>t</sub> = $0.00</div>
+<p>Tracking a persistent <code>everActive</code> set separates genuine <strong>New</strong> logos (<span class="math-inline">m<sub>i,t-1</sub>=0,&thinsp; i ∉ <span class="math-text">everActive</span></span>) from <strong>Reactivations</strong> (<span class="math-inline">m<sub>i,t-1</sub>=0,&thinsp; i ∈ <span class="math-text">everActive</span></span>). The subtlest diligence error occurs in cohort <strong>GRR</strong>. Naive spreadsheets compute <span class="math-inline"><span class="math-fn">min</span><span class="math-paren">(</span>100%,&thinsp; <span class="math-op">∑</span><sub>i</sub> m<sub>i,t</sub> / <span class="math-op">∑</span><sub>i</sub> m<sub>i,0</sub><span class="math-paren">)</span></span>, letting Enterprise upsells cancel out SMB churn and falsely print <code>100.0%</code> GRR. True institutional <strong>GRR</strong> caps <strong>every account individually</strong> at its Month-0 starting MRR:</p>
+<div class="math-block" role="math" aria-label="NRRt = (∑i ∈ C mi,t) / (∑)i ∈ C mi,0, ; ;  GRRtrue,t = (∑i ∈ C min(mi,t,  mi,0)) / (∑)i ∈ C mi,0 ≤ 100%"><span class="math-text">NRR</span><sub>t</sub> = <span class="math-frac"><span class="math-num"><span class="math-op">∑</span><sub>i ∈ C</sub> m<sub>i,t</sub></span><span class="math-den"><span class="math-op">∑</span><sub>i ∈ C</sub> m<sub>i,0</sub></span></span>, &emsp;&emsp; <span class="math-text">GRR</span><sub><span class="math-text">true</span>,t</sub> = <span class="math-frac"><span class="math-num"><span class="math-op">∑</span><sub>i ∈ C</sub> <span class="math-fn">min</span>(m<sub>i,t</sub>,&thinsp; m<sub>i,0</sub>)</span><span class="math-den"><span class="math-op">∑</span><sub>i ∈ C</sub> m<sub>i,0</sub></span></span> ≤ 100%</div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 B2B SaaS Investor Diligence &amp; Unit Economics Pipeline
+ ├─ 1. MRR Bridge:   Integer-Cent Beg + New + Exp + React - Contr - Churn === End ($0.00 drift)
+ ├─ 2. Cohort Math:  TTM NRR vs Per-Account min(MRR_t, MRR_0) Capped GRR | Quick Ratio
+ ├─ 3. Fragility:    Top-1 / Top-5 / Top-10 Concentration % + HHI = sum((share_i * 100)^2)
+ └─ 4. VC Ratios:    Rule of 40 | Magic Number | Burn Multiple | GM-Adjusted LTV:CAC &amp; Payback</code></pre></div>
+<h2 id="2-concentration-hhi-quick-ratio-rule-of-40-gm-adjusted-ltvcac">2. Concentration (<code>HHI</code>), Quick Ratio, Rule of 40 &amp; GM-Adjusted LTV:CAC</h2>
+<ul><li><strong>Quick Ratio &amp; Concentration (<code>HHI</code>):</strong> <strong>SaaS Quick Ratio</strong> <span class="math-inline">= (<span class="math-text">New</span>+<span class="math-text">Exp</span>+<span class="math-text">React</span>)/(<span class="math-text">Contr</span>+<span class="math-text">Churn</span>)</span> quantifies growth efficiency (<code>&gt;= 4.0x</code> top quartile). PE/VC diligence flags Top-1 <code>&gt; 15%</code> or Top-10 <code>&gt; 45%</code>, measured continuously by <span class="math-inline"><span class="math-text">HHI</span> = <span class="math-op">∑</span><sub>i</sub> (100&thinsp;s<sub>i</sub>)<sup>2</sup> ∈ (0,&thinsp; 10{,}000]</span>.</li><li><strong>Rule of 40, Magic Number &amp; Burn Multiple:</strong> <strong>Rule of 40</strong> sums YoY ARR growth <code>%</code> and FCF margin <code>%</code> (<code>&gt;= 40%</code> top quartile). <strong>SaaS Magic Number</strong> divides Q4 Net New ARR by <strong>prior-quarter</strong> Q3 S&amp;M (<code>&gt;= 1.0x</code> efficient); <strong>Burn Multiple</strong> divides Q4 Net Burn by Q4 Net New ARR (<code>&lt;= 1.0x</code> best-in-class).</li><li><strong>GM-Adjusted LTV:CAC &amp; Payback:</strong> Dividing raw <code>ARPA</code> by monthly gross churn ignores hosting, support, and inference COGS. Scaling by Gross Margin <span class="math-inline">μ</span> prevents overstating LTV by <span class="math-inline">(1/μ - 1)</span>:</li></ul>
+<div class="math-block" role="math" aria-label="LTVGM = (ARPA · μ) / (max)(cgross,  0.005), ; ;  Paybackmo = (CAC) / (ARPA) · μ"><span class="math-text">LTV</span><sub><span class="math-text">GM</span></sub> = <span class="math-frac"><span class="math-num"><span class="math-text">ARPA</span> · μ</span><span class="math-den"><span class="math-fn">max</span>(<span class="math-over">c</span><sub><span class="math-text">gross</span></sub>,&thinsp; 0.005)</span></span>, &emsp;&emsp; <span class="math-text">Payback</span><sub><span class="math-text">mo</span></sub> = <span class="math-frac"><span class="math-num"><span class="math-text">CAC</span></span><span class="math-den"><span class="math-text">ARPA</span> · μ</span></span></div>
+<h2 id="3-runnable-nodejs-2026-b2b-saas-waterfall-cohort-vc-metrics-engine">3. Runnable Node.js 2026 B2B SaaS Waterfall, Cohort &amp; VC Metrics Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const $ = (c) =&gt; `$${(c / 100).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const months = [&#x27;2025-12&#x27;,&#x27;2026-01&#x27;,&#x27;2026-02&#x27;,&#x27;2026-03&#x27;,&#x27;2026-04&#x27;,&#x27;2026-05&#x27;,&#x27;2026-06&#x27;,&#x27;2026-07&#x27;,&#x27;2026-08&#x27;,&#x27;2026-09&#x27;,&#x27;2026-10&#x27;,&#x27;2026-11&#x27;,&#x27;2026-12&#x27;];
+const accts = [
+  { id: &#x27;C01&#x27;, m: [18000,18000,18000,20000,20000,20000,22000,22000,22000,24000,24000,24000,26000] },
+  { id: &#x27;C02&#x27;, m: [12000,12000,12000,12000,14000,14000,14000,14000,16000,16000,16000,16000,18000] },
+  { id: &#x27;C03&#x27;, m: [8000,8000,8000,8000,8000,8000,9500,9500,9500,9500,9500,9500,11000] },
+  { id: &#x27;C04&#x27;, m: [6000,6000,6000,6000,6000,4500,4500,4500,4500,4500,4500,4500,4500] },
+  { id: &#x27;C05&#x27;, m: [5000,5000,5000,0,0,0,0,0,0,0,0,0,0] },
+  { id: &#x27;C06&#x27;, m: [4500,4500,4500,4500,4500,4500,4500,4500,4500,4500,3500,3500,3500] },
+  { id: &#x27;C07&#x27;, m: [3500,3500,0,0,0,0,3500,3500,3500,3500,3500,3500,3500] },
+  { id: &#x27;C08&#x27;, m: [3000,3000,3000,3000,3000,3000,3000,3000,3000,0,0,0,0] },
+  { id: &#x27;C09&#x27;, m: [0,0,0,0,10000,10000,10000,10000,10000,10000,12000,12000,12000] },
+  { id: &#x27;C10&#x27;, m: [0,0,0,0,0,0,5500,5500,5500,5500,5500,5500,6500] },
+  { id: &#x27;C11&#x27;, m: [0,0,0,0,0,0,0,0,0,0,5000,5000,5000] },
+  { id: &#x27;C12&#x27;, m: [0,0,0,0,0,0,0,0,0,0,0,4500,4500] },
+  { id: &#x27;C13&#x27;, m: [0,0,0,0,0,0,0,0,0,0,0,0,4000] },
+  { id: &#x27;C14&#x27;, m: [0,0,0,0,0,0,0,0,0,0,0,0,3500] },
+];
+
+const ever = new Set(), prev = new Map();
+const wf = months.map((m, i) =&gt; {
+  let beg = 0, nw = 0, exp = 0, rea = 0, con = 0, chu = 0, end = 0, nL = 0;
+  for (const a of accts) {
+    const p = prev.get(a.id) || 0, cur = Math.round(a.m[i] * 100);
+    beg += p; end += cur;
+    if (p === 0 &amp;&amp; cur &gt; 0) { if (!ever.has(a.id)) { nw += cur; nL++; ever.add(a.id); } else rea += cur; }
+    else if (p &gt; 0 &amp;&amp; cur === 0) chu += p;
+    else if (cur &gt; p) exp += cur - p;
+    else if (cur &lt; p) con += p - cur;
+    prev.set(a.id, cur);
+  }
+  return { m, beg, nw, exp, rea, con, chu, end, drift: end - (beg + nw + exp + rea - con - chu), nL };
+});
+
+const coh = accts.filter((a) =&gt; a.m[0] &gt; 0);
+const baseC = coh.reduce((s, a) =&gt; s + a.m[0] * 100, 0), endNrrC = coh.reduce((s, a) =&gt; s + a.m[12] * 100, 0);
+const endGrrC = coh.reduce((s, a) =&gt; s + Math.min(a.m[12], a.m[0]) * 100, 0);
+const ttmNrr = r2((endNrrC / baseC) * 100), trueGrr = r2((endGrrC / baseC) * 100), naiveGrr = Math.min(100, ttmNrr);
+
+const post = wf.slice(1), sum = (k) =&gt; post.reduce((s, x) =&gt; s + x[k], 0);
+const quickRatio = r2((sum(&#x27;nw&#x27;) + sum(&#x27;exp&#x27;) + sum(&#x27;rea&#x27;)) / (sum(&#x27;con&#x27;) + sum(&#x27;chu&#x27;)));
+const avgChurn = post.reduce((s, x) =&gt; s + (x.con + x.chu) / x.beg, 0) / post.length;
+
+const act = accts.map((a) =&gt; ({ id: a.id, c: a.m[12] * 100 })).filter((a) =&gt; a.c &gt; 0).sort((a, b) =&gt; b.c - a.c);
+const endMrr = wf[12].end, endArr = endMrr * 12;
+const topN = (n) =&gt; r2((act.slice(0, n).reduce((s, x) =&gt; s + x.c, 0) / endMrr) * 100);
+const hhi = Math.round(act.reduce((s, x) =&gt; s + ((x.c / endMrr) * 100) ** 2, 0));
+
+const q4Arr = (wf[12].end - wf[9].end) * 12, q4Logos = wf.slice(-3).reduce((s, x) =&gt; s + x.nL, 0);
+const smC=24e6, burnC=28.5e6, gm=0.82, fcf=-18.0;
+const yoy=r2(((wf[12].end-wf[0].end)/wf[0].end)*100), r40=r2(yoy+fcf);
+const magic=r2(q4Arr/smC), burnMult=r2(burnC/q4Arr);
+const arpa=Math.round(endMrr/act.length), cac=Math.round(smC/q4Logos), gmArpa=Math.round(arpa*gm);
+const denom=Math.max(avgChurn,0.005), gmLtv=Math.round(gmArpa/denom), rawLtv=Math.round(arpa/denom);
+
+console.log(&#x27;WF:&#x27;,{start:$(wf[0].end),end:$(endMrr),arr:$(endArr),drift:$(Math.max(...wf.map((x)=&gt;Math.abs(x.drift)))),
+  fy:{nw:$(sum(&#x27;nw&#x27;)),exp:$(sum(&#x27;exp&#x27;)),rea:$(sum(&#x27;rea&#x27;)),con:$(sum(&#x27;con&#x27;)),chu:$(sum(&#x27;chu&#x27;))},
+  q4:wf.slice(-3).map((x)=&gt;({m:x.m,beg:$(x.beg),nw:$(x.nw),exp:$(x.exp),con:$(x.con),end:$(x.end),drift:$(x.drift)}))});
+console.log(&#x27;RET:&#x27;,{base:$(baseC),endNrr:$(endNrrC),endGrr:$(endGrrC),ttmNrr,trueGrr,naiveGrr,hiddenPts:r2(naiveGrr-trueGrr),quickRatio,avgChurnPct:r2(avgChurn*100)});
+console.log(&#x27;CONC:&#x27;,{logos:act.length,top1:topN(1),top5:topN(5),top10:topN(10),hhi});
+console.log(&#x27;UNIT:&#x27;,{yoy,r40,q4Arr:$(q4Arr),q4Logos,magic,burnMult,arpa:$(arpa),cac:$(cac),gmArpa:$(gmArpa),gmLtv:$(gmLtv),rawLtv:$(rawLtv),ltvCac:r2(gmLtv/cac),payback:r2(cac/gmArpa)});</code></pre></div>
+<h2 id="4-verified-2026-saas-waterfall-cohort-investor-diligence-tie-out">4. Verified 2026 SaaS Waterfall, Cohort &amp; Investor Diligence Tie-Out</h2>
+<p><strong>FY 2026 Integer-Cent MRR/ARR Waterfall (<code>Max Drift: $0.00</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Period</th><th style="text-align:right">Beg. MRR</th><th style="text-align:right">New</th><th style="text-align:right">Expansion</th><th style="text-align:right">Reactiv.</th><th style="text-align:right">Contraction</th><th style="text-align:right">Churn</th><th style="text-align:right">Ending MRR</th><th style="text-align:right">Drift</th></tr></thead><tbody><tr><td><strong>2026-10</strong></td><td style="text-align:right"><code>$77,500.00</code></td><td style="text-align:right"><code>$5,000.00</code></td><td style="text-align:right"><code>$2,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$1,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$83,500.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td></tr><tr><td><strong>2026-11</strong></td><td style="text-align:right"><code>$83,500.00</code></td><td style="text-align:right"><code>$4,500.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$88,000.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td></tr><tr><td><strong>2026-12</strong></td><td style="text-align:right"><code>$88,000.00</code></td><td style="text-align:right"><code>$7,500.00</code></td><td style="text-align:right"><code>$6,500.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$102,000.00</code></strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td></tr><tr><td><strong>FY 2026</strong></td><td style="text-align:right"><strong><code>$60,000.00</code></strong></td><td style="text-align:right"><strong><code>$32,500.00</code></strong></td><td style="text-align:right"><strong><code>$20,000.00</code></strong></td><td style="text-align:right"><strong><code>$3,500.00</code></strong></td><td style="text-align:right"><strong><code>$2,500.00</code></strong></td><td style="text-align:right"><strong><code>$11,500.00</code></strong></td><td style="text-align:right"><strong><code>$102,000.00</code></strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>Naive vs. True Per-Customer GRR (<code>2025-12</code> Cohort, <code>$60,000.00</code> Base):</strong> Ending cohort MRR reaches <code>$66,500.00</code> (<strong>TTM NRR = <code>110.83%</code></strong>). Naive cohort GRR caps <code>$66,500.00 / $60,000.00</code> at <strong><code>100.00%</code></strong>, masking <code>$10,500.00</code> of churn and contraction behind <code>$17,000.00</code> of upsells. Per-customer Month-0 capping yields <code>$49,500.00 / $60,000.00</code> = <strong><code>82.50%</code> True TTM GRR</strong>—exposing <strong><code>17.50</code> pts</strong> of hidden churn.</li><li><strong>Concentration &amp; HHI (<code>12</code> Logos, <code>$1,224,000.00</code> ARR):</strong> Top-1 <strong><code>25.49%</code></strong> (<code>&gt; 15%</code> single-account risk flag), Top-5 <strong><code>72.06%</code></strong>, Top-10 <strong><code>93.14%</code></strong>, <strong><code>HHI = 1,370</code></strong>.</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Inputs</th><th style="text-align:right">Output</th><th>Benchmark</th></tr></thead><tbody><tr><td><strong>Quick Ratio</strong></td><td><code>($32.5K + $20K + $3.5K) / ($2.5K + $11.5K)</code></td><td style="text-align:right"><strong><code>4.00x</code></strong></td><td>Top Quartile (<code>&gt;= 4.0x</code>)</td></tr><tr><td><strong>Rule of 40</strong></td><td><code>70.00%</code> YoY Growth + <code>(-18.00%)</code> FCF</td><td style="text-align:right"><strong><code>52.00%</code></strong></td><td>Top Quartile (<code>&gt;= 40%</code>)</td></tr><tr><td><strong>Magic Number</strong></td><td><code>$294,000.00</code> Q4 Net New ARR / <code>$240K</code> Q3 S&amp;M</td><td style="text-align:right"><strong><code>1.23x</code></strong></td><td>Efficient (<code>&gt;= 1.0x</code>)</td></tr><tr><td><strong>Burn Multiple</strong></td><td><code>$285,000.00</code> Q4 Burn / <code>$294,000.00</code> ARR</td><td style="text-align:right"><strong><code>0.97x</code></strong></td><td>Best-in-Class (<code>&lt;= 1.0x</code>)</td></tr><tr><td><strong>GM LTV:CAC / Payback</strong></td><td><code>$8,500.00</code> ARPA × <code>82%</code> (<code>$6,970.00</code>) / <code>1.84%</code> vs. <code>$60K</code> CAC</td><td style="text-align:right"><strong><code>6.31x</code> / <code>8.61</code> mo</strong></td><td><code>$378,719.52</code> LTV (vs. <code>$461,853.07</code> raw)</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical B2B SaaS MRR/ARR waterfall, cohort retention, and unit economics engineering reference only—not CPA, ASC 606 GAAP revenue recognition, valuation, or investment advice. Reconcile MRR bridges against audited ASC 606 revenue with a qualified CPA or QoE advisor.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/saas-mrr-cohort-nrr-cli" target="_blank" rel="noopener noreferrer">saas-mrr-cohort-nrr-cli</a> and browser-local workbench <a href="https://saasmetrics.hanzilla.co" target="_blank" rel="noopener noreferrer">SaaSMetricsSheet</a> running these integer-cent MRR waterfalls, per-customer capped GRR cohorts, HHI concentration, and Rule of 40 models client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SaaSMetricsSheet:</strong> B2B SaaS zero-drift MRR/ARR waterfall (New/Expansion/Reactivation/Contraction/Churn), NRR/GRR cohort heatmaps, Rule of 40, Burn Multiple &amp; Magic Number workbench.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://saasmetrics.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SaaSMetricsSheet (saasmetrics.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/saas-mrr-cohort-nrr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: saas-mrr-cohort-nrr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../37-2026-nacha-94-char-ach-file-entry-hash-aba-mod10-math/"><span class="pager-dir">&larr; Previous Guide (37)</span><span class="pager-title">Engineering a 2026 Nacha 94-Char ACH File Engine in JavaScript: BigInt Entry…</span></a><a class="pager-link" href="../39-2026-alta-settlement-statement-property-tax-proration-1099s-math/"><span class="pager-dir">Next Guide (39) &rarr;</span><span class="pager-title">Engineering a 2026 ALTA Settlement Statement &amp; IRS Form 1099-S Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
