@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 IP Licensing &amp; Royalty Audit Engine in…</title>
+  <meta name="description" content="Deterministic 2026 IP licensing, franchise &amp; publishing royalty audit engine in JavaScript: $2.85M multi-territory gross sales (US, UK, DE, JP, Non-Treaty)…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/65-ip-licensing-royalty-tiered-escalator-advance-recoupment-wht-guide/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 IP Licensing &amp; Royalty Audit Engine in…" />
+  <meta property="og:description" content="Deterministic 2026 IP licensing, franchise &amp; publishing royalty audit engine in JavaScript: $2.85M multi-territory gross sales (US, UK, DE, JP, Non-Treaty)…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/65-ip-licensing-royalty-tiered-escalator-advance-recoupment-wht-guide/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 IP Licensing &amp; Royalty Audit Engine in…" />
+  <meta name="twitter:description" content="Deterministic 2026 IP licensing, franchise &amp; publishing royalty audit engine in JavaScript: $2.85M multi-territory gross sales (US, UK, DE, JP, Non-Treaty)…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 IP Licensing & Royalty Audit Engine in JavaScript: 12% Net Sales Cap, Marginal Tiered Escalators, Advance Recoupment, MG Shortfall & Form W-8BEN-E WHT Math","description":"Deterministic 2026 IP licensing, franchise & publishing royalty audit engine in JavaScript: $2.85M multi-territory gross sales (US, UK, DE, JP, Non-Treaty)…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/65-ip-licensing-royalty-tiered-escalator-advance-recoupment-wht-guide/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/65-ip-licensing-royalty-tiered-escalator-advance-recoupment-wht-guide/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, finance, licensing, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 74 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">74 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">66 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 65</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 IP Licensing &amp; Royalty Audit Engine in JavaScript: 12% Net Sales Cap, Marginal Tiered Escalators, Advance Recoupment, MG Shortfall &amp; Form W-8BEN-E WHT Math</h1>
+        <div class="article-meta">
+          <span>Guide 65 of 66</span>
+          <span>&middot;</span>
+          <span>13 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/65-ip-licensing-royalty-tiered-escalator-advance-recoupment-wht-guide.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">finance</span><span class="tag">licensing</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>RoyaltySplitSheet:</strong> 2026 IP licensing, franchise &amp; publishing royalty audit engine, 12% Net Sales deduction cap, marginal tiered escalators (6%/8%/10%), recoupable advance &amp; quarterly Minimum Guarantee shortfall waterfall, Form W-8BEN-E / 1042-S treaty WHT &amp; $0.00 GL JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://royalty.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch RoyaltySplitSheet (royalty.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ip-royalty-escalator-advance-wht-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ip-royalty-escalator-advance-wht-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>DIY IP licensing, brand franchise, and publishing royalty spreadsheets</strong> fail licensor royalty audits, trigger <code>5%</code>–<code>10%</code> audit-cost-shifting penalty clauses, and incur IRS <code>Form 1042</code> withholding liability across five recurring engineering bugs: letting licensees deduct <strong>uncapped returns, trade discounts, and freight (<code>15%</code> in UK/Japan/Non-Treaty)</strong> instead of enforcing the contractual <strong><code>12.00%</code> per-territory Net Sales deduction cap</strong>—silently understating Audited Net Sales by <strong><code>$39,000.00</code></strong> and shortchanging the licensor by <strong><code>-$3,900.00</code></strong> at the <code>10%</code> top marginal tier; applying tiered royalty escalators (<code>6%</code> / <code>8%</code> / <code>10%</code>) <strong>retroactively from dollar one (<code>$2,539,000 * 10% = $253,900.00</code>)</strong> instead of <strong>marginally across brackets (<code>$193,900.00</code>)</strong>—creating a <strong><code>+$60,000.00</code></strong> first-dollar cliff overstatement; mis-ordering the <strong>Quarterly Minimum Guarantee (<code>$50,000.00/qtr</code>) shortfall true-up and <code>$150,000.00</code> Recoupable Advance waterfall</strong>—either forgetting to credit MG shortfalls (<code>+$26,000.00</code> across Q1–Q3) against the advance balance or prematurely remitting cash before the advance reaches <code>$0.00</code>; paying foreign-territory royalties without verifying an unexpired <strong>IRS Form W-8BEN-E (<code>Part III</code> Treaty Claim + Limitation on Benefits article)</strong>—leaving the licensee strictly liable for <strong><code>30.00%</code> statutory <code>IRC §1441</code>/<code>§1442</code> withholding (<code>$12,793.43</code> across foreign territories vs. <code>$2,907.22</code> with valid UK/DE/JP <code>0%</code> certificates, or <code>$969.07</code> if a <code>10%</code> treaty covers the fifth territory)</strong>; and failing to separate <strong>Prepaid Advance amortization (<code>$150,000.00</code>)</strong>, <strong>MG Shortfall expense (<code>$26,000.00</code>)</strong>, <strong>Net Licensor Remittance (<code>$66,992.78</code>)</strong>, and <strong>Form 1042-S WHT Payable (<code>$2,907.22</code>)</strong> into penny-balanced GL entries. Running royalty audit engines locally keeps territory sales ledgers, wholesale discount rates, licensor advance terms, and W-8BEN-E treaty tables completely private.</p>
+<h2 id="1-contractual-12-net-sales-deduction-cap-marginal-tiered-escalators-6-8-10">1. Contractual <code>12%</code> Net Sales Deduction Cap &amp; Marginal Tiered Escalators (<code>6%</code> / <code>8%</code> / <code>10%</code>)</h2>
+<p>In trademark, patent, software, character, and book publishing license agreements, <strong>Net Sales</strong> is strictly defined by contract—not GAAP net revenue. A multi-territory licensee reporting <strong><code>$2,850,000.00</code></strong> in annual Gross Sales across five jurisdictions claims <strong><code>$350,000.00</code></strong> (<code>12.28%</code>) in combined returns, trade discounts, and outbound freight/insurance deductions against a contractual <strong><code>12.00%</code> per-territory deduction cap</strong>:</p>
+<ul><li><strong>United States (<code>0%</code> domestic WHT):</strong> <code>$1,100,000.00</code> Gross Sales, <code>$110,000.00</code> claimed deductions (<code>10.00% &lt;= 12%</code>) -&gt; <code>$110,000.00</code> allowed, <code>$0.00</code> disallowed -&gt; <strong><code>$990,000.00</code> Audited Net Sales</strong>.</li><li><strong>United Kingdom (<code>0%</code> US–UK Treaty Art. 12 WHT, valid W-8BEN-E):</strong> <code>$550,000.00</code> Gross Sales, <code>$82,500.00</code> claimed (<code>15.00% &gt; 12%</code>!) -&gt; capped at <code>$66,000.00</code>, <strong><code>$16,500.00</code> disallowed excess</strong> -&gt; <strong><code>$484,000.00</code> Audited Net Sales</strong>.</li><li><strong>Germany (<code>0%</code> US–DE Treaty Art. 12 WHT, valid W-8BEN-E):</strong> <code>$450,000.00</code> Gross Sales, <code>$45,000.00</code> claimed (<code>10.00% &lt;= 12%</code>) -&gt; <code>$45,000.00</code> allowed, <code>$0.00</code> disallowed -&gt; <strong><code>$405,000.00</code> Audited Net Sales</strong>.</li><li><strong>Japan (<code>0%</code> US–JP Treaty Art. 12 WHT, valid W-8BEN-E):</strong> <code>$350,000.00</code> Gross Sales, <code>$52,500.00</code> claimed (<code>15.00% &gt; 12%</code>!) -&gt; capped at <code>$42,000.00</code>, <strong><code>$10,500.00</code> disallowed excess</strong> -&gt; <strong><code>$308,000.00</code> Audited Net Sales</strong>.</li><li><strong>Non-Treaty / Unverified Territory (<code>30%</code> statutory WHT vs. <code>10%</code> treaty rate comparison):</strong> <code>$400,000.00</code> Gross Sales, <code>$60,000.00</code> claimed (<code>15.00% &gt; 12%</code>!) -&gt; capped at <code>$48,000.00</code>, <strong><code>$12,000.00</code> disallowed excess</strong> -&gt; <strong><code>$352,000.00</code> Audited Net Sales</strong>.</li><li><strong>Audit Summary:</strong> Total Allowed Deductions = <strong><code>$311,000.00</code></strong> (<code>10.91%</code>), Total Disallowed Excess = <strong><code>$39,000.00</code></strong>, and <strong>Total Audited Net Sales = <code>$2,539,000.00</code></strong>. Notice why per-territory capping matters: if you naively applied the <code>12%</code> cap on aggregate sales (<code>$2,850,000 * 12% = $342,000</code>), you would only disallow <code>$8,000.00</code> instead of the contractually required <strong><code>$39,000.00</code></strong>—letting low-discount US/Germany sales illegally subsidize excessive UK/Japan/Non-Treaty deductions!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Contractual Net Sales Cap &amp; Marginal Tiered Royalty Escalator Equations
+  Per-Territory Cap    : AllowedDed_i  = min(ClaimedDed_i, GrossSales_i * 0.12)
+                         AuditedNet_i  = GrossSales_i - AllowedDed_i
+                         TotalNetSales = sum(AuditedNet_i) = $2,850,000 - $311,000 = $2,539,000.00
+
+  Marginal Escalators (Annual Cumulative Reset; 6% / 8% / 10%):
+    Tier 1 ($0 to $1,000,000 @  6.0%)  = $1,000,000.00 * 0.06 =  $60,000.00
+    Tier 2 ($1M to $2,000,000 @ 8.0%)  = $1,000,000.00 * 0.08 =  $80,000.00
+    Tier 3 (&gt;$2,000,000 @ 10.0%)       =   $539,000.00 * 0.10 =  $53,900.00
+    Total Marginal Earned Royalty      = $193,900.00 (Blended Rate: 7.6369% -&gt; 7.64%)
+
+  Error Comparisons:
+    [BUG 1 — Retroactive Cliff Error]  = $2,539,000 * 10.0%   = $253,900.00 (+$60,000.00 overstatement!)
+    [BUG 2 — Uncapped Deduction Error] = Marginal($2,500,000) = $190,000.00 ( -$3,900.00 licensor underpayment!)</code></pre></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">IP Licensing Royalty Audit, Recoupment &amp; W-8BEN-E Withholding Pipeline
+ ├─ 1. Net Sales Scrub:  Apply 12% per-territory cap -&gt; Disallow $39K excess -&gt; $2,539,000 Audited Net Sales
+ ├─ 2. Marginal Tiers:   Walk Q1–Q4 cumulative Net Sales through 6%/8%/10% brackets -&gt; $193,900 Earned
+ ├─ 3. MG &amp; Advance:     Enforce $50K/qtr MG (+$26K shortfalls) -&gt; Recoup $150K advance in Q1–Q3 -&gt; $69.9K Q4 cash
+ └─ 4. W-8BEN-E &amp; GL:    Verify 0% UK/DE/JP certs vs 30% NT WHT ($2,907.22) -&gt; Post $0.00 balanced GL JEs</code></pre></div>
+<h2 id="2-quarterly-advance-recoupment-waterfall-minimum-guarantee-true-up-form-w-8ben-e-wht">2. Quarterly Advance Recoupment Waterfall, Minimum Guarantee True-Up &amp; Form W-8BEN-E WHT</h2>
+<ul><li><strong>Quarterly Cumulative Tier, <code>$50,000.00</code> MG Shortfall &amp; <code>$150,000.00</code> Advance Recoupment Waterfall:</strong> Under a standard non-refundable, recoupable advance agreement (<code>$150,000.00</code> paid at signing) paired with a <strong><code>$50,000.00</code> quarterly Minimum Guarantee (<code>MG</code>)</strong> that is recoupable against the advance during Year 1:</li><li><strong>Q1 (<code>$550,000.00</code> Net Sales; Cum <code>$550,000</code>):</strong> All in Tier 1 (<code>6%</code>) -&gt; <strong><code>$33,000.00</code> Earned</strong>. Falls short of <code>$50,000</code> MG -&gt; <strong><code>+$17,000.00</code> MG Shortfall True-Up</strong>. Total Q1 obligation (<code>$50,000.00</code>) recoups against the <code>$150,000</code> advance -&gt; Remaining Advance = <strong><code>$100,000.00</code></strong>, Cash Payable = <strong><code>$0.00</code></strong>.</li><li><strong>Q2 (<code>$650,000.00</code> Net Sales; Cum <code>$1,200,000</code>):</strong> Crosses <code>$1M</code> bracket (<code>$450,000 @ 6% = $27,000</code> + <code>$200,000 @ 8% = $16,000</code>) -&gt; <strong><code>$43,000.00</code> Earned</strong>. Falls short of <code>$50,000</code> MG -&gt; <strong><code>+$7,000.00</code> MG Shortfall True-Up</strong>. Total Q2 obligation (<code>$50,000.00</code>) recoups -&gt; Remaining Advance = <strong><code>$50,000.00</code></strong>, Cash Payable = <strong><code>$0.00</code></strong>.</li><li><strong>Q3 (<code>$600,000.00</code> Net Sales; Cum <code>$1,800,000</code>):</strong> All in Tier 2 (<code>8%</code>) -&gt; <strong><code>$48,000.00</code> Earned</strong>. Falls short of <code>$50,000</code> MG -&gt; <strong><code>+$2,000.00</code> MG Shortfall True-Up</strong>. Total Q3 obligation (<code>$50,000.00</code>) exhausts the final <code>$50,000.00</code> of advance -&gt; <strong>Remaining Advance = <code>$0.00</code> (FULLY RECOUPED!)</strong>, Cash Payable = <strong><code>$0.00</code></strong>.</li><li><strong>Q4 (<code>$739,000.00</code> Net Sales; Cum <code>$2,539,000</code>):</strong> Crosses <code>$2M</code> bracket (<code>$200,000 @ 8% = $16,000</code> + <code>$539,000 @ 10% = $53,900</code>) -&gt; <strong><code>$69,900.00</code> Earned</strong>. Exceeds <code>$50,000</code> MG (<code>$0.00</code> shortfall). With <code>$0.00</code> advance remaining, <strong>Gross Q4 Cash Royalty Remittance (Pre-WHT) = <code>$69,900.00</code></strong>!</li><li><strong>Full-Year Conservation Proof:</strong> Annual Earned (<code>$193,900.00</code>) + MG Shortfalls (<code>$26,000.00</code>) = <strong><code>$219,900.00</code></strong> Total Royalty Obligation; minus Recouped Advance (<code>$150,000.00</code>) = <strong><code>$69,900.00</code></strong> Gross Cash Payable (<code>$0.00</code> drift!).</li><li><strong>Form W-8BEN-E Treaty Withholding (<code>30%</code> Statutory vs. <code>10%</code> / <code>0%</code> Treaty Rates):</strong> Under <strong><code>IRC §1441</code>/<code>§1442</code></strong>, cross-border royalty payments are subject to <strong><code>30.00%</code> statutory withholding tax</strong> (reported on <strong>IRS Form 1042 / 1042-S</strong>) <em>unless</em> the withholding agent holds a valid, unexpired <strong>Form W-8BEN-E</strong> certifying beneficial ownership, treaty residency, and a <strong>Limitation on Benefits (<code>LOB</code>)</strong> qualification prior to payment. Allocating the <code>$69,900.00</code> Q4 payout proportionally by territory Audited Net Sales (with exact penny tie-out):</li><li><strong>United States (<code>38.99%</code> share = <code>$27,255.23</code>):</strong> Domestic (<code>0.00%</code> WHT -&gt; <code>$0.00</code>).</li><li><strong>UK (<code>$13,324.77</code>), Germany (<code>$11,149.86</code>), Japan (<code>$8,479.40</code>):</strong> Valid Form W-8BEN-E claiming <code>0.00%</code> Royalty Treaty Article -&gt; <strong><code>$0.00</code> WHT</strong>! <em>(Warning: If W-8BEN-E certificates expired or were missing, <code>30%</code> statutory WHT on UK/DE/JP would seize <strong><code>$9,886.21</code></strong> in avoidable cash withholding!)</em></li><li><strong>Non-Treaty / Unverified Territory (<code>13.86%</code> share = <code>$9,690.74</code>):</strong> Without a treaty (or missing W-8BEN-E), statutory <strong><code>30.00%</code> WHT = <code>$2,907.22</code></strong> is withheld and remitted to the tax authority, leaving <strong><code>$66,992.78</code></strong> net wire to the licensor. By comparison, if the licensor is resident in a <strong><code>10.00%</code> treaty jurisdiction</strong> (e.g., valid W-8BEN-E under US–Korea, US–China, or US–Mexico royalty articles), WHT drops from <strong><code>$2,907.22</code> to <code>$969.07</code></strong>—preserving <strong><code>$1,938.15</code></strong> in Q4 cash flow!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Q4 Cash Royalty Remittance ($69,900.00) — W-8BEN-E Withholding Scenarios
+  Scenario 1 (Actual: UK/DE/JP Valid 0% W-8BEN-E, Non-Treaty 30%):
+    US $27,255.23 (0%) + UK $13,324.77 (0%) + DE $11,149.86 (0%) + JP $8,479.40 (0%) + NT $9,690.74 (30% = $2,907.22)
+    -&gt; Total WHT Remitted: $2,907.22  |  Net Cash Wired to Licensor: $66,992.78 ($0.00 GL diff!)
+  Scenario 2 (If 5th Territory Holds Valid 10% Treaty W-8BEN-E):
+    -&gt; Total WHT Remitted:   $969.07  |  Net Cash Wired to Licensor: $68,930.93 (+$1,938.15 saved!)
+  Scenario 3 (Audit Failure — Missing W-8BEN-E on ALL 4 Foreign Territories @ 30%):
+    -&gt; Total WHT Seized  : $12,793.43 |  Avoidable UK/DE/JP Leakage: $9,886.21!</code></pre></div>
+<h2 id="3-runnable-nodejs-2026-ip-licensing-royalty-recoupment-w-8ben-e-engine">3. Runnable Node.js 2026 IP Licensing Royalty, Recoupment &amp; W-8BEN-E Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) =&gt; Math.round((n + Number.EPSILON) * 10000) / 10000;
+const usd = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// 1. Marginal Tiered Escalator Function (6% &lt;= $1M | 8% $1M-$2M | 10% &gt; $2M)
+export function calcMarginalRoyalty(cumNetSales) {
+  const t1 = Math.min(cumNetSales, 1_000_000) * 0.06;
+  const t2 = Math.max(0, Math.min(cumNetSales - 1_000_000, 1_000_000)) * 0.08;
+  const t3 = Math.max(0, cumNetSales - 2_000_000) * 0.10;
+  return { t1: r2(t1), t2: r2(t2), t3: r2(t3), total: r2(t1 + t2 + t3) };
+}
+
+// 2. Full Multi-Territory Cap, Quarterly Recoupment/MG Waterfall &amp; W-8BEN-E Engine
+export function runRoyaltyAudit({
+  deductionCapPct = 0.12,
+  territories = [
+    { code: &#x27;US&#x27;, name: &#x27;United States&#x27;, gross: 1_100_000, claimedDed: 110_000, statWht: 0.00, treatyWht: 0.00, hasCert: true },
+    { code: &#x27;UK&#x27;, name: &#x27;United Kingdom&#x27;,gross:   550_000, claimedDed:  82_500, statWht: 0.30, treatyWht: 0.00, hasCert: true },
+    { code: &#x27;DE&#x27;, name: &#x27;Germany&#x27;,       gross:   450_000, claimedDed:  45_000, statWht: 0.30, treatyWht: 0.00, hasCert: true },
+    { code: &#x27;JP&#x27;, name: &#x27;Japan&#x27;,         gross:   350_000, claimedDed:  52_500, statWht: 0.30, treatyWht: 0.00, hasCert: true },
+    { code: &#x27;NT&#x27;, name: &#x27;Non-Treaty&#x27;,    gross:   400_000, claimedDed:  60_000, statWht: 0.30, treatyWht: 0.10, hasCert: false },
+  ],
+  quarterlyNetSales = [550_000, 650_000, 600_000, 739_000],
+  recoupableAdvance = 150_000,
+  quarterlyMg = 50_000,
+} = {}) {
+  // Step 1: Per-Territory 12% Deduction Cap Audit
+  const terrAudit = territories.map((t) =&gt; {
+    const cap = r2(t.gross * deductionCapPct);
+    const allowed = Math.min(t.claimedDed, cap);
+    const disallowed = r2(t.claimedDed - allowed);
+    const netSales = r2(t.gross - allowed);
+    return { ...t, cap, allowed, disallowed, netSales };
+  });
+  const totGross      = r2(terrAudit.reduce((s, t) =&gt; s + t.gross, 0));
+  const totClaimed    = r2(terrAudit.reduce((s, t) =&gt; s + t.claimedDed, 0));
+  const totAllowed    = r2(terrAudit.reduce((s, t) =&gt; s + t.allowed, 0));
+  const totDisallowed = r2(terrAudit.reduce((s, t) =&gt; s + t.disallowed, 0));
+  const totNetSales   = r2(terrAudit.reduce((s, t) =&gt; s + t.netSales, 0));
+
+  // Step 2: Annual Marginal Escalator vs. Retroactive Cliff Bug &amp; Uncapped Bug
+  const marginal = calcMarginalRoyalty(totNetSales);
+  const blendedRatePct = r4((marginal.total / totNetSales) * 100);
+  const cliffBugTotal  = r2(totNetSales * 0.10);
+  const cliffOverstate = r2(cliffBugTotal - marginal.total);
+  const uncappedNet    = r2(totGross - totClaimed);
+  const uncappedUnderpay = r2(marginal.total - calcMarginalRoyalty(uncappedNet).total);
+
+  // Step 3: Q1-Q4 Cumulative Escalator, $50K MG Shortfall &amp; $150K Advance Recoupment Waterfall
+  let cumSales = 0, advBal = recoupableAdvance;
+  let sumEarned = 0, sumShortfall = 0, sumRecouped = 0, sumCashPreWht = 0;
+  const quarters = quarterlyNetSales.map((qSales, idx) =&gt; {
+    const prevCum = cumSales;
+    cumSales = r2(cumSales + qSales);
+    const earned = r2(calcMarginalRoyalty(cumSales).total - calcMarginalRoyalty(prevCum).total);
+    const shortfall = r2(Math.max(0, quarterlyMg - earned));
+    const grossObligation = r2(earned + shortfall);
+    const recouped = r2(Math.min(advBal, grossObligation));
+    advBal = r2(advBal - recouped);
+    const cashPreWht = r2(grossObligation - recouped);
+    sumEarned = r2(sumEarned + earned);
+    sumShortfall = r2(sumShortfall + shortfall);
+    sumRecouped = r2(sumRecouped + recouped);
+    sumCashPreWht = r2(sumCashPreWht + cashPreWht);
+    return { q: `Q${idx + 1}`, qSales, cumSales, earned, shortfall, grossObligation, recouped, advEnd: advBal, cashPreWht };
+  });
+
+  // Step 4: Form W-8BEN-E Withholding Allocation on Q4 Cash Payout ($69,900.00)
+  let allocRunning = 0;
+  const whtRows = terrAudit.map((t) =&gt; {
+    const alloc = r2(sumCashPreWht * (t.netSales / totNetSales));
+    allocRunning = r2(allocRunning + alloc);
+    return { code: t.code, name: t.name, alloc, statWht: t.statWht, treatyWht: t.treatyWht, hasCert: t.hasCert };
+  });
+  whtRows[0].alloc = r2(whtRows[0].alloc + r2(sumCashPreWht - allocRunning)); // Exact penny tie-out to US
+  let whtActual = 0, whtIfAllTreaty = 0, whtIfNoCerts = 0;
+  for (const w of whtRows) {
+    w.actualRate = w.hasCert ? w.treatyWht : w.statWht;
+    w.actualWht  = r2(w.alloc * w.actualRate);
+    w.treatyWhtAmt = r2(w.alloc * w.treatyWht);
+    w.noCertWhtAmt = r2(w.alloc * w.statWht);
+    whtActual = r2(whtActual + w.actualWht);
+    whtIfAllTreaty = r2(whtIfAllTreaty + w.treatyWhtAmt);
+    whtIfNoCerts = r2(whtIfNoCerts + w.noCertWhtAmt);
+  }
+  const netLicensorWire = r2(sumCashPreWht - whtActual);
+
+  // Step 5: Balanced $0.00 GL Proof (Q1-Q3 Recoupment + Q4 Settlement)
+  const glDr = r2(sumEarned + sumShortfall); // $219,900.00 total royalty expense
+  const glCr = r2(sumRecouped + netLicensorWire + whtActual); // $150,000 + $66,992.78 + $2,907.22
+  return {
+    terrAudit, totGross, totClaimed, totAllowed, totDisallowed, totNetSales,
+    marginal, blendedRatePct, cliffBugTotal, cliffOverstate, uncappedUnderpay,
+    quarters, sumEarned, sumShortfall, sumRecouped, sumCashPreWht,
+    whtRows, whtActual, whtIfAllTreaty, whtIfNoCerts, netLicensorWire,
+    treatySavingsNt: r2(whtActual - whtIfAllTreaty), missingCertLeakage: r2(whtIfNoCerts - whtActual),
+    glCheck: { dr: glDr, cr: glCr, variance: r2(glDr - glCr) },
+  };
+}
+
+const r = runRoyaltyAudit();
+console.log(&#x27;NET_SALES_AND_TIERS:&#x27;, {
+  gross: usd(r.totGross), allowedDed: usd(r.totAllowed), disallowed: usd(r.totDisallowed), netSales: usd(r.totNetSales),
+  marginalRoy: usd(r.marginal.total), blended: `${r.blendedRatePct.toFixed(2)}%`,
+  cliffBug: `+${usd(r.cliffOverstate)}`, uncappedBug: `-${usd(r.uncappedUnderpay)}`,
+});
+console.log(&#x27;WATERFALL:&#x27;, {
+  earned: usd(r.sumEarned), mgShortfall: usd(r.sumShortfall), recouped: usd(r.sumRecouped), q4CashPreWht: usd(r.sumCashPreWht),
+});
+console.log(&#x27;WHT_AND_GL_PROOF:&#x27;, {
+  actualWht30NT: usd(r.whtActual), netWire: usd(r.netLicensorWire),
+  ifTreaty10NT: `${usd(r.whtIfAllTreaty)} (saves ${usd(r.treatySavingsNt)})`,
+  ifNoCertsAll: `${usd(r.whtIfNoCerts)} (extra leakage ${usd(r.missingCertLeakage)})`,
+  glProof: `${usd(r.glCheck.dr)} = ${usd(r.glCheck.cr)} (${usd(r.glCheck.variance)})`,
+});</code></pre></div>
+<h2 id="4-verified-2026-multi-territory-net-sales-audit-quarterly-recoupment-waterfall-wht-tie-out">4. Verified 2026 Multi-Territory Net Sales Audit, Quarterly Recoupment Waterfall &amp; WHT Tie-Out</h2>
+<p><strong>Multi-Territory Gross-to-Net Sales <code>12%</code> Cap Audit &amp; Q4 Cash Payout (<code>$69,900.00</code>) Form W-8BEN-E Withholding Schedule:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Territory</th><th style="text-align:right">Gross Sales</th><th style="text-align:right">Claimed Ded.</th><th style="text-align:right"><strong>Allowed (<code>&lt;=12%</code>)</strong></th><th style="text-align:right">Disallowed</th><th style="text-align:right"><strong>Audited Net Sales</strong></th><th style="text-align:right">Q4 Payout Share</th><th style="text-align:right"><strong>WHT Rate &amp; Amount</strong></th></tr></thead><tbody><tr><td><strong>United States (<code>US</code>)</strong></td><td style="text-align:right"><code>$1,100,000.00</code></td><td style="text-align:right"><code>$110,000.00</code></td><td style="text-align:right"><code>$110,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$990,000.00</code></td><td style="text-align:right"><code>$27,255.23</code></td><td style="text-align:right"><code>0%</code> (<code>$0.00</code>)</td></tr><tr><td><strong>United Kingdom (<code>UK</code>)</strong></td><td style="text-align:right"><code>$550,000.00</code></td><td style="text-align:right"><code>$82,500.00</code></td><td style="text-align:right"><code>$66,000.00</code></td><td style="text-align:right"><code>$16,500.00</code></td><td style="text-align:right"><code>$484,000.00</code></td><td style="text-align:right"><code>$13,324.77</code></td><td style="text-align:right"><code>0%</code> Treaty (<code>$0.00</code>)</td></tr><tr><td><strong>Germany (<code>DE</code>)</strong></td><td style="text-align:right"><code>$450,000.00</code></td><td style="text-align:right"><code>$45,000.00</code></td><td style="text-align:right"><code>$45,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$405,000.00</code></td><td style="text-align:right"><code>$11,149.86</code></td><td style="text-align:right"><code>0%</code> Treaty (<code>$0.00</code>)</td></tr><tr><td><strong>Japan (<code>JP</code>)</strong></td><td style="text-align:right"><code>$350,000.00</code></td><td style="text-align:right"><code>$52,500.00</code></td><td style="text-align:right"><code>$42,000.00</code></td><td style="text-align:right"><code>$10,500.00</code></td><td style="text-align:right"><code>$308,000.00</code></td><td style="text-align:right"><code>$8,479.40</code></td><td style="text-align:right"><code>0%</code> Treaty (<code>$0.00</code>)</td></tr><tr><td><strong>Non-Treaty (<code>NT</code>)</strong></td><td style="text-align:right"><code>$400,000.00</code></td><td style="text-align:right"><code>$60,000.00</code></td><td style="text-align:right"><code>$48,000.00</code></td><td style="text-align:right"><code>$12,000.00</code></td><td style="text-align:right"><code>$352,000.00</code></td><td style="text-align:right"><code>$9,690.74</code></td><td style="text-align:right"><strong><code>30%</code> Stat (<code>$2,907.22</code>)</strong></td></tr><tr><td><strong>Portfolio Total</strong></td><td style="text-align:right"><strong><code>$2,850,000.00</code></strong></td><td style="text-align:right"><strong><code>$350,000.00</code></strong></td><td style="text-align:right"><strong><code>$311,000.00</code></strong></td><td style="text-align:right"><strong><code>$39,000.00</code></strong></td><td style="text-align:right"><strong><code>$2,539,000.00</code></strong></td><td style="text-align:right"><strong><code>$69,900.00</code></strong></td><td style="text-align:right"><strong><code>$2,907.22</code></strong> (<code>$969.07</code> @ <code>10%</code>)</td></tr></tbody></table></div>
+<p><strong>Quarterly Marginal Tiered Escalator (<code>6%</code>/<code>8%</code>/<code>10%</code>), <code>$50,000</code> MG Shortfall &amp; <code>$150,000</code> Advance Recoupment Waterfall:</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Quarter</th><th style="text-align:right">Qtr Net Sales</th><th style="text-align:right">Cum. Net Sales</th><th style="text-align:right">Marginal Earned</th><th style="text-align:right">MG Shortfall (<code>$50K</code>)</th><th style="text-align:right">Gross Obligation</th><th style="text-align:right">Advance Recouped</th><th style="text-align:right">Ending Advance</th><th style="text-align:right"><strong>Pre-WHT Cash Due</strong></th></tr></thead><tbody><tr><td style="text-align:center"><strong>Q1</strong></td><td style="text-align:right"><code>$550,000.00</code></td><td style="text-align:right"><code>$550,000.00</code></td><td style="text-align:right"><code>$33,000.00</code></td><td style="text-align:right"><code>+$17,000.00</code></td><td style="text-align:right"><code>$50,000.00</code></td><td style="text-align:right"><code>$50,000.00</code></td><td style="text-align:right"><code>$100,000.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td style="text-align:center"><strong>Q2</strong></td><td style="text-align:right"><code>$650,000.00</code></td><td style="text-align:right"><code>$1,200,000.00</code></td><td style="text-align:right"><code>$43,000.00</code></td><td style="text-align:right"><code>+$7,000.00</code></td><td style="text-align:right"><code>$50,000.00</code></td><td style="text-align:right"><code>$50,000.00</code></td><td style="text-align:right"><code>$50,000.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td style="text-align:center"><strong>Q3</strong></td><td style="text-align:right"><code>$600,000.00</code></td><td style="text-align:right"><code>$1,800,000.00</code></td><td style="text-align:right"><code>$48,000.00</code></td><td style="text-align:right"><code>+$2,000.00</code></td><td style="text-align:right"><code>$50,000.00</code></td><td style="text-align:right"><code>$50,000.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td style="text-align:center"><strong>Q4</strong></td><td style="text-align:right"><code>$739,000.00</code></td><td style="text-align:right"><code>$2,539,000.00</code></td><td style="text-align:right"><code>$69,900.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$69,900.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$69,900.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Full Year</strong></td><td style="text-align:right"><strong><code>$2,539,000.00</code></strong></td><td style="text-align:right"><strong><code>$2,539,000.00</code></strong></td><td style="text-align:right"><strong><code>$193,900.00</code></strong></td><td style="text-align:right"><strong><code>+$26,000.00</code></strong></td><td style="text-align:right"><strong><code>$219,900.00</code></strong></td><td style="text-align:right"><strong><code>$150,000.00</code></strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><strong><code>$69,900.00</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>Balanced <code>$0.00</code> Full-Year Licensee Royalty, Advance Recoupment &amp; Form 1042-S WHT GL Journal Entries:</strong></li><li><em>Upfront Signing Advance:</em> <code>DR Prepaid Royalty Advance $150,000.00</code> / <code>CR Cash $150,000.00</code> <em>(note: verify upfront WHT rules if advance is paid to a foreign licensor without a <code>0%</code> treaty certificate)</em>.</li><li><em>Q1–Q3 Earned Royalty, MG Shortfall &amp; Recoupment:</em></li><li><code>DR Royalty Expense — Earned Marginal Royalties (Q1–Q3) $124,000.00</code></li><li><code>DR Royalty Expense — Minimum Guarantee Shortfall True-Up $26,000.00</code></li><li><code>CR Prepaid Royalty Advance (Full Recoupment) $150,000.00</code></li><li><em>Q4 Settlement &amp; Form 1042-S Withholding Tax Remittance:</em></li><li><code>DR Royalty Expense — Earned Marginal Royalties (Q4) $69,900.00</code></li><li><code>CR Cash — Net Wire Remittance to Licensor $66,992.78</code></li><li><code>CR Withholding Tax Payable — IRS Form 1042 / 1042-S (30% Non-Treaty) $2,907.22</code></li><li><strong>Audit Proof:</strong> <strong>Combined Annual DR <code>$219,900.00</code> = Combined CR <code>$219,900.00</code> (<code>$0.00</code> Variance)</strong> (<code>$150,000.00</code> Advance Recouped + <code>$66,992.78</code> Net Wire + <code>$2,907.22</code> WHT Payable).</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for IP licensing, franchise, and publishing royalty Net Sales audits, marginal tiered escalators, recoupable advance / minimum guarantee waterfalls, and <code>IRC §1441</code>/<code>§1442</code> Form W-8BEN-E / Form 1042-S withholding mechanics only—not legal, intellectual property licensing, CPA, or international tax treaty advice. Confirm whether your license agreement defines tiers as marginal vs. retroactive, whether Minimum Guarantee shortfalls are cross-collateralized or recoupable against advances, whether sublicensee revenue carries a higher split, and exact bilateral income tax treaty LOB articles and gross-up clauses with qualified IP counsel and an international tax CPA before issuing royalty statements or remitting cross-border payments.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local IP licensing royalty audit, <code>12%</code> Net Sales deduction cap, marginal tiered escalator, advance/MG recoupment waterfall, and Form W-8BEN-E withholding workbench <a href="https://royalty.hanzilla.co" target="_blank" rel="noopener noreferrer">RoyaltySplitSheet</a>, its zero-dependency MIT open-source Node.js CLI companion <a href="https://github.com/hanzili/ip-royalty-escalator-advance-wht-cli" target="_blank" rel="noopener noreferrer">ip-royalty-escalator-advance-wht-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these per-territory audits, quarterly waterfalls, treaty WHT comparisons, and <code>$0.00</code> balanced settlement JEs entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>RoyaltySplitSheet:</strong> 2026 IP licensing, franchise &amp; publishing royalty audit engine, 12% Net Sales deduction cap, marginal tiered escalators (6%/8%/10%), recoupable advance &amp; quarterly Minimum Guarantee shortfall waterfall, Form W-8BEN-E / 1042-S treaty WHT &amp; $0.00 GL JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://royalty.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch RoyaltySplitSheet (royalty.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ip-royalty-escalator-advance-wht-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ip-royalty-escalator-advance-wht-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../64-commercial-loan-covenant-fccr-leverage-bbc-equity-cure-guide/"><span class="pager-dir">&larr; Previous Guide (64)</span><span class="pager-title">Engineering a 2026 Commercial Loan Covenant &amp; ABL Borrowing Base Engine in…</span></a><a class="pager-link" href="../66-singapore-iras-gst-f5-9-percent-mes-reverse-charge-corporate-tax-guide/"><span class="pager-dir">Next Guide (66) &rarr;</span><span class="pager-title">Engineering a 2026 Singapore IRAS GST Form F5 (9% Rate) &amp; YA 2026 Corporate…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/llms.txt">llms.txt</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

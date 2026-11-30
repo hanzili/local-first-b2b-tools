@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 ASC 740 &amp; IAS 12 Income Tax Provision Engine…</title>
+  <meta name="description" content="Deterministic 2026 ASC 740 &amp; IAS 12 income tax provision engine in JavaScript: $5M pre-tax GAAP income, Schedule M-1/M-3 permanent vs temporary differences…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/63-asc-740-ias-12-income-tax-provision-dta-dtl-etr-reconciliation-guide/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 ASC 740 &amp; IAS 12 Income Tax Provision Engine…" />
+  <meta property="og:description" content="Deterministic 2026 ASC 740 &amp; IAS 12 income tax provision engine in JavaScript: $5M pre-tax GAAP income, Schedule M-1/M-3 permanent vs temporary differences…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/63-asc-740-ias-12-income-tax-provision-dta-dtl-etr-reconciliation-guide/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 ASC 740 &amp; IAS 12 Income Tax Provision Engine…" />
+  <meta name="twitter:description" content="Deterministic 2026 ASC 740 &amp; IAS 12 income tax provision engine in JavaScript: $5M pre-tax GAAP income, Schedule M-1/M-3 permanent vs temporary differences…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 ASC 740 & IAS 12 Income Tax Provision Engine in JavaScript: Schedule M-1/M-3, Blended 25.74% Rate, DTA/DTL Rollforward, ETR Bridge & FIN 48 UTP Math","description":"Deterministic 2026 ASC 740 & IAS 12 income tax provision engine in JavaScript: $5M pre-tax GAAP income, Schedule M-1/M-3 permanent vs temporary differences…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/63-asc-740-ias-12-income-tax-provision-dta-dtl-etr-reconciliation-guide/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/63-asc-740-ias-12-income-tax-provision-dta-dtl-etr-reconciliation-guide/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, tax, accounting, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 74 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">74 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">66 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 63</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 ASC 740 &amp; IAS 12 Income Tax Provision Engine in JavaScript: Schedule M-1/M-3, Blended 25.74% Rate, DTA/DTL Rollforward, ETR Bridge &amp; FIN 48 UTP Math</h1>
+        <div class="article-meta">
+          <span>Guide 63 of 66</span>
+          <span>&middot;</span>
+          <span>15 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/63-asc-740-ias-12-income-tax-provision-dta-dtl-etr-reconciliation-guide.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">tax</span><span class="tag">accounting</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DeferredTaxASC740:</strong> 2026 FASB ASC 740 &amp; IFRS IAS 12 income tax provision workbench, Schedule M-1/M-3 permanent vs temporary differences, 25.74% blended federal+state rate, DTA/DTL rollforward, Valuation Allowance, FIN 48 &gt;50% UTP, ETR bridge &amp; $0.00 GL JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://asc740.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DeferredTaxASC740 (asc740.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc740-ias12-deferred-tax-etr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc740-ias12-deferred-tax-etr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>DIY corporate income tax provision spreadsheets</strong> fail Big 4 ASC 740 / IAS 12 audit tie-outs, generate unexplainable Effective Tax Rate (<code>ETR</code>) plugs, and misstate Deferred Tax Assets (<code>DTA</code>) and Deferred Tax Liabilities (<code>DTL</code>) across five recurring engineering bugs: summing federal (<code>21.00%</code>) and state (<code>6.00%</code>) statutory rates <strong>additively (<code>27.00%</code>)</strong> instead of computing the <strong>federal-benefit-adjusted blended rate (<code>21.00% + 6.00% * (1 - 21.00%) = 25.74%</code>)</strong>—overstating ending gross DTLs by <strong><code>+$20,412.00</code></strong> and DTAs by <strong><code>+$13,860.00</code></strong> (<code>+126 bps</code> rate distortion); conflating <strong>Schedule M-1/M-3 permanent differences</strong> (50% nondeductible meals, government penalties, tax-exempt municipal interest) with <strong>temporary differences</strong> (MACRS excess tax depreciation, bad debt allowances, unpaid accrued bonuses, deferred revenue)—either booking bogus DTAs on permanent items or letting temporary differences leak into the ETR bridge; deducting <strong>Current State Income Tax</strong> <em>after</em> computing federal tax instead of subtracting <strong><code>$299,400.00</code></strong> state tax under <code>IRC §164</code> before applying <code>21%</code> federal tax—breaking the exact tie-out between <code>Current + Deferred Tax</code> and the statutory rate bridge by <strong><code>$62,874.00</code></strong>; measuring <strong>FIN 48 (<code>ASC 740-10-25</code>) Uncertain Tax Positions (UTPs)</strong> on an <code>$120,000.00</code> R&amp;D credit using probability-weighted expected value (<strong><code>$83,700.00</code></strong>, over-reserving by <strong><code>+$18,300.00</code></strong>) instead of the mandatory <strong>cumulative <code>&gt;50%</code> largest-benefit threshold (<code>$102,000.00</code> recognized -&gt; <code>$18,000.00</code> UTP liability)</strong>; and failing to evaluate <strong>Valuation Allowance (<code>ASC 740-10-30-5</code>)</strong> scheduling coverage (<code>1.47x</code> reversing DTLs) alongside <strong>IAS 12 / IFRIC 23</strong> IFRS divergence. Running tax provision engines locally keeps pre-tax earnings, Schedule M-3 workpapers, R&amp;D credit audit reserves, and tax return positions completely confidential.</p>
+<h2 id="1-blended-2574-rate-schedule-m-1m-3-permanent-vs-temporary-split-current-tax-proof">1. Blended <code>25.74%</code> Rate, Schedule M-1/M-3 Permanent vs. Temporary Split &amp; Current Tax Proof</h2>
+<p>Under <strong>ASC 740 (<code>Income Taxes</code>)</strong> and <strong>IRC Form 1120 Schedule M-1 / M-3</strong>, a corporate tax provision starts from <strong>Pre-Tax GAAP Book Income (<code>$5,000,000.00</code>)</strong> and enforces a strict mathematical wall between <strong>permanent differences</strong> (which alter the Effective Tax Rate forever and NEVER create a DTA or DTL) and <strong>temporary differences</strong> (which shift tax cash flow between periods, create DTAs/DTLs at the enacted blended tax rate, and leave the ETR completely unchanged at <code>0.00%</code> impact).</p>
+<p>Consider a profitable U.S. C-Corporation operating in a <code>6.00%</code> single-state jurisdiction with a <code>21.00%</code> federal statutory rate:</p>
+<ul><li><strong>Blended Federal + State Statutory Rate (<code>25.74%</code>):</strong> Because state corporate income taxes are deductible on the federal return under <code>IRC §164</code>, every <code>$1.00</code> of state income tax reduces federal taxable income by <code>$1.00</code> and saves <code>$0.21</code> in federal tax. Thus the net-of-federal-benefit state rate is <code>6.00% * (1 - 21.00%) = 4.74%</code>, yielding an exact <strong>Blended Effective Statutory Rate of <code>21.00% + 4.74% = 25.74%</code></strong>.</li><li><strong>Permanent Differences (<code>+$30,000.00</code> net M-1/M-3 addition + <code>-$120,000.00</code> Federal R&amp;D Credit):</strong></li><li><code>50%</code> Nondeductible Business Meals (<code>IRC §274(n)</code>): <strong><code>+$40,000.00</code></strong> (increases taxable income &amp; ETR by <code>+$10,296.00</code> / <code>+0.21%</code>).</li><li>Nondeductible Government Fines &amp; Penalties (<code>IRC §162(f)</code>): <strong><code>+$25,000.00</code></strong> (increases taxable income &amp; ETR by <code>+$6,435.00</code> / <code>+0.13%</code>).</li><li>Tax-Exempt Municipal Bond Interest (<code>IRC §103</code>): <strong><code>-$35,000.00</code></strong> (reduces taxable income &amp; ETR by <code>-$9,009.00</code> / <code>-0.18%</code>).</li><li>Federal Research &amp; Development Tax Credit (<code>IRC §41</code>): <strong><code>-$120,000.00</code></strong> direct dollar-for-dollar reduction of current federal tax payable (reduces ETR by <strong><code>-2.40%</code></strong>; subject to FIN 48 UTP testing below).</li><li><strong>Current-Year Temporary Differences (<code>-$40,000.00</code> net M-1/M-3 subtraction):</strong></li><li>Excess Tax Depreciation (<code>MACRS</code> over GAAP straight-line): <strong><code>-$420,000.00</code></strong> (reduces current taxable income -&gt; creates/increases <strong>DTL</strong> by <strong><code>$108,108.00</code></strong>).</li><li>Bad Debt Allowance Increase (<code>ASC 326</code> CECL reserve, non-deductible until specific write-off): <strong><code>+$110,000.00</code></strong> (increases current taxable income -&gt; creates/increases <strong>DTA</strong> by <strong><code>$28,314.00</code></strong>).</li><li>Accrued Employee Bonuses (paid <code>&gt;2.5</code> months post-year-end, <code>IRC §404(a)(5)</code>): <strong><code>+$180,000.00</code></strong> (increases current taxable income -&gt; creates/increases <strong>DTA</strong> by <strong><code>$46,332.00</code></strong>).</li><li>Deferred Revenue (advance customer cash taxable upon receipt under <code>IRC §451(c)</code>): <strong><code>+$90,000.00</code></strong> (increases current taxable income -&gt; creates/increases <strong>DTA</strong> by <strong><code>$23,166.00</code></strong>).</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">ASC 740 Blended Rate, Schedule M-1/M-3 Taxable Income &amp; Current Tax Equations
+  StateRate_NetFed   = StateRate * (1 - FedRate)                     // 6.00% * (1 - 21.00%) = 4.74%
+  BlendedRate        = FedRate + StateRate_NetFed                    // 21.00% + 4.74% = 25.74% (NOT 27.00%!)
+
+  PreStateTaxable    = BookIncome + NetPermDiffs + NetTempDiffs      // $5,000,000 + $30,000 - $40,000 = $4,990,000.00
+  CurrentStateTax    = PreStateTaxable * StateRate                   // $4,990,000 * 6.00% = $299,400.00
+  FederalTaxable     = PreStateTaxable - CurrentStateTax             // $4,990,000 - $299,400 = $4,690,600.00 (IRC §164!)
+  GrossFederalTax    = FederalTaxable * FedRate                      // $4,690,600 * 21.00% = $985,026.00
+  CurrentFederalTax  = GrossFederalTax - FederalRDCredit             // $985,026 - $120,000 = $865,026.00
+  TotalCurrentTax    = CurrentFederalTax + CurrentStateTax           // $865,026 + $299,400 = $1,164,426.00
+
+  Algebraic Tie-Out Proof:
+    TotalCurrentTax  === PreStateTaxable * BlendedRate - RDCredit    // $4,990,000 * 25.74% - $120,000 = $1,164,426.00!</code></pre></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">ASC 740 / IAS 12 Provision &amp; ETR Reconciliation Pipeline
+ ├─ 1. Blended Rate:    Compute 21% Fed + 6%*(1-21%) State = 25.74% (eliminating +126 bps additive bug)
+ ├─ 2. Sch. M-1 / M-3:  Separate Perm (+$30K) vs Temp (-$40K) -&gt; State $299.4K -&gt; Fed $865.026K (post-R&amp;D)
+ ├─ 3. DTA/DTL Roll:    Roll Opening (-$123,552 net) + CY (-$10,296 net) = Ending (-$133,848) -&gt; +$10,296 Def Exp
+ ├─ 4. VA &amp; FIN 48 UTP: Confirm 1.47x DTL coverage ($0 VA); apply &gt;50% cum prob on R&amp;D ($18K UTP reserve)
+ └─ 5. ETR &amp; GL Proof:  Tie 21.00% -&gt; 23.85% ETR ($1,192,722.00 exact) &amp; post $0.00 balanced GL entry</code></pre></div>
+<h2 id="2-dtadtl-rollforward-valuation-allowance-asc-740-10-30-5-fin-48-utp-ias-12-divergence">2. DTA/DTL Rollforward, Valuation Allowance (<code>ASC 740-10-30-5</code>), FIN 48 UTP &amp; IAS 12 Divergence</h2>
+<ul><li><strong>Balance-Sheet DTA/DTL Rollforward (<code>$10,296.00</code> Net Deferred Tax Expense):</strong> Under the <strong>asset-and-liability method</strong> (<code>ASC 740-10-25-2</code> / <code>IAS 12.15</code>), deferred tax expense is never guessed—it is strictly the period-over-period change in net deferred tax balances valued at the enacted <code>25.74%</code> blended rate:</li><li><strong>Opening Balances:</strong> Gross DTA = <strong><code>$185,328.00</code></strong> (<code>$720,000.00</code> cumulative deductible temporary differences: <code>$250K</code> bad debt + <code>$320K</code> bonus + <code>$150K</code> deferred revenue); Gross DTL = <strong><code>-$308,880.00</code></strong> (<code>-$1,200,000.00</code> cumulative MACRS excess depreciation); Opening Net DTL = <strong><code>-$123,552.00</code></strong>.</li><li><strong>Current-Year Movement:</strong> Gross DTA increases by <strong><code>+$97,812.00</code></strong> (<code>+$380,000.00 * 25.74%</code>); Gross DTL deepens by <strong><code>-$108,108.00</code></strong> (<code>-$420,000.00 * 25.74%</code>); Net movement = <strong><code>-$10,296.00</code></strong> (an increase in net DTL = <strong><code>+$10,296.00</code> Deferred Tax Expense</strong>, matching <code>-(-$40,000.00) * 25.74%</code> to the penny!).</li><li><strong>Ending Balances:</strong> Gross DTA = <strong><code>$283,140.00</code></strong> (<code>$1,100,000.00 * 25.74%</code>), Gross DTL = <strong><code>-$416,988.00</code></strong> (<code>-$1,620,000.00 * 25.74%</code>), Ending Net DTL = <strong><code>-$133,848.00</code></strong>. Under <code>ASU 2015-17</code> (and <code>IAS 12</code>), all deferred tax assets and liabilities are classified as <strong>non-current</strong> and netted within the same tax-paying jurisdiction (<code>-$133,848.00</code> Net Non-Current DTL on the balance sheet).</li><li><strong>Valuation Allowance Realizability Test (<code>ASC 740-10-30-5</code>):</strong> A Valuation Allowance (<code>VA</code>) is required if it is <strong>more likely than not (<code>&gt;50%</code>)</strong> that some portion of a DTA will not be realized, weighing four statutory sources of taxable income: (1) future reversals of existing taxable temporary differences (DTLs), (2) future taxable income exclusive of reversing temporary differences, (3) taxable income in carryback years, and (4) tax-planning strategies. Here, ending finite-lived <strong>MACRS DTLs (<code>$416,988.00</code>) cover <code>1.47x</code> of Gross DTAs (<code>$283,140.00</code>)</strong>, supplemented by <code>$5.0M</code> recurring pre-tax profits -&gt; <strong><code>$0.00</code> Valuation Allowance</strong> required. (By contrast, if a loss-making subsidiary held an expiring <code>$25,000.00</code> state credit DTA with zero reversing state DTLs, booking a <code>100%</code> VA would immediately add <code>+$25,000.00</code> to deferred tax expense and <code>+0.50%</code> to ETR.)</li><li><strong>FIN 48 (<code>ASC 740-10-25</code>) Two-Step Uncertain Tax Position (<code>UTP</code>) Reserve vs. Expected-Value Bug:</strong> On the <code>$120,000.00</code> Federal R&amp;D Credit (<code>IRC §41</code>), management evaluates IRS audit exposure under FIN 48&#x27;s strict two-step rule:</li><li><strong>Step 1 (Recognition):</strong> Based solely on technical merits assuming IRS examination with full knowledge of facts, the credit passes the <code>&gt;50%</code> more-likely-than-not (<code>MLTN</code>) threshold.</li><li><strong>Step 2 (Measurement):</strong> Recognize the <strong>largest amount of tax benefit that has a cumulative probability strictly greater than <code>50%</code></strong> upon ultimate settlement:</li><li><code>100%</code> sustained (<code>$120,000.00</code>): <code>25%</code> probability -&gt; Cumulative <code>25%</code> (<code>&lt;= 50%</code>, not yet met).</li><li><code>85%</code> sustained (<code>$102,000.00</code>): <code>35%</code> probability -&gt; <strong>Cumulative <code>60%</code> (<code>&gt; 50%</code> FIRST MET -&gt; Recognize <code>$102,000.00</code>!)</strong>.</li><li><code>60%</code> sustained (<code>$72,000.00</code>): <code>25%</code> probability -&gt; Cumulative <code>85%</code>.</li><li><code>0%</code> sustained (<code>$0.00</code>): <code>15%</code> probability -&gt; Cumulative <code>100%</code>.</li><li><strong>Resulting FIN 48 UTP Liability:</strong> <code>$120,000.00</code> claimed on Form 6765 minus <code>$102,000.00</code> recognized = <strong><code>$18,000.00</code> Unrecognized Tax Benefit Liability</strong> (<code>+0.36%</code> ETR hit). Notice the critical <strong>IAS 12 / IFRIC 23 divergence</strong>: under IFRS <code>IFRIC 23</code>, when outcomes span a continuous range of settlement percentages, companies may use the <strong>expected-value method</strong> (<code>$120K*25% + $102K*35% + $72K*25% + $0*15% = $83,700.00</code> recognized -&gt; <code>$36,300.00</code> UTP liability, a <strong><code>+$18,300.00</code></strong> higher reserve than US GAAP FIN 48!). Furthermore, <code>IAS 12</code> omits a separate Valuation Allowance contra-account—unprobable DTAs are simply left unrecognized off-balance-sheet with footnote disclosure.</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">ASC 740 Effective Tax Rate (ETR) Reconciliation Bridge &amp; FIN 48 UTP Formula
+  ExpectedTax_FedStat = $5,000,000 * 21.00%     = $1,050,000.00  ( 21.0000%)
+  StateTax_NetFed     = $5,000,000 *  4.74%     =   +$237,000.00 ( +4.7400%)
+  Perm: 50% Meals     =   +$40,000 * 25.74%     =    +$10,296.00 ( +0.2059%)
+  Perm: Penalties     =   +$25,000 * 25.74%     =     +$6,435.00 ( +0.1287%)
+  Perm: Muni Interest =   -$35,000 * 25.74%     =     -$9,009.00 ( -0.1802%)
+  Federal R&amp;D Credit  = -$120,000 (Direct Cr)   =   -$120,000.00 ( -2.4000%)
+  FIN 48 UTP Reserve  = $120,000 - $102,000     =    +$18,000.00 ( +0.3600%)
+  Valuation Allowance = 1.47x DTL Coverage      =          $0.00 (  0.0000%)
+  --------------------------------------------------------------------------
+  Total Tax Provision = $1,192,722.00 EXACT     =  23.8544% ETR  ( 23.85%!)
+  Cross-Check: Current ($1,164,426) + Deferred ($10,296) + UTP ($18,000) = $1,192,722.00 ($0.00 diff!)</code></pre></div>
+<h2 id="3-runnable-nodejs-2026-asc-740-ias-12-income-tax-provision-engine">3. Runnable Node.js 2026 ASC 740 &amp; IAS 12 Income Tax Provision Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) =&gt; Math.round((n + Number.EPSILON) * 10000) / 10000;
+const usd = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// 1. Blended Rate, Schedule M-1/M-3 Current Tax, DTA/DTL Rollforward, FIN 48 UTP &amp; ETR Bridge
+export function runAsc740Provision({
+  bookIncome = 5_000_000,
+  fedRate = 0.21,
+  stateRate = 0.06,
+  permDiffs = [
+    { name: &#x27;50% Nondeductible Meals (IRC §274(n))&#x27;, amount: 40_000 },
+    { name: &#x27;Nondeductible Penalties (IRC §162(f))&#x27;, amount: 25_000 },
+    { name: &#x27;Tax-Exempt Municipal Interest (IRC §103)&#x27;, amount: -35_000 },
+  ],
+  rdCredit = 120_000,
+  tempItems = [
+    { name: &#x27;Fixed Assets — MACRS Excess Tax Dep (DTL)&#x27;, opening: -1_200_000, cy: -420_000 },
+    { name: &#x27;Allowance for Credit Losses (DTA)&#x27;,         opening:    250_000, cy:  110_000 },
+    { name: &#x27;Accrued Bonuses &gt;2.5 Months (DTA)&#x27;,         opening:    320_000, cy:  180_000 },
+    { name: &#x27;Deferred Revenue — IRC §451(c) (DTA)&#x27;,      opening:    150_000, cy:   90_000 },
+  ],
+  utpOutcomes = [
+    { sustainPct: 1.00, benefit: 120_000, prob: 0.25 },
+    { sustainPct: 0.85, benefit: 102_000, prob: 0.35 },
+    { sustainPct: 0.60, benefit:  72_000, prob: 0.25 },
+    { sustainPct: 0.00, benefit:       0, prob: 0.15 },
+  ],
+  valuationAllowance = 0,
+} = {}) {
+  const stateNetFed = r4(stateRate * (1 - fedRate));
+  const blendedRate = r4(fedRate + stateNetFed);
+  const naiveRate   = r4(fedRate + stateRate); // Classic additive bug (27.00%)
+
+  // Schedule M-1 / M-3 Taxable Income &amp; Current Provision
+  const netPerm = r2(permDiffs.reduce((s, p) =&gt; s + p.amount, 0));
+  const netTemp = r2(tempItems.reduce((s, t) =&gt; s + t.cy, 0));
+  const preStateTaxable = r2(bookIncome + netPerm + netTemp);
+  const currentStateTax = r2(preStateTaxable * stateRate);
+  const fedTaxable      = r2(preStateTaxable - currentStateTax); // IRC §164 state deduction
+  const grossFedTax     = r2(fedTaxable * fedRate);
+  const currentFedTax   = r2(grossFedTax - rdCredit);
+  const totalCurrentTax = r2(currentFedTax + currentStateTax);
+  const currentTieDiff  = r2(totalCurrentTax - r2(preStateTaxable * blendedRate - rdCredit));
+
+  // DTA / DTL Rollforward at exact 25.74% blended rate
+  const rollforward = tempItems.map((t) =&gt; {
+    const ending = r2(t.opening + t.cy);
+    const openTax = r2(t.opening * blendedRate);
+    const cyTax   = r2(t.cy * blendedRate);
+    const endTax  = r2(ending * blendedRate);
+    return { ...t, ending, openTax, cyTax, endTax, kind: ending &gt;= 0 ? &#x27;DTA&#x27; : &#x27;DTL&#x27; };
+  });
+  const openDta = r2(rollforward.filter((r) =&gt; r.kind === &#x27;DTA&#x27;).reduce((s, r) =&gt; s + r.openTax, 0));
+  const openDtl = r2(rollforward.filter((r) =&gt; r.kind === &#x27;DTL&#x27;).reduce((s, r) =&gt; s + r.openTax, 0));
+  const cyDta   = r2(rollforward.filter((r) =&gt; r.kind === &#x27;DTA&#x27;).reduce((s, r) =&gt; s + r.cyTax, 0));
+  const cyDtl   = r2(rollforward.filter((r) =&gt; r.kind === &#x27;DTL&#x27;).reduce((s, r) =&gt; s + r.cyTax, 0));
+  const endDta  = r2(openDta + cyDta);
+  const endDtl  = r2(openDtl + cyDtl);
+  const netDeferredTaxExp = r2(-(cyDta + cyDtl) + valuationAllowance);
+  const dtlCoverageRatio  = r4(Math.abs(endDtl) / endDta);
+  const naiveEndDtaBug    = r2(rollforward.filter((r) =&gt; r.kind === &#x27;DTA&#x27;).reduce((s, r) =&gt; s + r.ending, 0) * naiveRate - endDta);
+  const naiveEndDtlBug    = r2(Math.abs(rollforward.filter((r) =&gt; r.kind === &#x27;DTL&#x27;).reduce((s, r) =&gt; s + r.ending, 0) * naiveRate) - Math.abs(endDtl));
+
+  // FIN 48 (ASC 740-10-25) Cumulative &gt;50% Measurement vs. IFRIC 23 Expected-Value Comparison
+  let cumProb = 0, fin48Recognized = 0, expectedValue = 0;
+  const utpSchedule = utpOutcomes.map((o) =&gt; {
+    cumProb = r4(cumProb + o.prob);
+    const hit = fin48Recognized === 0 &amp;&amp; cumProb &gt; 0.5;
+    if (hit) fin48Recognized = o.benefit;
+    expectedValue = r2(expectedValue + o.benefit * o.prob);
+    return { ...o, cumProb, selected: hit };
+  });
+  const utpReserveFin48 = r2(rdCredit - fin48Recognized);
+  const utpReserveIfric23Ev = r2(rdCredit - expectedValue);
+
+  // Total Provision &amp; Statutory-to-ETR Bridge
+  const totalTaxProvision = r2(totalCurrentTax + netDeferredTaxExp + utpReserveFin48);
+  const etrPct = r4((totalTaxProvision / bookIncome) * 100);
+  const bridge = [
+    { label: &#x27;Federal Statutory Tax (21.00%)&#x27;,          tax: r2(bookIncome * fedRate) },
+    { label: &#x27;State Income Tax, Net of Federal (4.74%)&#x27;, tax: r2(bookIncome * stateNetFed) },
+    ...permDiffs.map((p) =&gt; ({ label: `Permanent: ${p.name}`, tax: r2(p.amount * blendedRate) })),
+    { label: &#x27;Federal R&amp;D Tax Credit (IRC §41)&#x27;,        tax: r2(-rdCredit) },
+    { label: &#x27;FIN 48 / ASC 740-10 UTP Reserve&#x27;,         tax: utpReserveFin48 },
+    { label: &#x27;Valuation Allowance Change&#x27;,              tax: valuationAllowance },
+  ].map((b) =&gt; ({ ...b, pct: r4((b.tax / bookIncome) * 100) }));
+
+  const bridgeTotal = r2(bridge.reduce((s, b) =&gt; s + b.tax, 0));
+  const bridgeDiff  = r2(totalTaxProvision - bridgeTotal);
+
+  // Balanced $0.00 GL Journal Entry Proof
+  const je = [
+    { side: &#x27;DR&#x27;, account: &#x27;Income Tax Expense — Current Federal&#x27;,        amount: currentFedTax },
+    { side: &#x27;DR&#x27;, account: &#x27;Income Tax Expense — Current State&#x27;,          amount: currentStateTax },
+    { side: &#x27;DR&#x27;, account: &#x27;Income Tax Expense — Deferred (Net)&#x27;,         amount: netDeferredTaxExp },
+    { side: &#x27;DR&#x27;, account: &#x27;Income Tax Expense — FIN 48 UTP Reserve&#x27;,     amount: utpReserveFin48 },
+    { side: &#x27;DR&#x27;, account: &#x27;Deferred Tax Asset (Non-Current — Gross)&#x27;,    amount: cyDta },
+    { side: &#x27;CR&#x27;, account: &#x27;Federal Income Taxes Payable&#x27;,                amount: currentFedTax },
+    { side: &#x27;CR&#x27;, account: &#x27;State Income Taxes Payable&#x27;,                  amount: currentStateTax },
+    { side: &#x27;CR&#x27;, account: &#x27;Deferred Tax Liability (Non-Current — Gross)&#x27;,amount: Math.abs(cyDtl) },
+    { side: &#x27;CR&#x27;, account: &#x27;Unrecognized Tax Benefit Liability (FIN 48)&#x27;, amount: utpReserveFin48 },
+  ];
+  const totalDr = r2(je.filter((j) =&gt; j.side === &#x27;DR&#x27;).reduce((s, j) =&gt; s + j.amount, 0));
+  const totalCr = r2(je.filter((j) =&gt; j.side === &#x27;CR&#x27;).reduce((s, j) =&gt; s + j.amount, 0));
+
+  return {
+    blendedRate, stateNetFed, naiveRate, netPerm, netTemp,
+    preStateTaxable, currentStateTax, fedTaxable, grossFedTax, currentFedTax, totalCurrentTax, currentTieDiff,
+    rollforward, openDta, openDtl, cyDta, cyDtl, endDta, endDtl, netDeferredTaxExp,
+    dtlCoverageRatio, naiveEndDtaBug, naiveEndDtlBug,
+    utpSchedule, fin48Recognized, utpReserveFin48, expectedValue, utpReserveIfric23Ev,
+    totalTaxProvision, etrPct, bridge, bridgeTotal, bridgeDiff,
+    je, glCheck: { totalDr, totalCr, variance: r2(totalDr - totalCr) },
+  };
+}
+
+const p = runAsc740Provision();
+console.log(&#x27;RATES_AND_CURRENT:&#x27;, {
+  blended: `${(p.blendedRate * 100).toFixed(2)}%`, preStateTaxable: usd(p.preStateTaxable),
+  currState: usd(p.currentStateTax), fedTaxable: usd(p.fedTaxable), currFed: usd(p.currentFedTax),
+  totalCurr: usd(p.totalCurrentTax), tieDiff: usd(p.currentTieDiff),
+});
+console.log(&#x27;DTA_DTL_AND_UTP:&#x27;, {
+  endDta: usd(p.endDta), endDtl: usd(p.endDtl), netEndDtl: usd(p.endDta + p.endDtl),
+  defExp: usd(p.netDeferredTaxExp), dtlCover: `${p.dtlCoverageRatio.toFixed(2)}x`,
+  fin48Utp: usd(p.utpReserveFin48), ifricEvUtp: usd(p.utpReserveIfric23Ev),
+  naive27Bug: `DTA +${usd(p.naiveEndDtaBug)} / DTL +${usd(p.naiveEndDtlBug)}`,
+});
+console.log(&#x27;ETR_AND_GL_PROOF:&#x27;, {
+  totalProvision: usd(p.totalTaxProvision), bridgeTotal: usd(p.bridgeTotal),
+  bridgeDiff: usd(p.bridgeDiff), etr: `${p.etrPct.toFixed(2)}% (${p.etrPct.toFixed(4)}%)`,
+  glProof: `${usd(p.glCheck.totalDr)} = ${usd(p.glCheck.totalCr)} (${usd(p.glCheck.variance)})`,
+});</code></pre></div>
+<h2 id="4-verified-2026-asc-740-dtadtl-rollforward-etr-reconciliation-bridge-balanced-gl-entry">4. Verified 2026 ASC 740 DTA/DTL Rollforward, ETR Reconciliation Bridge &amp; Balanced GL Entry</h2>
+<p><strong>Cumulative DTA / DTL Rollforward Schedule (Enacted <code>25.74%</code> Blended Rate vs. <code>27.00%</code> Additive Bug):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Temporary Difference Item</th><th style="text-align:right">Opening Basis</th><th style="text-align:right">CY Sch. M-1/M-3</th><th style="text-align:right">Ending Basis</th><th style="text-align:right">Opening Tax (<code>25.74%</code>)</th><th style="text-align:right">CY Deferred Move</th><th style="text-align:right"><strong>Ending DTA / (DTL)</strong></th></tr></thead><tbody><tr><td><strong>MACRS Excess Tax Depreciation (<code>DTL</code>)</strong></td><td style="text-align:right"><code>-$1,200,000.00</code></td><td style="text-align:right"><code>-$420,000.00</code></td><td style="text-align:right"><code>-$1,620,000.00</code></td><td style="text-align:right"><code>-$308,880.00</code></td><td style="text-align:right"><code>-$108,108.00</code></td><td style="text-align:right"><strong><code>-$416,988.00</code></strong></td></tr><tr><td><strong>Bad Debt Allowance (<code>ASC 326</code>, <code>DTA</code>)</strong></td><td style="text-align:right"><code>+$250,000.00</code></td><td style="text-align:right"><code>+$110,000.00</code></td><td style="text-align:right"><code>+$360,000.00</code></td><td style="text-align:right"><code>+$64,350.00</code></td><td style="text-align:right"><code>+$28,314.00</code></td><td style="text-align:right"><strong><code>+$92,664.00</code></strong></td></tr><tr><td><strong>Accrued Bonuses <code>&gt;2.5</code> Mos (<code>DTA</code>)</strong></td><td style="text-align:right"><code>+$320,000.00</code></td><td style="text-align:right"><code>+$180,000.00</code></td><td style="text-align:right"><code>+$500,000.00</code></td><td style="text-align:right"><code>+$82,368.00</code></td><td style="text-align:right"><code>+$46,332.00</code></td><td style="text-align:right"><strong><code>+$128,700.00</code></strong></td></tr><tr><td><strong>Deferred Revenue (<code>IRC §451(c)</code>, <code>DTA</code>)</strong></td><td style="text-align:right"><code>+$150,000.00</code></td><td style="text-align:right"><code>+$90,000.00</code></td><td style="text-align:right"><code>+$240,000.00</code></td><td style="text-align:right"><code>+$38,610.00</code></td><td style="text-align:right"><code>+$23,166.00</code></td><td style="text-align:right"><strong><code>+$61,776.00</code></strong></td></tr><tr><td><strong>Subtotal Gross DTA (<code>1.47x</code> Covered)</strong></td><td style="text-align:right"><code>+$720,000.00</code></td><td style="text-align:right"><code>+$380,000.00</code></td><td style="text-align:right"><code>+$1,100,000.00</code></td><td style="text-align:right"><code>+$185,328.00</code></td><td style="text-align:right"><code>+$97,812.00</code></td><td style="text-align:right"><strong><code>+$283,140.00</code></strong></td></tr><tr><td><strong>Net DTA / (DTL) (<code>$0.00</code> Val. Allow.)</strong></td><td style="text-align:right"><strong><code>-$480,000.00</code></strong></td><td style="text-align:right"><strong><code>-$40,000.00</code></strong></td><td style="text-align:right"><strong><code>-$520,000.00</code></strong></td><td style="text-align:right"><strong><code>-$123,552.00</code></strong></td><td style="text-align:right"><strong><code>-$10,296.00</code></strong></td><td style="text-align:right"><strong><code>-$133,848.00</code></strong></td></tr></tbody></table></div>
+<p><strong>ASC 740 Effective Tax Rate (<code>ETR</code>) Reconciliation Bridge (<code>$5,000,000.00</code> Pre-Tax GAAP Book Income):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Rate Reconciliation Component</th><th>Basis / Rule</th><th style="text-align:right"><strong>Tax Provision Impact</strong></th><th style="text-align:right"><strong>Exact ETR Impact</strong></th><th style="text-align:right"><strong>Rounded (<code>0.01%</code>)</strong></th></tr></thead><tbody><tr><td><strong>Expected Tax at U.S. Federal Statutory Rate</strong></td><td><code>$5,000,000.00 * 21.00%</code></td><td style="text-align:right"><code>$1,050,000.00</code></td><td style="text-align:right"><code>21.0000%</code></td><td style="text-align:right"><code>21.00%</code></td></tr><tr><td><strong>State Income Tax, Net of Federal Benefit</strong></td><td><code>$5,000,000.00 * 4.74%</code> (<code>6% * 79%</code>)</td><td style="text-align:right"><code>+$237,000.00</code></td><td style="text-align:right"><code>+4.7400%</code></td><td style="text-align:right"><code>+4.74%</code></td></tr><tr><td><strong>Permanent: 50% Nondeductible Meals (<code>§274(n)</code>)</strong></td><td><code>+$40,000.00 * 25.74%</code></td><td style="text-align:right"><code>+$10,296.00</code></td><td style="text-align:right"><code>+0.2059%</code></td><td style="text-align:right"><code>+0.21%</code></td></tr><tr><td><strong>Permanent: Nondeductible Penalties (<code>§162(f)</code>)</strong></td><td><code>+$25,000.00 * 25.74%</code></td><td style="text-align:right"><code>+$6,435.00</code></td><td style="text-align:right"><code>+0.1287%</code></td><td style="text-align:right"><code>+0.13%</code></td></tr><tr><td><strong>Permanent: Tax-Exempt Muni Interest (<code>§103</code>)</strong></td><td><code>-$35,000.00 * 25.74%</code></td><td style="text-align:right"><code>-$9,009.00</code></td><td style="text-align:right"><code>-0.1802%</code></td><td style="text-align:right"><code>-0.18%</code></td></tr><tr><td><strong>Federal R&amp;D Tax Credit (<code>IRC §41</code>)</strong></td><td>Direct credit against federal payable</td><td style="text-align:right"><code>-$120,000.00</code></td><td style="text-align:right"><code>-2.4000%</code></td><td style="text-align:right"><code>-2.40%</code></td></tr><tr><td><strong>FIN 48 UTP Reserve (<code>&gt;50%</code> Cum. Threshold)</strong></td><td><code>$120,000.00 - $102,000.00</code> recognized</td><td style="text-align:right"><code>+$18,000.00</code></td><td style="text-align:right"><code>+0.3600%</code></td><td style="text-align:right"><code>+0.36%</code></td></tr><tr><td><strong>Valuation Allowance Change (<code>ASC 740-10-30</code>)</strong></td><td><code>1.47x</code> reversing DTLs + profitable</td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>0.0000%</code></td><td style="text-align:right"><code>0.00%</code></td></tr><tr><td><strong>Total Income Tax Provision &amp; Effective Tax Rate</strong></td><td><strong>Current <code>$1,164,426</code> + Def <code>$10,296</code> + UTP <code>$18K</code></strong></td><td style="text-align:right"><strong><code>$1,192,722.00</code></strong></td><td style="text-align:right"><strong><code>23.8544%</code></strong></td><td style="text-align:right"><strong><code>23.85%</code></strong></td></tr></tbody></table></div>
+<p><em>(Note: Individual rounded <code>0.01%</code> permanent-item lines display <code>+0.21% + 0.13% - 0.18% = +0.16%</code> due to standard half-up rounding, while exact unrounded precision sums to <code>+0.1544%</code> and ties to <code>23.8544%</code> -&gt; <strong><code>23.85%</code></strong> with <strong><code>$0.00</code></strong> bridge variance.)</em></p>
+<ul><li><strong>Balanced <code>$0.00</code> Year-End ASC 740 Income Tax Provision GL Journal Entry:</strong></li><li><code>DR Income Tax Expense — Current Federal $865,026.00</code></li><li><code>DR Income Tax Expense — Current State $299,400.00</code></li><li><code>DR Income Tax Expense — Deferred (Net) $10,296.00</code></li><li><code>DR Income Tax Expense — FIN 48 UTP Reserve $18,000.00</code></li><li><code>DR Deferred Tax Asset (Non-Current — Gross) $97,812.00</code></li><li><code>CR Federal Income Taxes Payable $865,026.00</code></li><li><code>CR State Income Taxes Payable $299,400.00</code></li><li><code>CR Deferred Tax Liability (Non-Current — Gross) $108,108.00</code></li><li><code>CR Unrecognized Tax Benefit Liability (FIN 48 / Long-Term) $18,000.00</code></li><li><strong>Audit Proof:</strong> <strong>Total DR <code>$1,290,534.00</code> = Total CR <code>$1,290,534.00</code> (<code>$0.00</code> Variance)</strong>; GAAP Net Income = <code>$5,000,000.00 - $1,192,722.00 = </code> <strong><code>$3,807,278.00</code></strong>; Net Ending Deferred Tax Liability on Balance Sheet = <code>-$123,552.00 - $10,296.00 = </code> <strong><code>-$133,848.00</code></strong>.</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for US GAAP <code>ASC 740</code> and IFRS <code>IAS 12</code> / <code>IFRIC 23</code> income tax provisions, Schedule M-1/M-3 permanent vs. temporary reconciliations, blended federal+state tax rates, DTA/DTL rollforwards, Valuation Allowance testing, and FIN 48 UTP measurement mechanics only—not CPA, tax attorney, financial statement audit, or statutory tax filing advice. Confirm multi-state apportionment (<code>P.L. 86-272</code> &amp; throwback rules), state non-conformity to federal <code>IRC §168(k)</code>/<code>§174</code> rules, <code>IRC §163(j)</code> interest limitations, Pillar Two <code>15%</code> GloBE top-up tax, <code>ASC 740-270</code> interim effective rate rules, and ASU <code>2023-09</code> disaggregated rate-reconciliation footnote disclosures with a qualified tax CPA before closing books or filing returns.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local ASC 740 &amp; IAS 12 income tax provision, Schedule M-1/M-3, <code>25.74%</code> blended-rate DTA/DTL rollforward, ETR reconciliation, and FIN 48 UTP workbench <a href="https://asc740.hanzilla.co" target="_blank" rel="noopener noreferrer">ASC740Sheet</a>, its zero-dependency MIT open-source Node.js CLI companion <a href="https://github.com/hanzili/asc740-ias12-deferred-tax-etr-cli" target="_blank" rel="noopener noreferrer"><code>asc740-ias12-deferred-tax-etr-cli</code></a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these current/deferred tax proofs, cumulative-probability UTP tables, and <code>$0.00</code> balanced provision journal entries entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DeferredTaxASC740:</strong> 2026 FASB ASC 740 &amp; IFRS IAS 12 income tax provision workbench, Schedule M-1/M-3 permanent vs temporary differences, 25.74% blended federal+state rate, DTA/DTL rollforward, Valuation Allowance, FIN 48 &gt;50% UTP, ETR bridge &amp; $0.00 GL JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://asc740.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DeferredTaxASC740 (asc740.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc740-ias12-deferred-tax-etr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc740-ias12-deferred-tax-etr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../62-govcon-far-part-31-dcaa-indirect-rate-wrap-rate-ics-guide/"><span class="pager-dir">&larr; Previous Guide (62)</span><span class="pager-title">Engineering a 2026 GovCon FAR Part 31 &amp; DCAA Indirect Rate Engine in…</span></a><a class="pager-link" href="../64-commercial-loan-covenant-fccr-leverage-bbc-equity-cure-guide/"><span class="pager-dir">Next Guide (64) &rarr;</span><span class="pager-title">Engineering a 2026 Commercial Loan Covenant &amp; ABL Borrowing Base Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/llms.txt">llms.txt</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

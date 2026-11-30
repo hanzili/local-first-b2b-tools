@@ -3,15 +3,16 @@
 Deterministic, zero-dependency static-site generator for local-first-b2b-tools.
 
 Reads:
-  - data/catalog.json (70 zero-upload browser utilities + 70 MIT CLIs across 6 domains)
-  - guides/01-*.md .. guides/62-*.md (62 math-verified technical guides)
+  - data/catalog.json (74 zero-upload browser utilities + 74 MIT CLIs across 6 domains)
+  - guides/01-*.md .. guides/66-*.md (66 penny-verified technical guides)
 
 Writes:
   - docs/.nojekyll
   - docs/assets/style.css
   - docs/index.html
-  - docs/guides/<slug>/index.html (62 pages)
-  - docs/sitemap.xml (63 unique URLs)
+  - docs/guides/<slug>/index.html (66 pages)
+  - docs/sitemap.xml (67 unique URLs)
+  - docs/llms.txt
   - docs/robots.txt
 """
 
@@ -1440,7 +1441,7 @@ def render_shell(
   <footer class="site-footer">
     <div class="site-footer-inner">
       <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="{HUB_URL}" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
-      <span><a href="{SITE_URL}">Directory</a> &middot; <a href="{SITE_URL}sitemap.xml">Sitemap</a> &middot; <a href="{REPO_URL}" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+      <span><a href="{SITE_URL}">Directory</a> &middot; <a href="{SITE_URL}sitemap.xml">Sitemap</a> &middot; <a href="{SITE_URL}llms.txt">llms.txt</a> &middot; <a href="{REPO_URL}" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
     </div>
   </footer>
 </body>
@@ -1448,7 +1449,7 @@ def render_shell(
 """
 
 
-def build_cta_box(related_tools: list[dict], tool_count: int = 70) -> str:
+def build_cta_box(related_tools: list[dict], tool_count: int = 74) -> str:
     """Render a prominent live browser utility + MIT CLI CTA card on guide pages."""
     if not related_tools:
         return (
@@ -1488,16 +1489,16 @@ def build_site() -> None:
     tool_by_url = {t["url"].rstrip("/"): t for t in all_tools}
 
     guide_files = sorted(GUIDES_DIR.glob("[0-9][0-9]-*.md"))
-    if len(all_tools) != 70:
-        raise RuntimeError(f"Expected 70 tools in {CATALOG_PATH}, found {len(all_tools)}")
-    if len(tool_by_url) != 70:
-        raise RuntimeError(f"Expected 70 unique tool URLs, found {len(tool_by_url)}")
-    if len(set(t["cli_url"] for t in all_tools)) != 70:
-        raise RuntimeError("Expected 70 unique MIT CLI URLs")
-    if len(guide_files) != 62:
-        raise RuntimeError(f"Expected 62 guides in {GUIDES_DIR}, found {len(guide_files)}")
+    if len(all_tools) != 74:
+        raise RuntimeError(f"Expected 74 tools in {CATALOG_PATH}, found {len(all_tools)}")
+    if len(tool_by_url) != 74:
+        raise RuntimeError(f"Expected 74 unique tool URLs, found {len(tool_by_url)}")
+    if len(set(t["cli_url"] for t in all_tools)) != 74:
+        raise RuntimeError("Expected 74 unique MIT CLI URLs")
+    if len(guide_files) != 66:
+        raise RuntimeError(f"Expected 66 guides in {GUIDES_DIR}, found {len(guide_files)}")
 
-    # Parse all 62 guides
+    # Parse all 66 guides
     guides: list[dict] = []
     for gf in guide_files:
         slug = gf.stem
@@ -1514,7 +1515,7 @@ def build_site() -> None:
         # Verify no unconverted LaTeX outside <code>/<pre> blocks
         stripped_code = re.sub(r"<pre>.*?</pre>", "", body_html, flags=re.S)
         stripped_code = re.sub(r"<code[^>]*>.*?</code>", "", stripped_code, flags=re.S)
-        bad_latex = re.findall(r"\\(?:text|frac|sum|min|max|implies|begin|end|underbrace|mathbf|mathbb|mathcal|overline|pmod|bmod|left|right|Big|big)\b", stripped_code)
+        bad_latex = re.findall(r"\\(?:text|frac|times|cdot|sum|min|max|implies|begin|end|underbrace|mathbf|mathbb|mathcal|overline|pmod|bmod|left|right|Big|big|Delta|alpha|beta|gamma|le|ge|pm|sqrt)\b", stripped_code)
         if bad_latex:
             raise RuntimeError(f"Unconverted LaTeX detected in {slug}: {sorted(set(bad_latex))}")
 
@@ -1604,15 +1605,15 @@ def build_site() -> None:
     <section class="hero">
       <span class="kicker">100% Client-Side &middot; Zero File Uploads &middot; MIT Licensed CLIs</span>
       <h1>Local-First B2B Tools &amp; Engineering Specs</h1>
-      <p class="lead">Directory of <strong>{len(all_tools)} zero-upload browser utilities</strong> paired 1:1 with <strong>{len(all_tools)} zero-dependency MIT open-source CLIs</strong> and <strong>{len(guides)} math-verified technical guides</strong> across accounting, US tax close, corporate treasury &amp; ABL, startup equity, AP forensics, global trade &amp; freight, commercial real estate, construction, legal discovery, healthcare EDI, and DevOps privacy.</p>
+      <p class="lead">Directory of <strong>{len(all_tools)} Local-First B2B Tools</strong> (zero-upload browser utilities) paired 1:1 with <strong>{len(all_tools)} zero-dependency MIT CLIs</strong> and <strong>{len(guides)} penny-verified technical guides</strong> across accounting, global tax close (US/UK/EU/CA/AU/SG &amp; ASC 740/IAS 12), corporate treasury, loan covenants &amp; ABL, IP licensing royalties, startup equity, AP forensics, global trade &amp; freight, commercial real estate, construction, legal discovery, healthcare EDI, and DevOps privacy.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="{HUB_URL}" target="_blank" rel="noopener noreferrer">Launch Interactive Suite (tools.hanzilla.co) &rarr;</a>
         <a class="btn btn-secondary" href="{REPO_URL}" target="_blank" rel="noopener noreferrer">Browse Repository on GitHub</a>
       </div>
       <div class="stats-bar">
-        <div class="stat-card"><div class="stat-value">{len(all_tools)}</div><div class="stat-label">Zero-Upload Browser Apps</div></div>
+        <div class="stat-card"><div class="stat-value">{len(all_tools)}</div><div class="stat-label">Local-First B2B Tools</div></div>
         <div class="stat-card"><div class="stat-value">{len(all_tools)}</div><div class="stat-label">Zero-Dep MIT CLIs</div></div>
-        <div class="stat-card"><div class="stat-value">{len(guides)}</div><div class="stat-label">Math-Verified Specs</div></div>
+        <div class="stat-card"><div class="stat-value">{len(guides)}</div><div class="stat-label">Penny-Verified Guides</div></div>
         <div class="stat-card"><div class="stat-value">0 bytes</div><div class="stat-label">Uploaded to Any Cloud</div></div>
       </div>
     </section>
@@ -1624,7 +1625,7 @@ def build_site() -> None:
     {"".join(domain_sections)}
 
     <section id="guides">
-      <h2>Technical Engineering &amp; Compliance Guides (01&ndash;{len(guides):02d})</h2>
+      <h2>Penny-Verified Technical &amp; Compliance Guides (01&ndash;{len(guides):02d})</h2>
       <p class="section-desc">Reference architectures, runnable Node.js/TypeScript verification code, and exact worked tie-out tables for browser-local B2B engineering.</p>
       <div class="guides-grid">
         {"".join(guide_cards)}
@@ -1632,8 +1633,8 @@ def build_site() -> None:
     </section>
   </main>"""
 
-    index_title = "Local-First B2B Tools — 70 Zero-Upload Web Apps & MIT CLIs"
-    index_desc = "70 zero-upload browser-local B2B utilities, 70 MIT open-source CLIs, and 62 math-verified technical guides for tax, treasury, audit, trade, CRE, legal & DevOps."
+    index_title = "Local-First B2B Tools — 74 Zero-Upload Web Apps & MIT CLIs"
+    index_desc = "74 Local-First B2B Tools, 74 MIT CLIs, and 66 penny-verified technical guides for tax, ASC 740, treasury, covenants, royalties, trade, CRE, legal & DevOps."
     index_json_ld = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
@@ -1678,7 +1679,7 @@ def build_site() -> None:
     )
     (DOCS_DIR / "index.html").write_text(index_html, encoding="utf-8")
 
-    # Build 62 guide pages
+    # Build 66 guide pages
     for idx, g in enumerate(guides):
         prev_g = guides[idx - 1] if idx > 0 else None
         next_g = guides[idx + 1] if idx + 1 < len(guides) else None
@@ -1770,9 +1771,9 @@ def build_site() -> None:
         g_dir.mkdir(parents=True, exist_ok=True)
         (g_dir / "index.html").write_text(page_html, encoding="utf-8")
 
-    # Build sitemap.xml (63 unique URLs)
+    # Build sitemap.xml (67 unique URLs: 1 home + 66 guides)
     sitemap_urls = [(SITE_URL, "1.0")] + [(g["url"], "0.8") for g in guides]
-    assert len(set(u for u, _ in sitemap_urls)) == 63, f"Expected 63 unique sitemap URLs, got {len(set(u for u, _ in sitemap_urls))}"
+    assert len(set(u for u, _ in sitemap_urls)) == 67, f"Expected 67 unique sitemap URLs, got {len(set(u for u, _ in sitemap_urls))}"
     url_entries = "\n".join(
         f"  <url>\n    <loc>{html.escape(u)}</loc>\n    <lastmod>{BUILD_DATE}</lastmod>\n    <priority>{prio}</priority>\n  </url>"
         for u, prio in sitemap_urls
@@ -1785,13 +1786,39 @@ def build_site() -> None:
     )
     (DOCS_DIR / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
+    # Build llms.txt (AI-readable index of all 74 tools, 74 MIT CLIs, and 66 guides)
+    llms_lines = [
+        f"# Local-First B2B Tools — {len(all_tools)} Zero-Upload Web Apps, {len(all_tools)} MIT CLIs & {len(guides)} Penny-Verified Technical Guides",
+        "",
+        f"> Authority Hub indexing {len(all_tools)} Local-First B2B Tools (100% browser-local, 0 bytes uploaded), {len(all_tools)} zero-dependency MIT open-source companion CLIs, and {len(guides)} penny-verified technical guides with runnable JavaScript/TypeScript tie-out proofs across US/UK/EU/CA/AU/SG tax close, ASC 740/IAS 12 deferred tax provisions, corporate treasury & commercial loan covenants, IP licensing royalties, startup equity, AP forensics, global trade & freight, commercial real estate, construction, legal discovery, healthcare EDI, and DevOps privacy.",
+        "",
+        "## Core Links",
+        f"- [Authority Hub & {len(guides)} Technical Guides Portal]({SITE_URL}): Static documentation directory and all {len(guides)} penny-verified HTML engineering guides.",
+        f"- [Interactive Browser Suite (All {len(all_tools)} Live Tools)]({HUB_URL}/): Launch all {len(all_tools)} zero-upload client-side B2B utilities.",
+        f"- [Master GitHub Repository ({len(all_tools)} MIT CLIs)]({REPO_URL}): Index repository with Markdown guides and catalog metadata.",
+        f"- [XML Sitemap ({len(sitemap_urls)} URLs)]({SITE_URL}sitemap.xml): Machine-readable sitemap covering the hub home page plus all {len(guides)} technical guides.",
+        "",
+    ]
+    for d in domains:
+        llms_lines.append(f"## {d['name']} ({len(d['tools'])} Tools)")
+        for t in d["tools"]:
+            llms_lines.append(
+                f"- [{t['name']}]({t['url']}): {t['summary']} | MIT CLI: [{t['cli_name']}]({t['cli_url']})"
+            )
+        llms_lines.append("")
+    llms_lines.append(f"## {len(guides)} Penny-Verified Technical Guides")
+    for g in guides:
+        llms_lines.append(f"- [Guide {g['num']} — {g['title']}]({g['url']}): {g['description']}")
+    llms_lines.append("")
+    (DOCS_DIR / "llms.txt").write_text("\n".join(llms_lines), encoding="utf-8")
+
     # Build robots.txt
     robots_txt = f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n"
     (DOCS_DIR / "robots.txt").write_text(robots_txt, encoding="utf-8")
 
     print(
         f"Built docs/ successfully: {len(all_tools)} tools, {len(guides)} guides, "
-        f"{len(sitemap_urls)} sitemap URLs."
+        f"{len(sitemap_urls)} sitemap URLs, plus llms.txt."
     )
 
 

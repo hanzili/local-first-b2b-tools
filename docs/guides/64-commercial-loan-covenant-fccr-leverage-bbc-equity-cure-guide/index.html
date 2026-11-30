@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 Commercial Loan Covenant &amp; ABL Borrowing…</title>
+  <meta name="description" content="Deterministic 2026 commercial credit agreement covenant &amp; ABL Borrowing Base Certificate (BBC) engine in JavaScript: $3.2M GAAP to $3.65M Adjusted EBITDA…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/64-commercial-loan-covenant-fccr-leverage-bbc-equity-cure-guide/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 Commercial Loan Covenant &amp; ABL Borrowing…" />
+  <meta property="og:description" content="Deterministic 2026 commercial credit agreement covenant &amp; ABL Borrowing Base Certificate (BBC) engine in JavaScript: $3.2M GAAP to $3.65M Adjusted EBITDA…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/64-commercial-loan-covenant-fccr-leverage-bbc-equity-cure-guide/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 Commercial Loan Covenant &amp; ABL Borrowing…" />
+  <meta name="twitter:description" content="Deterministic 2026 commercial credit agreement covenant &amp; ABL Borrowing Base Certificate (BBC) engine in JavaScript: $3.2M GAAP to $3.65M Adjusted EBITDA…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Commercial Loan Covenant & ABL Borrowing Base Engine in JavaScript: FCCR (1.62x), Senior/Total Leverage (3.15x), BBC Availability & Equity Cure Math","description":"Deterministic 2026 commercial credit agreement covenant & ABL Borrowing Base Certificate (BBC) engine in JavaScript: $3.2M GAAP to $3.65M Adjusted EBITDA…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/64-commercial-loan-covenant-fccr-leverage-bbc-equity-cure-guide/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/64-commercial-loan-covenant-fccr-leverage-bbc-equity-cure-guide/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, finance, credit, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 74 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">74 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">66 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 64</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 Commercial Loan Covenant &amp; ABL Borrowing Base Engine in JavaScript: FCCR (1.62x), Senior/Total Leverage (3.15x), BBC Availability &amp; Equity Cure Math</h1>
+        <div class="article-meta">
+          <span>Guide 64 of 66</span>
+          <span>&middot;</span>
+          <span>13 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/64-commercial-loan-covenant-fccr-leverage-bbc-equity-cure-guide.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">finance</span><span class="tag">credit</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>LoanCovenantSheet:</strong> 2026 commercial loan covenant compliance &amp; ABL Borrowing Base Certificate (BBC) engine, Adjusted EBITDA, exact FCCR &amp; Senior/Total Leverage breach cushions, 85% Eligible AR (&gt;90d/cross-aging/20% cap) + 50% NOLV inventory &amp; Equity Cure vs Debt Paydown math.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://covenant.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch LoanCovenantSheet (covenant.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/loan-covenant-fccr-bbc-equity-cure-cli" target="_blank" rel="noopener noreferrer">MIT CLI: loan-covenant-fccr-bbc-equity-cure-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>DIY commercial credit agreement compliance certificates</strong> trigger unnecessary Event-of-Default notices, misstate Asset-Based Lending (<code>ABL</code>) Borrowing Base availability by half a million dollars, and over-wire sponsor rescue capital across five recurring engineering bugs: placing <strong>Unfinanced CapEx (<code>$450,000.00</code>) and Cash Taxes (<code>$320,000.00</code>) in the Fixed Charge Coverage Ratio (<code>FCCR</code>) denominator</strong> instead of subtracting them from the <strong>numerator (<code>Adjusted EBITDA - UFCX - Cash Taxes</code>)</strong>—artificially crushing a compliant <strong><code>1.62x</code> FCCR down to <code>1.43x</code></strong> (<code>-0.19x</code> false covenant erosion); calculating <strong>Senior (<code>2.60x</code>) and Total (<code>3.15x</code>) Leverage</strong> without solving the <strong>binding breach EBITDA threshold (<code>$3,285,000.00</code>, a <code>10.00%</code> / <code>$365,000.00</code> cushion)</strong>—blindsiding CFOs when one weak quarter triggers default; applying <strong><code>85%</code> AR and <code>50%</code> inventory advance rates to gross ledger balances</strong> while omitting <strong>cross-aging taint rules (<code>&gt;25%</code> delinquent customer balance)</strong>, <strong><code>20%</code> customer concentration caps</strong>, and <strong>Net Orderly Liquidation Value (<code>NOLV</code>) appraisals</strong>—creating a <strong><code>$560,000.00</code> phantom inventory overadvance</strong> that triggers immediate cash dominion; <strong>double-counting an Equity Cure injection</strong> by both adding <code>$285,000.00</code> to LTM Adjusted EBITDA <em>and</em> netting <code>$285,000.00</code> against Debt in the cure quarter (explicitly barred by every standard syndicated credit agreement); and failing to quantify the <strong><code>3.50x</code> capital-efficiency spread</strong> between an <strong>EBITDA Equity Cure (<code>$285,000.00</code>)</strong> and pure <strong>Debt Paydown (<code>$997,500.00</code>)</strong> when curing a simulated <code>3.83x</code> breach. Running loan covenant and BBC engines locally keeps lender compliance certificates, customer AR aging files, EBITDA add-backs, and equity cure simulations completely private.</p>
+<h2 id="1-adjusted-ebitda-exact-162x-fccr-headroom-315x-seniortotal-leverage-thresholds">1. Adjusted EBITDA, Exact <code>1.62x</code> FCCR Headroom &amp; <code>3.15x</code> Senior/Total Leverage Thresholds</h2>
+<p>Middle-market syndicated credit agreements and ABL revolvers govern borrower liquidity through two tightly defined trailing-twelve-month (<code>LTM</code>) financial maintenance covenants tested quarterly on the <strong>Compliance Certificate</strong>:</p>
+<ol><li><strong>Adjusted EBITDA (<code>$3,650,000.00</code>):</strong> Starts from GAAP LTM EBITDA (<strong><code>$3,200,000.00</code></strong>) plus credit-agreement-permitted add-backs totaling <strong><code>+$450,000.00</code></strong>: non-cash stock-based compensation (<code>$140,000.00</code>, uncapped), sponsor management fees (<code>$100,000.00</code>, permitted), and documented one-time restructuring/M&amp;A integration expenses (<code>$210,000.00</code>, verified below the standard <code>15%</code> pre-cap EBITDA ceiling of <code>$516,000.00</code>).</li><li><strong>Fixed Charge Coverage Ratio (<code>FCCR = 1.62x</code> vs. <code>1.20x</code> Minimum Covenant):</strong> Under standard commercial ABL and Cash-Flow credit definitions, <strong>Unfinanced Capital Expenditures (<code>$450,000.00</code>)</strong> and <strong>Cash Income Taxes Paid (<code>$320,000.00</code>)</strong> are deducted in the <strong>numerator</strong> to isolate cash flow available for debt service (<code>CFADS = $2,880,000.00</code>), while <strong>Fixed Charges</strong> in the <strong>denominator</strong> equal <strong>Cash Interest Expense (<code>$680,000.00</code>) + Scheduled Principal Amortization (<code>$1,100,000.00</code>) = <code>$1,780,000.00</code></strong>. - <strong>Exact FCCR:</strong> <code>$2,880,000.00 / $1,780,000.00 = 1.6180x</code> (<strong><code>1.62x</code></strong>). - <strong>Exact Dollar Headroom Above <code>1.20x</code> Minimum:</strong> Minimum required numerator = <code>1.20 * $1,780,000.00 = $2,136,000.00</code>. Headroom = <code>$2,880,000.00 - $2,136,000.00 = </code> <strong><code>$744,000.00</code></strong> (<code>20.38%</code> of Adjusted EBITDA). - <strong>Denominator Placement Bug Warning:</strong> Moving <code>$450K</code> UFCX and <code>$320K</code> Cash Taxes into the denominator (<code>$3,650,000 / $2,550,000</code>) collapses the ratio to <strong><code>1.43x</code></strong> (<code>-0.19x</code> error)—misstating covenant cushion by <strong><code>-$154,000.00</code></strong> (<code>$590,000.00</code> vs. <code>$744,000.00</code>)!</li><li><strong>Senior Secured &amp; Total Debt Leverage (<code>2.60x</code> / <code>3.15x</code> vs. <code>3.00x</code> / <code>3.50x</code> Max Covenants):</strong> - <strong>Senior Secured Debt:</strong> Term Loan A (<code>$8,000,000.00</code>) + Drawn ABL Revolver (<code>$1,497,500.00</code>) = <strong><code>$9,497,500.00</code></strong> -&gt; <strong>Senior Leverage = <code>2.6021x</code> (<code>2.60x</code>)</strong> vs. <code>3.00x</code> Max Covenant. Minimum EBITDA before Senior breach = <code>$9,497,500 / 3.00 = $3,165,833.33</code> (cushion <strong><code>$484,166.67</code></strong> / <code>13.26%</code>). - <strong>Total Debt:</strong> Senior Secured Debt (<code>$9,497,500.00</code>) + Subordinated Mezzanine Debt (<code>$2,000,000.00</code>) = <strong><code>$11,497,500.00</code></strong> -&gt; <strong>Total Leverage = <code>3.1500x</code> (<code>3.15x</code>)</strong> vs. <code>3.50x</code> Max Covenant. Minimum EBITDA before Total breach = <code>$11,497,500 / 3.50 = </code> <strong><code>$3,285,000.00</code></strong> (exact cushion <strong><code>$365,000.00</code></strong> / <strong><code>10.00%</code></strong> EBITDA drop). Comparing all three cushions (<code>$744K</code> FCCR, <code>$484.2K</code> Senior, <strong><code>$365K</code> Total Leverage</strong>) immediately identifies <strong><code>3.50x</code> Total Leverage as the borrower&#x27;s binding constraint</strong>.</li></ol>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Commercial Credit Agreement FCCR, Leverage Headroom &amp; Binding Constraint Equations
+  AdjustedEBITDA       = GAAP_EBITDA ($3,200,000) + PermittedAddBacks ($450,000) = $3,650,000.00
+
+  FCCR (Standard)      = (AdjEBITDA - UnfinancedCapEx - CashTaxes) / (CashInterest + SchedPrincipal)
+                       = ($3,650,000 - $450,000 - $320,000) / ($680,000 + $1,100,000)
+                       = $2,880,000 / $1,780,000 = 1.6180x (1.62x)  |  Min Covenant: 1.20x
+  FCCR_Headroom_USD    = Numerator - (1.20 * Denominator) = $2,880,000 - $2,136,000 = $744,000.00!
+  [BUG: Denominator]   = $3,650,000 / ($450K + $320K + $680K + $1,100K) = 1.4314x (-0.19x error!)
+
+  SeniorLeverage       = SeniorDebt ($9,497,500) / AdjEBITDA ($3,650,000) = 2.6021x (2.60x vs 3.00x max)
+  TotalLeverage        = TotalDebt ($11,497,500) / AdjEBITDA ($3,650,000) = 3.1500x (3.15x vs 3.50x max)
+  Breach_EBITDA_Total  = TotalDebt / 3.50 = $11,497,500 / 3.50 = $3,285,000.00 (Cushion: $365,000 / 10.00%!)</code></pre></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Commercial Covenant, ABL Borrowing Base &amp; Equity Cure Verification Pipeline
+ ├─ 1. Maintenance:  Test FCCR (1.62x), Senior (2.60x), Total (3.15x) -&gt; Identify $365K binding constraint
+ ├─ 2. AR Haircuts:  Strip &gt;90d ($420K), &gt;25% Cross-Aging ($260K), Foreign ($120K), &gt;20% Conc ($200K) * 85%
+ ├─ 3. Inv NOLV:     Strip $600K slow/WIP -&gt; Apply 80% Appraised NOLV ($2.08M) * 50% -&gt; Subtract $220K reserves
+ └─ 4. Equity Cure:  Simulate Q4 $3.0M EBITDA breach (3.83x) -&gt; Compare $285K Equity Cure vs $997.5K Paydown</code></pre></div>
+<h2 id="2-abl-borrowing-base-certificate-bbc-haircuts-equity-cure-injection-math-350x-multiplier">2. ABL Borrowing Base Certificate (<code>BBC</code>) Haircuts &amp; Equity Cure Injection Math (<code>3.50x</code> Multiplier)</h2>
+<ul><li><strong>ABL Borrowing Base Certificate (<code>BBC</code>) Waterfall (<code>$2,302,500.00</code> Net Excess Availability):</strong> Under a <code>$5,000,000.00</code> ABL revolver, borrowing availability is capped at the lesser of the Revolver Commitment (<code>$5.00M</code>) and the <strong>Net Borrowing Base (<code>$4,050,000.00</code>)</strong>:</li><li><strong>Eligible Accounts Receivable (<code>85%</code> Advance Rate -&gt; <code>$3,230,000.00</code>):</strong> Starting from <strong><code>$4,800,000.00</code></strong> Gross AR, the engine strips four contractual ineligibles in exact precedence order: 1. Invoices <strong><code>&gt;90</code> days past invoice date</strong>: <strong><code>-$420,000.00</code></strong>. 2. <strong>Cross-Aging Taint (<code>&gt;25%</code> Delinquent Rule):</strong> Customer <em>Acme Corp</em> owes <code>$400,000.00</code>, of which <code>$140,000.00</code> (<code>35% &gt; 25%</code>) is already over 90 days (included above). Because Acme fails the <code>25%</code> cross-aging threshold, its <em>entire remaining current (<code>&lt;=90d</code>) balance</em> of <strong><code>-$260,000.00</code></strong> becomes ineligible too! 3. <strong>Foreign / Contra / Intercompany AR:</strong> <strong><code>-$120,000.00</code></strong> -&gt; Pre-Concentration Eligible AR = <strong><code>$4,000,000.00</code></strong>. 4. <strong>Customer Concentration Cap (<code>20%</code> of Pre-Concentration Eligible AR = <code>$800,000.00</code> max per debtor):</strong> Top customer <em>BetaCo</em> holds <code>$1,000,000.00</code> in current eligible AR -&gt; excess <strong><code>-$200,000.00</code></strong> is carved out.</li><li><strong>Net Eligible AR</strong> = <strong><code>$3,800,000.00</code></strong> -&gt; <code>85%</code> AR Borrowing Base = <strong><code>$3,230,000.00</code></strong>.</li><li><strong>Eligible Inventory (<code>50%</code> of Appraised NOLV -&gt; <code>$1,040,000.00</code>):</strong> Gross Inventory at cost (<strong><code>$3,200,000.00</code></strong>) minus slow-moving, obsolete, WIP, and in-transit ineligibles (<strong><code>-$600,000.00</code></strong>) leaves <strong><code>$2,600,000.00</code></strong> Net Eligible Inventory. Applying the third-party appraiser&#x27;s <strong><code>80.00%</code> Net Orderly Liquidation Value (<code>NOLV</code>)</strong> yields <strong><code>$2,080,000.00</code> Eligible Inventory NOLV</strong>, and the contractual <strong><code>50%</code> NOLV advance rate</strong> generates <strong><code>$1,040,000.00</code></strong> Inventory Borrowing Base (compare against a naive <code>50%</code> of gross cost = <code>$1,600,000.00</code>, which fabricates <strong><code>+$560,000.00</code></strong> of phantom collateral!).</li><li><strong>Reserves &amp; Springing Cash Dominion Check:</strong> Total Gross Borrowing Base (<code>$3,230,000 + $1,040,000 = $4,270,000.00</code>) minus Lender Reserves (3-month Landlord Rent Reserve <code>$90,000.00</code> + AR Dilution Reserve <code>$130,000.00</code> = <strong><code>-$220,000.00</code></strong>) equals <strong><code>$4,050,000.00</code> Net Borrowing Base (<code>Line Cap</code>)</strong>. Subtracting Drawn Revolver (<code>$1,497,500.00</code>) and Standby Letters of Credit (<code>$250,000.00</code>) leaves <strong><code>$2,302,500.00</code> Net Excess Availability</strong>—safely <strong><code>+$1,796,250.00</code></strong> above the <code>12.5%</code> Springing Cash Dominion / Springing FCCR trigger (<code>$506,250.00</code>).</li><li><strong>Simulated Q4 Leverage Breach (<code>3.83x</code>) &amp; Specified Equity Cure Math (<code>$285,000.00</code> vs. <code>$997,500.00</code>):</strong> Suppose Q4 LTM Adjusted EBITDA dips to <strong><code>$3,000,000.00</code></strong> while Total Debt stays at <strong><code>$11,497,500.00</code></strong>. Total Leverage spikes to <strong><code>3.8325x</code> (<code>3.83x</code>)</strong>—breaching the <code>3.50x</code> ceiling by <strong><code>+0.33x</code></strong>.</li><li><strong>Path A — Specified Equity Cure (<code>$285,000.00</code> Cash Injection):</strong> Within 10–15 business days after the compliance certificate due date, the equity sponsor contributes cash common equity deemed added dollar-for-dollar to LTM Adjusted EBITDA solely for financial covenant testing: <code>EquityCure = ($11,497,500 / 3.50) - $3,000,000 = $3,285,000 - $3,000,000 = </code> <strong><code>$285,000.00</code></strong>. Pro forma Total Leverage drops to <code>$11,497,500 / $3,285,000 = </code> <strong><code>3.5000x</code> (CURED!)</strong>.</li><li><strong>Strict Credit Agreement Anti-Abuse Guardrails:</strong> (1) <strong>No Debt-Netting Double Count</strong>—even if the <code>$285,000.00</code> equity proceeds are used to pay down the revolver, Total Debt is NOT reduced in the cure quarter for leverage testing (doing both would wrongly cut leverage to <code>3.41x</code>); (2) <strong>No Over-Cure</strong>—the cure amount cannot exceed the exact <code>$285,000.00</code> shortfall; (3) <strong>Frequency Caps</strong>—typically max 2 cures in any rolling 4 quarters and max 5 over the life of the facility; and (4) <strong>Trailing Carry</strong>—the <code>$285,000.00</code> deemed EBITDA remains in LTM EBITDA for the next 3 quarters until it rolls off.</li><li><strong>Path B — Pure Debt Paydown (No EBITDA Cure Right Available -&gt; <code>$997,500.00</code>):</strong> Without an EBITDA Equity Cure, reducing leverage to <code>3.50x</code> requires cutting Total Debt down to <code>3.50 * $3,000,000 = $10,500,000.00</code>—demanding <strong><code>$997,500.00</code></strong> in cash (<strong><code>3.50x</code></strong> the cash required by an Equity Cure, or <strong><code>+$712,500.00</code></strong> extra capital!).</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Simulated Q4 Leverage Breach ($3.00M EBITDA / $11.4975M Debt = 3.83x) — Cure Mechanics
+  Actual Breach Leverage = $11,497,500 / $3,000,000 = 3.8325x (BREACH vs 3.50x Max!)
+  Path A (Equity Cure)   = (TotalDebt / MaxLev) - ActualEBITDA
+                         = ($11,497,500 / 3.50) - $3,000,000 = $3,285,000 - $3,000,000 = $285,000.00
+    -&gt; Pro Forma Check   = $11,497,500 / ($3,000,000 + $285,000) = 3.5000x EXACT! (No debt netting!)
+  Path B (Debt Paydown)  = TotalDebt - (MaxLev * ActualEBITDA)
+                         = $11,497,500 - (3.50 * $3,000,000) = $11,497,500 - $10,500,000 = $997,500.00
+    -&gt; Capital Spread    = $997,500 / $285,000 = 3.50x (Equity Cure saves $712,500.00 in cash!)</code></pre></div>
+<h2 id="3-runnable-nodejs-2026-commercial-loan-covenant-bbc-equity-cure-engine">3. Runnable Node.js 2026 Commercial Loan Covenant, BBC &amp; Equity Cure Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) =&gt; Math.round((n + Number.EPSILON) * 10000) / 10000;
+const usd = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// 1. FCCR, Senior/Total Leverage, Binding Threshold, ABL BBC &amp; Equity Cure Engine
+export function runCovenantEngine({
+  gaapEbitda = 3_200_000,
+  addBacks = { sbc: 140_000, mgmtFee: 100_000, restructuring: 210_000 },
+  ufcx = 450_000,
+  cashTaxes = 320_000,
+  cashInterest = 680_000,
+  schedPrincipal = 1_100_000,
+  minFccr = 1.20,
+  termLoan = 8_000_000,
+  revolverDrawn = 1_497_500,
+  subDebt = 2_000_000,
+  maxSeniorLev = 3.00,
+  maxTotalLev = 3.50,
+  bbc = {
+    facilityCommitment: 5_000_000,
+    grossAr: 4_800_000, over90Ar: 420_000, crossAgeAr: 260_000, foreignContraAr: 120_000,
+    concCapPct: 0.20, topCustomerAr: 1_000_000, arAdvanceRate: 0.85,
+    grossInv: 3_200_000, ineligInv: 600_000, invNolvPct: 0.80, invAdvanceRate: 0.50,
+    rentReserve: 90_000, dilutionReserve: 130_000, lettersOfCredit: 250_000, dominionTriggerPct: 0.125,
+  },
+  stressEbitda = 3_000_000,
+} = {}) {
+  const totalAddBacks = r2(addBacks.sbc + addBacks.mgmtFee + addBacks.restructuring);
+  const adjEbitda = r2(gaapEbitda + totalAddBacks);
+
+  // FCCR (Standard vs. Denominator Bug)
+  const fccrNumerator   = r2(adjEbitda - ufcx - cashTaxes);
+  const fccrDenominator = r2(cashInterest + schedPrincipal);
+  const fccr            = r4(fccrNumerator / fccrDenominator);
+  const fccrMinReqNum   = r2(minFccr * fccrDenominator);
+  const fccrHeadroom    = r2(fccrNumerator - fccrMinReqNum);
+  const fccrBug         = r4(adjEbitda / (ufcx + cashTaxes + cashInterest + schedPrincipal));
+
+  // Senior &amp; Total Leverage + Breach EBITDA Thresholds
+  const seniorDebt = r2(termLoan + revolverDrawn);
+  const totalDebt  = r2(seniorDebt + subDebt);
+  const seniorLev  = r4(seniorDebt / adjEbitda);
+  const totalLev   = r4(totalDebt / adjEbitda);
+  const minEbitdaSenior  = r2(seniorDebt / maxSeniorLev);
+  const cushionSenior    = r2(adjEbitda - minEbitdaSenior);
+  const minEbitdaTotal   = r2(totalDebt / maxTotalLev);
+  const cushionTotal     = r2(adjEbitda - minEbitdaTotal);
+  const cushionTotalPct  = r4((cushionTotal / adjEbitda) * 100);
+
+  // ABL Borrowing Base Certificate (BBC)
+  const preConcAr      = r2(bbc.grossAr - bbc.over90Ar - bbc.crossAgeAr - bbc.foreignContraAr);
+  const concCapLimit   = r2(preConcAr * bbc.concCapPct);
+  const concExcessAr   = r2(Math.max(0, bbc.topCustomerAr - concCapLimit));
+  const netEligAr      = r2(preConcAr - concExcessAr);
+  const arAvail        = r2(netEligAr * bbc.arAdvanceRate);
+
+  const netEligInv     = r2(bbc.grossInv - bbc.ineligInv);
+  const eligInvNolv    = r2(netEligInv * bbc.invNolvPct);
+  const invAvail       = r2(eligInvNolv * bbc.invAdvanceRate);
+  const naiveInvBug    = r2(bbc.grossInv * bbc.invAdvanceRate - invAvail);
+
+  const grossBb        = r2(arAvail + invAvail);
+  const totalReserves  = r2(bbc.rentReserve + bbc.dilutionReserve);
+  const netBb          = r2(grossBb - totalReserves);
+  const lineCap        = Math.min(bbc.facilityCommitment, netBb);
+  const totalUsage     = r2(revolverDrawn + bbc.lettersOfCredit);
+  const excessAvail    = r2(lineCap - totalUsage);
+  const dominionThresh = r2(lineCap * bbc.dominionTriggerPct);
+  const dominionBuffer = r2(excessAvail - dominionThresh);
+
+  // Simulated Leverage Breach &amp; Equity Cure vs. Debt Paydown
+  const stressLev        = r4(totalDebt / stressEbitda);
+  const equityCureReq    = r2(Math.max(0, totalDebt / maxTotalLev - stressEbitda));
+  const proFormaLevCure  = r4(totalDebt / (stressEbitda + equityCureReq));
+  const debtPaydownReq   = r2(Math.max(0, totalDebt - maxTotalLev * stressEbitda));
+  const cureSavings      = r2(debtPaydownReq - equityCureReq);
+  const doubleCountBug   = r4((totalDebt - equityCureReq) / (stressEbitda + equityCureReq));
+
+  // Balanced $0.00 Equity Cure GL Journal Entry
+  const cureJe = [
+    { side: &#x27;DR&#x27;, account: &#x27;Cash — Operating / Escrow Cure Account&#x27;,          amount: equityCureReq },
+    { side: &#x27;CR&#x27;, account: &#x27;Additional Paid-In Capital — Specified Equity Cure&#x27;, amount: equityCureReq },
+  ];
+  const glDiff = r2(cureJe[0].amount - cureJe[1].amount);
+
+  return {
+    adjEbitda, fccrNumerator, fccrDenominator, fccr, fccrMinReqNum, fccrHeadroom, fccrBug,
+    seniorDebt, totalDebt, seniorLev, totalLev, minEbitdaSenior, cushionSenior, minEbitdaTotal, cushionTotal, cushionTotalPct,
+    preConcAr, concCapLimit, concExcessAr, netEligAr, arAvail,
+    netEligInv, eligInvNolv, invAvail, naiveInvBug, grossBb, totalReserves, netBb, lineCap, totalUsage, excessAvail, dominionThresh, dominionBuffer,
+    stressLev, equityCureReq, proFormaLevCure, debtPaydownReq, cureSavings, doubleCountBug, cureJe, glDiff,
+  };
+}
+
+const c = runCovenantEngine();
+console.log(&#x27;COVENANTS:&#x27;, {
+  adjEbitda: usd(c.adjEbitda),
+  fccr: `${c.fccr.toFixed(2)}x (exact ${c.fccr.toFixed(4)}x; bug ${c.fccrBug.toFixed(2)}x) | Headroom ${usd(c.fccrHeadroom)}`,
+  seniorLev: `${c.seniorLev.toFixed(2)}x (cushion ${usd(c.cushionSenior)})`,
+  totalLev: `${c.totalLev.toFixed(2)}x (breach EBITDA ${usd(c.minEbitdaTotal)} | cushion ${usd(c.cushionTotal)} / ${c.cushionTotalPct.toFixed(2)}%)`,
+});
+console.log(&#x27;ABL_BBC:&#x27;, {
+  netEligAr: usd(c.netEligAr), arAvail: usd(c.arAvail), eligInvNolv: usd(c.eligInvNolv), invAvail: usd(c.invAvail),
+  naiveInvBug: `+${usd(c.naiveInvBug)}`, netBb: usd(c.netBb), excessAvail: usd(c.excessAvail),
+  dominionBuffer: `${usd(c.dominionBuffer)} above ${usd(c.dominionThresh)} trigger`,
+});
+console.log(&#x27;EQUITY_CURE:&#x27;, {
+  stressLev: `${c.stressLev.toFixed(2)}x`, equityCure: usd(c.equityCureReq), proForma: `${c.proFormaLevCure.toFixed(2)}x`,
+  debtPaydown: usd(c.debtPaydownReq), cashSaved: usd(c.cureSavings), doubleCountBug: `${c.doubleCountBug.toFixed(2)}x`,
+  glProof: `${usd(c.cureJe[0].amount)} = ${usd(c.cureJe[1].amount)} (${usd(c.glDiff)})`,
+});</code></pre></div>
+<h2 id="4-verified-2026-maintenance-covenants-abl-borrowing-base-waterfall-equity-cure-tie-out">4. Verified 2026 Maintenance Covenants, ABL Borrowing Base Waterfall &amp; Equity Cure Tie-Out</h2>
+<p><strong>Financial Maintenance Covenant Compliance &amp; Binding Breach Threshold Summary (<code>$3,650,000.00</code> Adjusted EBITDA):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Covenant / Metric</th><th>Formula &amp; Inputs</th><th style="text-align:center"><strong>Actual Result</strong></th><th style="text-align:center"><strong>Covenant Limit</strong></th><th style="text-align:right"><strong>EBITDA / Cash Cushion</strong></th><th><strong>Compliance Status</strong></th></tr></thead><tbody><tr><td><strong>Fixed Charge Coverage (<code>FCCR</code>)</strong></td><td><code>($3.65M - $450K - $320K) / ($680K + $1.10M)</code></td><td style="text-align:center"><strong><code>1.62x</code></strong> (<code>1.6180x</code>)</td><td style="text-align:center"><code>&gt;= 1.20x</code> Min</td><td style="text-align:right"><strong><code>$744,000.00</code></strong> (<code>20.38%</code>)</td><td><strong>PASS</strong> (Bug <code>1.43x</code> avoided)</td></tr><tr><td><strong>Senior Secured Leverage</strong></td><td><code>$9,497,500.00 / $3,650,000.00</code></td><td style="text-align:center"><strong><code>2.60x</code></strong> (<code>2.6021x</code>)</td><td style="text-align:center"><code>&lt;= 3.00x</code> Max</td><td style="text-align:right"><strong><code>$484,166.67</code></strong> (<code>13.26%</code>)</td><td><strong>PASS</strong> (Breach @ <code>$3.166M</code>)</td></tr><tr><td><strong>Total Debt Leverage (Binding)</strong></td><td><code>$11,497,500.00 / $3,650,000.00</code></td><td style="text-align:center"><strong><code>3.15x</code></strong> (<code>3.1500x</code>)</td><td style="text-align:center"><code>&lt;= 3.50x</code> Max</td><td style="text-align:right"><strong><code>$365,000.00</code></strong> (<code>10.00%</code>)</td><td><strong>PASS — BINDING</strong> (Breach @ <code>$3.285M</code>)</td></tr><tr><td><strong>Simulated Q4 Stress Leverage</strong></td><td><code>$11,497,500.00 / $3,000,000.00</code></td><td style="text-align:center"><strong><code>3.83x</code></strong> (<code>3.8325x</code>)</td><td style="text-align:center"><code>&lt;= 3.50x</code> Max</td><td style="text-align:right"><strong><code>-$285,000.00</code></strong> shortfall</td><td><strong>BREACH (<code>+0.33x</code> over)</strong></td></tr><tr><td><strong>Option A: Specified Equity Cure</strong></td><td><code>$285,000.00</code> deemed EBITDA (no debt net!)</td><td style="text-align:center"><strong><code>3.50x</code></strong> (<code>3.5000x</code>)</td><td style="text-align:center"><code>&lt;= 3.50x</code> Max</td><td style="text-align:right"><strong><code>$285,000.00</code></strong> cash needed</td><td><strong>CURED</strong> (<code>$712.5K</code> cheaper!)</td></tr><tr><td><strong>Option B: Pure Debt Paydown</strong></td><td>Pay down debt to <code>$10,500,000.00</code></td><td style="text-align:center"><strong><code>3.50x</code></strong> (<code>3.5000x</code>)</td><td style="text-align:center"><code>&lt;= 3.50x</code> Max</td><td style="text-align:right"><strong><code>$997,500.00</code></strong> cash needed</td><td><strong>CURED</strong> (<code>3.50x</code> capital cost)</td></tr></tbody></table></div>
+<p><strong>ABL Borrowing Base Certificate (<code>BBC</code>) Collateral Waterfall &amp; Springing Cash Dominion Check (<code>$5.00M</code> Facility):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Borrowing Base Certificate Line Item</th><th>Haircut / Advance Rate Rule</th><th style="text-align:right"><strong>Collateral Balance</strong></th><th style="text-align:right"><strong>Borrowing Availability</strong></th></tr></thead><tbody><tr><td><strong>Gross Accounts Receivable</strong></td><td>Per AR Subledger Aging</td><td style="text-align:right"><code>$4,800,000.00</code></td><td style="text-align:right">—</td></tr><tr><td>Less: <code>&gt;90</code> Days Past Invoice Date</td><td>Standard aging ineligible</td><td style="text-align:right"><code>-$420,000.00</code></td><td style="text-align:right">—</td></tr><tr><td>Less: Cross-Aging Taint (<code>&gt;25%</code> Delinquent)</td><td>Acme Corp remaining <code>&lt;90d</code> balance (<code>35%</code> past due)</td><td style="text-align:right"><code>-$260,000.00</code></td><td style="text-align:right">—</td></tr><tr><td>Less: Foreign, Contra &amp; Intercompany AR</td><td>Non-U.S./non-credit-insured &amp; offset accounts</td><td style="text-align:right"><code>-$120,000.00</code></td><td style="text-align:right">—</td></tr><tr><td>Less: Customer Concentration Excess (<code>&gt;20%</code>)</td><td>BetaCo <code>$1,000,000.00</code> vs. <code>$800,000.00</code> (<code>20%</code> of <code>$4.0M</code>)</td><td style="text-align:right"><code>-$200,000.00</code></td><td style="text-align:right">—</td></tr><tr><td><strong>Net Eligible Accounts Receivable</strong></td><td><strong><code>85.00%</code> Advance Rate</strong></td><td style="text-align:right"><strong><code>$3,800,000.00</code></strong></td><td style="text-align:right"><strong><code>$3,230,000.00</code></strong></td></tr><tr><td><strong>Gross Inventory (at Cost)</strong></td><td>Less <code>$600,000.00</code> slow-moving / obsolete / WIP</td><td style="text-align:right"><code>$2,600,000.00</code> Elig. Cost</td><td style="text-align:right">—</td></tr><tr><td><strong>Appraised Eligible Inventory NOLV (<code>80%</code>)</strong></td><td><strong><code>50.00%</code> Advance Rate on Eligible NOLV</strong></td><td style="text-align:right"><strong><code>$2,080,000.00</code> NOLV</strong></td><td style="text-align:right"><strong><code>$1,040,000.00</code></strong></td></tr><tr><td><strong>Total Gross Borrowing Base</strong></td><td>AR Availability + Inventory NOLV Availability</td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>$4,270,000.00</code></strong></td></tr><tr><td>Less: Lender Reserves</td><td>Rent Reserve (<code>$90,000</code>) + Dilution Reserve (<code>$130,000</code>)</td><td style="text-align:right">—</td><td style="text-align:right"><code>-$220,000.00</code></td></tr><tr><td><strong>Net Borrowing Base (<code>Effective Line Cap</code>)</strong></td><td><code>min($5,000,000.00 Commitment, $4,050,000.00 BB)</code></td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>$4,050,000.00</code></strong></td></tr><tr><td>Less: Revolver Usage &amp; Letters of Credit</td><td>Drawn Revolver (<code>$1,497,500</code>) + LCs (<code>$250,000</code>)</td><td style="text-align:right">—</td><td style="text-align:right"><code>-$1,747,500.00</code></td></tr><tr><td><strong>Net Excess Availability</strong></td><td><strong><code>+$1,796,250.00</code> above <code>$506,250.00</code> (<code>12.5%</code>) Dominion Trigger</strong></td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>$2,302,500.00</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>Balanced <code>$0.00</code> Specified Equity Cure GL Journal Entry (Simulated Q4 Cure):</strong></li><li><code>DR Cash — Operating / Cure Escrow Account $285,000.00</code></li><li><code>CR Additional Paid-In Capital — Specified Equity Cure $285,000.00</code></li><li><em>(Optional subsequent ABL sweep, NOT netted from Q4 covenant Debt: <code>DR ABL Revolving Credit Facility $285,000.00</code> / <code>CR Cash $285,000.00</code>)</em></li><li><strong>Audit Proof:</strong> <strong>Total DR <code>$285,000.00</code> = Total CR <code>$285,000.00</code> (<code>$0.00</code> Variance)</strong>; Pro Forma Total Leverage = <code>$11,497,500.00 / ($3,000,000.00 + $285,000.00) = </code> <strong><code>3.5000x</code></strong>.</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for commercial credit agreement financial covenants (Adjusted EBITDA, FCCR, Senior/Total Leverage), Asset-Based Lending (<code>ABL</code>) Borrowing Base Certificate (<code>BBC</code>) collateral haircuts, and Specified Equity Cure mechanics only—not legal, banking, CPA, debt advisory, or restructuring counsel. Every credit agreement defines <code>Consolidated EBITDA</code>, <code>Unfinanced CapEx</code>, <code>Eligible Receivables</code>, <code>NOLV</code> caps, <code>Dilution Reserves</code>, <code>Springing Dominion</code> thresholds, and <code>Equity Cure</code> notice windows differently; verify exact section definitions and officer certification language with borrower&#x27;s counsel and the administrative agent before delivering a Compliance Certificate or Borrowing Base Certificate.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local commercial loan covenant, <code>FCCR</code> / leverage headroom, ABL Borrowing Base Certificate (<code>BBC</code>), and Specified Equity Cure workbench <a href="https://covenant.hanzilla.co" target="_blank" rel="noopener noreferrer">CovenantSheet</a>, its zero-dependency MIT open-source Node.js CLI companion <a href="https://github.com/hanzili/loan-covenant-fccr-bbc-equity-cure-cli" target="_blank" rel="noopener noreferrer">loan-covenant-fccr-bbc-equity-cure-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these covenant cushions, cross-aging/concentration/NOLV haircuts, and <code>$0.00</code> balanced cure journal entries entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>LoanCovenantSheet:</strong> 2026 commercial loan covenant compliance &amp; ABL Borrowing Base Certificate (BBC) engine, Adjusted EBITDA, exact FCCR &amp; Senior/Total Leverage breach cushions, 85% Eligible AR (&gt;90d/cross-aging/20% cap) + 50% NOLV inventory &amp; Equity Cure vs Debt Paydown math.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://covenant.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch LoanCovenantSheet (covenant.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/loan-covenant-fccr-bbc-equity-cure-cli" target="_blank" rel="noopener noreferrer">MIT CLI: loan-covenant-fccr-bbc-equity-cure-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../63-asc-740-ias-12-income-tax-provision-dta-dtl-etr-reconciliation-guide/"><span class="pager-dir">&larr; Previous Guide (63)</span><span class="pager-title">Engineering a 2026 ASC 740 &amp; IAS 12 Income Tax Provision Engine in…</span></a><a class="pager-link" href="../65-ip-licensing-royalty-tiered-escalator-advance-recoupment-wht-guide/"><span class="pager-dir">Next Guide (65) &rarr;</span><span class="pager-title">Engineering a 2026 IP Licensing &amp; Royalty Audit Engine in JavaScript: 12%…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/llms.txt">llms.txt</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

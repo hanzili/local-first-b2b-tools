@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 Singapore IRAS GST Form F5 (9% Rate) &amp; YA…</title>
+  <meta name="description" content="Deterministic 2026 Singapore IRAS GST Form F5 (9% rate) &amp; YA 2026 Corporate Tax engine in JavaScript: S$1.8M standard-rated, S$950K zero-rated exports, S$120K…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/66-singapore-iras-gst-f5-9-percent-mes-reverse-charge-corporate-tax-guide/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 Singapore IRAS GST Form F5 (9% Rate) &amp; YA…" />
+  <meta property="og:description" content="Deterministic 2026 Singapore IRAS GST Form F5 (9% rate) &amp; YA 2026 Corporate Tax engine in JavaScript: S$1.8M standard-rated, S$950K zero-rated exports, S$120K…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/66-singapore-iras-gst-f5-9-percent-mes-reverse-charge-corporate-tax-guide/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 Singapore IRAS GST Form F5 (9% Rate) &amp; YA…" />
+  <meta name="twitter:description" content="Deterministic 2026 Singapore IRAS GST Form F5 (9% rate) &amp; YA 2026 Corporate Tax engine in JavaScript: S$1.8M standard-rated, S$950K zero-rated exports, S$120K…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Singapore IRAS GST Form F5 (9% Rate) & YA 2026 Corporate Tax Engine in JavaScript: Boxes 1–13, MES, Reverse Charge, Reg 26/27 & PTE vs SUTE Math","description":"Deterministic 2026 Singapore IRAS GST Form F5 (9% rate) & YA 2026 Corporate Tax engine in JavaScript: S$1.8M standard-rated, S$950K zero-rated exports, S$120K…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/66-singapore-iras-gst-f5-9-percent-mes-reverse-charge-corporate-tax-guide/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/66-singapore-iras-gst-f5-9-percent-mes-reverse-charge-corporate-tax-guide/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, singapore, tax, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 74 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">74 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">66 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 66</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 Singapore IRAS GST Form F5 (9% Rate) &amp; YA 2026 Corporate Tax Engine in JavaScript: Boxes 1–13, MES, Reverse Charge, Reg 26/27 &amp; PTE vs SUTE Math</h1>
+        <div class="article-meta">
+          <span>Guide 66 of 66</span>
+          <span>&middot;</span>
+          <span>13 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/66-singapore-iras-gst-f5-9-percent-mes-reverse-charge-corporate-tax-guide.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">singapore</span><span class="tag">tax</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SingaporeGstSheet:</strong> 2026 Singapore IRAS GST Form F5 (9% rate, Boxes 1–14) &amp; YA 2026 17% Corporate Tax engine, Reg 26/27 disallowed GST, Reg 28/29 De Minimis, MES Box 9 suspended imports, Reverse Charge B2B services, PTE vs SUTE &amp; S$0.00 GL JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://sggst.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SingaporeGstSheet (sggst.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/sg-iras-gst-f5-sute-pte-cli" target="_blank" rel="noopener noreferrer">MIT CLI: sg-iras-gst-f5-sute-pte-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>DIY Singapore GST Form F5 and Form C-S spreadsheets</strong> trigger IRAS Assisted Self-Help Kit (<code>ASK</code>) audit queries, <code>5%</code>–<code>200%</code> late/incorrect return penalties, and unnecessary Customs cash-flow drag across five recurring engineering bugs: claiming <strong><code>9%</code> input GST on Regulation 26/27 disallowed expenses</strong> (private passenger <code>S</code>-plate motor car leasing/maintenance <code>S$40,000.00</code> and country club subscriptions <code>S$10,000.00</code>)—illegally inflating Box 7 by <strong><code>S$4,500.00</code></strong>; reporting <strong>Reverse Charge (<code>RC</code>) imported B2B services (<code>S$240,000.00</code>)</strong> inside <strong>Box 13 Accounting Revenue</strong> instead of <strong>Boxes 1, 5, 6, 7, and 14 ONLY</strong>—corrupting P&amp;L revenue by <code>S$240,000.00</code> and breaking the mandatory IRAS Box 4 (<code>S$3,110,000.00</code>) minus Box 13 (<code>S$2,870,000.00</code>) reconciliation; failing to test <strong>BOTH prongs of the <code>Reg 28</code> De Minimis Rule</strong> (<code>&lt;= S$40,000/month</code> average AND <code>&lt;= 5%</code> of total own supplies)—missing that a single extra dollar of realized FX exempt gains beyond <code>S$120,000.00/quarter</code> triggers <code>Reg 29</code> partial-exemption apportionment (rounded UP to the nearest whole percent, e.g., <code>94.83% -&gt; 95%</code>, turning <code>S$1,080.00</code> of RC GST into permanent irrecoverable cost); omitting <strong>Major Exporter Scheme (<code>MES</code>) Box 9</strong> suspended imports (<code>S$420,000.00</code>, saving <strong><code>S$37,800.00</code></strong> in upfront <code>9%</code> Singapore Customs cash outlay); and misapplying <strong>YA 2026 <code>17%</code> Corporate Tax Start-Up Tax Exemption (<code>SUTE</code>: <code>75%</code> first <code>S$100K</code> + <code>50%</code> next <code>S$100K</code>)</strong> to a Year-4+ company restricted to <strong>Partial Tax Exemption (<code>PTE</code>: <code>75%</code> first <code>S$10K</code> + <code>50%</code> next <code>S$190K</code>)</strong>—understating corporate tax payable by <strong><code>S$3,825.00</code></strong>. Running Singapore GST F5 and YA 2026 CIT engines locally keeps sales ledgers, FX treasury gains, supplier tax invoices, and IRAS filing workpapers completely confidential.</p>
+<h2 id="1-iras-gst-form-f5-9-rate-boxes-114-de-minimis-rule-reg-2627-reverse-charge">1. IRAS GST Form F5 (<code>9%</code> Rate): Boxes 1–14, De Minimis Rule, Reg 26/27 &amp; Reverse Charge</h2>
+<p>Effective January 1, 2024 and continuing through 2026, Singapore&#x27;s standard <strong>Goods and Services Tax (<code>GST</code>)</strong> rate is <strong><code>9.00%</code></strong>. Consider a quarterly GST-registered Singapore trading and SaaS <code>Pte Ltd</code> (a member of a partially-exempt GST group or voluntary Reverse Charge reporter with Major Exporter Scheme status):</p>
+<ul><li><strong>Box 1 — Total Value of Standard-Rated Supplies (<code>S$2,040,000.00</code>):</strong> Combines local Singapore standard-rated supplies (<strong><code>S$1,800,000.00</code></strong>, <code>9%</code> output GST = <code>S$162,000.00</code>) PLUS <strong>Reverse Charge (<code>RC</code>) imported B2B services (<code>S$240,000.00</code></strong>, e.g. overseas cloud/consulting invoices from non-GST-registered foreign vendors, <code>9%</code> self-accounted output GST = <code>S$21,600.00</code>).</li><li><strong>Box 2 — Total Value of Zero-Rated Supplies (<code>S$950,000.00</code>):</strong> Direct export of physical goods (<code>s21(1)</code>, supported by bills of lading/export permits within 60 days) and international B2B SaaS services supplied to overseas customers (<code>s21(3)</code>).</li><li><strong>Box 3 — Total Value of Exempt Supplies (<code>S$120,000.00</code>):</strong> Net realized foreign-exchange gains and financial interest income (<code>Fourth Schedule</code> exempt supplies).</li><li><strong><code>Reg 28</code> De Minimis Rule Dual Test:</strong> Exempt supplies qualify for <code>100%</code> input tax recovery ONLY if <strong>both</strong> tests pass: (1) monthly average exempt supplies <strong><code>&lt;= S$40,000.00/month</code></strong> (<code>S$120,000 / 3 = S$40,000.00/mo</code> -&gt; <strong>PASSES on the exact boundary!</strong>), AND (2) exempt supplies <strong><code>&lt;= 5.00%</code></strong> of total own supplies (<code>S$120,000 / S$2,870,000 = </code> <strong><code>4.18% &lt;= 5.00%</code></strong> -&gt; <strong>PASS</strong>).</li><li><strong>De Minimis Breach Sensitivity (<code>S$150,000.00</code> Exempt Supplies):</strong> If quarterly exempt FX gains rose by just <code>S$30,000</code> to <code>S$150,000.00</code> (<code>S$50,000/mo &gt; S$40,000</code> AND <code>5.17% &gt; 5%</code>), the company <strong>fails De Minimis</strong>. Under <code>Reg 29(2)(d)</code>, residual input tax (including RC input GST) is apportioned by <code>(Box1_own + Box2) / (Box1_own + Box2 + Box3) = S$2,750,000 / S$2,900,000 = 94.8276%</code>, which <strong>IRAS mandates rounding UP to the nearest whole percentage (<code>95%</code>)</strong>—making <code>5%</code> (<strong><code>S$1,080.00</code></strong> on <code>S$21,600</code> RC GST) a permanent unrecoverable P&amp;L expense!</li><li><strong>Box 5 — Total Value of Taxable Purchases (<code>S$1,340,000.00</code>):</strong> Starts from <code>S$1,150,000.00</code> total local taxable purchases (<code>S$103,500.00</code> gross input GST) and <strong>excludes <code>S$50,000.00</code> of Regulation 26/27 disallowed expenses</strong> (<code>S$40,000</code> passenger motor car lease/maintenance + <code>S$10,000</code> country club fees -&gt; <strong><code>S$4,500.00</code> disallowed input GST</strong>), leaving <code>S$1,100,000.00</code> allowable local purchases PLUS <strong><code>S$240,000.00</code></strong> Reverse Charge imported services = <strong><code>S$1,340,000.00</code></strong>.</li><li><strong>Boxes 6, 7 &amp; 8 — Net GST Payable (<code>S$63,000.00</code>):</strong></li><li><strong>Box 6 (Output Tax Due):</strong> <code>S$162,000.00</code> (local) + <code>S$21,600.00</code> (RC) = <strong><code>S$183,600.00</code></strong>.</li><li><strong>Box 7 (Input Tax Claimed):</strong> <code>S$99,000.00</code> (claimable local = <code>S$103,500 - S$4,500</code>) + <code>S$21,600.00</code> (RC input, 100% claimable under De Minimis pass) = <strong><code>S$120,600.00</code></strong>.</li><li><strong>Box 8 (Net GST Payable to IRAS):</strong> <code>S$183,600.00 - S$120,600.00 = </code> <strong><code>S$63,000.00</code></strong>.</li><li><strong>Boxes 9–14 — MES, Tourist Refund (<code>eTRS</code>), Revenue Tie-Out &amp; Reverse Charge Disclosure:</strong></li><li><strong>Box 9 (<code>MES</code> Imports):</strong> <strong><code>S$420,000.00</code></strong> of inventory imported under the <strong>Major Exporter Scheme (<code>MES</code>)</strong> (available when zero-rated supplies exceed <code>50%</code> of total supplies or <code>S$10M/yr</code>), suspending <strong><code>S$37,800.00</code></strong> (<code>9%</code>) of import GST at Singapore Customs!</li><li><strong>Box 10 (Tourist Refund Scheme / <code>eTRS</code>):</strong> <code>No</code> (<code>S$0.00</code>; applies only to participating retailers issuing eTRS refunds on <code>&gt;= S$100</code> qualifying tourist purchases via the Central Refund Agency).</li><li><strong>Box 11 (Bad Debt Relief) &amp; Box 12 (Pre-Registration Claims):</strong> <code>No</code> (<code>S$0.00</code>; bad debt relief under <code>Reg 104</code> requires <code>&gt;= 12</code> months overdue plus reasonable recovery steps).</li><li><strong>Box 13 (Accounting Revenue):</strong> <strong><code>S$2,870,000.00</code></strong> (<code>S$1,800,000 + S$950,000 + S$120,000</code>). <strong>CRITICAL IRAS CHECK:</strong> Box 4 (<code>S$3,110,000.00</code>) minus Box 13 (<code>S$2,870,000.00</code>) equals <strong><code>S$240,000.00</code></strong>—reconciling <em>to the exact cent</em> with <strong>Box 14 (<code>Yes</code> — <code>S$240,000.00</code> Reverse Charge imported services)</strong>!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">IRAS GST Form F5 (9% Rate) Core Reconciliation &amp; Reg 28 De Minimis Equations
+  DeMinimis_Test   = (Exempt / 3 &lt;= S$40,000) AND (Exempt / OwnSupplies &lt;= 5.00%)
+                   = (S$40,000 &lt;= S$40,000 [PASS]) AND (4.18% &lt;= 5.00% [PASS]) -&gt; 100% Recovery!
+  Box 1 (Std + RC) = S$1,800,000 + S$240,000 (RC)                  = S$2,040,000.00
+  Box 4 (1+2+3)    = S$2,040,000 + S$950,000 + S$120,000           = S$3,110,000.00
+  Box 5 (Purch+RC) = (S$1,150,000 - S$50,000 Reg26/27) + S$240,000 = S$1,340,000.00
+  Box 6 (Out GST)  = (S$1,800,000 * 9%) + (S$240,000 * 9%)         = S$183,600.00
+  Box 7 (In GST)   = (S$103,500 - S$4,500 Disallowed) + S$21,600   = S$120,600.00
+  Box 8 (Net Pay)  = Box 6 - Box 7 = S$183,600 - S$120,600         = S$63,000.00 Payable to IRAS
+  Box 4 - Box 13   = S$3,110,000 - S$2,870,000                     = S$240,000.00 === Box 14 RC Exact!</code></pre></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Singapore IRAS GST F5 (9%) &amp; YA 2026 Corporate Tax Verification Pipeline
+ ├─ 1. De Minimis:  Test S$120K exempt (S$40K/mo &amp; 4.18%) -&gt; PASS (vs S$150K fail -&gt; 95% Reg 29 ceiling)
+ ├─ 2. Reg 26/27:   Scrub S$50K motor/club (S$4,500 GST) -&gt; Expensed to P&amp;L, excluded from Box 5 &amp; Box 7
+ ├─ 3. RC &amp; MES:    Report S$240K RC in Boxes 1/5/6/7/14 (excl. Box 13); report S$420K MES in Box 9
+ ├─ 4. GL Clear:    Clear Output (S$183.6K) + Disallowed (S$4.5K) vs Input (S$125.1K) + Payable (S$63K) = S$0.00
+ └─ 5. YA 2026 CIT: Compare 17% PTE (S$59,075 / 13.13% ETR) vs SUTE (S$55,250 / 12.28% ETR) on S$450K CI</code></pre></div>
+<h2 id="2-ya-2026-singapore-corporate-tax-17-partial-tax-exemption-pte-vs-start-up-sute">2. YA 2026 Singapore Corporate Tax (<code>17%</code>): Partial Tax Exemption (<code>PTE</code>) vs. Start-Up (<code>SUTE</code>)</h2>
+<p>Singapore levies a flat <strong><code>17.00%</code> headline Corporate Income Tax (<code>CIT</code>)</strong> rate under a single-tier territorial system (no capital gains tax, no dividend withholding tax), dramatically lowered for SMEs and startups via two mutually exclusive statutory exemption tiers on the first <strong><code>S$200,000.00</code></strong> of Normal Chargeable Income:</p>
+<ul><li><strong>Partial Tax Exemption (<code>PTE</code> — All Standard Companies, Year 4+):</strong></li><li><code>75%</code> exempt on first <code>S$10,000.00</code> = <strong><code>S$7,500.00</code></strong> exempt</li><li><code>50%</code> exempt on next <code>S$190,000.00</code> = <strong><code>S$95,000.00</code></strong> exempt</li><li><strong>Maximum Statutory PTE Exemption = <code>S$102,500.00</code></strong> (max tax shield = <strong><code>S$17,425.00</code></strong>).</li><li><strong>Start-Up Tax Exemption (<code>SUTE</code> — First 3 Consecutive YAs of Qualifying Newly Incorporated <code>Pte Ltd</code>):</strong> Requires incorporation in Singapore, <code>&lt;= 20</code> shareholders (either all individuals, or at least one individual holding <code>&gt;= 10%</code> ordinary shares), and excluding investment-holding or property-development companies:</li><li><code>75%</code> exempt on first <code>S$100,000.00</code> = <strong><code>S$75,000.00</code></strong> exempt</li><li><code>50%</code> exempt on next <code>S$100,000.00</code> = <strong><code>S$50,000.00</code></strong> exempt</li><li><strong>Maximum Statutory SUTE Exemption = <code>S$125,000.00</code></strong> (max tax shield = <strong><code>S$21,250.00</code></strong> — saving <strong><code>S$3,825.00</code></strong> more than PTE!).</li><li><strong>Exact YA 2026 Comparison Across Chargeable Income Levels:</strong></li><li>At <strong><code>S$200,000.00</code> Chargeable Income:</strong> PTE pays <strong><code>S$16,575.00</code></strong> (<code>8.29%</code> ETR) vs. SUTE <strong><code>S$12,750.00</code></strong> (<code>6.38%</code> ETR) -&gt; <strong><code>S$3,825.00</code></strong> saved (<code>-191 bps</code>).</li><li>At <strong><code>S$450,000.00</code> Chargeable Income (Worked Example):</strong> PTE exempts <code>S$102,500.00</code> (<code>S$347,500.00</code> taxable @ <code>17%</code> = <strong><code>S$59,075.00</code></strong>, <strong><code>13.13%</code> ETR</strong>) vs. SUTE exempting <code>S$125,000.00</code> (<code>S$325,000.00</code> taxable @ <code>17%</code> = <strong><code>S$55,250.00</code></strong>, <strong><code>12.28%</code> ETR</strong>) -&gt; <strong><code>S$3,825.00</code></strong> saved (<code>-85 bps</code>) before any annual Singapore Budget CIT Rebate!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">YA 2026 Singapore Corporate Income Tax (17% Flat) — PTE vs. SUTE on S$450,000 Chargeable Income
+  PTE (Year 4+) : Exempt = (S$10,000 * 75%) + (S$190,000 * 50%)  = S$102,500.00
+                  Net CI = S$450,000 - S$102,500 = S$347,500.00 -&gt; Tax @ 17% = S$59,075.00 (13.13% ETR)
+  SUTE (YA 1-3) : Exempt = (S$100,000 * 75%) + (S$100,000 * 50%) = S$125,000.00
+                  Net CI = S$450,000 - S$125,000 = S$325,000.00 -&gt; Tax @ 17% = S$55,250.00 (12.28% ETR)
+  SUTE Advantage: S$59,075.00 - S$55,250.00 = S$3,825.00 exact statutory tax reduction (-0.85% ETR)!</code></pre></div>
+<h2 id="3-runnable-nodejs-2026-singapore-iras-gst-f5-9-ya-2026-corporate-tax-engine">3. Runnable Node.js 2026 Singapore IRAS GST F5 (9%) &amp; YA 2026 Corporate Tax Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) =&gt; Math.round((n + Number.EPSILON) * 10000) / 10000;
+const sgd = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}S$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// 1. IRAS GST Form F5 (9% Rate) Engine: Boxes 1–14, De Minimis, Reg 26/27, Reverse Charge &amp; MES
+export function runSgGstF5({
+  gstRate = 0.09,
+  stdSupplies = 1_800_000,
+  zeroRatedExports = 950_000,
+  exemptSupplies = 120_000,
+  reverseChargeServices = 240_000,
+  grossTaxablePurchases = 1_150_000,
+  reg26_27Disallowed = { motorCar: 40_000, clubSub: 10_000 },
+  mesImports = 420_000,
+  monthsInPeriod = 3,
+} = {}) {
+  const ownSupplies = r2(stdSupplies + zeroRatedExports + exemptSupplies);
+  const exemptMonthly = r2(exemptSupplies / monthsInPeriod);
+  const exemptPct = r4((exemptSupplies / ownSupplies) * 100);
+  const deMinimisPass = exemptMonthly &lt;= 40_000 &amp;&amp; exemptSupplies / ownSupplies &lt;= 0.05;
+
+  // IRAS Reg 29(2)(d): If De Minimis fails, recovery ratio rounds UP to nearest whole %
+  const rawRecoveryRatio = (stdSupplies + zeroRatedExports) / ownSupplies;
+  const irasRecoveryRatio = deMinimisPass ? 1.0 : Math.ceil(rawRecoveryRatio * 100) / 100;
+
+  const disallowedPurch = r2(reg26_27Disallowed.motorCar + reg26_27Disallowed.clubSub);
+  const allowLocalPurch = r2(grossTaxablePurchases - disallowedPurch);
+
+  // Form F5 Boxes 1-14
+  const box1 = r2(stdSupplies + reverseChargeServices);
+  const box2 = r2(zeroRatedExports);
+  const box3 = r2(exemptSupplies);
+  const box4 = r2(box1 + box2 + box3);
+  const box5 = r2(allowLocalPurch + reverseChargeServices);
+
+  const localOutGst = r2(stdSupplies * gstRate);
+  const rcOutGst    = r2(reverseChargeServices * gstRate);
+  const box6        = r2(localOutGst + rcOutGst);
+
+  const grossLocalInGst = r2(grossTaxablePurchases * gstRate);
+  const disallowedInGst = r2(disallowedPurch * gstRate);
+  const allowLocalInGst = r2(grossLocalInGst - disallowedInGst);
+  const claimableRcGst  = r2(rcOutGst * irasRecoveryRatio);
+  const irrecovRcGst    = r2(rcOutGst - claimableRcGst);
+  const box7            = r2(allowLocalInGst + claimableRcGst);
+  const box8            = r2(box6 - box7);
+  const box9Mes         = r2(mesImports);
+  const mesCashSaved    = r2(mesImports * gstRate);
+  const box13Revenue    = ownSupplies;
+  const box4Minus13     = r2(box4 - box13Revenue);
+
+  // Balanced S$0.00 Quarterly GST Clearing GL Entry
+  const glDr = r2(box6 + disallowedInGst + irrecovRcGst);
+  const glCr = r2(grossLocalInGst + rcOutGst + box8);
+  return {
+    ownSupplies, exemptMonthly, exemptPct, deMinimisPass, irasRecoveryRatio,
+    box1, box2, box3, box4, box5, box6, box7, box8, box9Mes, mesCashSaved, box13Revenue, box4Minus13,
+    localOutGst, rcOutGst, grossLocalInGst, disallowedInGst, allowLocalInGst, claimableRcGst, irrecovRcGst,
+    glCheck: { dr: glDr, cr: glCr, variance: r2(glDr - glCr) },
+  };
+}
+
+// 2. YA 2026 Singapore Corporate Income Tax (17% Flat): PTE vs. SUTE Comparison
+export function runSgCorporateTax(chargeableIncome = 450_000, citRate = 0.17) {
+  const pteExempt  = r2(Math.min(chargeableIncome, 10_000) * 0.75 + Math.max(0, Math.min(chargeableIncome - 10_000, 190_000)) * 0.50);
+  const suteExempt = r2(Math.min(chargeableIncome, 100_000) * 0.75 + Math.max(0, Math.min(chargeableIncome - 100_000, 100_000)) * 0.50);
+  const pteNetCi   = r2(chargeableIncome - pteExempt);
+  const suteNetCi  = r2(chargeableIncome - suteExempt);
+  const pteTax     = r2(pteNetCi * citRate);
+  const suteTax    = r2(suteNetCi * citRate);
+  return {
+    chargeableIncome,
+    pte:  { exempt: pteExempt,  netCi: pteNetCi,  tax: pteTax,  etrPct: r4((pteTax / chargeableIncome) * 100) },
+    sute: { exempt: suteExempt, netCi: suteNetCi, tax: suteTax, etrPct: r4((suteTax / chargeableIncome) * 100) },
+    suteSavings: r2(pteTax - suteTax),
+  };
+}
+
+const f5 = runSgGstF5();
+const f5Fail = runSgGstF5({ exemptSupplies: 150_000 });
+const cit450 = runSgCorporateTax(450_000);
+const cit200 = runSgCorporateTax(200_000);
+
+console.log(&#x27;IRAS_GST_F5_PRIMARY:&#x27;, {
+  deMinimis: `${f5.deMinimisPass ? &#x27;PASS&#x27; : &#x27;FAIL&#x27;} (${sgd(f5.exemptMonthly)}/mo | ${f5.exemptPct.toFixed(2)}%)`,
+  box1: sgd(f5.box1), box2: sgd(f5.box2), box3: sgd(f5.box3), box4: sgd(f5.box4), box5: sgd(f5.box5),
+  box6: sgd(f5.box6), box7: sgd(f5.box7), box8Payable: sgd(f5.box8),
+  box9Mes: `${sgd(f5.box9Mes)} (saves ${sgd(f5.mesCashSaved)})`,
+  box4Vs13Diff: `${sgd(f5.box4Minus13)} (matches Box 14 RC!)`,
+  glProof: `${sgd(f5.glCheck.dr)} = ${sgd(f5.glCheck.cr)} (${sgd(f5.glCheck.variance)})`,
+});
+console.log(&#x27;DE_MINIMIS_FAIL_SENSITIVITY:&#x27;, {
+  exempt: sgd(f5Fail.box3), deMinimis: f5Fail.deMinimisPass, irasRatio: `${(f5Fail.irasRecoveryRatio * 100).toFixed(0)}%`,
+  irrecovRcCost: sgd(f5Fail.irrecovRcGst), box8Payable: sgd(f5Fail.box8),
+});
+console.log(&#x27;YA_2026_CIT:&#x27;, {
+  ci450_PTE: `${sgd(cit450.pte.tax)} (${cit450.pte.etrPct.toFixed(2)}% ETR)`,
+  ci450_SUTE: `${sgd(cit450.sute.tax)} (${cit450.sute.etrPct.toFixed(2)}% ETR)`,
+  ci450_Savings: sgd(cit450.suteSavings),
+  ci200_SUTE: `${sgd(cit200.sute.tax)} (${cit200.sute.etrPct.toFixed(2)}% ETR) vs PTE ${sgd(cit200.pte.tax)} (${cit200.pte.etrPct.toFixed(2)}%)`,
+});</code></pre></div>
+<h2 id="4-verified-2026-iras-gst-form-f5-boxes-114-tie-out-ya-2026-pte-vs-sute-comparison">4. Verified 2026 IRAS GST Form F5 Boxes 1–14 Tie-Out &amp; YA 2026 PTE vs. SUTE Comparison</h2>
+<p><strong>Singapore IRAS GST Form F5 (<code>9%</code> Standard Rate) Quarterly Filing Schedule:</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">IRAS Form F5 Box</th><th>Statutory Description</th><th>Calculation &amp; Rule Notes</th><th style="text-align:right"><strong>Exact F5 Value (<code>S$</code>)</strong></th></tr></thead><tbody><tr><td style="text-align:center"><strong>Box 1</strong></td><td>Standard-Rated Supplies</td><td>Own <code>S$1,800,000</code> + Reverse Charge <code>S$240,000</code></td><td style="text-align:right"><strong><code>S$2,040,000.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Box 2</strong></td><td>Zero-Rated Supplies</td><td>Exported goods &amp; <code>s21(3)</code> international SaaS</td><td style="text-align:right"><strong><code>S$950,000.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Box 3</strong></td><td>Exempt Supplies</td><td>Realized FX/financial gains (<code>4.18%</code> / <code>S$40K/mo</code> -&gt; De Minimis PASS)</td><td style="text-align:right"><strong><code>S$120,000.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Box 4</strong></td><td>Total Supplies (<code>Box 1 + 2 + 3</code>)</td><td>Reconciles to <code>Box 13 + Box 14 RC</code> (<code>S$2.87M + S$240K</code>)</td><td style="text-align:right"><strong><code>S$3,110,000.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Box 5</strong></td><td>Total Taxable Purchases</td><td><code>S$1,150,000 - S$50,000</code> Reg 26/27 + <code>S$240,000</code> RC</td><td style="text-align:right"><strong><code>S$1,340,000.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Box 6</strong></td><td>Output Tax Due (<code>9%</code>)</td><td><code>S$162,000.00</code> (local) + <code>S$21,600.00</code> (RC self-accounted)</td><td style="text-align:right"><strong><code>S$183,600.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Box 7</strong></td><td>Input Tax &amp; Refunds Claimed</td><td><code>S$99,000.00</code> (<code>S$103.5K - S$4.5K</code> Reg 26/27) + <code>S$21,600.00</code> (RC)</td><td style="text-align:right"><strong><code>S$120,600.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Box 8</strong></td><td><strong>Net GST Payable to IRAS</strong></td><td><strong><code>Box 6 - Box 7</code></strong> (Due 1 month after accounting period end)</td><td style="text-align:right"><strong><code>S$63,000.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Box 9</strong></td><td>Goods Imported Under <code>MES</code> / Approved Schemes</td><td>Suspends <code>S$37,800.00</code> (<code>9%</code>) Customs import GST cash drag</td><td style="text-align:right"><strong><code>S$420,000.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Box 10</strong></td><td>Tourist Refund Claims (<code>eTRS</code>)</td><td><code>No</code> (Not a participating eTRS retailer; <code>S$100</code> min rule)</td><td style="text-align:right"><code>No (S$0.00)</code></td></tr><tr><td style="text-align:center"><strong>Box 11</strong></td><td>Bad Debt Relief Claims (<code>Reg 104</code>)</td><td><code>No</code> (Requires <code>&gt;= 12</code> months overdue invoices)</td><td style="text-align:right"><code>No (S$0.00)</code></td></tr><tr><td style="text-align:center"><strong>Box 12</strong></td><td>Pre-Registration Input Tax Claims</td><td><code>No</code> (Ongoing GST-registered entity)</td><td style="text-align:right"><code>No (S$0.00)</code></td></tr><tr><td style="text-align:center"><strong>Box 13</strong></td><td>Accounting Revenue (Per P&amp;L)</td><td>Own supplies ONLY (<code>S$1.8M + S$950K + S$120K</code>; excl. RC!)</td><td style="text-align:right"><strong><code>S$2,870,000.00</code></strong></td></tr><tr><td style="text-align:center"><strong>Box 14</strong></td><td>Imported Services / LVG Under Reverse Charge</td><td><code>Yes</code> — Reconciles <code>Box 4 - Box 13 = S$240,000.00</code> exact!</td><td style="text-align:right"><strong><code>Yes (S$240,000.00)</code></strong></td></tr></tbody></table></div>
+<p><strong>YA 2026 Singapore Corporate Income Tax (<code>17%</code> Flat Rate) — Partial Tax Exemption (<code>PTE</code>) vs. Start-Up (<code>SUTE</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Chargeable Income Tier</th><th>Statutory Scheme</th><th style="text-align:right">Exempt Portion (<code>S$</code>)</th><th style="text-align:right">Taxable CI (<code>S$</code>)</th><th style="text-align:right"><strong>YA 2026 Tax (<code>17%</code>)</strong></th><th style="text-align:center"><strong>Effective Tax Rate</strong></th></tr></thead><tbody><tr><td><strong><code>S$200,000.00</code> CI</strong></td><td><strong>PTE (<code>75%</code> first <code>10K</code> + <code>50%</code> next <code>190K</code>)</strong></td><td style="text-align:right"><code>S$102,500.00</code></td><td style="text-align:right"><code>S$97,500.00</code></td><td style="text-align:right"><strong><code>S$16,575.00</code></strong></td><td style="text-align:center"><code>8.29%</code></td></tr><tr><td><strong><code>S$200,000.00</code> CI</strong></td><td><strong>SUTE (<code>75%</code> first <code>100K</code> + <code>50%</code> next <code>100K</code>)</strong></td><td style="text-align:right"><code>S$125,000.00</code></td><td style="text-align:right"><code>S$75,000.00</code></td><td style="text-align:right"><strong><code>S$12,750.00</code></strong></td><td style="text-align:center"><strong><code>6.38%</code></strong> (<code>-1.91%</code>)</td></tr><tr><td><strong><code>S$450,000.00</code> CI</strong></td><td><strong>PTE (Year 4+ Standard Company)</strong></td><td style="text-align:right"><code>S$102,500.00</code></td><td style="text-align:right"><code>S$347,500.00</code></td><td style="text-align:right"><strong><code>S$59,075.00</code></strong></td><td style="text-align:center"><code>13.13%</code></td></tr><tr><td><strong><code>S$450,000.00</code> CI</strong></td><td><strong>SUTE (First 3 Consecutive YAs)</strong></td><td style="text-align:right"><code>S$125,000.00</code></td><td style="text-align:right"><code>S$325,000.00</code></td><td style="text-align:right"><strong><code>S$55,250.00</code></strong></td><td style="text-align:center"><strong><code>12.28%</code></strong> (<code>S$3,825</code> saved!)</td></tr></tbody></table></div>
+<ul><li><strong>Balanced <code>S$0.00</code> Quarterly IRAS GST Form F5 Control Clearing GL Journal Entry:</strong></li><li><code>DR GST Output Tax Control Account (Local S$162,000 + RC S$21,600) S$183,600.00</code></li><li><code>DR Operating Expenses — Disallowed Input GST (Reg 26/27 Motor Car &amp; Club) S$4,500.00</code></li><li><code>CR GST Input Tax Control Account (Local Gross S$103,500 + RC S$21,600) S$125,100.00</code></li><li><code>CR IRAS GST Payable — Form F5 Box 8 Net Remittance S$63,000.00</code></li><li><strong>Audit Proof:</strong> <strong>Total DR <code>S$188,100.00</code> = Total CR <code>S$188,100.00</code> (<code>S$0.00</code> Variance)</strong>; Box 8 cash payment to IRAS = <strong><code>S$63,000.00</code></strong>; MES Customs GST cash suspended = <strong><code>S$37,800.00</code></strong>.</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for Singapore IRAS GST Form F5 (<code>9%</code> GST rate), <code>Reg 26/27</code> disallowed input tax, <code>Reg 28/29</code> De Minimis and partial-exemption apportionment, Major Exporter Scheme (<code>MES</code>), Reverse Charge (<code>RC</code>) imported B2B services, and YA 2026 Corporate Income Tax (<code>17%</code> <code>PTE</code> vs. <code>SUTE</code>) mechanics only—not Singapore Accredited Tax Advisor (<code>SIATP</code>), CPA, or legal advice. Confirm GST Overseas Vendor Registration (<code>OVR</code>) low-value goods rules, <code>s21(3)</code> international services zero-rating documentation, annual Singapore Budget CIT Rebate / Cash Grant caps for YA 2026, ECI 3-month filing deadlines, and IRAS <code>ASK</code> self-review checklists with a qualified Singapore tax agent before filing via myTax Portal.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local Singapore IRAS GST Form F5 (<code>9%</code>), MES / Reverse Charge, De Minimis / Reg 26/27, and YA 2026 <code>PTE</code> vs. <code>SUTE</code> Corporate Tax workbench <a href="https://sggst.hanzilla.co" target="_blank" rel="noopener noreferrer">SGGSTSheet</a>, its zero-dependency MIT open-source Node.js CLI companion <a href="https://github.com/hanzili/sg-iras-gst-f5-sute-pte-cli" target="_blank" rel="noopener noreferrer">sg-iras-gst-f5-sute-pte-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these Boxes 1–14 reconciliations, Reg 29 apportionment sensitivities, and <code>S$0.00</code> balanced GST clearing journal entries entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SingaporeGstSheet:</strong> 2026 Singapore IRAS GST Form F5 (9% rate, Boxes 1–14) &amp; YA 2026 17% Corporate Tax engine, Reg 26/27 disallowed GST, Reg 28/29 De Minimis, MES Box 9 suspended imports, Reverse Charge B2B services, PTE vs SUTE &amp; S$0.00 GL JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://sggst.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SingaporeGstSheet (sggst.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/sg-iras-gst-f5-sute-pte-cli" target="_blank" rel="noopener noreferrer">MIT CLI: sg-iras-gst-f5-sute-pte-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../65-ip-licensing-royalty-tiered-escalator-advance-recoupment-wht-guide/"><span class="pager-dir">&larr; Previous Guide (65)</span><span class="pager-title">Engineering a 2026 IP Licensing &amp; Royalty Audit Engine in JavaScript: 12%…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/llms.txt">llms.txt</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

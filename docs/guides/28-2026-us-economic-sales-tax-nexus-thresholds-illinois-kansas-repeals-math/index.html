@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="Building a 2026 50-State US Economic Sales Tax Nexus Engine in…" />
   <meta name="twitter:description" content="Engineering spec for a 2026 post-Wayfair US economic nexus evaluator in JavaScript: 200-transaction repeals (IL HB 2755, UT SB 47, AK ARSSTC, KS…" />
   <link rel="stylesheet" href="../../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Building a 2026 50-State US Economic Sales Tax Nexus Engine in JavaScript: IL/UT/AK/KS Repeals, Measurement Bases, TTM Windows & Penalty/VDA Accruals","description":"Engineering spec for a 2026 post-Wayfair US economic nexus evaluator in JavaScript: 200-transaction repeals (IL HB 2755, UT SB 47, AK ARSSTC, KS…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, ecommerce, taxtech, compliance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 70 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Building a 2026 50-State US Economic Sales Tax Nexus Engine in JavaScript: IL/UT/AK/KS Repeals, Measurement Bases, TTM Windows & Penalty/VDA Accruals","description":"Engineering spec for a 2026 post-Wayfair US economic nexus evaluator in JavaScript: 200-transaction repeals (IL HB 2755, UT SB 47, AK ARSSTC, KS…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/28-2026-us-economic-sales-tax-nexus-thresholds-illinois-kansas-repeals-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, ecommerce, taxtech, compliance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 74 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">70 Browser Tools</a>
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">62 Technical Guides</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">74 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">66 Technical Guides</a>
         <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -46,7 +46,7 @@
       <header>
         <h1>Building a 2026 50-State US Economic Sales Tax Nexus Engine in JavaScript: IL/UT/AK/KS Repeals, Measurement Bases, TTM Windows &amp; Penalty/VDA Accruals</h1>
         <div class="article-meta">
-          <span>Guide 28 of 62</span>
+          <span>Guide 28 of 66</span>
           <span>&middot;</span>
           <span>6 min read</span>
           <span>&middot;</span>
@@ -55,7 +55,7 @@
         </div>
       </header>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>NexusSheet:</strong> Late-2026 US 51-jurisdiction economic sales tax nexus scanner (Shopify/Stripe/WooCommerce/Amazon CSVs), IL HB 2755 &amp; KY HB 757 deregistration checks &amp; SaaS taxability matrix.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://nexus.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch NexusSheet (nexus.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/us-sales-tax-nexus-cli" target="_blank" rel="noopener noreferrer">MIT CLI: us-sales-tax-nexus-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>NexusSheet:</strong> Late-2026 US 51-jurisdiction economic sales tax nexus scanner (Shopify/Stripe/WooCommerce/Amazon CSVs), IL HB 2755 &amp; KY HB 757 deregistration checks &amp; SaaS taxability matrix.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://nexus.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch NexusSheet (nexus.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/us-sales-tax-nexus-cli" target="_blank" rel="noopener noreferrer">MIT CLI: us-sales-tax-nexus-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
 
       <div class="article-body">
         <p>Post-<em>Wayfair</em> monitors fail across four rules: keeping static &quot;<code>$100K</code> or <code>200</code> transactions&quot; logic after <strong>2025–2026 200-transaction repeals</strong> in <strong>Illinois (<code>HB 2755</code>, Jan 2026)</strong>, <strong>Utah (<code>SB 47</code>, Jul 2025)</strong>, <strong>Alaska (<code>ARSSTC</code>, Jan 2025)</strong>, and <strong>Kentucky (<code>HB 757</code>, Aug 2026)</strong>—plus <strong>Kansas&#x27;s <code>$100K</code> revenue-only rule (<code>SB 50</code>)</strong>; applying one gross base instead of each state&#x27;s <strong>statutory measurement base</strong> (gross vs. retail vs. taxable, with asymmetric <strong>marketplace facilitator</strong> rules); mixing <strong>trailing-12-month (<code>TTM</code>)</strong>, <strong>prior-or-current</strong>, and <strong>prior-year-only</strong> (<code>FL</code>, <code>AL</code>) lookbacks; and omitting <strong>uncollected tax</strong>, <strong>penalties</strong>, <strong>interest</strong>, and <strong>VDA</strong> waivers. Running locally keeps customer PII and margins private.</p>
@@ -128,7 +128,7 @@ console.log(&#x27;TOTALS:&#x27;, { ...tot, vdaSave: tot.pen });</code></pre></di
 <p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/us-sales-tax-nexus-cli" target="_blank" rel="noopener noreferrer">us-sales-tax-nexus-cli</a> and browser-local scanner <a href="https://nexus.hanzilla.co" target="_blank" rel="noopener noreferrer">NexusSheet</a> running these 2026 50-state economic nexus rules, repeal checks, and VDA exposure estimates client-side.</em></p>
       </div>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>NexusSheet:</strong> Late-2026 US 51-jurisdiction economic sales tax nexus scanner (Shopify/Stripe/WooCommerce/Amazon CSVs), IL HB 2755 &amp; KY HB 757 deregistration checks &amp; SaaS taxability matrix.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://nexus.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch NexusSheet (nexus.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/us-sales-tax-nexus-cli" target="_blank" rel="noopener noreferrer">MIT CLI: us-sales-tax-nexus-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>NexusSheet:</strong> Late-2026 US 51-jurisdiction economic sales tax nexus scanner (Shopify/Stripe/WooCommerce/Amazon CSVs), IL HB 2755 &amp; KY HB 757 deregistration checks &amp; SaaS taxability matrix.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://nexus.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch NexusSheet (nexus.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/us-sales-tax-nexus-cli" target="_blank" rel="noopener noreferrer">MIT CLI: us-sales-tax-nexus-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
     </article>
 
     <nav class="pager" aria-label="Guide navigation">
@@ -138,7 +138,7 @@ console.log(&#x27;TOTALS:&#x27;, { ...tot, vdaSave: tot.pen });</code></pre></di
   <footer class="site-footer">
     <div class="site-footer-inner">
       <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
-      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/llms.txt">llms.txt</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
     </div>
   </footer>
 </body>

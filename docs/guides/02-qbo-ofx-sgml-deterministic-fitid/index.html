@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally" />
   <meta name="twitter:description" content="How to generate QuickBooks-accepted .QBO Web Connect files in TypeScript: INTU.BID institution codes, SGML syntax traps, deterministic SHA-256 FITID…" />
   <link rel="stylesheet" href="../../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally: INTU.BID, Deterministic FITID Deduplication & Balance Checks","description":"How to generate QuickBooks-accepted .QBO Web Connect files in TypeScript: INTU.BID institution codes, SGML syntax traps, deterministic SHA-256 FITID…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/02-qbo-ofx-sgml-deterministic-fitid/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/02-qbo-ofx-sgml-deterministic-fitid/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"typescript, accounting, quickbooks, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 70 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally: INTU.BID, Deterministic FITID Deduplication & Balance Checks","description":"How to generate QuickBooks-accepted .QBO Web Connect files in TypeScript: INTU.BID institution codes, SGML syntax traps, deterministic SHA-256 FITID…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/02-qbo-ofx-sgml-deterministic-fitid/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/02-qbo-ofx-sgml-deterministic-fitid/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"typescript, accounting, quickbooks, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 74 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">70 Browser Tools</a>
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">62 Technical Guides</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">74 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">66 Technical Guides</a>
         <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -46,7 +46,7 @@
       <header>
         <h1>Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally: INTU.BID, Deterministic FITID Deduplication &amp; Balance Checks</h1>
         <div class="article-meta">
-          <span>Guide 02 of 62</span>
+          <span>Guide 02 of 66</span>
           <span>&middot;</span>
           <span>6 min read</span>
           <span>&middot;</span>
@@ -55,7 +55,7 @@
         </div>
       </header>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BookBridge:</strong> CSV/Excel to QuickBooks .qbo/.iif/.ofx, Web Connect OL-222 FITID repair, ledger merge &amp; NACHA ACH validation.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://qboconvert.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BookBridge (qboconvert.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/csv-to-qbo-cli" target="_blank" rel="noopener noreferrer">MIT CLI: csv-to-qbo-cli</a><a class="btn btn-primary" href="https://statements.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch StatementSheet (statements.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/qbo-ofx-validator" target="_blank" rel="noopener noreferrer">MIT CLI: qbo-ofx-validator</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BookBridge:</strong> CSV/Excel to QuickBooks .qbo/.iif/.ofx, Web Connect OL-222 FITID repair, ledger merge &amp; NACHA ACH validation.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://qboconvert.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BookBridge (qboconvert.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/csv-to-qbo-cli" target="_blank" rel="noopener noreferrer">MIT CLI: csv-to-qbo-cli</a><a class="btn btn-primary" href="https://statements.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch StatementSheet (statements.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/qbo-ofx-validator" target="_blank" rel="noopener noreferrer">MIT CLI: qbo-ofx-validator</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
 
       <div class="article-body">
         <p>If you have ever tried to import a generic bank <code>.ofx</code> file into QuickBooks Online or QuickBooks Desktop, you have probably met the dreaded <strong>&quot;QuickBooks is currently unable to verify the financial institution information for this download&quot;</strong> error (<code>OLSU-1013</code> / <code>OL-221</code>).</p>
@@ -256,7 +256,7 @@ export function buildQboDocument(
 <p><em>Author disclosure: I maintain the MIT-licensed CLIs <a href="https://github.com/hanzili/csv-to-qbo-cli" target="_blank" rel="noopener noreferrer">csv-to-qbo-cli</a> and <a href="https://github.com/hanzili/qbo-ofx-validator" target="_blank" rel="noopener noreferrer">qbo-ofx-validator</a>, plus the browser-local converters <a href="https://qboconvert.hanzilla.co" target="_blank" rel="noopener noreferrer">QBOConvert</a> (CSV to QBO) and <a href="https://statements.hanzilla.co" target="_blank" rel="noopener noreferrer">StatementSheet</a> (bank statement PDF to reconciled QBO/Excel/Xero).</em></p>
       </div>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BookBridge:</strong> CSV/Excel to QuickBooks .qbo/.iif/.ofx, Web Connect OL-222 FITID repair, ledger merge &amp; NACHA ACH validation.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://qboconvert.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BookBridge (qboconvert.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/csv-to-qbo-cli" target="_blank" rel="noopener noreferrer">MIT CLI: csv-to-qbo-cli</a><a class="btn btn-primary" href="https://statements.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch StatementSheet (statements.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/qbo-ofx-validator" target="_blank" rel="noopener noreferrer">MIT CLI: qbo-ofx-validator</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 70 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>BookBridge:</strong> CSV/Excel to QuickBooks .qbo/.iif/.ofx, Web Connect OL-222 FITID repair, ledger merge &amp; NACHA ACH validation.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://qboconvert.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch BookBridge (qboconvert.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/csv-to-qbo-cli" target="_blank" rel="noopener noreferrer">MIT CLI: csv-to-qbo-cli</a><a class="btn btn-primary" href="https://statements.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch StatementSheet (statements.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/qbo-ofx-validator" target="_blank" rel="noopener noreferrer">MIT CLI: qbo-ofx-validator</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 74 Tools (tools.hanzilla.co)</a></div></aside>
     </article>
 
     <nav class="pager" aria-label="Guide navigation">
@@ -266,7 +266,7 @@ export function buildQboDocument(
   <footer class="site-footer">
     <div class="site-footer-inner">
       <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
-      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/llms.txt">llms.txt</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
     </div>
   </footer>
 </body>
