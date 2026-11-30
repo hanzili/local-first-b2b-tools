@@ -71,7 +71,7 @@ Browse the interactive suite at **[tools.hanzilla.co](https://tools.hanzilla.co)
 
 All companion CLIs in this index are released under the **MIT License**. Contributions, bug reports, and edge-case test fixtures are welcome in each individual repository.
 
-## Technical Engineering & Compliance Guides (10 Browser-Local Specs)
+## Technical Engineering & Compliance Guides (14 Browser-Local Specs)
 
 - [01 — Why "Black Box" PDF Redaction Fails Discovery Audits: 180-DPI Canvas Pixel-Burn & Metadata Inspection](./guides/01-pdf-pixel-burn-redaction-browser.md)
 - [02 — Generating Valid QuickBooks `.QBO` (Web Connect OFX) Files Locally: `INTU.BID`, Deterministic `FITID` & Balance Checks](./guides/02-qbo-ofx-sgml-deterministic-fitid.md)
@@ -83,3 +83,7 @@ All companion CLIs in this index are released under the **MIT License**. Contrib
 - [08 — 4Q 2026 IFTA Fuel Tax Math: Fleet MPG, KY/IN/VA Non-Offsettable Surcharges, and Net-of-Tax Diesel Pump Optimization](./guides/08-4q-2026-ifta-fuel-tax-surcharges-diesel-math.md)
 - [09 — Zero-PHI ANSI X12 835 ERA Remittance Parsing: BPR `$0.00` Balance Reconciliation, CARC/RARC Denial Grouping & HIPAA Safe Harbor De-Identification](./guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa.md)
 - [10 — Post-Money YC SAFE Stacking & Iterative Option Pool Shuffle Math: Exact Fixed-Point Formulas & Worked Series A Cap Table](./guides/10-yc-post-money-safe-iterative-option-pool-shuffle-math.md)
+- [11 — 2026 IRS Form 941-to-W-2/W-3 Reconciliation & California 1.5% FUTA Credit Reduction (`$184,500` OASDI, `$147/CA Employee`)](./guides/11-2026-irs-form-941-w2-reconciliation-california-futa.md)
+- [12 — 2026 IRS Schedule E Landlord Tax Math: 27.5-Yr MACRS, P.L. 119-21 100% Bonus Depreciation & 72.5¢/76.0¢ Split-Year Mileage](./guides/12-2026-schedule-e-macrs-100-bonus-depreciation-split-mileage.md)
+- [13 — Automating ACORD 25 Subcontractor COI Audits: ISO `CG 20 10`/`20 37`/`24 04` Checks, Pay-Hold Gates & NCCI Workers' Comp Penalty Math](./guides/13-acord-25-coi-compliance-iso-endorsements-wc-audit-math.md)
+- [14 — FY 2027 US Import Duty & Landed Cost Engineering: CBP MPF (`$34.58–$670.86`), 0.125% HMF, Section 301 Stacking & China-vs-USMCA Break-Even Math](./guides/14-fy2027-cbp-mpf-hmf-section-301-landed-cost-tariff-math.md)
