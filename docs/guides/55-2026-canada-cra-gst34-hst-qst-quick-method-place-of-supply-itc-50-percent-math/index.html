@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 Canada CRA GST34, HST &amp; Quebec QST Engine in…</title>
+  <meta name="description" content="Deterministic 2026 Canada CRA Form GST34 (Lines 101-115) &amp; Revenu Québec FPZ-500-V (Lines 203/206/209) engine in JavaScript: all 13 provincial/territorial…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/55-2026-canada-cra-gst34-hst-qst-quick-method-place-of-supply-itc-50-percent-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 Canada CRA GST34, HST &amp; Quebec QST Engine in…" />
+  <meta property="og:description" content="Deterministic 2026 Canada CRA Form GST34 (Lines 101-115) &amp; Revenu Québec FPZ-500-V (Lines 203/206/209) engine in JavaScript: all 13 provincial/territorial…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/55-2026-canada-cra-gst34-hst-qst-quick-method-place-of-supply-itc-50-percent-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 Canada CRA GST34, HST &amp; Quebec QST Engine in…" />
+  <meta name="twitter:description" content="Deterministic 2026 Canada CRA Form GST34 (Lines 101-115) &amp; Revenu Québec FPZ-500-V (Lines 203/206/209) engine in JavaScript: all 13 provincial/territorial…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Canada CRA GST34, HST & Quebec QST Engine in JavaScript: 13-Province Place-of-Supply, Apr 2025 NS 14% HST, 50% M&E Cap & Quick Method Math","description":"Deterministic 2026 Canada CRA Form GST34 (Lines 101-115) & Revenu Québec FPZ-500-V (Lines 203/206/209) engine in JavaScript: all 13 provincial/territorial…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/55-2026-canada-cra-gst34-hst-qst-quick-method-place-of-supply-itc-50-percent-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/55-2026-canada-cra-gst34-hst-qst-quick-method-place-of-supply-itc-50-percent-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, tax, canada","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 66 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">66 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">58 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 55</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 Canada CRA GST34, HST &amp; Quebec QST Engine in JavaScript: 13-Province Place-of-Supply, Apr 2025 NS 14% HST, 50% M&amp;E Cap &amp; Quick Method Math</h1>
+        <div class="article-meta">
+          <span>Guide 55 of 58</span>
+          <span>&middot;</span>
+          <span>16 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/55-2026-canada-cra-gst34-hst-qst-quick-method-place-of-supply-itc-50-percent-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">tax</span><span class="tag">canada</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>CanadaGstHstSheet:</strong> 2026 Canada CRA Form GST34 (Lines 101–115) &amp; Revenu Québec FPZ-500-V engine, 13-province Place-of-Supply (Apr 2025 NS 14% HST &amp; QC 9.975% QST), 50% M&amp;E cap, Quick Method RC4058 &amp; $0.00 GL JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://canadagst.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch CanadaGstHstSheet (canadagst.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ca-cra-gst34-hst-qst-quick-method-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ca-cra-gst34-hst-qst-quick-method-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Canadian multi-province sales tax spreadsheets</strong> fail CRA GST/HST audits, Revenu Québec FPZ-500-V checks, and corporate tax reconciliations across five recurring engineering bugs: hardcoding <strong>Nova Scotia&#x27;s legacy <code>15%</code> HST rate</strong> instead of the <strong><code>14%</code> HST rate effective April 1, 2025</strong>—overcharging NS enterprise buyers by <code>100 bps</code>; compounding <strong>Quebec&#x27;s <code>9.975%</code> QST</strong> on top of <code>5%</code> GST (<code>15.47375%</code> tax-on-tax abolished in 2013) instead of computing both taxes on the pre-tax base (<strong><code>14.975%</code> combined</strong>); claiming <code>100%</code> of GST/HST/QST paid on client dinners instead of enforcing <strong>Excise Tax Act (<code>ETA</code>) <code>s.236</code>&#x27;s <code>50%</code> Meals &amp; Entertainment ITC/ITR cap</strong> and expensing the disallowed half to P&amp;L; electing the <strong>CRA Quick Method of Accounting (<code>RC4058</code>)</strong> without modeling the <strong><code>$400,000</code> tax-included worldwide cap</strong>, the mandatory <strong><code>1%</code> credit on the first <code>$30,000</code> (<code>$300.00</code> max)</strong>, capital property ITC carve-outs, and the cash trap for zero-rated exporters; and misreading the <strong><code>$30,000</code> Small Supplier threshold (<code>ETA s.148</code>)</strong> by assuming a one-month grace period applies when a single-quarter revenue spike breaches <code>$30,000</code> immediately on the crossing invoice. Running Canadian GST/HST/QST engines locally keeps customer billing ledgers, supplier invoices, and provincial revenue splits private.</p>
+<h2 id="1-13-province-place-of-supply-rates-cra-form-gst34-revenu-qubec-fpz-500-v">1. 13-Province Place-of-Supply Rates, CRA Form <code>GST34</code> &amp; Revenu Québec <code>FPZ-500-V</code></h2>
+<p>Under the <strong>New Harmonized Value-Added Tax System Regulations</strong>, Place of Supply for B2B services, SaaS, and intangible personal property follows the <strong>customer&#x27;s ordinary business address</strong>—never the supplier&#x27;s home province. An Ontario software company invoicing clients in Halifax, Montreal, Calgary, and New York must charge <strong><code>14%</code> HST (NS)</strong>, <strong><code>5%</code> GST + <code>9.975%</code> QST (QC)</strong>, <strong><code>5%</code> GST (AB)</strong>, and <strong><code>0%</code> zero-rated export (US)</strong> respectively.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Canada 13-Province &amp; Territory Place-of-Supply Schedule (Pre-Tax Base)
+  HST Participating (5) : ON = 13% (5%+8%) | NS = 14% (5%+9%, lowered Apr 1, 2025!)
+                          NB = 15% (5%+10%) | NL = 15% (5%+10%) | PE = 15% (5%+10%)
+  Quebec Dual Admin (1) : QC = 5% GST (CRA/RQ) + 9.975% QST (RQ) = 14.975% (NO compounding!)
+  GST + Separate PST(3) : BC = 5% GST (+7% PST) | SK = 5% GST (+6% PST) | MB = 5% GST (+7% RST)
+  GST-Only (4)          : AB = 5% GST | YT = 5% GST | NT = 5% GST | NU = 5% GST
+  Zero-Rated Export     : US / Non-Resident (ETA Sch. VI, Pt. V) = 0% Output Tax + 100% ITCs
+
+CRA Form GST34 (Lines 101-115) &amp; Revenu Québec FPZ-500-V (Lines 203-209) Equations
+  Line 101 (Sales)       = sum(PreTaxTaxable + ZeroRatedExports + Exempt)   // Excludes GST/HST/QST!
+  Line 103 (Tax Coll.)   = sum(PreTax_i * FedOrHstRate_i)                   // 5% GST or 13%/14%/15% HST
+  Line 105 (Total Tax)   = Line 103 + Line 104 (Adjustments)
+  Line 106 (ITCs)        = sum(PaidGstHst_j * (IsMealsEnt ? 0.50 : 1.00))   // ETA s.236 50% M&amp;E Cap
+  Line 108 (Total ITCs)  = Line 106 + Line 107 (ITC Adjustments)
+  Line 109 (Net Tax)     = Line 105 - Line 108
+  Line 113C (Balance)    = Line 109 - Line 110 (Instalments) - Line 111 (Rebates)
+  Line 114 / Line 115    = (Line 113C &lt; 0 ? abs(Line 113C) Refund : Line 113C Amount Owing)
+
+  FPZ-500-V Line 203     = sum(QC_PreTax_i * 0.09975)                       // QST Collected (NOT * 1.05!)
+  FPZ-500-V Line 206     = sum(PaidQst_j * (IsMealsEnt ? 0.50 : 1.00))      // QST ITRs (50% M&amp;E Cap!)
+  FPZ-500-V Line 209     = Line 203 - Line 206                              // Net QST Payable/(Refund)</code></pre></div>
+<ul><li><strong>Nova Scotia <code>14%</code> HST &amp; Quebec <code>9.975%</code> Non-Compounding Bugs:</strong> On a quarterly Canadian SaaS &amp; consulting firm billing <code>$40,000.00</code> into Nova Scotia and <code>$80,000.00</code> into Quebec, hardcoding Nova Scotia&#x27;s pre-April-2025 <code>15%</code> rate charges <code>$6,000.00</code> instead of <strong><code>$5,600.00</code></strong> (<strong><code>+$400.00</code> illegal overcollection</strong>). Similarly, applying legacy pre-2013 QST compounding (<code>($80,000 + $4,000 GST) * 9.975% = $8,379.00</code>) overcharges Quebec clients by <strong><code>+$399.00</code></strong> relative to the exact <strong><code>$7,980.00</code></strong> (<code>$80,000 * 9.975%</code>). Note also that <strong>BC PST (<code>7%</code>), SK PST (<code>6%</code>), and MB RST (<code>7%</code>)</strong> are non-recoverable provincial retail taxes administered outside Form <code>GST34</code>—they NEVER enter <code>Line 103</code> or <code>Line 106</code>.</li><li><strong><code>50%</code> Meals &amp; Entertainment ITC/ITR Cap (<code>ETA s.236</code> / <code>ITA s.67.1</code>):</strong> On <code>$4,800.00</code> of Ontario client meals (<code>$624.00</code> HST paid) and <code>$1,200.00</code> of Quebec client meals (<code>$60.00</code> GST + <code>$119.70</code> QST paid), the taxpayer may claim only <strong><code>$312.00 + $30.00 = $342.00</code></strong> on <code>Line 106</code> and <strong><code>$59.85</code></strong> on <code>Line 206</code>. The disallowed <strong><code>$401.85</code></strong> (<code>$342.00</code> GST/HST + <code>$59.85</code> QST) MUST be flushed out of the ITC/ITR asset accounts into <strong><code>Meals &amp; Entertainment — Disallowed Tax Expense</code></strong> during period-end clearing.</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Canada CRA GST34 &amp; Revenu Québec FPZ-500-V Compliance Pipeline
+ ├─ 1. Place-of-Supply: Map customer province -&gt; 13-jurisdiction rate table (NS 14%, QC 5%+9.975%)
+ ├─ 2. ITC/ITR Filter:  Apply ETA s.236 50% cap to M&amp;E; strip non-creditable BC/SK/MB PST
+ ├─ 3. Regime Check:    Test $30K Small Supplier cliff &amp; &lt;=$400K Quick Method (8.8% vs 4.4% + $300)
+ └─ 4. File &amp; Clear:    Emit GST34 Lines 101-115 + FPZ Lines 203/206/209 -&gt; $0.00 Balanced GL JE</code></pre></div>
+<h2 id="2-cra-quick-method-400k-cap-88-vs-44-300-credit-30000-small-supplier-cliff">2. CRA Quick Method (<code>$400K</code> Cap, <code>8.8%</code> vs <code>4.4%</code> + <code>$300</code> Credit) &amp; <code>$30,000</code> Small Supplier Cliff</h2>
+<ul><li><strong>CRA Quick Method of Accounting (<code>RC4058</code>):</strong> Eligible businesses (excluding legal, accounting, bookkeeping, financial consulting, and tax preparation firms) whose <strong>worldwide taxable supplies including GST/HST</strong> (and associates, excluding capital property/real estate) are <strong><code>&lt;= $400,000.00</code></strong> over the prior 4 consecutive quarters can elect to remit a reduced percentage of <strong>tax-included sales</strong> while foregoing routine operating ITCs:</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">CRA Quick Method (RC4058) &amp; Small Supplier (ETA s.148) Formulas
+  TaxIncludedSales       = NetDomesticSales * (1 + ApplicableGstHstRate)
+  QuickMethodEligible    = (TaxIncludedSales + ZeroRatedExports) &lt;= $400,000.00
+  OnePercentCredit       = min(TaxIncludedSales, $30,000.00) * 0.01          // Capped at $300.00/year!
+  QuickMethod_NetTax     = round2(TaxIncludedSales * PrescribedRate) - OnePercentCredit - CapitalProperty_ITCs
+  RegularMethod_NetTax   = Collected_GST_HST - Operating_ITCs - CapitalProperty_ITCs
+  QuickMethod_CashSaving = RegularMethod_NetTax - QuickMethod_NetTax         // Taxable income under ITA s.12(1)(x)!
+
+  Small Supplier Dual Cliff (ETA s.148):
+    SingleQuarter &gt; $30,000  -&gt; CEASES IMMEDIATELY on the crossing invoice (charge GST/HST on THAT invoice!)
+    Rolling 4Q    &gt; $30,000  -&gt; CEASES at end of month following the breach quarter (register within 29 days)</code></pre></div>
+<ul><li><strong>Why High-Margin Service Firms Win Big While Exporters &amp; High-COGS Retailers Lose:</strong></li><li><strong>Ontario IT Services (<code>8.8%</code> QM Rate):</strong> On <code>$250,000.00</code> net Ontario sales (<code>$282,500.00</code> tax-included, <code>$32,500.00</code> HST collected), <code>$20,000.00</code> operating inputs (<code>$2,600.00</code> ITC), and a <code>$5,000.00</code> capital laptop purchase (<code>$650.00</code> CapEx ITC still <code>100%</code> claimable under Quick Method!), Regular Method owes <strong><code>$29,250.00</code></strong>, whereas Quick Method owes <code>$282,500 * 8.8% - $300.00 - $650.00 = </code> <strong><code>$23,910.00</code></strong>—a <strong><code>$5,340.00</code> net cash saving</strong> (note: under <code>ITA s.12(1)(x)</code>, the <code>$5,340.00</code> kept HST is included in taxable business income).</li><li><strong>Ontario Retail Goods (<code>4.4%</code> QM Rate, High COGS):</strong> On <code>$320,000.00</code> net sales (<code>$361,600.00</code> tax-included) with <code>$200,000.00</code> inventory/operating inputs (<code>$26,000.00</code> ITC), Regular Method owes <strong><code>$15,600.00</code></strong>, whereas Quick Method owes <code>$361,600 * 4.4% - $300.00 = </code> <strong><code>$15,610.40</code></strong>—losing <strong><code>-$10.40</code></strong> because heavy input ITCs beat the <code>4.4%</code> discount.</li><li><strong>Ontario + US Exporter (<code>8.8%</code> QM Rate):</strong> Zero-rated exports (<code>$180,000.00</code>) count toward the <code>$400,000</code> eligibility ceiling (<code>$315,600.00 &lt;= $400K</code>), yield <code>$0.00</code> Quick Method benefit, and <strong>forfeit <code>$7,800.00</code> of Canadian input ITCs</strong>—costing <strong><code>$11,632.80</code> vs. <code>$7,800.00</code> Regular (<code>-$3,832.80</code> worse)</strong>!</li><li><strong><code>&gt;$400,000</code> Tax-Included Disqualification Trap:</strong> A firm with <code>$360,000.00</code> <strong>pre-tax</strong> Ontario sales assumes it is under <code>$400,000</code>, forgetting that the cap is measured <strong>tax-included</strong> (<code>$360,000 * 1.13 = $406,800.00 &gt; $400,000.00</code>) -&gt; <strong>DISQUALIFIED</strong>!</li></ul>
+<h2 id="3-runnable-nodejs-2026-canada-cra-gst34-fpz-500-v-quick-method-engine">3. Runnable Node.js 2026 Canada CRA <code>GST34</code>, <code>FPZ-500-V</code> &amp; Quick Method Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const cad = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-CA&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// 1. All 13 Canadian Provinces/Territories Place-of-Supply Table (2025/2026)
+// Nova Scotia lowered HST from 15% -&gt; 14% effective April 1, 2025.
+export const CA_RATES = {
+  ON: { regime: &#x27;HST&#x27;,     gst: 0.05, prov: 0.08, hst: 0.13, qst: 0,       pst: 0,    fedLines: 0.13 },
+  NS: { regime: &#x27;HST&#x27;,     gst: 0.05, prov: 0.09, hst: 0.14, qst: 0,       pst: 0,    fedLines: 0.14 },
+  NB: { regime: &#x27;HST&#x27;,     gst: 0.05, prov: 0.10, hst: 0.15, qst: 0,       pst: 0,    fedLines: 0.15 },
+  NL: { regime: &#x27;HST&#x27;,     gst: 0.05, prov: 0.10, hst: 0.15, qst: 0,       pst: 0,    fedLines: 0.15 },
+  PE: { regime: &#x27;HST&#x27;,     gst: 0.05, prov: 0.10, hst: 0.15, qst: 0,       pst: 0,    fedLines: 0.15 },
+  QC: { regime: &#x27;GST+QST&#x27;, gst: 0.05, prov: 0,    hst: 0,    qst: 0.09975, pst: 0,    fedLines: 0.05 },
+  BC: { regime: &#x27;GST+PST&#x27;, gst: 0.05, prov: 0,    hst: 0,    qst: 0,       pst: 0.07, fedLines: 0.05 },
+  SK: { regime: &#x27;GST+PST&#x27;, gst: 0.05, prov: 0,    hst: 0,    qst: 0,       pst: 0.06, fedLines: 0.05 },
+  MB: { regime: &#x27;GST+RST&#x27;, gst: 0.05, prov: 0,    hst: 0,    qst: 0,       pst: 0.07, fedLines: 0.05 },
+  AB: { regime: &#x27;GST&#x27;,     gst: 0.05, prov: 0,    hst: 0,    qst: 0,       pst: 0,    fedLines: 0.05 },
+  YT: { regime: &#x27;GST&#x27;,     gst: 0.05, prov: 0,    hst: 0,    qst: 0,       pst: 0,    fedLines: 0.05 },
+  NT: { regime: &#x27;GST&#x27;,     gst: 0.05, prov: 0,    hst: 0,    qst: 0,       pst: 0,    fedLines: 0.05 },
+  NU: { regime: &#x27;GST&#x27;,     gst: 0.05, prov: 0,    hst: 0,    qst: 0,       pst: 0,    fedLines: 0.05 },
+  US: { regime: &#x27;ZERO&#x27;,    gst: 0,    prov: 0,    hst: 0,    qst: 0,       pst: 0,    fedLines: 0    },
+};
+
+// 2. CRA Form GST34 (Lines 101-115) &amp; Revenu Québec FPZ-500-V (Lines 203/206/209) + 50% M&amp;E Cap
+export function computeGst34AndQst({ sales, purchases, line104Adj = 0, line107Adj = 0, line110Inst = 0, line111Rebate = 0 }) {
+  let line101 = 0, line103 = 0, line203 = 0, legacyNsBug = 0, legacyQstCompoundBug = 0;
+  for (const s of sales) {
+    const r = CA_RATES[s.prov];
+    line101 = r2(line101 + s.net);
+    const gstHst = r2(s.net * r.fedLines);
+    const qst = r2(s.net * r.qst);
+    line103 = r2(line103 + gstHst);
+    line203 = r2(line203 + qst);
+    if (s.prov === &#x27;NS&#x27;) legacyNsBug = r2(legacyNsBug + r2(s.net * 0.15 - gstHst));
+    if (s.prov === &#x27;QC&#x27;) legacyQstCompoundBug = r2(legacyQstCompoundBug + r2((s.net + gstHst) * 0.09975 - qst));
+  }
+  let line106 = 0, line206 = 0, totalPaidGstHst = 0, totalPaidQst = 0, meDisGstHst = 0, meDisQst = 0;
+  for (const p of purchases) {
+    const r = CA_RATES[p.prov];
+    const paidGstHst = r2(p.net * r.fedLines);
+    const paidQst = r2(p.net * r.qst);
+    totalPaidGstHst = r2(totalPaidGstHst + paidGstHst);
+    totalPaidQst = r2(totalPaidQst + paidQst);
+    const factor = p.isMealsEnt ? 0.50 : 1.00;
+    const itc = r2(paidGstHst * factor);
+    const itr = r2(paidQst * factor);
+    line106 = r2(line106 + itc);
+    line206 = r2(line206 + itr);
+    meDisGstHst = r2(meDisGstHst + r2(paidGstHst - itc));
+    meDisQst = r2(meDisQst + r2(paidQst - itr));
+  }
+  const line105 = r2(line103 + line104Adj);
+  const line108 = r2(line106 + line107Adj);
+  const line109 = r2(line105 - line108);
+  const line113C = r2(line109 - line110Inst - line111Rebate);
+  const line114Refund = line113C &lt; 0 ? Math.abs(line113C) : 0;
+  const line115Owing = line113C &gt; 0 ? line113C : 0;
+  const line209 = r2(line203 - line206);
+  return {
+    line101, line103, line104: line104Adj, line105, line106, line107: line107Adj, line108,
+    line109, line110: line110Inst, line111: line111Rebate, line113C, line114Refund, line115Owing,
+    line203, line206, line209, combinedNetTax: r2(line109 + line209),
+    totalPaidGstHst, totalPaidQst, meDisGstHst, meDisQst, legacyNsBug, legacyQstCompoundBug,
+  };
+}
+
+// 3. CRA Quick Method ($400K tax-incl cap, 8.8% ON Service vs 4.4% Retail, 1% credit max $300, CapEx ITC)
+export function evalQuickMethod({ name, netOnSales, zeroExports = 0, opInputsNet, capexNet = 0, hstRate = 0.13, qmRate }) {
+  const onHst = r2(netOnSales * hstRate);
+  const onGross = r2(netOnSales + onHst);
+  const worldwideTaxableGross = r2(onGross + zeroExports);
+  const eligible = worldwideTaxableGross &lt;= 400000;
+  const opItc = r2(opInputsNet * hstRate);
+  const capexItc = r2(capexNet * hstRate);
+  const regularNet = r2(onHst - opItc - capexItc);
+  const qmRemitGross = r2(onGross * qmRate);
+  const onePctCredit = r2(Math.min(onGross, 30000) * 0.01);
+  const qmNet = eligible ? r2(qmRemitGross - onePctCredit - capexItc) : null;
+  const savings = eligible ? r2(regularNet - qmNet) : null;
+  return { name, onGross, worldwideTaxableGross, eligible, regularNet, qmRemitGross, onePctCredit, capexItc, qmNet, savings };
+}
+
+// 4. $30,000 Small Supplier Threshold (Single-Quarter Spike vs Rolling 4-Quarter Cliff)
+export function evalSmallSupplier(quarters) {
+  let rolling = 0;
+  return quarters.map((q) =&gt; {
+    rolling = r2(rolling + q.rev);
+    const status = q.rev &gt; 30000
+      ? &#x27;BREACH_IMMEDIATE_ON_INVOICE&#x27;
+      : rolling &gt; 30000
+        ? &#x27;BREACH_END_OF_NEXT_MONTH&#x27;
+        : &#x27;SMALL_SUPPLIER_EXEMPT&#x27;;
+    return { quarter: q.q, rev: q.rev, rolling4Q: rolling, status };
+  });
+}
+
+// 5. Balanced $0.00 GL Clearing JE Verifier
+const verifyJe = (lines) =&gt; {
+  const dr = r2(lines.reduce((s, x) =&gt; s + x.dr, 0));
+  const cr = r2(lines.reduce((s, x) =&gt; s + x.cr, 0));
+  return { dr, cr, variance: r2(dr - cr) };
+};
+
+const filing = computeGst34AndQst({
+  sales: [
+    { prov: &#x27;ON&#x27;, net: 120000 },
+    { prov: &#x27;NS&#x27;, net: 40000 },
+    { prov: &#x27;NB&#x27;, net: 20000 },
+    { prov: &#x27;QC&#x27;, net: 80000 },
+    { prov: &#x27;AB&#x27;, net: 30000 },
+    { prov: &#x27;BC&#x27;, net: 25000 },
+    { prov: &#x27;US&#x27;, net: 65000 },
+  ],
+  purchases: [
+    { prov: &#x27;ON&#x27;, net: 60000, isMealsEnt: false },
+    { prov: &#x27;QC&#x27;, net: 30000, isMealsEnt: false },
+    { prov: &#x27;NS&#x27;, net: 10000, isMealsEnt: false },
+    { prov: &#x27;ON&#x27;, net: 4800,  isMealsEnt: true },
+    { prov: &#x27;QC&#x27;, net: 1200,  isMealsEnt: true },
+  ],
+  line110Inst: 4000,
+});
+
+const qmCases = [
+  evalQuickMethod({ name: &#x27;ON IT Services (8.8% QM + $5K CapEx)&#x27;, netOnSales: 250000, opInputsNet: 20000, capexNet: 5000, qmRate: 0.088 }),
+  evalQuickMethod({ name: &#x27;ON Retail Goods (4.4% QM, High COGS)&#x27;, netOnSales: 320000, opInputsNet: 200000, capexNet: 0, qmRate: 0.044 }),
+  evalQuickMethod({ name: &#x27;ON+US Exporter (8.8% QM Loses ITCs)&#x27;,  netOnSales: 120000, zeroExports: 180000, opInputsNet: 60000, capexNet: 0, qmRate: 0.088 }),
+  evalQuickMethod({ name: &#x27;ON Agency (&gt;$400K Tax-Incl Cap)&#x27;,      netOnSales: 360000, opInputsNet: 40000, capexNet: 0, qmRate: 0.088 }),
+];
+
+const ssRolling = evalSmallSupplier([{ q: &#x27;Q1&#x27;, rev: 7000 }, { q: &#x27;Q2&#x27;, rev: 8500 }, { q: &#x27;Q3&#x27;, rev: 9000 }, { q: &#x27;Q4&#x27;, rev: 7500 }]);
+const ssSpike = evalSmallSupplier([{ q: &#x27;Q1&#x27;, rev: 6000 }, { q: &#x27;Q2&#x27;, rev: 34000 }]);
+
+const jeCombined = verifyJe([
+  { acct: &#x27;DR GST/HST Collected Liability (Line 103)&#x27;, dr: filing.line103, cr: 0 },
+  { acct: &#x27;DR QST Collected Liability (FPZ Line 203)&#x27;, dr: filing.line203, cr: 0 },
+  { acct: &#x27;DR Meals &amp; Ent Disallowed Tax Expense (50% Cap)&#x27;, dr: r2(filing.meDisGstHst + filing.meDisQst), cr: 0 },
+  { acct: &#x27;CR GST/HST Input Tax Credits Control (Total Paid)&#x27;, dr: 0, cr: filing.totalPaidGstHst },
+  { acct: &#x27;CR QST Input Tax Refunds Control (Total Paid)&#x27;, dr: 0, cr: filing.totalPaidQst },
+  { acct: &#x27;CR GST/HST Instalments Prepaid (Line 110)&#x27;, dr: 0, cr: filing.line110 },
+  { acct: &#x27;CR CRA GST/HST Payable (Line 115)&#x27;, dr: 0, cr: filing.line115Owing },
+  { acct: &#x27;CR Revenu Québec QST Payable (Line 209)&#x27;, dr: 0, cr: filing.line209 },
+]);
+
+console.log(&#x27;PROVINCE_COUNT:&#x27;, Object.keys(CA_RATES).filter((k) =&gt; k !== &#x27;US&#x27;).length);
+console.log(&#x27;GST34_FPZ500V:&#x27;, {
+  L101: cad(filing.line101), L103: cad(filing.line103), L106: cad(filing.line106), L109: cad(filing.line109),
+  L110: cad(filing.line110), L114: cad(filing.line114Refund), L115: cad(filing.line115Owing),
+  L203: cad(filing.line203), L206: cad(filing.line206), L209: cad(filing.line209),
+  meDisallowed: cad(r2(filing.meDisGstHst + filing.meDisQst)),
+  nsBugPrevented: cad(filing.legacyNsBug), qstBugPrevented: cad(filing.legacyQstCompoundBug),
+});
+console.log(&#x27;QUICK_METHOD:&#x27;, qmCases.map((c) =&gt; ({
+  name: c.name, wwGross: cad(c.worldwideTaxableGross), elig: c.eligible,
+  reg: cad(c.regularNet), qm: c.eligible ? cad(c.qmNet) : &#x27;DISQUALIFIED&#x27;,
+  savings: c.eligible ? cad(c.savings) : &#x27;N/A&#x27;,
+})));
+console.log(&#x27;SMALL_SUPPLIER:&#x27;, { rollingQ4: ssRolling[3], spikeQ2: ssSpike[1] });
+console.log(&#x27;JE_PROOF:&#x27;, { dr: cad(jeCombined.dr), cr: cad(jeCombined.cr), variance: cad(jeCombined.variance) });</code></pre></div>
+<h2 id="4-verified-2026-cra-gst34-fpz-500-v-quick-method-000-gl-clearing-tie-out">4. Verified 2026 CRA <code>GST34</code>, <code>FPZ-500-V</code>, Quick Method &amp; <code>$0.00</code> GL Clearing Tie-Out</h2>
+<p><strong>Multi-Province CRA Form <code>GST34</code> (<code>Lines 101–115</code>) &amp; Revenu Québec <code>FPZ-500-V</code> (<code>Lines 203/206/209</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Form &amp; Statutory Line</th><th style="text-align:right">Exact Filed Value</th><th>Transaction Composition / Statutory Rule</th><th>Spreadsheet Bug Prevented</th></tr></thead><tbody><tr><td><strong><code>GST34</code> Line 101</strong> (Sales &amp; Revenue)</td><td style="text-align:right"><strong><code>$380,000.00</code></strong></td><td>ON <code>$120k</code> + NS <code>$40k</code> + NB <code>$20k</code> + QC <code>$80k</code> + AB <code>$30k</code> + BC <code>$25k</code> + US <code>$65k</code></td><td>Including GST/HST/QST inside Line 101</td></tr><tr><td><strong><code>GST34</code> Line 103</strong> (GST/HST Collected)</td><td style="text-align:right"><strong><code>$30,950.00</code></strong></td><td>ON <code>$15,600</code> + <strong>NS <code>14%</code> <code>$5,600</code></strong> + NB <code>$3,000</code> + QC <code>5%</code> <code>$4,000</code> + AB <code>$1,500</code> + BC <code>$1,250</code></td><td>Legacy NS <code>15%</code> overcharges <strong><code>+$400.00</code></strong>!</td></tr><tr><td><strong><code>GST34</code> Line 106</strong> (Input Tax Credits)</td><td style="text-align:right"><strong><code>$11,042.00</code></strong></td><td>ON <code>$7,800</code> + QC <code>$1,500</code> + NS <code>$1,400</code> + <strong><code>50%</code> M&amp;E <code>$342.00</code></strong> (<code>$342.00</code> capped)</td><td>Claiming <code>100%</code> of client meal HST</td></tr><tr><td><strong><code>GST34</code> Line 109</strong> (Net GST/HST Tax)</td><td style="text-align:right"><strong><code>$19,908.00</code></strong></td><td><code>Line 105 ($30,950.00) - Line 108 ($11,042.00)</code></td><td>Misrouting Quebec QST into GST34</td></tr><tr><td><strong><code>GST34</code> Line 110</strong> (Instalments Paid)</td><td style="text-align:right"><strong><code>$4,000.00</code></strong></td><td>Prior quarterly CRA GST/HST instalments remitted</td><td>Omitting prepaid instalments from clearing</td></tr><tr><td><strong><code>GST34</code> Line 114 / 115</strong> (Refund / Owing)</td><td style="text-align:right"><strong><code>$0.00</code> / <code>$15,908.00</code></strong></td><td><code>Line 113C = $19,908.00 - $4,000.00 = $15,908.00</code> payable to CRA</td><td>Reporting positive balance on Line 114</td></tr><tr><td><strong><code>FPZ-500-V</code> Line 203</strong> (QST Collected)</td><td style="text-align:right"><strong><code>$7,980.00</code></strong></td><td><code>$80,000.00 * 9.975%</code> pre-tax Quebec base (<strong>non-compounded!</strong>)</td><td>Tax-on-tax bug charges <code>$8,379</code> (<strong><code>+$399</code></strong>)!</td></tr><tr><td><strong><code>FPZ-500-V</code> Line 206</strong> (QST ITRs)</td><td style="text-align:right"><strong><code>$3,052.35</code></strong></td><td>QC <code>$2,992.50</code> (<code>$30k * 9.975%</code>) + <strong><code>50%</code> M&amp;E <code>$59.85</code></strong> (<code>$59.85</code> capped)</td><td>Forgetting <code>50%</code> M&amp;E cap on QST ITRs</td></tr><tr><td><strong><code>FPZ-500-V</code> Line 209</strong> (Net QST Owing)</td><td style="text-align:right"><strong><code>$4,927.65</code></strong></td><td><code>Line 203 ($7,980.00) - Line 206 ($3,052.35)</code> payable to Revenu Québec</td><td>Combining QST liability with CRA Line 115</td></tr></tbody></table></div>
+<p><strong>CRA Quick Method (<code>RC4058</code>) vs. Regular Method Savings Matrix &amp; <code>$30,000</code> Small Supplier Cliff:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Business Scenario (Ontario <code>13%</code> HST Base)</th><th style="text-align:right">Worldwide Tax-Incl Sales (<code>&lt;= $400K?</code>)</th><th style="text-align:center">Quick Method Rate &amp; Credit</th><th style="text-align:right"><strong>Regular Net Tax</strong></th><th style="text-align:right"><strong>Quick Method Net Tax</strong></th><th style="text-align:right"><strong>Cash Saving / (Loss)</strong></th></tr></thead><tbody><tr><td><strong>ON IT Services (<code>$250K</code> net + <code>$5K</code> CapEx)</strong></td><td style="text-align:right"><code>$282,500.00</code> (<code>ELIGIBLE</code>)</td><td style="text-align:center"><code>8.8%</code> - <code>$300</code> - <code>$650</code> CapEx</td><td style="text-align:right"><code>$29,250.00</code></td><td style="text-align:right"><strong><code>$23,910.00</code></strong></td><td style="text-align:right"><strong><code>+$5,340.00</code> (SAVING)</strong></td></tr><tr><td><strong>ON Retail Goods (<code>$320K</code> net, <code>$200K</code> COGS)</strong></td><td style="text-align:right"><code>$361,600.00</code> (<code>ELIGIBLE</code>)</td><td style="text-align:center"><code>4.4%</code> - <code>$300</code> (<code>$0</code> CapEx)</td><td style="text-align:right"><code>$15,600.00</code></td><td style="text-align:right"><strong><code>$15,610.40</code></strong></td><td style="text-align:right"><strong><code>-$10.40</code> (STAY REGULAR)</strong></td></tr><tr><td><strong>ON + US Exporter (<code>$120K</code> ON + <code>$180K</code> US)</strong></td><td style="text-align:right"><code>$315,600.00</code> (<code>ELIGIBLE</code>)</td><td style="text-align:center"><code>8.8%</code> on ON only - <code>$300</code></td><td style="text-align:right"><code>$7,800.00</code></td><td style="text-align:right"><strong><code>$11,632.80</code></strong></td><td style="text-align:right"><strong><code>-$3,832.80</code> (LOSES ITCs!)</strong></td></tr><tr><td><strong>ON Agency (<code>$360K</code> net = <code>$406.8K</code> incl.)</strong></td><td style="text-align:right"><strong><code>$406,800.00</code> (<code>DISQUALIFIED</code>)</strong></td><td style="text-align:center">Exceeds <code>$400,000</code> tax-incl cap</td><td style="text-align:right"><code>$41,600.00</code></td><td style="text-align:right"><strong><code>DISQUALIFIED</code></strong></td><td style="text-align:right"><strong><code>N/A</code> (Must use Regular)</strong></td></tr><tr><td><strong>Small Supplier Rolling 4Q (<code>$7k+$8.5k+$9k+$7.5k</code>)</strong></td><td style="text-align:right"><strong><code>$32,000.00</code> (<code>&gt; $30K</code> in Q4)</strong></td><td style="text-align:center"><code>ETA s.148</code> Rolling Breach</td><td style="text-align:right">Register within <code>29</code> days</td><td style="text-align:right">Effective end of month after Q4</td><td style="text-align:right"><strong>1-Month Grace Window</strong></td></tr><tr><td><strong>Small Supplier Single-Qtr Spike (<code>$34,000</code> Q2)</strong></td><td style="text-align:right"><strong><code>$34,000.00</code> (<code>&gt; $30K</code> in 1 Qtr)</strong></td><td style="text-align:center"><code>ETA s.148</code> Immediate Breach</td><td style="text-align:right">Charge GST/HST on crossing invoice!</td><td style="text-align:right"><strong>Zero Grace Period</strong></td><td style="text-align:right"><strong>Immediate Registration</strong></td></tr></tbody></table></div>
+<ul><li><strong>Balanced <code>$0.00</code> Period-End Combined CRA + Revenu Québec GL Clearing Journal Entry:</strong></li><li><code>DR GST/HST Collected Liability (Line 103) $30,950.00</code></li><li><code>DR QST Collected Liability (FPZ-500-V Line 203) $7,980.00</code></li><li><code>DR Meals &amp; Entertainment — Disallowed Tax Expense (50% Cap) $401.85</code> (<code>$342.00</code> GST/HST + <code>$59.85</code> QST)</li><li><code>CR GST/HST Input Tax Credits Control (Total Paid) $11,384.00</code> (<code>$11,042.00</code> claimed + <code>$342.00</code> disallowed)</li><li><code>CR QST Input Tax Refunds Control (Total Paid) $3,112.20</code> (<code>$3,052.35</code> claimed + <code>$59.85</code> disallowed)</li><li><code>CR Prepaid CRA GST/HST Instalments (Line 110) $4,000.00</code></li><li><code>CR CRA GST/HST Payable (Line 115) $15,908.00</code></li><li><code>CR Revenu Québec QST Payable (Line 209) $4,927.65</code></li><li><strong>Audit Proof:</strong> <strong>Total DR <code>$39,331.85</code> = Total CR <code>$39,331.85</code> (<code>$0.00</code> Variance)</strong>; combined cash remittance = <strong><code>$20,835.65</code></strong> (<code>$15,908.00</code> CRA + <code>$4,927.65</code> Revenu Québec).</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for Canada CRA Form <code>GST34</code>, Revenu Québec Form <code>FPZ-500-V</code>, 13-province Place-of-Supply rates (including Nova Scotia&#x27;s April 1, 2025 <code>14%</code> HST reduction), <code>ETA s.236</code> <code>50%</code> Meals &amp; Entertainment caps, CRA Quick Method (<code>RC4058</code>), and <code>ETA s.148</code> Small Supplier thresholds only—not CPA Canada, tax lawyer, CRA, or Revenu Québec filing advice. Confirm specified-province Quick Method rate tables, excluded professional services lists, non-resident digital platform QST/GST rules, and BC/SK/MB provincial PST registration obligations with a qualified Canadian indirect-tax specialist before filing.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local Canada GST/HST/QST calculator and CRA Form GST34 / FPZ-500-V reconciliation workbench <a href="https://canadagst.hanzilla.co" target="_blank" rel="noopener noreferrer">CanadaGstHstSheet</a>, its zero-dependency MIT open-source Node.js CLI <a href="https://github.com/hanzili/ca-cra-gst34-hst-qst-quick-method-cli" target="_blank" rel="noopener noreferrer">ca-cra-gst34-hst-qst-quick-method-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these 13-province Place-of-Supply rules, Nova Scotia <code>14%</code> HST and Quebec <code>9.975%</code> QST splits, <code>50%</code> Meals &amp; Entertainment caps, Quick Method savings comparisons, and <code>$0.00</code> balanced GL clearing JEs entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>CanadaGstHstSheet:</strong> 2026 Canada CRA Form GST34 (Lines 101–115) &amp; Revenu Québec FPZ-500-V engine, 13-province Place-of-Supply (Apr 2025 NS 14% HST &amp; QC 9.975% QST), 50% M&amp;E cap, Quick Method RC4058 &amp; $0.00 GL JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://canadagst.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch CanadaGstHstSheet (canadagst.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ca-cra-gst34-hst-qst-quick-method-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ca-cra-gst34-hst-qst-quick-method-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../54-2026-us-401k-adp-acp-nondiscrimination-testing-hce-leveling-qnec-top-heavy-math/"><span class="pager-dir">&larr; Previous Guide (54)</span><span class="pager-title">Engineering a 2026 US 401(k) ADP/ACP Nondiscrimination Engine in JavaScript…</span></a><a class="pager-link" href="../56-2026-australia-ato-bas-g1-g11-gst-1a-1b-payg-fuel-tax-credits-7d-abn-mod89-math/"><span class="pager-dir">Next Guide (56) &rarr;</span><span class="pager-title">Engineering a 2026 Australia ATO BAS Engine in JavaScript: GST 1/11th…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

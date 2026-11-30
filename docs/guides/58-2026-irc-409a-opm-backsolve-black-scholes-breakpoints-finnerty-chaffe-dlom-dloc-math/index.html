@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 IRC §409A Valuation Engine in JavaScript</title>
+  <meta name="description" content="Deterministic 2026 IRC §409A private-company equity valuation engine in JavaScript: AICPA Practice Aid OPM Backsolve Black-Scholes Breakpoint Waterfall…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/58-2026-irc-409a-opm-backsolve-black-scholes-breakpoints-finnerty-chaffe-dlom-dloc-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 IRC §409A Valuation Engine in JavaScript" />
+  <meta property="og:description" content="Deterministic 2026 IRC §409A private-company equity valuation engine in JavaScript: AICPA Practice Aid OPM Backsolve Black-Scholes Breakpoint Waterfall…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/58-2026-irc-409a-opm-backsolve-black-scholes-breakpoints-finnerty-chaffe-dlom-dloc-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 IRC §409A Valuation Engine in JavaScript" />
+  <meta name="twitter:description" content="Deterministic 2026 IRC §409A private-company equity valuation engine in JavaScript: AICPA Practice Aid OPM Backsolve Black-Scholes Breakpoint Waterfall…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 IRC §409A Valuation Engine in JavaScript: AICPA OPM Backsolve Breakpoints, Finnerty/Chaffe/Longstaff DLOM, Form 709 DLOC×DLOM & 5×5 Sensitivity Math","description":"Deterministic 2026 IRC §409A private-company equity valuation engine in JavaScript: AICPA Practice Aid OPM Backsolve Black-Scholes Breakpoint Waterfall…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/58-2026-irc-409a-opm-backsolve-black-scholes-breakpoints-finnerty-chaffe-dlom-dloc-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/58-2026-irc-409a-opm-backsolve-black-scholes-breakpoints-finnerty-chaffe-dlom-dloc-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, finance, startup, valuation","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 66 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">66 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">58 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 58</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 IRC §409A Valuation Engine in JavaScript: AICPA OPM Backsolve Breakpoints, Finnerty/Chaffe/Longstaff DLOM, Form 709 DLOC×DLOM &amp; 5×5 Sensitivity Math</h1>
+        <div class="article-meta">
+          <span>Guide 58 of 58</span>
+          <span>&middot;</span>
+          <span>13 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/58-2026-irc-409a-opm-backsolve-black-scholes-breakpoints-finnerty-chaffe-dlom-dloc-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">finance</span><span class="tag">startup</span><span class="tag">valuation</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>Valuation409ASheet:</strong> 2026 IRC §409A private-company valuation workbench, AICPA OPM Backsolve Black-Scholes breakpoints (Non-Part vs Part 1x Pref), Finnerty/Chaffe/Longstaff DLOM, Form 709 multiplicative DLOC×DLOM, PWERM blend &amp; 5×5 sensitivity.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://val409a.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch Valuation409ASheet (val409a.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/irc409a-opm-backsolve-dlom-cli" target="_blank" rel="noopener noreferrer">MIT CLI: irc409a-opm-backsolve-dlom-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>DIY startup 409A spreadsheets</strong> fail Big-4 ASC 718 cheap-stock audits and expose employees to <strong>IRC §409A&#x27;s <code>20%</code> federal penalty tax plus immediate income inclusion</strong> across five recurring engineering failures: equating a Series A headline post-money valuation (<code>10M shares × $2.50 = $25.0M</code>) to enterprise equity value instead of running an <strong>AICPA Practice Aid Option Pricing Method (OPM) Backsolve</strong> through Black-Scholes breakpoints; mismodeling <strong>Participating vs. Non-Participating <code>1x</code> Liquidation Preferences</strong>—missing a <strong><code>-48.69%</code></strong> common-share FMV swing (<code>$0.5315</code> vs. <code>$1.0358</code>); applying <strong>Longstaff (1995)</strong> lookback-put DLOM blindly to <code>65%</code>-volatility startups (where the raw equation explodes past <strong><code>126.19%</code></strong>!) instead of <strong>Finnerty (2012) Average-Strike Put (<code>26.81%</code>)</strong> or <strong>Chaffe (1993) (<code>34.34%</code>)</strong>; stacking <strong>DLOC and DLOM additively (<code>15% + 26.81% = 41.81%</code>)</strong> instead of <strong>IRS Form 709 / Rev. Rul. 59-60&#x27;s multiplicative formula (<code>1 - (1 - DLOC)(1 - DLOM) = 37.79%</code>)</strong>—overstating discounts by <strong><code>402 bps</code></strong>; and mistakenly applying DLOC a second time to an OPM Backsolve that is already on a minority-interest basis. Running 409A valuation engines locally keeps cap tables, financing term sheets, ARR projections, and M&amp;A exit probabilities private.</p>
+<h2 id="1-aicpa-opm-backsolve-black-scholes-breakpoints-participating-vs-non-participating-preferred">1. AICPA OPM Backsolve Black-Scholes Breakpoints &amp; Participating vs. Non-Participating Preferred</h2>
+<p>Under the <strong>AICPA Accounting and Valuation Guide (<em>Valuation of Privately-Held-Company Equity Securities Issued as Compensation</em>)</strong>, each equity class is modeled as a portfolio of European call options on total firm equity value <code>V</code> expiring at expected liquidity horizon <code>T</code>, with strike prices set at the <strong>waterfall breakpoints</strong> where payout percentages change.</p>
+<p>Consider a Series A startup with <strong><code>8,000,000</code> Common shares</strong> (<code>80%</code>) and <strong><code>2,000,000</code> Series A Preferred shares</strong> (<code>20%</code>) recently issued at <strong><code>$2.5000/share</code></strong> (<code>$5,000,000</code> <code>1x</code> liquidation preference; <code>$25,000,000</code> headline post-money valuation), evaluated at <code>T = 3.00</code> years, risk-free rate <code>r = 4.25%</code> (3-Year US Treasury), and peer equity volatility <code>σ = 65.00%</code>:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">AICPA OPM Black-Scholes Breakpoint Waterfall &amp; Backsolve Equations
+  Black-Scholes Call C(V, K, T, r, σ) = V * N(d1) - K * exp(-r*T) * N(d2)
+    d1 = (ln(V/K) + (r + 0.5*σ^2)*T) / (σ * sqrt(T))   |   d2 = d1 - σ * sqrt(T)
+
+  Case A: Non-Participating 1x Preferred (2 Breakpoints: BP1 = $5,000,000, BP2 = $5M / 0.20 = $25,000,000)
+    Tranche 1 ($0   -&gt; $5M)  = C(V, 0)   - C(V, $5M)   -&gt; 100% Series A Pref |   0% Common
+    Tranche 2 ($5M  -&gt; $25M) = C(V, $5M) - C(V, $25M)  -&gt;   0% Series A Pref | 100% Common (catch-up)
+    Tranche 3 (&gt; $25M)       = C(V, $25M)              -&gt;  20% Series A Pref |  80% Common (conversion!)
+    Val_Pref(V)   = T1 + 0.20 * T3                     |  Val_Common(V) = T2 + 0.80 * T3
+    Conservation  : Val_Pref(V) + Val_Common(V) === V  ($0.00 exact identity!)
+
+  Case B: Participating 1x Preferred — Uncapped (1 Breakpoint: BP1 = $5,000,000)
+    Tranche 1 ($0 -&gt; $5M)    = C(V, 0) - C(V, $5M)     -&gt; 100% Series A Pref |   0% Common
+    Tranche 2 (&gt; $5M)        = C(V, $5M)               -&gt;  20% Series A Pref |  80% Common (double-dip!)
+    Val_Pref(V)   = T1 + 0.20 * T2                     |  Val_Common(V) = 0.80 * T2
+
+  Binary-Search Backsolve Objective:
+    Find V* such that |Val_Pref(V*) / N_Pref - $2.5000| &lt; $0.0001  (80 bisection steps -&gt; &lt; 1e-15!)</code></pre></div>
+<ul><li><strong>Why Headline Post-Money Overstates Implied Equity Value by <code>34.72%</code>–<code>56.76%</code>:</strong> Because Series A Preferred carries downside liquidation protection (<code>$5.0M</code> senior claim) plus full upside optionality, binary-search convergence solves <strong>Non-Participating <code>V* = $16,320,844.77</code></strong> (yielding exact <strong><code>$2.5000/sh</code></strong> preferred and <strong><code>$1.4151/sh</code></strong> marketable common before DLOM). Switching the exact same <code>$2.50</code> round to <strong>Uncapped Participating <code>1x</code> Preferred</strong> strips away the common catch-up tranche (<code>$5M</code>–<code>$25M</code>), slashing implied equity to <strong><code>V* = $10,809,293.96</code></strong> and marketable common to <strong><code>$0.7262/sh</code></strong> (<code>$0.5315/sh</code> post-DLOM vs. <code>$1.0358/sh</code> Non-Participating!).</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 IRC §409A Valuation &amp; Discount Reconciliation Pipeline
+ ├─ 1. Backsolve OPM: Bisect V* until Val_Pref(V*)/N_Pref === $2.5000 (&lt;1e-15 err; $0.00 conservation)
+ ├─ 2. Put-Opt DLOM:  Benchmark Finnerty (2012) vs Chaffe (1993) vs Longstaff (1995) upper bound
+ ├─ 3. Form 709 Disc: Apply DLOM only to minority OPM/PWERM; apply 1-(1-DLOC)(1-DLOM) to controlling Comps
+ └─ 4. Audit Grid:    Weight 50% OPM / 30% PWERM / 20% Comps -&gt; Emit 5x5 Volatility x Term matrix</code></pre></div>
+<h2 id="2-put-option-dlom-chaffe-finnerty-longstaff-form-709-multiplicative-dlocdlom-method-blending">2. Put-Option DLOM (<code>Chaffe</code>, <code>Finnerty</code>, <code>Longstaff</code>), Form 709 Multiplicative <code>DLOC×DLOM</code> &amp; Method Blending</h2>
+<ul><li><strong>Quantitative Put-Option DLOM Comparison:</strong> Because private common stock cannot be sold until an exit event at <code>T</code>, analysts quantify illiquidity using normalized (<code>S = K = 1, q = 0</code>) option-pricing formulas:</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Quantitative Put-Option DLOM Models &amp; IRS Form 709 Multiplicative Discount Formula
+  Chaffe (1993) Protective Put    : DLOM = exp(-r*T) * N(-d2) - N(-d1)
+  Finnerty (2012) Avg-Strike Put  : v*sqrt(T) = sqrt( ln( (2*(exp(σ^2*T) - σ^2*T - 1)) / (σ^4*T^2) ) )
+                                    DLOM = 2 * N( v*sqrt(T) / 2 ) - 1
+  Longstaff (1995) Lookback Bound : DLOM = (2 + 0.5*σ^2*T)*N(0.5*σ*sqrt(T))
+                                           + (σ*sqrt(T)/sqrt(2*π))*exp(-σ^2*T/8) - 1  // Breaks &gt;100% at high σ*sqrt(T)!
+
+  IRS Form 709 / Rev. Rul. 59-60 Combined Discount (Controlling -&gt; Minority Non-Marketable):
+    CORRECT Multiplicative : Combined = 1 - (1 - DLOC) * (1 - DLOM)   // 15% &amp; 26.81% -&gt; 37.79%
+    WRONG Naive Additive   : Combined = DLOC + DLOM                   // 15% + 26.81% -&gt; 41.81% (+402 bps error!)</code></pre></div>
+<ul><li><strong>Why Finnerty (2012) Beats Longstaff (1995) for High-Volatility Startups:</strong> At moderate volatility (<code>σ = 40%, T = 2.0y</code>), Finnerty gives <strong><code>13.14%</code></strong>, Chaffe gives <strong><code>17.52%</code></strong>, and Longstaff gives <strong><code>53.73%</code></strong>. At Series A startup volatility (<code>σ = 65%, T = 3.0y</code>), <strong>Finnerty (2012)</strong> stays disciplined at <strong><code>26.81%</code></strong> (and <strong>Chaffe</strong> at <strong><code>34.34%</code></strong>), whereas <strong>Longstaff (1995)</strong>—which assumes an impossible investor with perfect market-timing foresight—explodes to <strong><code>126.19%</code></strong> (capped at <code>100.00%</code>, implying worthless equity!).</li><li><strong>Blending OPM Backsolve (<code>50%</code>) + PWERM (<code>30%</code>) + Guideline Market Comps (<code>20%</code>):</strong></li><li><strong>OPM Backsolve (<code>50%</code>):</strong> Already minority-marketable (<code>DLOC = 0%</code>) -&gt; <code>$1.4151 × (1 - 26.81%) = </code> <strong><code>$1.0358/sh</code></strong>.</li><li><strong>PWERM (<code>30%</code>):</strong> Four weighted exit scenarios (<code>15%</code> IPO <code>$120M</code>, <code>35%</code> M&amp;A <code>$40M</code>, <code>30%</code> Acqui-Hire <code>$10M</code>, <code>20%</code> Liquidation <code>$3M</code>) yield <code>$3.3875/sh</code> expected future common payoff -&gt; discounted <code>3.0</code> years at <code>18.00%</code> cost of equity = <code>$2.0617/sh</code> PV -&gt; less <code>26.81%</code> Finnerty DLOM = <strong><code>$1.5090/sh</code></strong>.</li><li><strong>Guideline Market Comps (<code>20%</code>):</strong> <code>$3.20M</code> ARR × <code>6.5x</code> peer median EV/ARR + <code>$2.20M</code> cash = <strong><code>$23.00M</code> Controlling Equity Value</strong> -&gt; routed through the Non-Part OPM waterfall = <code>$2.1121/sh</code> controlling marketable common -&gt; reduced by <strong>Form 709 Multiplicative <code>DLOC 15% × DLOM 26.81% = 37.79%</code></strong> -&gt; <strong><code>$1.3140/sh</code></strong> (naive additive <code>41.81%</code> would understate this leg to <code>$1.2291/sh</code>!).</li><li><strong>Final Concluded 409A Strike Price:</strong> <code>0.50 × $1.0358 + 0.30 × $1.5090 + 0.20 × $1.3140 = </code> <strong><code>$1.2334/sh</code></strong> -&gt; <strong><code>$1.23/share</code></strong>.</li></ul>
+<h2 id="3-runnable-nodejs-2026-irc-409a-opm-backsolve-dlom-sensitivity-engine">3. Runnable Node.js 2026 IRC §409A OPM Backsolve, DLOM &amp; Sensitivity Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) =&gt; Math.round((n + Number.EPSILON) * 10000) / 10000;
+const usd = (n, dec = 2) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(dec === 4 ? r4(n) : r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
+const pct = (n) =&gt; `${(n * 100).toFixed(2)}%`;
+
+// 1. Standard Normal CDF (Abramowitz &amp; Stegun 7.1.26, error &lt; 7.5e-8) &amp; Black-Scholes Call
+export function normCdf(x) {
+  const sign = x &lt; 0 ? -1 : 1;
+  const ax = Math.abs(x) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * ax);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-ax * ax);
+  return 0.5 * (1 + sign * y);
+}
+
+export function bsCall(S, K, T, r, sigma) {
+  if (K &lt;= 0) return S;
+  if (S &lt;= 0 || T &lt;= 0) return Math.max(0, S - K);
+  const sqT = Math.sqrt(T);
+  const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqT);
+  const d2 = d1 - sigma * sqT;
+  return S * normCdf(d1) - K * Math.exp(-r * T) * normCdf(d2);
+}
+
+// Cap Table: 8,000,000 Common + 2,000,000 Series A Preferred @ $2.50/sh ($5M 1x pref, 20% as-converted)
+const CAP = { nCommon: 8_000_000, nPref: 2_000_000, prefPrice: 2.50, bp1: 5_000_000, bp2: 25_000_000, prefShare: 0.20, comShare: 0.80 };
+
+// 2. AICPA OPM Breakpoint Waterfall (Non-Participating 1x vs Participating 1x Preferred)
+export function opmWaterfall(V, T, r, sigma, participating = false) {
+  const c1 = bsCall(V, CAP.bp1, T, r, sigma);
+  if (!participating) {
+    const c2 = bsCall(V, CAP.bp2, T, r, sigma);
+    const t1 = V - c1, t2 = c1 - c2, t3 = c2;
+    const valPref = t1 + CAP.prefShare * t3;
+    const valCommon = t2 + CAP.comShare * t3;
+    return { valPref, valCommon, prefSh: valPref / CAP.nPref, comSh: valCommon / CAP.nCommon, tranches: [t1, t2, t3], conservationDiff: r2(valPref + valCommon - V) };
+  }
+  const t1 = V - c1, t2 = c1;
+  const valPref = t1 + CAP.prefShare * t2;
+  const valCommon = CAP.comShare * t2;
+  return { valPref, valCommon, prefSh: valPref / CAP.nPref, comSh: valCommon / CAP.nCommon, tranches: [t1, t2], conservationDiff: r2(valPref + valCommon - V) };
+}
+
+// 3. Binary-Search OPM Backsolve (Converges well below $0.0001 tolerance)
+export function backsolveOpm(targetPrefPrice, T, r, sigma, participating = false) {
+  let lo = CAP.bp1 * 0.5, hi = 120_000_000;
+  for (let i = 0; i &lt; 80; i++) {
+    const mid = 0.5 * (lo + hi);
+    if (opmWaterfall(mid, T, r, sigma, participating).prefSh &lt; targetPrefPrice) lo = mid;
+    else hi = mid;
+  }
+  const V = 0.5 * (lo + hi);
+  const res = opmWaterfall(V, T, r, sigma, participating);
+  return { V, ...res, priceErr: Math.abs(res.prefSh - targetPrefPrice) };
+}
+
+// 4. Quantitative Put-Option DLOM Models: Chaffe (1993), Finnerty (2012), Longstaff (1995)
+export function dlomChaffe(T, r, sigma) {
+  const sqT = Math.sqrt(T);
+  const d1 = ((r + 0.5 * sigma * sigma) * T) / (sigma * sqT);
+  const d2 = d1 - sigma * sqT;
+  return Math.exp(-r * T) * normCdf(-d2) - normCdf(-d1);
+}
+export function dlomFinnerty(T, sigma) {
+  const s2t = sigma * sigma * T;
+  const vSqT = Math.log((2 * (Math.exp(s2t) - s2t - 1)) / (s2t * s2t));
+  return 2 * normCdf(Math.sqrt(vSqT) / 2) - 1;
+}
+export function dlomLongstaff(T, sigma) {
+  const sSqT = sigma * Math.sqrt(T);
+  const raw = (2 + (sigma * sigma * T) / 2) * normCdf(sSqT / 2) + (sSqT / Math.sqrt(2 * Math.PI)) * Math.exp(-(sigma * sigma * T) / 8) - 1;
+  return { raw, capped: Math.min(1, raw) };
+}
+
+const T = 3.0, r = 0.0425, sigma = 0.65, DLOC = 0.15;
+const nonPart = backsolveOpm(CAP.prefPrice, T, r, sigma, false);
+const part = backsolveOpm(CAP.prefPrice, T, r, sigma, true);
+const chaffeBase = dlomChaffe(T, r, sigma), finnertyBase = dlomFinnerty(T, sigma), longstaffBase = dlomLongstaff(T, sigma);
+const finnertyMod = dlomFinnerty(2.0, 0.40), chaffeMod = dlomChaffe(2.0, r, 0.40), longstaffMod = dlomLongstaff(2.0, 0.40);
+
+// 5. Form 709 Multiplicative DLOC x DLOM vs Naive Additive Trap + 3-Method 409A Blend
+const multCombined = 1 - (1 - DLOC) * (1 - finnertyBase);
+const naiveAdditive = DLOC + finnertyBase;
+
+const opmNonMktSh = nonPart.comSh * (1 - finnertyBase);
+const pwermScenarios = [
+  { prob: 0.15, exitVal: 120_000_000 },
+  { prob: 0.35, exitVal: 40_000_000 },
+  { prob: 0.30, exitVal: 10_000_000 },
+  { prob: 0.20, exitVal: 3_000_000 },
+];
+const pwermExpFutureSh = pwermScenarios.reduce((s, sc) =&gt; {
+  const comPayoff = sc.exitVal &gt;= CAP.bp2 ? sc.exitVal * CAP.comShare : Math.max(0, sc.exitVal - CAP.bp1);
+  return s + sc.prob * (comPayoff / CAP.nCommon);
+}, 0);
+const pwermPvSh = pwermExpFutureSh / Math.pow(1.18, T);
+const pwermNonMktSh = pwermPvSh * (1 - finnertyBase);
+
+const compsOpm = opmWaterfall(23_000_000, T, r, sigma, false);
+const compsNonMktSh = compsOpm.comSh * (1 - multCombined);
+const compsBugAdditiveSh = compsOpm.comSh * (1 - naiveAdditive);
+const blended409aSh = 0.50 * opmNonMktSh + 0.30 * pwermNonMktSh + 0.20 * compsNonMktSh;
+
+// 6. 5x5 Volatility x Term Sensitivity Grid (Non-Part OPM + Finnerty DLOM)
+const vols = [0.45, 0.55, 0.65, 0.75, 0.85], terms = [1.0, 2.0, 3.0, 4.0, 5.0];
+const grid = vols.map((v) =&gt; ({
+  sigma: pct(v),
+  cells: terms.map((t) =&gt; usd(backsolveOpm(CAP.prefPrice, t, r, v, false).comSh * (1 - dlomFinnerty(t, v)))),
+}));
+
+console.log(&#x27;OPM_NON_PART:&#x27;, { V: usd(nonPart.V), prefSh: usd(nonPart.prefSh, 4), comSh: usd(nonPart.comSh, 4), tranches: nonPart.tranches.map((x) =&gt; usd(x)), err: nonPart.priceErr.toExponential(2), conservation: usd(nonPart.conservationDiff), postDlom: usd(opmNonMktSh, 4) });
+console.log(&#x27;OPM_PART:&#x27;, { V: usd(part.V), prefSh: usd(part.prefSh, 4), comSh: usd(part.comSh, 4), tranches: part.tranches.map((x) =&gt; usd(x)), err: part.priceErr.toExponential(2), conservation: usd(part.conservationDiff), postDlom: usd(part.comSh * (1 - finnertyBase), 4) });
+console.log(&#x27;DLOM_MODELS:&#x27;, { base65_3y: { finnerty: pct(finnertyBase), chaffe: pct(chaffeBase), longstaffRaw: pct(longstaffBase.raw), longstaffCap: pct(longstaffBase.capped) }, mod40_2y: { finnerty: pct(finnertyMod), chaffe: pct(chaffeMod), longstaff: pct(longstaffMod.raw) } });
+console.log(&#x27;FORM709_BLEND:&#x27;, { multDisc: pct(multCombined), addBugDisc: pct(naiveAdditive), overstateBps: Math.round((naiveAdditive - multCombined) * 10000), opm50: usd(opmNonMktSh, 4), pwerm30: usd(pwermNonMktSh, 4), comps20Mult: usd(compsNonMktSh, 4), compsBugAdd: usd(compsBugAdditiveSh, 4), blendedExact: usd(blended409aSh, 4), blendedFinal: usd(blended409aSh, 2) });
+console.log(&#x27;GRID_5X5:&#x27;, grid);</code></pre></div>
+<h2 id="4-verified-2026-irc-409a-opm-backsolve-dlomdloc-blend-55-sensitivity-tie-out">4. Verified 2026 IRC §409A OPM Backsolve, DLOM/DLOC Blend &amp; <code>5×5</code> Sensitivity Tie-Out</h2>
+<p><strong>AICPA OPM Backsolve Comparison (<code>$2.5000</code> Series A Issue Price; <code>T = 3.0y</code>, <code>r = 4.25%</code>, <code>σ = 65.00%</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Liquidation Preference Structure</th><th style="text-align:right">Implied Total Equity <code>V*</code></th><th>Breakpoint Tranche Values (<code>$0.00</code> Conservation)</th><th style="text-align:center">Solved Pref/Sh (<code>Err</code>)</th><th style="text-align:right">Marketable Common/Sh</th><th style="text-align:right"><strong>Post-Finnerty (<code>26.81%</code>) 409A FMV</strong></th></tr></thead><tbody><tr><td><strong>Non-Participating <code>1x</code> Pref</strong></td><td style="text-align:right"><strong><code>$16,320,844.77</code></strong></td><td><code>T1: $3,882,905.29</code> \</td><td style="text-align:center"><code>T2: $6,852,465.93</code> \</td><td style="text-align:right"><code>T3: $5,585,473.56</code></td><td style="text-align:right"><strong><code>$2.5000</code></strong> (<code>0.00e+0</code>)</td></tr><tr><td><strong>Participating <code>1x</code> (Uncapped)</strong></td><td style="text-align:right"><strong><code>$10,809,293.96</code></strong></td><td><code>T1: $3,547,676.51</code> \</td><td style="text-align:center"><code>T2: $7,261,617.46</code> (<code>$0.00</code> diff)</td><td style="text-align:right"><strong><code>$2.5000</code></strong> (<code>4.44e-16</code>)</td><td style="text-align:right"><code>$0.7262</code></td></tr></tbody></table></div>
+<p><strong>Quantitative Put-Option DLOM Models, Form 709 Multiplicative <code>DLOC×DLOM</code> &amp; Final Weighted 409A Blend:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Valuation Leg / Discount Model</th><th>Basis &amp; Parameters</th><th style="text-align:center"><strong>Applied Discount</strong></th><th style="text-align:right">Indicated Common/Sh</th><th style="text-align:center">Weight</th><th><strong>Weighted Contribution / Audit Note</strong></th></tr></thead><tbody><tr><td><strong>Finnerty (2012) Avg-Strike Put</strong></td><td><code>σ = 65%, T = 3.0y</code> (<code>σ=40%, 2y</code>: <code>13.14%</code>)</td><td style="text-align:center"><strong><code>26.81%</code></strong></td><td style="text-align:right">—</td><td style="text-align:center">—</td><td>AICPA-preferred realistic DLOM (no timing bias)</td></tr><tr><td><strong>Chaffe (1993) Protective Put</strong></td><td><code>σ = 65%, T = 3.0y</code> (<code>σ=40%, 2y</code>: <code>17.52%</code>)</td><td style="text-align:center"><strong><code>34.34%</code></strong></td><td style="text-align:right">—</td><td style="text-align:center">—</td><td><code>+753 bps</code> deeper than Finnerty</td></tr><tr><td><strong>Longstaff (1995) Lookback Bound</strong></td><td><code>σ = 65%, T = 3.0y</code> (<code>σ=40%, 2y</code>: <code>53.73%</code>)</td><td style="text-align:center"><strong><code>126.19%</code> -&gt; <code>100%</code></strong></td><td style="text-align:right">—</td><td style="text-align:center">—</td><td>Breaks down at high <code>σ*sqrt(T)</code> (upper bound only!)</td></tr><tr><td><strong>Leg 1: OPM Backsolve (Non-Part)</strong></td><td>Minority Marketable (<code>$1.4151/sh</code>; <code>DLOC 0%</code>)</td><td style="text-align:center"><code>26.81%</code> (DLOM only)</td><td style="text-align:right"><strong><code>$1.0358</code></strong></td><td style="text-align:center"><code>50%</code></td><td><strong><code>$0.5179</code></strong> (No double-counting DLOC!)</td></tr><tr><td><strong>Leg 2: PWERM (4 Exit Scenarios)</strong></td><td><code>$3.3875</code> Exp. Future -&gt; <code>$2.0617</code> PV (<code>18%</code> WACC)</td><td style="text-align:center"><code>26.81%</code> (DLOM only)</td><td style="text-align:right"><strong><code>$1.5090</code></strong></td><td style="text-align:center"><code>30%</code></td><td><strong><code>$0.4527</code></strong> (<code>15%</code> IPO / <code>35%</code> M&amp;A / <code>30%</code> Acq / <code>20%</code> Liq)</td></tr><tr><td><strong>Leg 3: Market Comps (<code>$23.0M</code> Eq.)</strong></td><td>Controlling (<code>$2.1121/sh</code>); <code>15%</code> DLOC × <code>26.81%</code> DLOM</td><td style="text-align:center"><strong><code>37.79%</code> (Mult.)</strong></td><td style="text-align:right"><strong><code>$1.3140</code></strong></td><td style="text-align:center"><code>20%</code></td><td><strong><code>$0.2628</code></strong> <em>(Additive <code>41.81%</code> bug = <code>$1.2291</code>, <code>+402 bps</code> err!)</em></td></tr><tr><td><strong>Final Blended 409A FMV/Share</strong></td><td><code>0.50*$1.0358 + 0.30*$1.5090 + 0.20*$1.3140</code></td><td style="text-align:center">—</td><td style="text-align:right"><strong><code>$1.2334</code></strong></td><td style="text-align:center"><strong><code>100%</code></strong></td><td><strong>Concluded 409A Strike = <code>$1.23/share</code> (<code>49.3%</code> of Pref)</strong></td></tr></tbody></table></div>
+<p><strong><code>5 × 5</code> Volatility (<code>σ</code>) × Liquidity Horizon (<code>T</code>) Sensitivity Grid (Non-Participating OPM Backsolve + Finnerty DLOM):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Equity Volatility (<code>σ</code>)</th><th style="text-align:center"><code>T = 1.0 yr</code></th><th style="text-align:center"><code>T = 2.0 yrs</code></th><th style="text-align:center"><strong><code>T = 3.0 yrs</code> (Base)</strong></th><th style="text-align:center"><code>T = 4.0 yrs</code></th><th style="text-align:center"><code>T = 5.0 yrs</code></th></tr></thead><tbody><tr><td><strong><code>σ = 45.00%</code></strong></td><td style="text-align:center"><code>$1.31</code></td><td style="text-align:center"><code>$1.21</code></td><td style="text-align:center"><code>$1.19</code></td><td style="text-align:center"><code>$1.20</code></td><td style="text-align:center"><code>$1.20</code></td></tr><tr><td><strong><code>σ = 55.00%</code></strong></td><td style="text-align:center"><code>$1.12</code></td><td style="text-align:center"><code>$1.08</code></td><td style="text-align:center"><code>$1.09</code></td><td style="text-align:center"><code>$1.10</code></td><td style="text-align:center"><code>$1.10</code></td></tr><tr><td><strong><code>σ = 65.00%</code> (Base)</strong></td><td style="text-align:center"><code>$1.02</code></td><td style="text-align:center"><code>$1.02</code></td><td style="text-align:center"><strong><code>$1.04</code></strong></td><td style="text-align:center"><code>$1.04</code></td><td style="text-align:center"><code>$1.04</code></td></tr><tr><td><strong><code>σ = 75.00%</code></strong></td><td style="text-align:center"><code>$0.97</code></td><td style="text-align:center"><code>$0.99</code></td><td style="text-align:center"><code>$1.00</code></td><td style="text-align:center"><code>$1.00</code></td><td style="text-align:center"><code>$0.98</code></td></tr><tr><td><strong><code>σ = 85.00%</code></strong></td><td style="text-align:center"><code>$0.94</code></td><td style="text-align:center"><code>$0.97</code></td><td style="text-align:center"><code>$0.97</code></td><td style="text-align:center"><code>$0.95</code></td><td style="text-align:center"><code>$0.92</code></td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for IRC §409A private-company equity valuation math, AICPA Practice Aid OPM Backsolve Black-Scholes waterfalls, Chaffe/Finnerty/Longstaff put-option DLOMs, IRS Form 709 multiplicative <code>DLOC × DLOM</code> rules, and PWERM/Market Comps weighting only—not independent ASA/CFA/AICPA ABV valuation report, IRC §409A safe-harbor presumption-of-reasonableness opinion, tax, or legal advice. To obtain the IRC §409A safe-harbor burden-of-proof presumption, engage a qualified independent third-party valuation provider before granting stock options.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local IRC §409A OPM Backsolve, Finnerty/Chaffe/Longstaff DLOM, and PWERM valuation workbench <a href="https://val409a.hanzilla.co" target="_blank" rel="noopener noreferrer">Valuation409ASheet</a>, its zero-dependency MIT Node.js CLI companion <a href="https://github.com/hanzili/irc409a-opm-backsolve-dlom-cli" target="_blank" rel="noopener noreferrer">irc409a-opm-backsolve-dlom-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these Black-Scholes breakpoint waterfalls, binary-search backsolves, multiplicative Form 709 <code>DLOC × DLOM</code> checks, weighted 409A blends, and <code>5×5</code> sensitivity grids entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>Valuation409ASheet:</strong> 2026 IRC §409A private-company valuation workbench, AICPA OPM Backsolve Black-Scholes breakpoints (Non-Part vs Part 1x Pref), Finnerty/Chaffe/Longstaff DLOM, Form 709 multiplicative DLOC×DLOM, PWERM blend &amp; 5×5 sensitivity.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://val409a.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch Valuation409ASheet (val409a.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/irc409a-opm-backsolve-dlom-cli" target="_blank" rel="noopener noreferrer">MIT CLI: irc409a-opm-backsolve-dlom-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../57-2026-irs-form-1099-da-form-8949-rev-proc-2024-28-wallet-by-wallet-fifo-hifo-crypto-math/"><span class="pager-dir">&larr; Previous Guide (57)</span><span class="pager-title">Engineering a 2026 IRS Form 1099-DA &amp; Form 8949 Crypto Cost-Basis Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

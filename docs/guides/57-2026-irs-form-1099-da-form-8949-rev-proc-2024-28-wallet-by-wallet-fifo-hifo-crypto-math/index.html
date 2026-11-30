@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 IRS Form 1099-DA &amp; Form 8949 Crypto…</title>
+  <meta name="description" content="Deterministic 2025/2026 IRS Form 1099-DA &amp; Form 8949 digital asset tax engine in JavaScript: Treas. Reg. §1.1012-1(h) &amp; Rev. Proc. 2024-28 Per-Wallet /…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/57-2026-irs-form-1099-da-form-8949-rev-proc-2024-28-wallet-by-wallet-fifo-hifo-crypto-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 IRS Form 1099-DA &amp; Form 8949 Crypto…" />
+  <meta property="og:description" content="Deterministic 2025/2026 IRS Form 1099-DA &amp; Form 8949 digital asset tax engine in JavaScript: Treas. Reg. §1.1012-1(h) &amp; Rev. Proc. 2024-28 Per-Wallet /…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/57-2026-irs-form-1099-da-form-8949-rev-proc-2024-28-wallet-by-wallet-fifo-hifo-crypto-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 IRS Form 1099-DA &amp; Form 8949 Crypto…" />
+  <meta name="twitter:description" content="Deterministic 2025/2026 IRS Form 1099-DA &amp; Form 8949 digital asset tax engine in JavaScript: Treas. Reg. §1.1012-1(h) &amp; Rev. Proc. 2024-28 Per-Wallet /…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 IRS Form 1099-DA & Form 8949 Crypto Cost-Basis Engine in JavaScript: Rev. Proc. 2024-28 Per-Wallet FIFO/HIFO/LIFO, Self-Transfers, Staking & $3,000 Loss Math","description":"Deterministic 2025/2026 IRS Form 1099-DA & Form 8949 digital asset tax engine in JavaScript: Treas. Reg. §1.1012-1(h) & Rev. Proc. 2024-28 Per-Wallet /…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/57-2026-irs-form-1099-da-form-8949-rev-proc-2024-28-wallet-by-wallet-fifo-hifo-crypto-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/57-2026-irs-form-1099-da-form-8949-rev-proc-2024-28-wallet-by-wallet-fifo-hifo-crypto-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, crypto, tax, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 66 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">66 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">58 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 57</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 IRS Form 1099-DA &amp; Form 8949 Crypto Cost-Basis Engine in JavaScript: Rev. Proc. 2024-28 Per-Wallet FIFO/HIFO/LIFO, Self-Transfers, Staking &amp; $3,000 Loss Math</h1>
+        <div class="article-meta">
+          <span>Guide 57 of 58</span>
+          <span>&middot;</span>
+          <span>12 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/57-2026-irs-form-1099-da-form-8949-rev-proc-2024-28-wallet-by-wallet-fifo-hifo-crypto-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">crypto</span><span class="tag">tax</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>CryptoCostBasisSheet:</strong> 2025/2026 IRS Form 1099-DA &amp; Form 8949 (Boxes G–L) crypto tax engine, Treas. Reg. §1.1012-1(h) &amp; Rev. Proc. 2024-28 Per-Wallet FIFO/LIFO/HIFO, self-transfer basis/date preservation, Rev. Rul. 2023-14 staking &amp; $3,000 loss carryforward.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://cryptobasis.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch CryptoCostBasisSheet (cryptobasis.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/irs-1099da-8949-crypto-basis-cli" target="_blank" rel="noopener noreferrer">MIT CLI: irs-1099da-8949-crypto-basis-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Legacy cryptocurrency tax spreadsheets</strong> fail IRS <code>Form 1099-DA</code> automated CP2000 matching and overpay tens of thousands in federal tax across five recurring engineering bugs: continuing to run <strong>Universal (Cross-Wallet) Pooling</strong> after <strong>January 1, 2025</strong>, when <strong>IRS Final Broker Regulations (<code>T.D. 10000</code>, <code>Treas. Reg. §1.1012-1(h)</code>)</strong> and <strong><code>Rev. Proc. 2024-28</code></strong> strictly mandated <strong>Per-Wallet / Per-Account</strong> lot isolation; defaulting to <strong>Per-Wallet FIFO</strong> instead of contemporaneous <strong>HIFO Specific Identification</strong>—triggering <strong><code>+$10,192.50</code></strong> in avoidable federal tax on a single <code>1.200 BTC</code> sale; treating <strong>self-transfers between a cold wallet and an exchange</strong> as either taxable sales or fresh acquisition dates, destroying Long-Term holding periods and ignoring the tiny taxable disposition of the <strong>network gas fee</strong>; accepting <strong>2025 non-covered <code>Form 1099-DA</code></strong> statements (where brokers report gross proceeds in <code>Box 1f</code> and leave <code>Box 1g</code> cost basis blank) without substantiating basis on <strong>Form 8949 <code>Box H</code>/<code>K</code></strong>, triggering <strong><code>$0.00</code>-basis phantom CP2000 tax assessments</strong>; and misreporting <strong>staking/airdrop rewards (<code>Rev. Rul. 2023-14</code>)</strong> or <strong>Schedule D <code>$3,000</code> annual capital loss carryforwards (<code>IRC §1211(b)</code>)</strong>. Running crypto cost-basis engines locally keeps exchange API exports, wallet addresses, and full transaction ledgers private.</p>
+<h2 id="1-treas-reg-11012-1h-per-wallet-mandate-rev-proc-2024-28-form-8949-boxes-gl">1. <code>Treas. Reg. §1.1012-1(h)</code> Per-Wallet Mandate, <code>Rev. Proc. 2024-28</code> &amp; Form 8949 Boxes <code>G</code>–<code>L</code></h2>
+<p>Effective <strong>January 1, 2025</strong>, the IRS abolished cross-wallet Universal Pooling. After completing the one-time <strong><code>Rev. Proc. 2024-28</code></strong> safe-harbor basis allocation into each distinct wallet or broker account as of <code>2025-01-01</code>, any disposal inside <strong>Coinbase</strong> can ONLY relieve lots currently sitting in <strong>Coinbase</strong>—it can never reach into a <strong>Ledger Cold Wallet</strong> to borrow older or higher-cost lots.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2025/2026 IRS Digital Asset Lot Relief, Self-Transfer &amp; Form 8949 Box G-L Rules
+  Per-Wallet Isolation  : Dispose(Wallet_W) ONLY matches lots inside Wallet_W (NO Universal Pool!)
+  Holding Period Cutoff : DaysHeld = SaleDate - AcqDate
+                            &lt;= 365 days -&gt; Part I (Short-Term, taxed up to 37% ordinary)
+                            &gt;  365 days -&gt; Part II (Long-Term, 0%/15%/20%; exact 365d is STILL ST!)
+
+  Form 8949 Digital Asset Checkboxes (Matching New IRS Form 1099-DA):
+    Part I (ST &lt;=365d)  : Box G = 1099-DA WITH basis reported to IRS (2026+ Covered)
+                          Box H = 1099-DA WITHOUT basis reported to IRS (2025 Non-Covered!)
+                          Box I = NOT reported on 1099-DA (DEX / DeFi / Self-Custody gas)
+    Part II (LT &gt;365d)  : Box J = 1099-DA WITH basis reported to IRS (2026+ Covered)
+                          Box K = 1099-DA WITHOUT basis reported to IRS (2025 Non-Covered!)
+                          Box L = NOT reported on 1099-DA (DEX / DeFi / Self-Custody gas)
+
+  Self-Transfer (Wallet A -&gt; Wallet B) &amp; Staking (Rev. Rul. 2023-14):
+    Transferred Units   : Tax-FREE; preserves ORIGINAL AcqDate &amp; UnitCost inside Wallet B
+    Network Gas Fee     : Taxable disposal of GasQty (Proceeds = GasQty*FMV - GasQty*OrigCost -&gt; Box I/L)
+    Staking / Airdrop   : Ordinary Income (Schedule 1 Line 8z) = Qty * FMV_at_Dominion -&gt; NEW Lot Basis!</code></pre></div>
+<ul><li><strong>Why Self-Transfer Preservation &amp; Gas Disposals Matter:</strong> When a taxpayer moves <code>0.500 BTC</code> from <strong>Ledger Cold Wallet</strong> (<code>2.000 BTC</code> acquired <code>2023-03-10</code> @ <code>$22,000/BTC</code>) to <strong>Coinbase</strong> on <code>2025-12-01</code> paying a <code>0.001 BTC</code> miner gas fee (BTC FMV <code>$95,000/BTC</code>), the <code>0.001 BTC</code> gas spend realizes <strong><code>$95.00 - $22.00 = $73.00</code></strong> of Long-Term gain (<code>997</code> days -&gt; <strong>Form 8949 Part II <code>Box L</code></strong>, non-1099-DA), while the arriving <strong><code>0.499 BTC</code></strong> enters Coinbase carrying its original <strong><code>2023-03-10</code></strong> acquisition date and <strong><code>$10,978.00</code></strong> cost basis (<code>$22,000/BTC</code>) intact—zero tax on the transfer and zero reset of its Long-Term holding period.</li><li><strong>2025 Non-Covered <code>Form 1099-DA</code> Phantom Tax Trap (<code>+$37,248.00</code> Exposure):</strong> For <strong>2025 dispositions</strong>, centralized brokers issue <strong>Form 1099-DA</strong> with <code>Box 1f</code> (gross proceeds) populated and <code>Box 1g</code> (cost basis) <strong>blank</strong> (mandatory broker basis reporting begins <strong>January 1, 2026</strong> for newly acquired covered lots). On a <code>1.200 BTC</code> sale yielding <strong><code>$117,300.00</code></strong> net proceeds (<code>$117,600.00</code> gross less <code>$300.00</code> fee) with <strong><code>$116,400.00</code></strong> true HIFO basis (<strong><code>$900.00</code></strong> net gain, <strong><code>$288.00</code></strong> tax at <code>32%</code>), failing to report substantiated basis on <strong>Form 8949 <code>Box H</code>/<code>K</code></strong> causes IRS automated CP2000 matching to default basis to <strong><code>$0.00</code></strong> and Short-Term treatment—assessing <strong><code>$37,536.00</code></strong> phantom tax (<strong><code>+$37,248.00</code> overpayment</strong>)!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 IRS Form 1099-DA &amp; Form 8949 Per-Wallet Tax Pipeline
+ ├─ 1. Wallet Ledger:  Isolate lots per wallet/broker per Treas. Reg. §1.1012-1(h) &amp; Rev. Proc. 2024-28
+ ├─ 2. Non-Trade Events: Preserve self-transfer date/basis (tax gas fee); book staking FMV to Sched 1 + new lot
+ ├─ 3. Relief Engine:  Compare Per-Wallet FIFO vs LIFO vs HIFO (Specific ID) -&gt; Route Form 8949 Boxes G-L
+ └─ 4. Schedule D:     Net ST/LT gains &amp; losses -&gt; Enforce IRC §1211(b) $3,000 cap &amp; carryforward</code></pre></div>
+<h2 id="2-per-wallet-fifo-vs-lifo-vs-hifo-tax-delta-staking-3000-capital-loss-carryforward">2. Per-Wallet FIFO vs. LIFO vs. HIFO Tax Delta, Staking &amp; <code>$3,000</code> Capital Loss Carryforward</h2>
+<ul><li><strong>How All Four Lot-Relief Engines Diverge on the Exact Same <code>1.200 BTC</code> Coinbase Sale (<code>2026-03-20</code>):</strong> Suppose Coinbase holds four isolated lots: <code>L1-&gt;XFER</code> (<code>0.499 BTC</code>, <code>2023-03-10</code> @ <code>$22,000</code>), <code>C1</code> (<code>0.800 BTC</code>, <code>2024-02-15</code> @ <code>$52,000</code>), <code>C2</code> (<code>0.600 BTC</code>, <code>2025-01-20</code> @ <code>$104,000</code> — Long-Term at <code>424</code> days!), and <code>C3</code> (<code>0.800 BTC</code>, <code>2025-11-10</code> @ <code>$90,000</code> — Short-Term at <code>130</code> days), while Ledger retains <code>1.500 BTC</code> (<code>2023-03-10</code> @ <code>$22,000</code>). Selling <code>1.200 BTC</code> on Coinbase for <code>$117,300.00</code> net (<code>$97,750/BTC</code> net, assuming <code>32%</code> ST / <code>15%</code> LT federal rates):</li><li><strong>Per-Wallet FIFO (IRS Default):</strong> Relieves <code>0.499 BTC</code> (<code>L1-&gt;XFER</code>) + <code>0.701 BTC</code> (<code>C1</code>) -&gt; <code>$47,430.00</code> basis -&gt; <strong><code>$69,870.00</code> LT gain</strong> -&gt; <strong><code>$10,480.50</code> tax</strong>.</li><li><strong>Per-Wallet LIFO:</strong> Relieves <code>0.800 BTC</code> (<code>C3</code>, ST <code>+$6,200.00</code>) + <code>0.400 BTC</code> (<code>C2</code>, LT <code>-$2,500.00</code>) -&gt; <code>$113,600.00</code> basis -&gt; <strong><code>$3,700.00</code> net ST gain</strong> -&gt; <strong><code>$1,184.00</code> tax</strong> (<code>-$9,296.50</code> vs FIFO).</li><li><strong>Per-Wallet HIFO (Contemporaneous Specific ID):</strong> Relieves <code>0.600 BTC</code> (<code>C2</code>, LT <code>-$3,750.00</code>) + <code>0.600 BTC</code> (<code>C3</code>, ST <code>+$4,650.00</code>) -&gt; <code>$116,400.00</code> basis -&gt; <strong><code>$900.00</code> net ST gain</strong> -&gt; <strong><code>$288.00</code> tax</strong> (<strong>saves <code>$10,192.50</code> vs Per-Wallet FIFO</strong>!).</li><li><strong>Legacy Universal FIFO (Illegal post-2025):</strong> Improperly pulls <code>1.200 BTC</code> straight from Ledger (<code>2023-03-10</code> @ <code>$22,000</code>) -&gt; <code>$26,400.00</code> basis -&gt; <strong><code>$90,900.00</code> LT gain</strong> -&gt; <strong><code>$13,635.00</code> tax</strong> (<strong><code>+$3,154.50</code> audit distortion</strong> vs Per-Wallet FIFO!).</li><li><strong>Staking Ordinary Income &amp; <code>$3,000</code> Annual Capital Loss Carryforward (<code>IRC §1211(b)</code> / <code>§1212(b)</code>):</strong> Receiving <code>4.000 ETH</code> in staking rewards at <code>$3,500/ETH</code> generates <strong><code>$14,000.00</code></strong> of <strong>Schedule 1 Line 8z ordinary income</strong> AND creates a <strong><code>$14,000.00</code> cost-basis lot</strong>. If that <code>4.000 ETH</code> is later liquidated at <code>$2,000/ETH</code> (<code>-$6,000.00</code> ST loss) alongside <code>-$9,400.00</code> in altcoin losses and the <code>+$900.00</code> HIFO BTC net gain, total Schedule D net capital loss equals <strong><code>-$14,500.00</code></strong>. Under <code>IRC §1211(b)</code>, the taxpayer deducts <strong><code>-$3,000.00</code></strong> (<code>-$1,500.00</code> MFS) against current-year ordinary income (reducing net taxable staking income from <code>$14,000.00</code> to <code>$11,000.00</code>) and carries forward <strong><code>-$11,500.00</code></strong> indefinitely.</li></ul>
+<h2 id="3-runnable-nodejs-2026-irs-form-1099-da-form-8949-per-wallet-crypto-engine">3. Runnable Node.js 2026 IRS <code>Form 1099-DA</code> &amp; <code>Form 8949</code> Per-Wallet Crypto Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const usd = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const daysBetween = (d1, d2) =&gt; Math.round((new Date(`${d2}T00:00:00Z`) - new Date(`${d1}T00:00:00Z`)) / 86400000);
+
+// 1. Form 8949 Digital Asset Box G-L Router (Part I &lt;=365d ST, Part II &gt;365d LT)
+export function routeForm8949Box(daysHeld, reported1099DA, basisReportedToIrs) {
+  const isLongTerm = daysHeld &gt; 365; // Exact 365 days is STILL Short-Term under IRC §1222!
+  const part = isLongTerm ? &#x27;Part II (LT)&#x27; : &#x27;Part I (ST)&#x27;;
+  const box = !reported1099DA
+    ? (isLongTerm ? &#x27;Box L&#x27; : &#x27;Box I&#x27;)
+    : basisReportedToIrs
+      ? (isLongTerm ? &#x27;Box J&#x27; : &#x27;Box G&#x27;)
+      : (isLongTerm ? &#x27;Box K&#x27; : &#x27;Box H&#x27;);
+  return { isLongTerm, part, box };
+}
+
+// 2. Tax-Free Self-Transfer with Network Gas Fee Disposal (Preserves Original Date &amp; Basis)
+export function executeSelfTransfer({ fromLot, transferQty, gasQty, gasFmvPerUnit, transferDate }) {
+  const deliveredQty = Number((transferQty - gasQty).toFixed(6));
+  const gasProceeds = r2(gasQty * gasFmvPerUnit);
+  const gasBasis = r2(gasQty * fromLot.unitCost);
+  const gasGain = r2(gasProceeds - gasBasis);
+  const gasDays = daysBetween(fromLot.acqDate, transferDate);
+  const gasRoute = routeForm8949Box(gasDays, false, false);
+  const arrivedLot = {
+    id: `${fromLot.id}-&gt;XFER`,
+    wallet: &#x27;Coinbase&#x27;,
+    acqDate: fromLot.acqDate,   // Original date preserved
+    unitCost: fromLot.unitCost, // Original cost basis preserved
+    qty: deliveredQty,
+    basis: r2(deliveredQty * fromLot.unitCost),
+  };
+  return {
+    deliveredQty, arrivedLot,
+    gasDisposal: { qty: gasQty, proceeds: gasProceeds, basis: gasBasis, gain: gasGain, days: gasDays, ...gasRoute },
+    remainingSourceQty: Number((fromLot.qty - transferQty).toFixed(6)),
+  };
+}
+
+// 3. Per-Wallet Lot Relief Engine (FIFO vs LIFO vs HIFO vs Outlawed Universal Pooling)
+export function disposeLots({ method, walletLots, allWalletLots, sellQty, grossProceeds, sellFee, sellDate, taxYear, reported1099DA = true }) {
+  const netProceeds = r2(grossProceeds - sellFee);
+  const netUnitPrice = netProceeds / sellQty;
+  const basisReportedToIrs = reported1099DA &amp;&amp; taxYear &gt;= 2026; // 2025 1099-DA = Box H/K (blank Box 1g)
+  const pool = (method === &#x27;UNIVERSAL_FIFO&#x27; ? allWalletLots : walletLots).map((l) =&gt; ({ ...l }));
+
+  if (method === &#x27;FIFO&#x27; || method === &#x27;UNIVERSAL_FIFO&#x27;) pool.sort((a, b) =&gt; a.acqDate.localeCompare(b.acqDate));
+  else if (method === &#x27;LIFO&#x27;) pool.sort((a, b) =&gt; b.acqDate.localeCompare(a.acqDate));
+  else if (method === &#x27;HIFO&#x27;) pool.sort((a, b) =&gt; b.unitCost - a.unitCost || a.acqDate.localeCompare(b.acqDate));
+
+  let rem = sellQty, stGain = 0, ltGain = 0, totalBasis = 0;
+  const rows = [];
+  for (const lot of pool) {
+    if (rem &lt;= 1e-9) break;
+    const take = Math.min(rem, lot.qty);
+    const proceeds = r2(take * netUnitPrice);
+    const basis = r2(take * lot.unitCost);
+    const gain = r2(proceeds - basis);
+    const days = daysBetween(lot.acqDate, sellDate);
+    const route = routeForm8949Box(days, reported1099DA, basisReportedToIrs);
+    if (route.isLongTerm) ltGain = r2(ltGain + gain);
+    else stGain = r2(stGain + gain);
+    totalBasis = r2(totalBasis + basis);
+    rows.push({ lotId: lot.id, wallet: lot.wallet, acqDate: lot.acqDate, qty: Number(take.toFixed(3)), days, box: route.box, proceeds, basis, gain });
+    rem = Number((rem - take).toFixed(6));
+  }
+  const netGain = r2(stGain + ltGain);
+  const fedTax = stGain &gt;= 0 &amp;&amp; ltGain &gt;= 0
+    ? r2(stGain * 0.32 + ltGain * 0.15)
+    : (stGain &gt;= 0 &amp;&amp; ltGain &lt; 0)
+      ? (netGain &gt; 0 ? r2(netGain * 0.32) : 0)
+      : (stGain &lt; 0 &amp;&amp; ltGain &gt;= 0)
+        ? (netGain &gt; 0 ? r2(netGain * 0.15) : 0)
+        : 0;
+  return { method, netProceeds, totalBasis, stGain, ltGain, netGain, fedTax, rows };
+}
+
+// 4. IRC §1211(b) / §1212(b) $3,000 Annual Capital Loss Cap &amp; Carryforward
+export function evalLossCarryforward({ stNet, ltNet, filingStatus = &#x27;SINGLE&#x27; }) {
+  const netCap = r2(stNet + ltNet);
+  const capLimit = filingStatus === &#x27;MFS&#x27; ? 1500 : 3000;
+  if (netCap &gt;= 0) return { netCap, currentYearDeduction: 0, carryforward: 0 };
+  const absLoss = Math.abs(netCap);
+  const currentYearDeduction = Math.min(absLoss, capLimit);
+  return { netCap, currentYearDeduction: -currentYearDeduction, carryforward: -r2(absLoss - currentYearDeduction) };
+}
+
+const ledgerLot = { id: &#x27;L1&#x27;, wallet: &#x27;Ledger&#x27;, acqDate: &#x27;2023-03-10&#x27;, qty: 2.000, unitCost: 22000 };
+const xfer = executeSelfTransfer({ fromLot: ledgerLot, transferQty: 0.500, gasQty: 0.001, gasFmvPerUnit: 95000, transferDate: &#x27;2025-12-01&#x27; });
+
+const coinbaseLots = [
+  xfer.arrivedLot,
+  { id: &#x27;C1&#x27;, wallet: &#x27;Coinbase&#x27;, acqDate: &#x27;2024-02-15&#x27;, qty: 0.800, unitCost: 52000 },
+  { id: &#x27;C2&#x27;, wallet: &#x27;Coinbase&#x27;, acqDate: &#x27;2025-01-20&#x27;, qty: 0.600, unitCost: 104000 },
+  { id: &#x27;C3&#x27;, wallet: &#x27;Coinbase&#x27;, acqDate: &#x27;2025-11-10&#x27;, qty: 0.800, unitCost: 90000 },
+];
+const allLots = [{ ...ledgerLot, qty: xfer.remainingSourceQty }, ...coinbaseLots];
+
+const methods = [&#x27;FIFO&#x27;, &#x27;LIFO&#x27;, &#x27;HIFO&#x27;, &#x27;UNIVERSAL_FIFO&#x27;].map((method) =&gt;
+  disposeLots({ method, walletLots: coinbaseLots, allWalletLots: allLots, sellQty: 1.200, grossProceeds: 117600, sellFee: 300, sellDate: &#x27;2026-03-20&#x27;, taxYear: 2026 })
+);
+
+const trap2025Hifo = disposeLots({ method: &#x27;HIFO&#x27;, walletLots: coinbaseLots, allWalletLots: allLots, sellQty: 1.200, grossProceeds: 117600, sellFee: 300, sellDate: &#x27;2025-12-20&#x27;, taxYear: 2025 });
+const trap2025Fifo = disposeLots({ method: &#x27;FIFO&#x27;, walletLots: coinbaseLots, allWalletLots: allLots, sellQty: 1.200, grossProceeds: 117600, sellFee: 300, sellDate: &#x27;2025-12-20&#x27;, taxYear: 2025 });
+const phantomZeroBasisTax = r2(trap2025Hifo.netProceeds * 0.32);
+
+const stakingIncome = r2(4.000 * 3500);
+const ethLoss = r2(4.000 * 2000 - stakingIncome);
+const altLoss = -9400.00;
+const schedDLoss = evalLossCarryforward({ stNet: r2(ethLoss + altLoss + 4650), ltNet: -3750 });
+
+console.log(&#x27;SELF_TRANSFER:&#x27;, { arrivedQty: xfer.deliveredQty, preservedDate: xfer.arrivedLot.acqDate, basis: usd(xfer.arrivedLot.basis), gasGain: usd(xfer.gasDisposal.gain), gasBox: xfer.gasDisposal.box });
+console.log(&#x27;METHODS_2026:&#x27;, methods.map((m) =&gt; ({ method: m.method, basis: usd(m.totalBasis), st: usd(m.stGain), lt: usd(m.ltGain), net: usd(m.netGain), tax: usd(m.fedTax), boxes: m.rows.map((r) =&gt; `${r.lotId}:${r.box}`).join(&#x27;, &#x27;) })));
+console.log(&#x27;TRAP_2025_1099DA:&#x27;, { hifoBoxes: trap2025Hifo.rows.map((r) =&gt; `${r.lotId}:${r.box}`).join(&#x27;, &#x27;), fifoBoxes: trap2025Fifo.rows.map((r) =&gt; `${r.lotId}:${r.box}`).join(&#x27;, &#x27;), trueTax: usd(trap2025Hifo.fedTax), phantomTax: usd(phantomZeroBasisTax), overpay: usd(r2(phantomZeroBasisTax - trap2025Hifo.fedTax)) });
+console.log(&#x27;STAKING_LOSS_CF:&#x27;, { stakingIncome: usd(stakingIncome), ethLoss: usd(ethLoss), altLoss: usd(altLoss), netCap: usd(schedDLoss.netCap), ded2026: usd(schedDLoss.currentYearDeduction), carryforward: usd(schedDLoss.carryforward), tieProof: usd(r2(schedDLoss.netCap - schedDLoss.currentYearDeduction - schedDLoss.carryforward)) });</code></pre></div>
+<h2 id="4-verified-20252026-irs-form-1099-da-per-wallet-fifohifolifo-schedule-d-tie-out">4. Verified 2025/2026 IRS <code>Form 1099-DA</code>, Per-Wallet FIFO/HIFO/LIFO &amp; Schedule D Tie-Out</h2>
+<p><strong>Per-Wallet Lot-Relief Tax Matrix (<code>1.200 BTC</code> Coinbase Sale on <code>2026-03-20</code>, <code>$117,300.00</code> Net Proceeds; <code>32%</code> ST / <code>15%</code> LT):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Lot-Relief Methodology</th><th>Lots Consumed (Form 8949 Boxes)</th><th style="text-align:right"><strong>Cost Basis</strong></th><th style="text-align:right"><strong>ST Gain/(Loss)</strong></th><th style="text-align:right"><strong>LT Gain/(Loss)</strong></th><th style="text-align:right"><strong>Net Cap Gain</strong></th><th style="text-align:right"><strong>Federal Tax</strong></th><th style="text-align:right"><strong>Tax Delta vs. Per-Wallet FIFO</strong></th></tr></thead><tbody><tr><td><strong>Per-Wallet FIFO</strong> (IRS Default)</td><td><code>0.499 L1-&gt;XFER (J)</code> + <code>0.701 C1 (J)</code></td><td style="text-align:right"><code>$47,430.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$69,870.00</code></td><td style="text-align:right"><strong><code>$69,870.00</code></strong></td><td style="text-align:right"><strong><code>$10,480.50</code></strong></td><td style="text-align:right"><code>$0.00</code> (Baseline)</td></tr><tr><td><strong>Per-Wallet LIFO</strong> (Specific ID)</td><td><code>0.800 C3 (G)</code> + <code>0.400 C2 (J)</code></td><td style="text-align:right"><code>$113,600.00</code></td><td style="text-align:right"><code>$6,200.00</code></td><td style="text-align:right"><code>-$2,500.00</code></td><td style="text-align:right"><strong><code>$3,700.00</code></strong></td><td style="text-align:right"><strong><code>$1,184.00</code></strong></td><td style="text-align:right"><strong><code>-$9,296.50</code> (SAVING)</strong></td></tr><tr><td><strong>Per-Wallet HIFO</strong> (Specific ID)</td><td><code>0.600 C2 (J)</code> + <code>0.600 C3 (G)</code></td><td style="text-align:right"><code>$116,400.00</code></td><td style="text-align:right"><code>$4,650.00</code></td><td style="text-align:right"><code>-$3,750.00</code></td><td style="text-align:right"><strong><code>$900.00</code></strong></td><td style="text-align:right"><strong><code>$288.00</code></strong></td><td style="text-align:right"><strong><code>-$10,192.50</code> (MAX SAVING)</strong></td></tr><tr><td><strong>Legacy Universal FIFO</strong> <em>(ILLEGAL!)</em></td><td><code>1.200 L1 Ledger (J)</code> <em>(cross-wallet!)</em></td><td style="text-align:right"><code>$26,400.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$90,900.00</code></td><td style="text-align:right"><strong><code>$90,900.00</code></strong></td><td style="text-align:right"><strong><code>$13,635.00</code></strong></td><td style="text-align:right"><strong><code>+$3,154.50</code> (INVALID AUDIT!)</strong></td></tr></tbody></table></div>
+<p><strong>Non-Trade Events, 2025 Form 1099-DA Missing-Basis Phantom Trap &amp; <code>$3,000</code> Capital Loss Carryforward Proof:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Compliance Event / Tax Scenario</th><th style="text-align:center">Form &amp; Box Routing</th><th style="text-align:right">Reported Income / Proceeds</th><th style="text-align:right">Substantiated Basis</th><th style="text-align:right"><strong>Taxable Gain / (Loss)</strong></th><th><strong>Key IRS Rule &amp; Dollar Impact</strong></th></tr></thead><tbody><tr><td><strong>Self-Transfer (<code>0.500 BTC</code> Ledger-&gt;CB)</strong></td><td style="text-align:center">Non-Taxable (<code>0.499</code> Arrived)</td><td style="text-align:right"><code>$0.00</code> (Transfer)</td><td style="text-align:right"><strong><code>$10,978.00</code> Preserved</strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td>Preserves <code>2023-03-10</code> LT acquisition date inside Coinbase</td></tr><tr><td><strong>Network Gas Fee (<code>0.001 BTC</code> @ <code>$95K</code>)</strong></td><td style="text-align:center"><strong>Form 8949 Pt II <code>Box L</code></strong></td><td style="text-align:right"><code>$95.00</code></td><td style="text-align:right"><code>$22.00</code> (<code>L1</code> orig)</td><td style="text-align:right"><strong><code>+$73.00</code> LT</strong></td><td>Self-custody gas = non-1099-DA disposal (<code>997</code> days)</td></tr><tr><td><strong>2025 Non-Covered 1099-DA (HIFO Filed)</strong></td><td style="text-align:center"><strong>Form 8949 Pt I <code>Box H</code></strong></td><td style="text-align:right"><code>$117,300.00</code></td><td style="text-align:right"><strong><code>$116,400.00</code></strong></td><td style="text-align:right"><strong><code>+$900.00</code> ST</strong></td><td><code>2025-12-20</code> sale -&gt; <strong><code>$288.00</code> tax</strong> (FIFO LT uses <strong><code>Box K</code></strong>!)</td></tr><tr><td><strong>2025 Non-Covered 1099-DA (<code>$0</code> Trap!)</strong></td><td style="text-align:center">IRS CP2000 Default (<code>Box H</code>)</td><td style="text-align:right"><code>$117,300.00</code></td><td style="text-align:right"><strong><code>$0.00</code> (Blank <code>1g</code>!)</strong></td><td style="text-align:right"><strong><code>+$117,300.00</code> ST</strong></td><td><strong><code>$37,536.00</code> phantom tax</strong> (<strong><code>+$37,248.00</code> overpayment!</strong>)</td></tr><tr><td><strong>Staking Reward (<code>4.000 ETH</code> @ <code>$3,500</code>)</strong></td><td style="text-align:center"><strong>Schedule 1 Line <code>8z</code></strong></td><td style="text-align:right"><strong><code>$14,000.00</code> Ord.</strong></td><td style="text-align:right"><strong><code>$14,000.00</code> New Lot</strong></td><td style="text-align:right"><strong><code>$14,000.00</code> Ord.</strong></td><td><code>Rev. Rul. 2023-14</code>: FMV at dominion sets new lot cost basis</td></tr><tr><td><strong>Schedule D <code>$3,000</code> Loss Carryforward</strong></td><td style="text-align:center"><strong>Schedule D Line <code>21</code></strong></td><td style="text-align:right"><code>-$6,000</code> ETH <code>-$9,400</code> Alt <code>+$900</code> BTC</td><td style="text-align:right"><strong><code>-$14,500.00</code> Net Loss</strong></td><td style="text-align:right"><strong><code>-$3,000.00</code> Deducted</strong></td><td><strong><code>-$11,500.00</code> indefinite carryforward</strong> (<code>$0.00</code> tie variance!)</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for U.S. IRS <code>Form 1099-DA</code>, <code>Form 8949</code> (<code>Boxes G</code>–<code>L</code>), <code>Treas. Reg. §1.1012-1(h)</code> Per-Wallet accounting, <code>Rev. Proc. 2024-28</code> safe-harbor transitions, <code>Rev. Rul. 2023-14</code> staking income, and <code>IRC §1211(b)</code> capital loss carryforwards only—not CPA, tax attorney, or IRS filing advice. Confirm contemporaneous Specific Identification record rules, broker-level standing orders, <code>3.8%</code> Net Investment Income Tax (<code>Form 8960</code>), DeFi protocol token-wrapping taxability, and state conformity with a qualified digital-asset CPA before filing.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local crypto cost-basis engine and IRS Form 1099-DA / Form 8949 reconciliation workbench <a href="https://cryptobasis.hanzilla.co" target="_blank" rel="noopener noreferrer">CryptoCostBasisSheet</a>, its zero-dependency MIT open-source Node.js CLI <a href="https://github.com/hanzili/irs-1099da-8949-crypto-basis-cli" target="_blank" rel="noopener noreferrer">irs-1099da-8949-crypto-basis-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these <code>Treas. Reg. §1.1012-1(h)</code> Per-Wallet FIFO/LIFO/HIFO engines, self-transfer basis/date preservations, <code>Form 8949 Box G</code>–<code>L</code> routings, 2025 missing-basis CP2000 audits, and <code>$3,000</code> Schedule D carryforward tie-outs entirely locally.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>CryptoCostBasisSheet:</strong> 2025/2026 IRS Form 1099-DA &amp; Form 8949 (Boxes G–L) crypto tax engine, Treas. Reg. §1.1012-1(h) &amp; Rev. Proc. 2024-28 Per-Wallet FIFO/LIFO/HIFO, self-transfer basis/date preservation, Rev. Rul. 2023-14 staking &amp; $3,000 loss carryforward.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://cryptobasis.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch CryptoCostBasisSheet (cryptobasis.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/irs-1099da-8949-crypto-basis-cli" target="_blank" rel="noopener noreferrer">MIT CLI: irs-1099da-8949-crypto-basis-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../56-2026-australia-ato-bas-g1-g11-gst-1a-1b-payg-fuel-tax-credits-7d-abn-mod89-math/"><span class="pager-dir">&larr; Previous Guide (56)</span><span class="pager-title">Engineering a 2026 Australia ATO BAS Engine in JavaScript: GST 1/11th…</span></a><a class="pager-link" href="../58-2026-irc-409a-opm-backsolve-black-scholes-breakpoints-finnerty-chaffe-dlom-dloc-math/"><span class="pager-dir">Next Guide (58) &rarr;</span><span class="pager-title">Engineering a 2026 IRC §409A Valuation Engine in JavaScript: AICPA OPM…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 Australia ATO BAS Engine in JavaScript</title>
+  <meta name="description" content="Deterministic 2026 Australia ATO Business Activity Statement (BAS) engine in JavaScript: GST 1/11th extraction and whole-dollar truncation (G1-G11, 1A/1B)…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/56-2026-australia-ato-bas-g1-g11-gst-1a-1b-payg-fuel-tax-credits-7d-abn-mod89-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 Australia ATO BAS Engine in JavaScript" />
+  <meta property="og:description" content="Deterministic 2026 Australia ATO Business Activity Statement (BAS) engine in JavaScript: GST 1/11th extraction and whole-dollar truncation (G1-G11, 1A/1B)…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/56-2026-australia-ato-bas-g1-g11-gst-1a-1b-payg-fuel-tax-credits-7d-abn-mod89-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 Australia ATO BAS Engine in JavaScript" />
+  <meta name="twitter:description" content="Deterministic 2026 Australia ATO Business Activity Statement (BAS) engine in JavaScript: GST 1/11th extraction and whole-dollar truncation (G1-G11, 1A/1B)…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Australia ATO BAS Engine in JavaScript: GST 1/11th Truncation, $69,674 Car Limit, PAYG W4 47%, Fuel Tax Credits 7D & ABN Mod-89 Math","description":"Deterministic 2026 Australia ATO Business Activity Statement (BAS) engine in JavaScript: GST 1/11th extraction and whole-dollar truncation (G1-G11, 1A/1B)…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/56-2026-australia-ato-bas-g1-g11-gst-1a-1b-payg-fuel-tax-credits-7d-abn-mod89-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/56-2026-australia-ato-bas-g1-g11-gst-1a-1b-payg-fuel-tax-credits-7d-abn-mod89-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, tax, australia","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 66 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">66 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">58 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 56</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 Australia ATO BAS Engine in JavaScript: GST 1/11th Truncation, $69,674 Car Limit, PAYG W4 47%, Fuel Tax Credits 7D &amp; ABN Mod-89 Math</h1>
+        <div class="article-meta">
+          <span>Guide 56 of 58</span>
+          <span>&middot;</span>
+          <span>13 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/56-2026-australia-ato-bas-g1-g11-gst-1a-1b-payg-fuel-tax-credits-7d-abn-mod89-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">tax</span><span class="tag">australia</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>AustraliaBasSheet:</strong> 2026 Australia ATO BAS engine (G1–G11, 1A/1B 1/11th whole-dollar truncation), $69,674 Luxury Car Limit ($6,334 max GST), PAYG W1–W5 &amp; 47% No-ABN W4, Fuel Tax Credits 7D, ABN Mod-89 &amp; $0.00 ICA JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://aubas.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch AustraliaBasSheet (aubas.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/au-ato-bas-gst-payg-ftc-cli" target="_blank" rel="noopener noreferrer">MIT CLI: au-ato-bas-gst-payg-ftc-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Australian Business Activity Statement (BAS) spreadsheets</strong> trigger ATO GST reviews, overstated PAYG instalments, and Integrated Client Account (ICA) suspense drift across five recurring engineering failures: computing GST as <code>10%</code> of gross receipts instead of the statutory <strong><code>1/11th</code> extraction rule</strong>, or rounding <code>1A</code>/<code>1B</code> with <code>Math.round()</code> instead of <strong>ATO mandatory whole-dollar truncation (<code>Math.trunc()</code>)</strong>; claiming <code>100%</code> of the GST on a <code>$110,000</code> executive SUV instead of enforcing the <strong><code>$69,674</code> Luxury Car Limit (<code>$6,334</code> maximum GST credit)</strong> under <code>GST Act s.69-10</code>; paying contractors who quote a <strong>transposed 11-digit ABN</strong> without running the <strong>ATO Mod-89 checksum</strong>—missing mandatory <strong><code>47%</code> No-ABN Withholding (<code>W4</code>)</strong>; multiplying the <strong>PAYG Instalment rate (<code>T2</code>)</strong> against <strong>GST-inclusive <code>G1</code></strong> instead of GST-exclusive ordinary income <strong><code>T1</code></strong> (<code>+10%</code> overpayment on every taxable dollar); and misclaiming <strong>Fuel Tax Credits (<code>7D</code>)</strong> on light <code>&lt;= 4.5t</code> vehicles or forgetting to subtract the <strong><code>30.5c/L</code> Road User Charge (RUC)</strong> from heavy on-road trucks (<code>50.8c/L - 30.5c/L = 20.3c/L</code>). Running ATO BAS engines locally keeps Australian sales ledgers, payroll withholding totals, supplier ABNs, and fleet fuel logs private.</p>
+<h2 id="1-ato-bas-111th-rule-whole-dollar-truncation-g1g11-1a1b-69674-luxury-car-limit">1. ATO BAS <code>1/11th</code> Rule, Whole-Dollar Truncation (<code>G1</code>–<code>G11</code>, <code>1A</code>/<code>1B</code>) &amp; <code>$69,674</code> Luxury Car Limit</h2>
+<p>Under <strong>A New Tax System (Goods and Services Tax) Act 1999</strong>, Australia levies a flat <code>10%</code> GST on taxable supplies, meaning any GST-inclusive tax invoice contains exact GST equal to <strong><code>Gross / 11</code></strong>. Every monetary label on the ATO BAS (<code>G1</code>, <code>G2</code>, <code>G3</code>, <code>G10</code>, <code>G11</code>, <code>1A</code>, <code>1B</code>, <code>W1</code>–<code>W5</code>, <code>T1</code>, <code>5A</code>, <code>7D</code>, <code>8A</code>, <code>8B</code>, <code>9</code>) MUST be <strong>truncated to whole dollars</strong> by dropping cents completely (<code>Math.trunc()</code>), never rounded up.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 ATO Quarterly BAS Labels (G1-G11, 1A/1B) &amp; Luxury Car Limit Equations
+  G1  (Total Sales, GST-Incl)  = trunc(TaxableSalesIncGST + Exports_G2 + OtherGstFree_G3)
+  G2  (Export Sales, GST-Free) = trunc(Exports_G2)                         // 0% GST; full 1B credits
+  G3  (Other GST-Free Sales)   = trunc(OtherGstFree_G3)                    // Basic food, medical, etc.
+  1A  (GST on Sales)           = trunc(TaxableSalesIncGST / 11)            // DROP cents (never round!)
+
+  Luxury Car Limit (s.69-10)   = $69,674 (2024-25 / 2025-26) -&gt; Max GST Credit = trunc($69,674 / 11) = $6,334
+  G10 (Capital Purchases)      = trunc(NonCarCapExIncGST + min(CarGross, $69,674))
+  G11 (Non-Capital Purchases)  = trunc(TaxableNonCapIncGST + GstFreeBusinessPurchases)
+  1B  (GST on Purchases)       = trunc(NonCarCapEx/11 + min(CarGross/11, $6,334) + TaxableNonCap/11)
+
+  Truncation vs. Rounding Proof:
+    Raw 1A = $44,200.79  -&gt;  ATO Filed 1A = $44,200  (Math.round() wrongly files $44,201!)
+    Raw 1B = $28,584.88  -&gt;  ATO Filed 1B = $28,584  (Math.round() wrongly files $28,585!)</code></pre></div>
+<ul><li><strong>The <code>$69,674</code> Luxury Car Limit Trap (<code>$3,666.00</code> Blocked GST):</strong> When a company acquires a <code>$55,000.00</code> workshop CNC lathe (<code>$5,000.00</code> GST) and a <code>$110,000.00</code> GST-inclusive executive SUV (<code>$10,000.00</code> GST on the dealer invoice), <code>GST Act s.69-10</code> caps the passenger car&#x27;s creditable acquisition cost at <strong><code>$69,674</code></strong> and its GST input credit at <strong><code>$6,334</code></strong> (<code>1/11th</code>). Claiming the full <code>$10,000.00</code> overstates <code>1B</code> by <strong><code>$3,666.00</code></strong>—an automatic ATO motor-vehicle data-matching audit trigger! The blocked <code>$3,666.00</code> is permanently non-creditable and excluded from <code>G10</code> (<code>$55,000 + $69,674 = $124,674</code>).</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Australia ATO Quarterly BAS Compliance Pipeline
+ ├─ 1. GST Extraction: Apply 1/11th rule + $69,674 Luxury Car Cap ($6,334 max) -&gt; Math.trunc() G1-G11, 1A/1B
+ ├─ 2. ABN &amp; PAYG W:   Run 11-digit ABN Mod-89 check -&gt; Trigger 47% W4 withholding on invalid/missing ABNs
+ ├─ 3. PAYG I &amp; FTC:   Compute 5A = trunc(GST-Excl T1 * T2) + 7D Fuel Credits (50.8c off-road / 20.3c &gt;4.5t)
+ └─ 4. ICA Tie-Out:    Label 9 = 8A - 8B -&gt; Clear GL cents &amp; $0.09 truncation rounding to $0.00 Variance</code></pre></div>
+<h2 id="2-abn-mod-89-checksum-47-w4-withholding-payg-instalment-5a-fuel-tax-credits-7d-label-9">2. ABN Mod-89 Checksum, <code>47%</code> <code>W4</code> Withholding, PAYG Instalment <code>5A</code>, Fuel Tax Credits <code>7D</code> &amp; Label <code>9</code></h2>
+<ul><li><strong>11-Digit ABN Mod-89 Checksum &amp; <code>47%</code> No-ABN Withholding (<code>W4</code>):</strong> Under <code>TAA 1953 Schedule 1 s.12-190</code>, if a supplier invoices <strong><code>&gt; $75.00</code> (excl. GST)</strong> without quoting a valid <strong>11-digit ABN</strong>, the payer MUST withhold <strong><code>47.00%</code></strong> (<code>45%</code> top marginal rate + <code>2%</code> Medicare Levy) and remit it at <strong><code>W4</code></strong>! To catch transposed digits before releasing AP payments, run the official ATO Mod-89 algorithm:</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">ATO Official 11-Digit ABN Mod-89 Algorithm, PAYG Instalment (5A) &amp; Fuel Tax Credits (7D)
+  Step 1: Strip whitespace -&gt; verify 11 decimal digits [d0, d1, ..., d10]
+  Step 2: Subtract 1 from leftmost digit -&gt; w0 = d0 - 1
+  Step 3: WeightedSum = sum(digit_i * Weight_i), Weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19]
+  Step 4: VALID iff (WeightedSum % 89 === 0)   // e.g. 51 824 753 556 -&gt; sum=534 -&gt; 534 % 89 = 0 (VALID)
+                                               // Transposed 51 824 753 565 -&gt; sum=532 -&gt; mod 87 -&gt; 47% W4!
+
+  PAYG Withholding (Label 4)   : W5 = W2 (Payroll Withheld) + W3 (Other) + W4 (47% No-ABN)
+  PAYG Instalment (Label 5A)   : T1 = trunc((TaxableSalesIncGST - Raw1A) + G2 + G3)  // GST-EXCLUSIVE!
+                                 5A = trunc(T1 * T2)                                 // NEVER G1 * T2!
+  Fuel Tax Credits (Label 7D)  : Off-Road / Auxiliary = 50.8c/L ($0.508/L)           // Zero RUC
+                                 Heavy On-Road (&gt;4.5t)= 20.3c/L (50.8c - 30.5c RUC)  // Net of RUC!
+                                 Light On-Road (&lt;=4.5t)= 0.0c/L                      // INELIGIBLE!
+                                 7D = trunc(OffRoadL * 0.508 + HeavyOnRoadL * 0.203)
+  BAS Summary (Label 9)        : 8A = 1A + W5 + 5A  |  8B = 1B + 7D  |  Label 9 = 8A - 8B</code></pre></div>
+<ul><li><strong>Why Multiplying <code>T2</code> by <code>G1</code> Overpays <code>$2,144</code>:</strong> On GST-inclusive domestic sales of <code>$486,208.69</code> (<code>$44,200.79</code> GST) plus <code>$85,400.80</code> exports and <code>$12,300.50</code> GST-free sales, <strong><code>G1 = $583,909</code></strong>, whereas GST-exclusive ordinary income <strong><code>T1 = $539,709</code></strong>. At an ATO instalment rate <code>T2 = 4.85%</code>, true <strong><code>5A = $26,175</code></strong>, whereas multiplying <code>G1 * 4.85%</code> files <strong><code>$28,319</code></strong>—unnecessarily draining <strong><code>+$2,144</code></strong> in working capital!</li><li><strong>Fuel Tax Credits (<code>7D</code>) Road User Charge Separation:</strong> On <code>4,200 L</code> off-road diesel (<code>$0.508/L = $2,133.60</code>), <code>12,500 L</code> heavy <code>&gt; 4.5t</code> highway diesel (<code>$0.203/L</code> after <code>30.5c/L</code> RUC = <code>$2,537.50</code>), and <code>1,800 L</code> light <code>&lt;= 4.5t</code> ute diesel (<code>$0.00/L</code>), raw FTC equals <code>$4,671.10</code> -&gt; truncated <strong><code>7D = $4,671</code></strong>.</li></ul>
+<h2 id="3-runnable-nodejs-2026-australia-ato-bas-abn-mod-89-engine">3. Runnable Node.js 2026 Australia ATO BAS &amp; ABN Mod-89 Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const aud = (n, dec = 2) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(dec === 0 ? Math.trunc(n) : r2(n)).toLocaleString(&#x27;en-AU&#x27;, { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
+
+// 1. ATO 11-Digit ABN Mod-89 Checksum Validator
+export function validateAbn(raw) {
+  const digits = String(raw ?? &#x27;&#x27;).replace(/\D/g, &#x27;&#x27;);
+  if (digits.length !== 11) return { abn: raw || &#x27;(NONE)&#x27;, valid: false, weightedSum: 0, mod89: -1 };
+  const weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+  const nums = [...digits].map(Number);
+  nums[0] -= 1; // Step 1: subtract 1 from first digit
+  const weightedSum = nums.reduce((s, d, i) =&gt; s + d * weights[i], 0);
+  return { abn: digits, valid: weightedSum % 89 === 0, weightedSum, mod89: weightedSum % 89 };
+}
+
+// 2. ATO Quarterly BAS Engine: G1-G11, 1A/1B, $69,674 Car Limit, PAYG W1-W5 (47% W4), 5A, 7D, Label 9
+export function computeAtoBas({ sales, capPurchases, nonCapPurchases, wages, supplierBills, paygRateT2, fuelLitres }) {
+  const CAR_LIMIT = 69674;
+  const CAR_MAX_GST = Math.trunc(CAR_LIMIT / 11); // $6,334 max credit
+
+  const taxSalesInc = r2(sales.taxableIncGst);
+  const g2Exports = r2(sales.exportsGstFree);
+  const g3OtherFree = r2(sales.otherGstFree);
+  const g1Raw = r2(taxSalesInc + g2Exports + g3OtherFree);
+  const gst1ARaw = r2(taxSalesInc / 11);
+
+  let g10Raw = 0, capGstRaw = 0, carBlockedGst = 0;
+  for (const c of capPurchases) {
+    if (c.isPassengerCar &amp;&amp; c.gross &gt; CAR_LIMIT) {
+      g10Raw = r2(g10Raw + CAR_LIMIT);
+      capGstRaw = r2(capGstRaw + CAR_MAX_GST);
+      carBlockedGst = r2(carBlockedGst + r2(c.gross / 11 - CAR_MAX_GST));
+    } else {
+      g10Raw = r2(g10Raw + c.gross);
+      capGstRaw = r2(capGstRaw + r2(c.gross / 11));
+    }
+  }
+  const g11Raw = r2(nonCapPurchases.taxableIncGst + nonCapPurchases.gstFree);
+  const nonCapGstRaw = r2(nonCapPurchases.taxableIncGst / 11);
+  const gst1BRaw = r2(capGstRaw + nonCapGstRaw);
+
+  // Mandatory ATO whole-dollar truncation (Math.trunc, NEVER Math.round!)
+  const G1 = Math.trunc(g1Raw), G2 = Math.trunc(g2Exports), G3 = Math.trunc(g3OtherFree);
+  const G10 = Math.trunc(g10Raw), G11 = Math.trunc(g11Raw);
+  const label1A = Math.trunc(gst1ARaw), label1B = Math.trunc(gst1BRaw);
+
+  // PAYG Withholding W1-W5 (47% W4 if supplier ABN fails Mod-89 &amp; invoice &gt; $75)
+  const W1 = Math.trunc(wages.gross), W2 = Math.trunc(wages.withheld), W3 = Math.trunc(wages.otherWithheld || 0);
+  const abnAudit = supplierBills.map((b) =&gt; {
+    const chk = validateAbn(b.abn);
+    const w4 = !chk.valid &amp;&amp; b.amount &gt; 75 ? Math.trunc(b.amount * 0.47) : 0;
+    return { supplier: b.supplier, amount: b.amount, ...chk, w4Withheld: w4 };
+  });
+  const W4 = abnAudit.reduce((s, x) =&gt; s + x.w4Withheld, 0);
+  const W5 = W2 + W3 + W4; // Carried to BAS Label 4
+
+  // PAYG Instalment Option 2 (GST-exclusive T1 * T2)
+  const T1 = Math.trunc(r2((taxSalesInc - gst1ARaw) + g2Exports + g3OtherFree));
+  const label5A = Math.trunc(T1 * paygRateT2);
+  const buggy5AOnG1 = Math.trunc(G1 * paygRateT2);
+
+  // Fuel Tax Credits (7D): Off-Road 50.8c/L vs Heavy &gt;4.5t net 20.3c/L vs Light &lt;=4.5t 0c/L
+  const ftcOffRoad = r2(fuelLitres.offRoad * 0.508);
+  const ftcHeavyOnRoad = r2(fuelLitres.heavyOver45t * 0.203);
+  const ftcRaw = r2(ftcOffRoad + ftcHeavyOnRoad);
+  const label7D = Math.trunc(ftcRaw);
+
+  const label8A = label1A + W5 + label5A;
+  const label8B = label1B + label7D;
+  const label9 = label8A - label8B;
+  const roundingVariance = r2((gst1BRaw - label1B) - (gst1ARaw - label1A));
+
+  return {
+    G1, G2, G3, G10, G11, gst1ARaw, label1A, gst1BRaw, label1B, carBlockedGst,
+    W1, W2, W3, W4, W5, abnAudit,
+    T1, T2: paygRateT2, label5A, buggy5AOnG1, paygOverpayBug: buggy5AOnG1 - label5A,
+    ftcOffRoad, ftcHeavyOnRoad, ftcRaw, label7D,
+    label8A, label8B, label9, direction: label9 &gt;= 0 ? &#x27;PAYABLE_TO_ATO&#x27; : &#x27;REFUND_FROM_ATO&#x27;,
+    roundingVariance,
+  };
+}
+
+const verifyJe = (lines) =&gt; {
+  const dr = r2(lines.reduce((s, x) =&gt; s + x.dr, 0));
+  const cr = r2(lines.reduce((s, x) =&gt; s + x.cr, 0));
+  return { dr, cr, variance: r2(dr - cr) };
+};
+
+const bas = computeAtoBas({
+  sales: { taxableIncGst: 486208.69, exportsGstFree: 85400.80, otherGstFree: 12300.50 },
+  capPurchases: [
+    { desc: &#x27;Workshop CNC Lathe&#x27;, gross: 55000.00, isPassengerCar: false },
+    { desc: &#x27;Executive SUV (Luxury Car Limit)&#x27;, gross: 110000.00, isPassengerCar: true },
+  ],
+  nonCapPurchases: { taxableIncGst: 189759.68, gstFree: 8200.00 },
+  wages: { gross: 148500, withheld: 34210, otherWithheld: 0 },
+  supplierBills: [
+    { supplier: &#x27;ATO Sample Valid Corp&#x27;, abn: &#x27;51 824 753 556&#x27;, amount: 12000 },
+    { supplier: &#x27;Valid Logistics Pty Ltd&#x27;, abn: &#x27;53 004 085 616&#x27;, amount: 8500 },
+    { supplier: &#x27;Typo Contractor (Transposed)&#x27;, abn: &#x27;51 824 753 565&#x27;, amount: 6400 },
+    { supplier: &#x27;Unregistered Handyman&#x27;, abn: &#x27;&#x27;, amount: 1200 },
+  ],
+  paygRateT2: 0.0485,
+  fuelLitres: { offRoad: 4200, heavyOver45t: 12500, lightUnder45t: 1800 },
+});
+
+const jeIca = verifyJe([
+  { acct: &#x27;DR GST Collected Liability (GL exact cents)&#x27;, dr: bas.gst1ARaw, cr: 0 },
+  { acct: &#x27;DR PAYG Withholding Liability (W5 -&gt; Label 4)&#x27;, dr: bas.W5, cr: 0 },
+  { acct: &#x27;DR PAYG Income Tax Instalment Expense (5A)&#x27;, dr: bas.label5A, cr: 0 },
+  { acct: &#x27;DR BAS Whole-Dollar Rounding Variance (P&amp;L)&#x27;, dr: bas.roundingVariance, cr: 0 },
+  { acct: &#x27;CR GST Paid Input Credit Control (GL exact cents)&#x27;, dr: 0, cr: bas.gst1BRaw },
+  { acct: &#x27;CR Fuel Tax Credit Benefit (7D)&#x27;, dr: 0, cr: bas.label7D },
+  { acct: &#x27;CR ATO Integrated Client Account (ICA) Payable (Label 9)&#x27;, dr: 0, cr: bas.label9 },
+]);
+
+console.log(&#x27;BAS_GST:&#x27;, { G1: aud(bas.G1, 0), G2: aud(bas.G2, 0), G3: aud(bas.G3, 0), G10: aud(bas.G10, 0), G11: aud(bas.G11, 0), raw1A: aud(bas.gst1ARaw), L1A: aud(bas.label1A, 0), raw1B: aud(bas.gst1BRaw), L1B: aud(bas.label1B, 0), carBlocked: aud(bas.carBlockedGst) });
+console.log(&#x27;PAYG_FTC:&#x27;, { W1: aud(bas.W1, 0), W2: aud(bas.W2, 0), W4: aud(bas.W4, 0), W5: aud(bas.W5, 0), T1: aud(bas.T1, 0), L5A: aud(bas.label5A, 0), buggy5A: aud(bas.buggy5AOnG1, 0), overpay: aud(bas.paygOverpayBug, 0), L7D: aud(bas.label7D, 0) });
+console.log(&#x27;SUMMARY:&#x27;, { L8A: aud(bas.label8A, 0), L8B: aud(bas.label8B, 0), L9: aud(bas.label9, 0), dir: bas.direction, roundingVar: aud(bas.roundingVariance) });
+console.log(&#x27;ABN_AUDIT:&#x27;, bas.abnAudit.map((a) =&gt; ({ supplier: a.supplier, abn: a.abn, sum: a.weightedSum, mod89: a.mod89, valid: a.valid, w4: aud(a.w4Withheld, 0) })));
+console.log(&#x27;JE_PROOF:&#x27;, { dr: aud(jeIca.dr), cr: aud(jeIca.cr), variance: aud(jeIca.variance) });</code></pre></div>
+<h2 id="4-verified-2026-australia-ato-bas-abn-mod-89-fuel-tax-credits-000-ica-je-tie-out">4. Verified 2026 Australia ATO BAS, ABN Mod-89, Fuel Tax Credits &amp; <code>$0.00</code> ICA JE Tie-Out</h2>
+<p><strong>Quarterly ATO BAS Return Tie-Out (GST <code>G1</code>–<code>G11</code>, <code>1A</code>/<code>1B</code>, PAYG <code>W1</code>–<code>W5</code>, <code>5A</code>, Fuel <code>7D</code> &amp; Summary <code>Label 9</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>ATO BAS Label</th><th style="text-align:right">Raw Exact Cents</th><th style="text-align:right"><strong>Filed Whole <code>$</code></strong></th><th>Statutory Basis / Calculation Proof</th><th>Spreadsheet Bug Prevented</th></tr></thead><tbody><tr><td><strong><code>G1</code></strong> (Total Sales, GST-Incl)</td><td style="text-align:right"><code>$583,909.99</code></td><td style="text-align:right"><strong><code>$583,909</code></strong></td><td><code>$486,208.69</code> Tax + <code>$85,400.80</code> <code>G2</code> + <code>$12,300.50</code> <code>G3</code></td><td>Rounding <code>$583,909.99</code> up to <code>$583,910</code></td></tr><tr><td><strong><code>G2</code> / <code>G3</code></strong> (Exports / Other Free)</td><td style="text-align:right"><code>$85,400.80</code> / <code>$12,300.50</code></td><td style="text-align:right"><strong><code>$85,400</code> / <code>$12,300</code></strong></td><td>Zero-GST exports &amp; other GST-free supplies</td><td>Applying <code>1/11th</code> GST to exports</td></tr><tr><td><strong><code>G10</code></strong> (Capital Purchases)</td><td style="text-align:right"><code>$124,674.00</code></td><td style="text-align:right"><strong><code>$124,674</code></strong></td><td><code>$55,000</code> CNC + <strong><code>$69,674</code> SUV Cap</strong> (<code>$110k</code> invoice!)</td><td>Reporting full <code>$110,000</code> passenger SUV</td></tr><tr><td><strong><code>G11</code></strong> (Non-Capital Purchases)</td><td style="text-align:right"><code>$197,959.68</code></td><td style="text-align:right"><strong><code>$197,959</code></strong></td><td><code>$189,759.68</code> Taxable + <code>$8,200.00</code> GST-free</td><td>Dropping cents inconsistently</td></tr><tr><td><strong><code>1A</code></strong> (GST on Sales)</td><td style="text-align:right"><code>$44,200.79</code></td><td style="text-align:right"><strong><code>$44,200</code></strong></td><td><code>trunc($486,208.69 / 11)</code> (<strong><code>0.79</code> truncated!</strong>)</td><td><code>Math.round()</code> wrongly files <code>$44,201</code></td></tr><tr><td><strong><code>1B</code></strong> (GST on Purchases)</td><td style="text-align:right"><code>$28,584.88</code></td><td style="text-align:right"><strong><code>$28,584</code></strong></td><td><code>$5,000</code> CNC + <strong><code>$6,334</code> SUV</strong> + <code>$17,250.88</code> Non-Cap</td><td>Overclaiming <strong><code>+$3,666.00</code></strong> luxury car GST</td></tr><tr><td><strong><code>W1</code> / <code>W2</code></strong> (Gross Wages / Tax)</td><td style="text-align:right"><code>$148,500.00</code> / <code>$34,210.00</code></td><td style="text-align:right"><strong><code>$148,500</code> / <code>$34,210</code></strong></td><td>Quarterly STP Phase 2 payroll totals</td><td>Excluding reportable fringe/bonus wages</td></tr><tr><td><strong><code>W4</code> / <code>W5</code></strong> (No-ABN <code>47%</code> / Total)</td><td style="text-align:right"><code>$3,572.00</code> / <code>$37,782.00</code></td><td style="text-align:right"><strong><code>$3,572</code> / <code>$37,782</code></strong></td><td><code>47%</code> on <code>$6,400</code> bad ABN + <code>$1,200</code> no ABN (<code>Label 4</code>)</td><td>Paying transposed ABNs without <code>47%</code> cut</td></tr><tr><td><strong><code>T1</code> / <code>5A</code></strong> (PAYG Inst <code>4.85%</code>)</td><td style="text-align:right"><code>$539,709.20</code> -&gt; <code>$26,175.88</code></td><td style="text-align:right"><strong><code>$539,709</code> / <code>$26,175</code></strong></td><td>GST-exclusive <code>T1 * 4.85%</code></td><td>Using <code>G1 * 4.85%</code> overpays <strong><code>+$2,144</code></strong>!</td></tr><tr><td><strong><code>7D</code></strong> (Fuel Tax Credits)</td><td style="text-align:right"><code>$4,671.10</code></td><td style="text-align:right"><strong><code>$4,671</code></strong></td><td><code>4,200L * 50.8c</code> (<code>$2,133.60</code>) + <code>12,500L * 20.3c</code> (<code>$2,537.50</code>)</td><td>Claiming <code>&lt;=4.5t</code> utes or omitting <code>30.5c</code> RUC</td></tr><tr><td><strong><code>8A</code> / <code>8B</code> / <code>Label 9</code></strong> (Net Payable)</td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>$108,157</code> / <code>$33,255</code> / <code>$74,902</code></strong></td><td><code>8A = 1A+W5+5A</code> \</td><td><code>8B = 1B+7D</code> \</td></tr></tbody></table></div>
+<p><strong>11-Digit ABN Mod-89 Checksum Audit &amp; <code>47%</code> <code>W4</code> Trigger Matrix:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Supplier / Contractor</th><th style="text-align:center">Quoted ABN</th><th style="text-align:right">Weighted Sum</th><th style="text-align:center"><code>Sum mod 89</code></th><th style="text-align:center">Valid ABN?</th><th style="text-align:right">Invoice (<code>&gt; $75</code>)</th><th style="text-align:right"><strong><code>W4</code> (<code>47%</code> Withheld)</strong></th></tr></thead><tbody><tr><td><strong>ATO Sample Valid Corp</strong></td><td style="text-align:center"><code>51 824 753 556</code></td><td style="text-align:right"><code>534</code></td><td style="text-align:center"><strong><code>0</code></strong></td><td style="text-align:center"><strong>YES</strong></td><td style="text-align:right"><code>$12,000.00</code></td><td style="text-align:right"><strong><code>$0</code></strong></td></tr><tr><td><strong>Valid Logistics Pty Ltd</strong></td><td style="text-align:center"><code>53 004 085 616</code></td><td style="text-align:right"><code>445</code></td><td style="text-align:center"><strong><code>0</code></strong></td><td style="text-align:center"><strong>YES</strong></td><td style="text-align:right"><code>$8,500.00</code></td><td style="text-align:right"><strong><code>$0</code></strong></td></tr><tr><td><strong>Typo Contractor (Transposed)</strong></td><td style="text-align:center"><code>51 824 753 565</code></td><td style="text-align:right"><code>532</code></td><td style="text-align:center"><strong><code>87</code></strong></td><td style="text-align:center"><strong>NO (FAIL)</strong></td><td style="text-align:right"><code>$6,400.00</code></td><td style="text-align:right"><strong><code>$3,008</code></strong></td></tr><tr><td><strong>Unregistered Handyman</strong></td><td style="text-align:center"><code>(NONE)</code></td><td style="text-align:right"><code>0</code></td><td style="text-align:center"><strong><code>-1</code></strong></td><td style="text-align:center"><strong>NO (MISSING)</strong></td><td style="text-align:right"><code>$1,200.00</code></td><td style="text-align:right"><strong><code>$564</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>Balanced <code>$0.00</code> Period-End ATO Integrated Client Account (ICA) Clearing Journal Entry:</strong></li><li><code>DR GST Collected Liability (GL exact cents) $44,200.79</code></li><li><code>DR PAYG Withholding Liability (W5 -&gt; Label 4) $37,782.00</code></li><li><code>DR PAYG Income Tax Instalment Expense (5A) $26,175.00</code></li><li><code>DR BAS Whole-Dollar Truncation Rounding Variance (P&amp;L) $0.09</code> (<code>$0.88</code> input cents dropped minus <code>$0.79</code> output cents dropped)</li><li><code>CR GST Paid Input Credit Control (GL exact cents) $28,584.88</code> (<code>$5,000.00</code> CNC + <code>$6,334.00</code> capped SUV + <code>$17,250.88</code> non-cap)</li><li><code>CR Fuel Tax Credit Benefit (Label 7D) $4,671.00</code></li><li><code>CR ATO Integrated Client Account (ICA) Payable (Label 9) $74,902.00</code></li><li><strong>Audit Proof:</strong> <strong>Total DR <code>$108,157.88</code> = Total CR <code>$108,157.88</code> (<code>$0.00</code> Variance)</strong>, leaving zero lingering cents in GST Control accounts and matching ATO Portal <strong>Label 9 (<code>$74,902</code>)</strong> to the dollar.</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for Australian Taxation Office (ATO) Business Activity Statement (BAS) calculations, GST <code>1/11th</code> rules, <code>s.69-10</code> Luxury Car Limits (<code>$69,674</code>), PAYG Withholding (<code>W1</code>–<code>W5</code>), PAYG Instalments (<code>T1</code>/<code>5A</code>), Fuel Tax Credits (<code>7D</code>), and 11-digit ABN Mod-89 validation only—not registered Australian BAS Agent, CPA Australia/CA ANZ, or ATO lodgment advice. Verify semi-annual February/August CPI indexation of Fuel Tax Credit rates, current-year Luxury Car Tax thresholds, Simpler BAS eligibility (<code>&lt; $10M</code> turnover), and ABR live ABN status with a registered BAS or Tax Agent before lodging via ATO Online Services.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/au-ato-bas-gst-payg-ftc-cli" target="_blank" rel="noopener noreferrer">au-ato-bas-gst-payg-ftc-cli</a>, the browser-local Australia ATO BAS calculator, ABN Mod-89 validator, and Fuel Tax Credit reconciliation workbench <a href="https://aubas.hanzilla.co" target="_blank" rel="noopener noreferrer">AustraliaBasSheet</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these <code>1/11th</code> whole-dollar truncations, <code>$69,674</code> Luxury Car caps, <code>47%</code> No-ABN <code>W4</code> checks, <code>7D</code> RUC splits, and <code>$0.00</code> ATO ICA clearing JEs entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>AustraliaBasSheet:</strong> 2026 Australia ATO BAS engine (G1–G11, 1A/1B 1/11th whole-dollar truncation), $69,674 Luxury Car Limit ($6,334 max GST), PAYG W1–W5 &amp; 47% No-ABN W4, Fuel Tax Credits 7D, ABN Mod-89 &amp; $0.00 ICA JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://aubas.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch AustraliaBasSheet (aubas.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/au-ato-bas-gst-payg-ftc-cli" target="_blank" rel="noopener noreferrer">MIT CLI: au-ato-bas-gst-payg-ftc-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 66 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../55-2026-canada-cra-gst34-hst-qst-quick-method-place-of-supply-itc-50-percent-math/"><span class="pager-dir">&larr; Previous Guide (55)</span><span class="pager-title">Engineering a 2026 Canada CRA GST34, HST &amp; Quebec QST Engine in JavaScript…</span></a><a class="pager-link" href="../57-2026-irs-form-1099-da-form-8949-rev-proc-2024-28-wallet-by-wallet-fifo-hifo-crypto-math/"><span class="pager-dir">Next Guide (57) &rarr;</span><span class="pager-title">Engineering a 2026 IRS Form 1099-DA &amp; Form 8949 Crypto Cost-Basis Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
