@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 ISO 20022 SEPA pain.001.001.09 Payment…</title>
+  <meta name="description" content="Deterministic 2026 ISO 20022 SEPA Credit Transfer (pain.001.001.09) validation and XML generation engine in JavaScript: ISO 13616 36-country IBAN MOD-97-10…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/47-2026-iso-20022-sepa-pain-001-001-09-iban-mod97-structured-address-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 ISO 20022 SEPA pain.001.001.09 Payment…" />
+  <meta property="og:description" content="Deterministic 2026 ISO 20022 SEPA Credit Transfer (pain.001.001.09) validation and XML generation engine in JavaScript: ISO 13616 36-country IBAN MOD-97-10…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/47-2026-iso-20022-sepa-pain-001-001-09-iban-mod97-structured-address-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 ISO 20022 SEPA pain.001.001.09 Payment…" />
+  <meta name="twitter:description" content="Deterministic 2026 ISO 20022 SEPA Credit Transfer (pain.001.001.09) validation and XML generation engine in JavaScript: ISO 13616 36-country IBAN MOD-97-10…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 ISO 20022 SEPA pain.001.001.09 Payment Engine in JavaScript: 36-Country IBAN MOD-97, Structured Postal Addresses, ISO 11649 RF & Integer-Cent Batch Splitting","description":"Deterministic 2026 ISO 20022 SEPA Credit Transfer (pain.001.001.09) validation and XML generation engine in JavaScript: ISO 13616 36-country IBAN MOD-97-10…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/47-2026-iso-20022-sepa-pain-001-001-09-iban-mod97-structured-address-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/47-2026-iso-20022-sepa-pain-001-001-09-iban-mod97-structured-address-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, fintech, sepa, payments","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 58 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">58 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">50 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 47</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 ISO 20022 SEPA pain.001.001.09 Payment Engine in JavaScript: 36-Country IBAN MOD-97, Structured Postal Addresses, ISO 11649 RF &amp; Integer-Cent Batch Splitting</h1>
+        <div class="article-meta">
+          <span>Guide 47 of 50</span>
+          <span>&middot;</span>
+          <span>10 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/47-2026-iso-20022-sepa-pain-001-001-09-iban-mod97-structured-address-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">fintech</span><span class="tag">sepa</span><span class="tag">payments</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SepaPain001Sheet:</strong> 2026 ISO 20022 SEPA Credit Transfer XML generator &amp; validator (pain.001.001.03 &amp; .09), 36-country IBAN MOD-97-10, structured PstlAdr addresses, ISO 11649 RF, SALA/SUPP/INST splitting &amp; €0.00 CtrlSum proof.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://sepa.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SepaPain001Sheet (sepa.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/sepa-pain001-iban-xml-cli" target="_blank" rel="noopener noreferrer">MIT CLI: sepa-pain001-iban-xml-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>European treasury and payroll CSV-to-XML converters</strong> fail bank host-to-host uploads (<code>FF01</code>, <code>BE07</code>, <code>AM18</code>, <code>CH03</code>) across five silent engineering traps: running <strong>ISO 13616 IBAN MOD-97-10</strong> validation through standard JavaScript floating-point <code>Number(iban) % 97</code>—which overflows IEEE-754&#x27;s <code>2^53 - 1</code> (<code>15.95</code>-digit) ceiling on every 22-to-31-character SEPA IBAN and falsely rejects valid accounts; shipping legacy <strong><code>pain.001.001.03</code></strong> payloads with unstructured <code>&lt;AdrLine&gt;</code> addresses or bare <code>&lt;ReqdExctnDt&gt;</code> dates as European banks enforce the <strong>EPC 2025/2026 <code>pain.001.001.09</code> Structured Postal Address (<code>&lt;PstlAdr&gt;</code>) mandate</strong>; leaking unescaped umlauts (<code>ä/ö/ü/ß</code>), <code>&amp;</code>, or consecutive slashes <code>//</code> into creditor names; mixing <strong><code>SALA</code> payroll</strong> and <strong><code>SUPP</code> supplier</strong> wires (or <strong><code>INST</code></strong> SEPA Instant and <strong><code>SEPA</code></strong> standard transfers) inside a single <code>&lt;PmtInf&gt;</code> block—exposing executive salaries line-by-line on corporate <code>camt.053</code> statements; and summing EUR amounts with binary floats (<code>56446.70000000001</code>) so <code>&lt;GrpHdr&gt;&lt;CtrlSum&gt;</code> fails schema validation. Running SEPA XML generation locally keeps employee salaries, vendor IBANs, and corporate treasury accounts private.</p>
+<h2 id="1-iso-13616-36-country-iban-mod-97-10-iso-11649-rf-sepa-character-transliteration">1. ISO 13616 36-Country IBAN MOD-97-10, ISO 11649 RF &amp; SEPA Character Transliteration</h2>
+<p>Under <strong>ISO 13616</strong> and <strong>ISO 7064 (MOD-97-10)</strong>, an IBAN is valid only if its 2-letter country prefix matches the <strong>36 core SEPA scheme country lengths</strong> (<code>27</code> EU + <code>IS/LI/NO</code> + <code>AD/CH/GB/MC/SM/VA</code>, spanning <code>15</code> chars for <code>NO</code> to <code>31</code> chars for <code>MT</code>) and the rearranged alphanumeric integer leaves remainder <strong><code>1</code></strong> modulo <strong><code>97</code></strong>. The identical MOD-97-10 check governs <strong>ISO 11649 <code>RF</code> Creditor References</strong> (<code>&lt;Cd&gt;SCOR&lt;/Cd&gt;</code>):</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">ISO 13616 IBAN &amp; ISO 11649 RF MOD-97-10 Equations (Exact BigInt / Chunked Math)
+  1. Rearrange:     R = code.slice(4) + code.slice(0, 4)            // Move CCkk (or RFkk) to end
+  2. Expand A..Z:   Digit(c) = charCode(c) - 55                     // A=10, B=11, ..., F=15, R=27, ..., Z=35
+  3. Validate:      BigInt(Numeric(R)) % 97n === 1n                 // Or 7-digit chunked: rem = Number(rem + chunk) % 97
+  4. Check Digits:  kk = pad2(98n - (BigInt(Numeric(payload + prefix + &quot;00&quot;)) % 97n))
+
+Why IEEE-754 Number() Breaks on Every SEPA IBAN:
+  Max Safe Int = 9,007,199,254,740,991 (16 digits)
+  DE89370400440532013000 -&gt; 24 numeric digits -&gt; Number(num) % 97 = 65 (WRONG!) vs BigInt = 1 (VALID)
+  MT84MALT011000012345MTLCAST001S -&gt; 45 numeric digits -&gt; Number(num) % 97 = 41 (WRONG!) vs BigInt = 1 (VALID)</code></pre></div>
+<p>Because EPC SEPA rulebooks restrict XML text payloads to the <strong>SEPA Latin character set</strong> (<code>a-z A-Z 0-9 / - ? : ( ) . , &#x27; +</code> and space) and forbid leading/trailing <code>/</code> or double slashes <code>//</code>, deterministic transliteration (<code>ä/ö/ü/ß -&gt; ae/oe/ue/ss</code>, <code>&amp; -&gt; +</code>, diacritic folding, and strict <code>70</code>-char <code>&lt;Nm&gt;</code> / <code>35</code>-char <code>&lt;EndToEndId&gt;</code> / <code>140</code>-char <code>&lt;Ustrd&gt;</code> clamping) eliminates <code>CH03</code>/<code>FF01</code> parser rejections before XML serialization.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 ISO 20022 SEPA pain.001.001.09 Validation &amp; Generation Pipeline
+ ├─ 1. Account &amp; Ref:  36-Country IBAN Length + BigInt/Chunked MOD-97 | ISO 11649 RF -&gt; &lt;Strd&gt; SCOR
+ ├─ 2. EPC 2026 Addr:  Enforce Structured &lt;PstlAdr&gt; (&lt;StrtNm&gt;&lt;BldgNb&gt;&lt;PstCd&gt;&lt;TwnNm&gt;&lt;Ctry&gt;) -&gt; Zero &lt;AdrLine&gt;
+ ├─ 3. Rail &amp; Batch:   Split &lt;PmtInf&gt; by (CategoryPurpose: SALA vs SUPP) x (Rail: INST vs SEPA)
+ └─ 4. Cent Tie-Out:   Parse Decimal Strings -&gt; Integer EUR Cents -&gt; GrpHdr CtrlSum === sum(PmtInf CtrlSum)</code></pre></div>
+<h2 id="2-epc-20252026-pain00100103-pain00100109-migration-structured-pstladr-batch-splitting">2. EPC 2025/2026 <code>pain.001.001.03</code> -&gt; <code>pain.001.001.09</code> Migration, Structured <code>&lt;PstlAdr&gt;</code> &amp; Batch Splitting</h2>
+<ul><li><strong>Mandatory <code>pain.001.001.09</code> Schema Upgrades vs. Legacy <code>.03</code>:</strong> Migrating from <code>urn:iso:std:iso:20022:tech:xsd:pain.001.001.03</code> to <code>urn:iso:std:iso:20022:tech:xsd:pain.001.001.09</code> introduces four breaking tag changes: (1) <code>&lt;ReqdExctnDt&gt;</code> wraps the ISO date in <code>&lt;Dt&gt;</code> (<code>&lt;ReqdExctnDt&gt;&lt;Dt&gt;2026-05-15&lt;/Dt&gt;&lt;/ReqdExctnDt&gt;</code>); (2) bank identifiers inside <code>&lt;FinInstnId&gt;</code> rename <code>&lt;BIC&gt;</code> to <strong><code>&lt;BICFI&gt;</code></strong>; (3) <code>&lt;PmtId&gt;</code> adds optional UUIDv4 <strong><code>&lt;UETR&gt;</code></strong> tracking alongside <code>&lt;EndToEndId&gt;</code>; and (4) <strong>Structured Postal Addresses (<code>&lt;PstlAdr&gt;</code>)</strong> replace unstructured <code>&lt;AdrLine&gt;</code> blocks ahead of the <strong>November 2026 EPC retirement of pure unstructured addresses</strong>.</li><li><strong>Structured vs. Hybrid vs. Unstructured <code>&lt;PstlAdr&gt;</code> Rejection Traps:</strong> Under EPC 2025/2026 rules (and EU Funds Transfer Regulation mandates for non-EEA SEPA countries like <code>CH</code>, <code>GB</code>, <code>MC</code>, <code>SM</code>, <code>AD</code>, <code>VA</code>), pure unstructured <code>&lt;AdrLine&gt;</code>-only blocks without <code>&lt;Ctry&gt;</code> and <code>&lt;TwnNm&gt;</code> are rejected (<code>BE07</code>/<code>FF01</code>). EPC permits a transitional <strong>Hybrid</strong> form (<code>&lt;Ctry&gt;</code> + <code>&lt;TwnNm&gt;</code> + at most two <code>&lt;AdrLine&gt;</code> elements), <strong>strictly prohibiting</strong> mixing <code>&lt;AdrLine&gt;</code> with <code>&lt;StrtNm&gt;</code>, <code>&lt;BldgNb&gt;</code>, or <code>&lt;PstCd&gt;</code>. Emitting <strong>pure Structured <code>&lt;PstlAdr&gt;</code></strong> (<code>&lt;StrtNm&gt;</code>, <code>&lt;BldgNb&gt;</code>, <code>&lt;PstCd&gt;</code>, <code>&lt;TwnNm&gt;</code>, <code>&lt;Ctry&gt;</code>, zero <code>&lt;AdrLine&gt;</code>) guarantees universal acceptance.</li><li><strong><code>INST</code> vs. <code>SEPA</code> Rails &amp; <code>SALA</code> vs. <code>SUPP</code> <code>&lt;PmtInf&gt;</code> Batch Splitting:</strong> Because <code>&lt;PmtTpInf&gt;</code> and <code>&lt;BtchBookg&gt;</code> live at the <code>&lt;PmtInf&gt;</code> batch header, combining standard and instant transfers—or payroll and vendor invoices—into one block breaks clearing or privacy:</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">&lt;PmtInf&gt; Batch Splitting &amp; Remittance Exclusivity Rules (pain.001.001.09)
+  Standard Vendor (SUPP + SEPA): &lt;BtchBookg&gt;false&lt;/BtchBookg&gt; | &lt;SvcLvl&gt;&lt;Cd&gt;SEPA&lt;/Cd&gt;&lt;/SvcLvl&gt; | &lt;CtgyPurp&gt;&lt;Cd&gt;SUPP&lt;/Cd&gt;&lt;/CtgyPurp&gt;
+  Instant Vendor  (SUPP + INST): &lt;BtchBookg&gt;false&lt;/BtchBookg&gt; | &lt;SvcLvl&gt;&lt;Cd&gt;SEPA&lt;/Cd&gt;&lt;/SvcLvl&gt;&lt;LclInstrm&gt;&lt;Cd&gt;INST&lt;/Cd&gt;&lt;/LclInstrm&gt;
+  Payroll Batch   (SALA + SEPA): &lt;BtchBookg&gt;true&lt;/BtchBookg&gt;  | &lt;SvcLvl&gt;&lt;Cd&gt;SEPA&lt;/Cd&gt;&lt;/SvcLvl&gt; | &lt;CtgyPurp&gt;&lt;Cd&gt;SALA&lt;/Cd&gt;&lt;/CtgyPurp&gt;
+  Remittance Rule (&lt;RmtInf&gt;)   : Emit EITHER &lt;Strd&gt;&lt;CdtrRefInf&gt; (ISO 11649 RF / SCOR) OR &lt;Ustrd&gt; (&lt;=140 chars) — NEVER both!
+  Control Reconciliation       : GrpHdr.NbOfTxs = sum(PmtInf.NbOfTxs)  &amp;&amp;  GrpHdr.CtrlSumCents = sum(PmtInf.CtrlSumCents)</code></pre></div>
+<p>Setting <code>&lt;BtchBookg&gt;true&lt;/BtchBookg&gt;</code> on the <code>SALA</code> block instructs the bank to post payroll as a single aggregate debit on <code>camt.053</code> statements (preserving employee salary confidentiality), while <code>&lt;BtchBookg&gt;false&lt;/BtchBookg&gt;</code> on <code>SUPP</code> blocks preserves itemized vendor reconciliation.</p>
+<h2 id="3-runnable-nodejs-2026-iso-20022-sepa-pain00100109-engine">3. Runnable Node.js 2026 ISO 20022 SEPA <code>pain.001.001.09</code> Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const SEPA_LEN = {
+  AD: 24, AT: 20, BE: 16, BG: 22, CH: 21, CY: 28, CZ: 24, DE: 22, DK: 18, EE: 20, ES: 24, FI: 18,
+  FR: 27, GB: 22, GR: 27, HR: 21, HU: 28, IE: 22, IS: 26, IT: 27, LI: 21, LT: 20, LU: 20, LV: 21,
+  MC: 27, MT: 31, NL: 18, NO: 15, PL: 28, PT: 25, RO: 24, SE: 24, SI: 19, SK: 24, SM: 27, VA: 22,
+};
+const MAP = {
+  ä: &#x27;ae&#x27;, ö: &#x27;oe&#x27;, ü: &#x27;ue&#x27;, Ä: &#x27;Ae&#x27;, Ö: &#x27;Oe&#x27;, Ü: &#x27;Ue&#x27;, ß: &#x27;ss&#x27;, é: &#x27;e&#x27;, è: &#x27;e&#x27;, ê: &#x27;e&#x27;, É: &#x27;E&#x27;,
+  á: &#x27;a&#x27;, à: &#x27;a&#x27;, â: &#x27;a&#x27;, å: &#x27;aa&#x27;, ó: &#x27;o&#x27;, ô: &#x27;o&#x27;, ø: &#x27;oe&#x27;, ú: &#x27;u&#x27;, ç: &#x27;c&#x27;, ñ: &#x27;n&#x27;, ł: &#x27;l&#x27;, &#x27;&amp;&#x27;: &#x27;+&#x27;,
+};
+
+const toNum = (s) =&gt; [...s].map((c) =&gt; {
+  const k = c.charCodeAt(0);
+  return k &gt;= 48 &amp;&amp; k &lt;= 57 ? c : k &gt;= 65 &amp;&amp; k &lt;= 90 ? String(k - 55) : null;
+}).join(&#x27;&#x27;);
+
+const mod97Chunked = (num) =&gt; {
+  let rem = 0;
+  for (let i = 0; i &lt; num.length; i += 7) rem = Number(`${rem}${num.slice(i, i + 7)}`) % 97;
+  return rem;
+};
+
+export function validateIban(raw) {
+  const clean = raw.replace(/\s+/g, &#x27;&#x27;).toUpperCase();
+  const cc = clean.slice(0, 2), exp = SEPA_LEN[cc];
+  if (!exp || clean.length !== exp || !/^[A-Z]{2}[0-9]{2}[A-Z0-9]+$/.test(clean)) return { iban: clean, valid: false };
+  const num = toNum(clean.slice(4) + clean.slice(0, 4));
+  const remBig = Number(BigInt(num) % 97n), remChunk = mod97Chunked(num), remFloat = Number(num) % 97;
+  return { iban: clean, len: clean.length, numLen: num.length, remBig, remChunk, remFloat, valid: remBig === 1 &amp;&amp; remChunk === 1 };
+}
+
+export function validateRf(raw) {
+  const clean = raw.replace(/\s+/g, &#x27;&#x27;).toUpperCase();
+  if (!/^RF[0-9]{2}[A-Z0-9]{1,21}$/.test(clean)) return { ref: clean, valid: false };
+  const rem = Number(BigInt(toNum(clean.slice(4) + clean.slice(0, 4))) % 97n);
+  return { ref: clean, rem, valid: rem === 1 };
+}
+
+export const sanitizeSepa = (s, max = 70) =&gt;
+  [...s].map((c) =&gt; MAP[c] ?? c).join(&#x27;&#x27;)
+    .replace(/[^a-zA-Z0-9/\-?:().,&#x27;+ ]/g, &#x27; &#x27;)
+    .replace(/\/{2,}/g, &#x27;/&#x27;).replace(/^\/+|\/+$/g, &#x27;&#x27;).replace(/\s+/g, &#x27; &#x27;).trim().slice(0, max).trim();
+
+export function checkPstlAdr(a) {
+  const hasLine = (a.adrLine?.length || 0) &gt; 0, hasCore = /^[A-Z]{2}$/.test(a.ctry || &#x27;&#x27;) &amp;&amp; !!a.twnNm;
+  const hasStruct = !!(a.strtNm || a.pstCd || a.bldgNb);
+  if (hasLine &amp;&amp; !hasCore) return &#x27;REJECT_UNSTRUCTURED (BE07/FF01)&#x27;;
+  if (hasLine &amp;&amp; hasStruct) return &#x27;REJECT_ILLEGAL_MIX (FF01)&#x27;;
+  if (hasLine &amp;&amp; hasCore &amp;&amp; a.adrLine.length &lt;= 2) return &#x27;HYBRID_WARN (EPC_HYBRID)&#x27;;
+  return !hasLine &amp;&amp; hasCore &amp;&amp; a.strtNm &amp;&amp; a.pstCd ? &#x27;PASS_STRUCTURED (OK)&#x27; : &#x27;REJECT_INCOMPLETE (BE07)&#x27;;
+}
+
+const toCents = (s) =&gt; { const [w, f = &#x27;&#x27;] = String(s).split(&#x27;.&#x27;); return Number(w) * 100 + Number(f.padEnd(2, &#x27;0&#x27;)); };
+const fmtCents = (c) =&gt; `${Math.floor(c / 100)}.${String(c % 100).padStart(2, &#x27;0&#x27;)}`;
+
+const payments = [
+  { id: &#x27;E2E-2026-001&#x27;, name: &#x27;Müller &amp; Söhne GmbH&#x27;, iban: &#x27;DE44500105175407324931&#x27;, amt: &#x27;14250.10&#x27;, rail: &#x27;SEPA&#x27;, purp: &#x27;SUPP&#x27;, rf: &#x27;RF09INV20260418&#x27;, addr: { strtNm: &#x27;Maximilianstrasse&#x27;, bldgNb: &#x27;18&#x27;, pstCd: &#x27;80539&#x27;, twnNm: &#x27;Muenchen&#x27;, ctry: &#x27;DE&#x27; } },
+  { id: &#x27;E2E-2026-002&#x27;, name: &#x27;Atelier François SARL&#x27;, iban: &#x27;FR7630006000011234567890189&#x27;, amt: &#x27;8320.20&#x27;, rail: &#x27;SEPA&#x27;, purp: &#x27;SUPP&#x27;, rf: &#x27;RF59202605019942&#x27;, addr: { strtNm: &#x27;Rue de Rivoli&#x27;, bldgNb: &#x27;94&#x27;, pstCd: &#x27;75001&#x27;, twnNm: &#x27;Paris&#x27;, ctry: &#x27;FR&#x27; } },
+  { id: &#x27;E2E-2026-003&#x27;, name: &#x27;Helvetia Precision AG&#x27;, iban: &#x27;CH9300762011623852957&#x27;, amt: &#x27;19450.30&#x27;, rail: &#x27;INST&#x27;, purp: &#x27;SUPP&#x27;, ustrd: &#x27;Urgent CNC tooling release PO-8841&#x27;, addr: { strtNm: &#x27;Bahnhofstrasse&#x27;, bldgNb: &#x27;42&#x27;, pstCd: &#x27;8001&#x27;, twnNm: &#x27;Zuerich&#x27;, ctry: &#x27;CH&#x27; } },
+  { id: &#x27;E2E-2026-004&#x27;, name: &#x27;Valletta Marine Ltd&#x27;, iban: &#x27;MT84MALT011000012345MTLCAST001S&#x27;, amt: &#x27;4125.15&#x27;, rail: &#x27;INST&#x27;, purp: &#x27;SUPP&#x27;, ustrd: &#x27;Port clearance settlement&#x27;, addr: { strtNm: &#x27;Republic Street&#x27;, bldgNb: &#x27;12&#x27;, pstCd: &#x27;VLT 1111&#x27;, twnNm: &#x27;Valletta&#x27;, ctry: &#x27;MT&#x27; } },
+  { id: &#x27;E2E-2026-005&#x27;, name: &#x27;Lukas Weiß&#x27;, iban: &#x27;NL91ABNA0417164300&#x27;, amt: &#x27;5410.40&#x27;, rail: &#x27;SEPA&#x27;, purp: &#x27;SALA&#x27;, ustrd: &#x27;Payroll May 2026&#x27;, addr: { strtNm: &#x27;Keizersgracht&#x27;, bldgNb: &#x27;210&#x27;, pstCd: &#x27;1016 DX&#x27;, twnNm: &#x27;Amsterdam&#x27;, ctry: &#x27;NL&#x27; } },
+  { id: &#x27;E2E-2026-006&#x27;, name: &#x27;Katrin Böhm&#x27;, iban: &#x27;AT611904300234573201&#x27;, amt: &#x27;4890.55&#x27;, rail: &#x27;SEPA&#x27;, purp: &#x27;SALA&#x27;, ustrd: &#x27;Payroll May 2026&#x27;, addr: { strtNm: &#x27;Kaerntner Strasse&#x27;, bldgNb: &#x27;7&#x27;, pstCd: &#x27;1010&#x27;, twnNm: &#x27;Wien&#x27;, ctry: &#x27;AT&#x27; } },
+];
+
+const batches = new Map();
+let floatSum = 0, grpCents = 0;
+for (const p of payments) {
+  if (!validateIban(p.iban).valid) throw new Error(`Bad IBAN ${p.iban}`);
+  if (checkPstlAdr(p.addr) !== &#x27;PASS_STRUCTURED (OK)&#x27;) throw new Error(`Bad addr ${p.id}`);
+  if (p.rf &amp;&amp; !validateRf(p.rf).valid) throw new Error(`Bad RF ${p.rf}`);
+  const cents = toCents(p.amt), key = `${p.purp}_${p.rail}`;
+  floatSum += Number(p.amt); grpCents += cents;
+  if (!batches.has(key)) batches.set(key, { id: `PMT-20260515-${key}`, purp: p.purp, rail: p.rail, btchBookg: p.purp === &#x27;SALA&#x27;, txs: 0, cents: 0 });
+  const b = batches.get(key); b.txs += 1; b.cents += cents;
+}
+const batchSum = [...batches.values()].reduce((s, b) =&gt; s + b.cents, 0);
+
+console.log(&#x27;IBAN_CHECKS:&#x27;, [&#x27;DE89370400440532013000&#x27;, &#x27;FR7630006000011234567890189&#x27;, &#x27;CH9300762011623852957&#x27;, &#x27;MT84MALT011000012345MTLCAST001S&#x27;, &#x27;DE89370400440532013001&#x27;].map(validateIban));
+console.log(&#x27;RF_CHECKS:&#x27;, [&#x27;RF09INV20260418&#x27;, &#x27;RF59202605019942&#x27;, &#x27;RF09INV20260419&#x27;].map(validateRf));
+console.log(&#x27;SANITIZE:&#x27;, sanitizeSepa(&#x27;Müller &amp; Söhne Präzisions-GmbH // Werk #4&#x27;));
+console.log(&#x27;BATCHES:&#x27;, [...batches.values()].map((b) =&gt; ({ ...b, ctrlSum: fmtCents(b.cents) })));
+console.log(&#x27;RECONCILE:&#x27;, { countries: Object.keys(SEPA_LEN).length, nbOfTxs: payments.length, rawFloat: String(floatSum), ctrlSum: fmtCents(grpCents), varianceCents: grpCents - batchSum });</code></pre></div>
+<h2 id="4-verified-2026-sepa-pain00100109-checksum-address-batch-tie-out">4. Verified 2026 SEPA <code>pain.001.001.09</code> Checksum, Address &amp; Batch Tie-Out</h2>
+<p><strong>ISO 13616 IBAN &amp; ISO 11649 RF MOD-97-10 Verification (IEEE-754 Float Overflow Proof):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Identifier / Test Case</th><th style="text-align:center">Chars (<code>Num</code> Digits)</th><th style="text-align:center"><code>BigInt % 97n</code></th><th style="text-align:center">Chunked <code>% 97</code></th><th style="text-align:center">Unsafe <code>Number % 97</code></th><th>Verdict</th></tr></thead><tbody><tr><td><strong><code>DE89370400440532013000</code></strong> (Debtor)</td><td style="text-align:center"><code>22</code> (<code>24</code>)</td><td style="text-align:center"><strong><code>1</code></strong></td><td style="text-align:center"><strong><code>1</code></strong></td><td style="text-align:center"><strong><code>65</code> (OVERFLOW)</strong></td><td><strong>VALID</strong> (Float falsely rejects!)</td></tr><tr><td><strong><code>FR7630006000011234567890189</code></strong> (Paris)</td><td style="text-align:center"><code>27</code> (<code>29</code>)</td><td style="text-align:center"><strong><code>1</code></strong></td><td style="text-align:center"><strong><code>1</code></strong></td><td style="text-align:center"><strong><code>85</code> (OVERFLOW)</strong></td><td><strong>VALID</strong> (Float falsely rejects!)</td></tr><tr><td><strong><code>CH9300762011623852957</code></strong> (Zürich, Non-EEA)</td><td style="text-align:center"><code>21</code> (<code>23</code>)</td><td style="text-align:center"><strong><code>1</code></strong></td><td style="text-align:center"><strong><code>1</code></strong></td><td style="text-align:center"><code>1</code> (Coincidence)</td><td><strong>VALID</strong> (Needs structured <code>&lt;PstlAdr&gt;</code>)</td></tr><tr><td><strong><code>MT84MALT011000012345MTLCAST001S</code></strong> (Max Len)</td><td style="text-align:center"><code>31</code> (<code>45</code>)</td><td style="text-align:center"><strong><code>1</code></strong></td><td style="text-align:center"><strong><code>1</code></strong></td><td style="text-align:center"><strong><code>41</code> (OVERFLOW)</strong></td><td><strong>VALID</strong> (31-char ISO 13616 max)</td></tr><tr><td><strong><code>DE89370400440532013001</code></strong> (1-Digit Typo)</td><td style="text-align:center"><code>22</code> (<code>24</code>)</td><td style="text-align:center"><strong><code>28</code></strong></td><td style="text-align:center"><strong><code>28</code></strong></td><td style="text-align:center"><code>65</code> (Same garbage)</td><td><strong>REJECT</strong> (Caught by BigInt/Chunked)</td></tr><tr><td><strong><code>RF09INV20260418</code></strong> / <strong><code>RF59202605019942</code></strong></td><td style="text-align:center"><code>15</code> / <code>16</code></td><td style="text-align:center"><strong><code>1</code></strong> / <strong><code>1</code></strong></td><td style="text-align:center"><strong><code>1</code></strong> / <strong><code>1</code></strong></td><td style="text-align:center">—</td><td><strong>VALID</strong> (<code>&lt;Strd&gt;&lt;Cd&gt;SCOR&lt;/Cd&gt;</code>)</td></tr><tr><td><strong><code>RF09INV20260419</code></strong> (1-Digit Typo)</td><td style="text-align:center"><code>15</code></td><td style="text-align:center"><strong><code>28</code></strong></td><td style="text-align:center"><strong><code>28</code></strong></td><td style="text-align:center">—</td><td><strong>REJECT</strong> (<code>NARR</code>/<code>FF01</code> prevented)</td></tr></tbody></table></div>
+<p><strong>SEPA Character Transliteration &amp; EPC 2026 <code>&lt;PstlAdr&gt;</code> Compliance Matrix:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Input Rule / Edge Case</th><th>Sanitized / Evaluated Output</th><th>Clearing Status</th></tr></thead><tbody><tr><td><strong><code>Müller &amp; Söhne Präzisions-GmbH // Werk #4</code></strong></td><td><code>Mueller + Soehne Praezisions-GmbH / Werk 4</code></td><td><strong>PASS</strong> (Umlauts folded, <code>//</code> collapsed, <code>#</code> stripped)</td></tr><tr><td><strong><code>François Côté — Café Étoile (Zürich)</code></strong></td><td><code>Francois Cote Cafe Etoile (Zuerich)</code></td><td><strong>PASS</strong> (Diacritics + em-dash stripped to EPC Latin)</td></tr><tr><td><strong><code>Büßer Straße 14a @ Lager</code></strong></td><td><code>Buesser Strasse 14a Lager</code></td><td><strong>PASS</strong> (<code>ü -&gt; ue</code>, <code>ß -&gt; ss</code>, <code>@</code> removed)</td></tr><tr><td><strong>Structured <code>&lt;PstlAdr&gt;</code></strong> (<code>&lt;StrtNm&gt;&lt;BldgNb&gt;&lt;PstCd&gt;&lt;TwnNm&gt;&lt;Ctry&gt;</code>)</td><td>Pure ISO 20022 <code>pain.001.001.09</code> block</td><td><strong>PASS_STRUCTURED (<code>OK</code>)</strong></td></tr><tr><td><strong>EPC Hybrid</strong> (<code>&lt;Ctry&gt;</code> + <code>&lt;TwnNm&gt;</code> + <code>&lt;=2 &lt;AdrLine&gt;</code>)</td><td>Transitional EPC format (no <code>&lt;StrtNm&gt;</code>/<code>&lt;PstCd&gt;</code>)</td><td><strong>HYBRID_WARN</strong> (Prefer pure structured)</td></tr><tr><td><strong>Unstructured (<code>&lt;AdrLine&gt;</code> only)</strong> / <strong>Illegal Mixed</strong></td><td>Missing <code>&lt;Ctry&gt;</code>+<code>&lt;TwnNm&gt;</code> or mixing <code>&lt;StrtNm&gt;</code>+<code>&lt;AdrLine&gt;</code></td><td><strong>REJECT (<code>BE07</code> / <code>FF01</code>)</strong></td></tr></tbody></table></div>
+<p><strong>Multi-Batch <code>&lt;PmtInf&gt;</code> Split &amp; Integer-Cent <code>&lt;GrpHdr&gt;</code> Reconciliation (<code>6</code> Payments across <code>6</code> SEPA Countries):</strong></p>
+<div class="table-wrap"><table><thead><tr><th><code>&lt;PmtInfId&gt;</code> Batch Block</th><th style="text-align:center"><code>&lt;CtgyPurp&gt;</code></th><th style="text-align:center">Rail (<code>&lt;LclInstrm&gt;</code>)</th><th style="text-align:center"><code>&lt;BtchBookg&gt;</code></th><th style="text-align:center"><code>&lt;NbOfTxs&gt;</code></th><th style="text-align:right"><code>&lt;CtrlSum&gt;</code> (EUR)</th><th>Remittance &amp; Privacy Behavior</th></tr></thead><tbody><tr><td><strong><code>PMT-20260515-SUPP_SEPA</code></strong></td><td style="text-align:center"><code>SUPP</code></td><td style="text-align:center"><code>SEPA</code> (Standard)</td><td style="text-align:center"><code>false</code></td><td style="text-align:center"><code>2</code></td><td style="text-align:right"><code>€22,570.30</code></td><td><code>DE</code> (<code>€14,250.10</code>, <code>RF09...</code>) + <code>FR</code> (<code>€8,320.20</code>, <code>RF59...</code>) via <code>&lt;Strd&gt;</code></td></tr><tr><td><strong><code>PMT-20260515-SUPP_INST</code></strong></td><td style="text-align:center"><code>SUPP</code></td><td style="text-align:center"><strong><code>INST</code></strong> (Instant)</td><td style="text-align:center"><code>false</code></td><td style="text-align:center"><code>2</code></td><td style="text-align:right"><code>€23,575.45</code></td><td><code>CH</code> (<code>€19,450.30</code>) + <code>MT</code> (<code>€4,125.15</code>) via <code>&lt;LclInstrm&gt;&lt;Cd&gt;INST&lt;/Cd&gt;</code></td></tr><tr><td><strong><code>PMT-20260515-SALA_SEPA</code></strong></td><td style="text-align:center"><strong><code>SALA</code></strong></td><td style="text-align:center"><code>SEPA</code> (Standard)</td><td style="text-align:center"><strong><code>true</code></strong></td><td style="text-align:center"><code>2</code></td><td style="text-align:right"><code>€10,300.95</code></td><td><code>NL</code> (<code>€5,410.40</code>) + <code>AT</code> (<code>€4,890.55</code>) lump-sum debit on <code>camt.053</code></td></tr><tr><td><strong><code>&lt;GrpHdr&gt;</code> Control Total</strong></td><td style="text-align:center">—</td><td style="text-align:center">—</td><td style="text-align:center">—</td><td style="text-align:center"><strong><code>6</code></strong></td><td style="text-align:right"><strong><code>€56,446.70</code></strong></td><td><strong>Exact <code>€0.00</code> Variance</strong> (vs. raw JS float <code>56446.70000000001</code>!)</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for ISO 20022 SEPA Credit Transfer (<code>pain.001.001.09</code>), ISO 13616 IBAN checksums, ISO 11649 RF references, and EPC formatting rules only—not banking, payment-service-provider, legal, audit, or CPA advice. Verify bank-specific XSD implementation guidelines, SEPA Instant transaction caps, Verification of Payee (VoP) requirements, and cut-off times directly with your financial institution before submitting live payment files.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local ISO 20022 SEPA XML validator and batch generator <a href="https://sepa.hanzilla.co" target="_blank" rel="noopener noreferrer">SepaPain001Sheet</a>, its zero-dependency MIT open-source Node.js CLI companion <a href="https://github.com/hanzili/sepa-pain001-iban-xml-cli" target="_blank" rel="noopener noreferrer">sepa-pain001-iban-xml-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these 36-country IBAN MOD-97 checks, structured <code>&lt;PstlAdr&gt;</code> migrations, ISO 11649 RF validations, <code>SALA</code>/<code>SUPP</code>/<code>INST</code> batch splits, and integer-cent <code>&lt;CtrlSum&gt;</code> tie-outs entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>SepaPain001Sheet:</strong> 2026 ISO 20022 SEPA Credit Transfer XML generator &amp; validator (pain.001.001.03 &amp; .09), 36-country IBAN MOD-97-10, structured PstlAdr addresses, ISO 11649 RF, SALA/SUPP/INST splitting &amp; €0.00 CtrlSum proof.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://sepa.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch SepaPain001Sheet (sepa.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/sepa-pain001-iban-xml-cli" target="_blank" rel="noopener noreferrer">MIT CLI: sepa-pain001-iban-xml-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../46-2026-surety-asc-606-construction-wip-non-netted-bie-cieb-loss-accrual-math/"><span class="pager-dir">&larr; Previous Guide (46)</span><span class="pager-title">Engineering a 2026 Surety-Ready ASC 606 Construction WIP Schedule in…</span></a><a class="pager-link" href="../48-2026-asc-718-ifrs-2-black-scholes-sab-107-forfeiture-true-up-math/"><span class="pager-dir">Next Guide (48) &rarr;</span><span class="pager-title">Engineering a 2026 ASC 718 &amp; IFRS 2 Stock-Based Compensation Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

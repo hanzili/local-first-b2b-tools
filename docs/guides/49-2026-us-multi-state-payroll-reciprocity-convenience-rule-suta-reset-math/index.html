@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 U.S. Multi-State Payroll Engine in JavaScript</title>
+  <meta name="description" content="Deterministic 2026/2027 U.S. multi-state payroll &amp; SUTA/FUTA engine in JavaScript: 16-jurisdiction reciprocity agreements (PA-NJ REV-419/NJ-165, VA-MD-DC…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/49-2026-us-multi-state-payroll-reciprocity-convenience-rule-suta-reset-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 U.S. Multi-State Payroll Engine in JavaScript" />
+  <meta property="og:description" content="Deterministic 2026/2027 U.S. multi-state payroll &amp; SUTA/FUTA engine in JavaScript: 16-jurisdiction reciprocity agreements (PA-NJ REV-419/NJ-165, VA-MD-DC…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/49-2026-us-multi-state-payroll-reciprocity-convenience-rule-suta-reset-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 U.S. Multi-State Payroll Engine in JavaScript" />
+  <meta name="twitter:description" content="Deterministic 2026/2027 U.S. multi-state payroll &amp; SUTA/FUTA engine in JavaScript: 16-jurisdiction reciprocity agreements (PA-NJ REV-419/NJ-165, VA-MD-DC…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 U.S. Multi-State Payroll Engine in JavaScript: 16-State Reciprocity, Convenience-of-the-Employer Double-Tax, SUTA Reset & W-2 Box 16 Math","description":"Deterministic 2026/2027 U.S. multi-state payroll & SUTA/FUTA engine in JavaScript: 16-jurisdiction reciprocity agreements (PA-NJ REV-419/NJ-165, VA-MD-DC…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/49-2026-us-multi-state-payroll-reciprocity-convenience-rule-suta-reset-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/49-2026-us-multi-state-payroll-reciprocity-convenience-rule-suta-reset-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, payroll, tax, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 58 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">58 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">50 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 49</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 U.S. Multi-State Payroll Engine in JavaScript: 16-State Reciprocity, Convenience-of-the-Employer Double-Tax, SUTA Reset &amp; W-2 Box 16 Math</h1>
+        <div class="article-meta">
+          <span>Guide 49 of 50</span>
+          <span>&middot;</span>
+          <span>13 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/49-2026-us-multi-state-payroll-reciprocity-convenience-rule-suta-reset-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">payroll</span><span class="tag">tax</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>MultiStatePayrollSheet:</strong> 2026/2027 U.S. multi-state W-2 payroll engine with 16-state reciprocity forms, NY/DE/NE/PA/CT/NJ Convenience-of-the-Employer double-tax checks, 50-state SUTA/FUTA credit reduction &amp; Box 16 tie-out.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://multistate.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch MultiStatePayrollSheet (multistate.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/multistate-w2-reciprocity-suta-cli" target="_blank" rel="noopener noreferrer">MIT CLI: multistate-w2-reciprocity-suta-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Remote-first payroll spreadsheets</strong> silently bleed cash and trigger state withholding notices across five recurring multi-state errors: failing to apply <strong>16-jurisdiction wage reciprocity agreements</strong> (<code>PA-NJ REV-419 / NJ-165</code>, <code>VA-MD-DC</code>, <code>IL-WI</code>, <code>IN-KY-OH-MI</code>)—or mistakenly applying reciprocity to <strong>SUTA</strong> when reciprocity only covers W-2 state income tax withholding; overlooking <strong>NY, DE, NE, PA</strong> strict and <strong>CT, NJ</strong> retaliatory <strong>Convenience-of-the-Employer (COTE)</strong> rules that drag remote home-office days back into the headquarters state and trigger <code>$6,600–$7,500+</code> per-employee double taxation; forgetting the <strong><code>+1.2%</code> Form 940 FUTA credit-reduction surcharge</strong> on <strong>CA</strong> and <strong>NY</strong> wages (tripling net FUTA from <code>0.6%</code> to <strong><code>1.8%</code></strong>); triggering a <strong>non-creditable mid-year SUTA wage-base reset</strong> during a PEO switch or subsidiary FEIN change (wasting <code>$1,039.20+</code> per relocated employee); and flagging <strong>W-2 Box 16</strong> state wages as &quot;out of balance&quot; whenever NY&#x27;s mandatory <code>Box 16 = Box 1</code> rule makes <code>sum(Box 16)</code> exceed federal Box 1. Running multi-state payroll audits locally keeps employee SSNs, home addresses, and executive compensation private.</p>
+<h2 id="1-16-jurisdiction-reciprocity-convenience-of-the-employer-cote-allocation-math">1. 16-Jurisdiction Reciprocity &amp; Convenience-of-the-Employer (COTE) Allocation Math</h2>
+<p>State income tax withholding depends on three layered tests: (1) whether a <strong>bilateral reciprocity agreement</strong> exists between the work state and resident state <em>and</em> the employee filed the exemption certificate, (2) whether a <strong>Convenience-of-the-Employer (COTE)</strong> rule overrides physical-presence workday sourcing, and (3) how the <strong>resident state tax credit</strong> caps double taxation on remote workdays:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Multi-State Income Tax Withholding &amp; Resident Credit Equations
+  PhysWorkWages    = round(W2_Wages * (WorkStateDays / (WorkStateDays + HomeRemoteDays)))
+  RecipApplies     = hasReciprocity(WorkState, ResState) AND ExemptionFormFiled
+
+  StrictCOTE       = WorkState in {NY, DE, NE, PA} AND !RecipApplies AND !BonaFideHomeOffice
+                     AND (WorkState != ResState) AND (HomeRemoteDays &gt; 0)
+  RetaliatoryCOTE  = WorkState in {CT, NJ} AND ResState in {NY, DE, NE, PA}
+                     AND !RecipApplies AND !BonaFideHomeOffice AND (HomeRemoteDays &gt; 0)
+  COTE_Triggered   = StrictCOTE OR RetaliatoryCOTE
+
+  WorkTaxableWages = RecipApplies ? 0 : (COTE_Triggered ? W2_Wages : PhysWorkWages)
+  WorkStateTax     = round(WorkTaxableWages * WorkEffRate)
+  ResCreditCap     = RecipApplies ? 0 : min(round(PhysWorkWages * WorkEffRate),
+                                            round(PhysWorkWages * ResEffRate))
+  ResNetTax        = max(0, round(W2_Wages * ResEffRate) - ResCreditCap)
+  DoubleTaxPenalty = (WorkStateTax + ResNetTax) - (round(PhysWorkWages * WorkEffRate) + ResNetTax)</code></pre></div>
+<ul><li><strong>16 U.S. Reciprocity Jurisdictions (15 States + DC):</strong> <code>DC</code> (<code>D-4A</code> exempts all non-DC commuters; reciprocal with <code>MD</code>/<code>VA</code>), <code>PA-NJ</code> (<code>REV-419</code> / <code>NJ-165</code>), <code>VA-MD-DC</code> (<code>VA-4</code> / <code>MW507</code> / <code>D-4A</code>), <code>IL-WI</code> (<code>IL-W-5-NR</code> / <code>W-220</code>), <code>IN-KY-OH-MI</code> (<code>WH-47</code> / <code>42A809</code> / <code>IT 4NR</code> / <code>MI-W4</code>), plus <code>IA</code> (<code>44-016</code>), <code>MN</code> (<code>MWR</code>), <code>MT</code> (<code>MW-4</code>), <code>ND</code> (<code>NDW-R</code>), and <code>WV</code> (<code>WV/IT-104</code>). (Separately, <code>AZ</code> provides Form <code>WEC</code> withholding relief for <code>CA/IN/OR/VA</code> residents via reverse tax credit rather than bilateral wage reciprocity.) Reciprocity applies <strong>solely to W-2 wages</strong>—never to <strong>SUTA</strong>, which follows the uniform 4-factor localization cascade (<code>Localized -&gt; Base of Operations -&gt; Direction &amp; Control -&gt; Residence</code>).</li><li><strong>The COTE Double-Tax Trap (<code>NY/DE/NE/PA</code> Strict &amp; <code>CT/NJ</code> Retaliatory):</strong> Under <strong>NY TSB-M-06(5)I</strong>, an out-of-state remote employee assigned to a NY office owes NY tax on <strong>100%</strong> of remote home-office days unless the home office qualifies as a <em>bona fide employer office</em>. When a <strong>MA resident</strong> (<code>5.00%</code> flat tax) works <code>60</code> days in Manhattan and <code>180</code> remote days in Boston (<code>$160,000.00</code> wages, <code>6.25%</code> NY effective rate), NY taxes <strong><code>$160,000.00</code></strong> (<code>$10,000.00</code>), while MA&#x27;s physical-presence credit (<code>Schedule OJC</code>, 830 CMR 62.5A.1) caps the credit to the <code>60 / 240 = 25.00%</code> (<code>$40,000.00</code>) physically worked in NY (<code>min($2,500.00, $2,000.00) = $2,000.00</code>). Combined state tax jumps to <strong><code>$16,000.00</code></strong> (<code>10.00%</code> effective)—a <strong><code>+$7,500.00</code></strong> uncredited double-tax hit! Under <strong>NJ P.L. 2023, c. 125</strong> and <strong>Conn. Gen. Stat. §12-711(b)(2)(C)</strong>, NJ and CT retaliate in kind against residents of strict COTE states: a <strong>NY resident</strong> working <code>180</code> days from home in NY for a <strong>NJ</strong> employer (<code>5.50%</code> NJ / <code>6.25%</code> NY) triggers NJ retaliatory COTE, creating <strong><code>$16,600.00</code></strong> total tax (<code>10.38%</code> effective) and a <strong><code>+$6,600.00</code></strong> double-tax surcharge.</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Multi-State Payroll Withholding, SUTA/FUTA &amp; W-2 Audit Pipeline
+ ├─ 1. Income Tax:   Check 16-State Reciprocity Form -&gt; Test Strict/Retaliatory COTE -&gt; Cap Credit
+ ├─ 2. SUTA Base:    50-State Wage Caps (WA $72.8K .. CA/FL $7K) -&gt; Apply Same-FEIN Prior Credit
+ ├─ 3. FUTA Form 940: $7,000 Cap @ 0.6% Base + 1.2% CA/NY Credit Reduction (1.8% = $126/Emp)
+ └─ 4. W-2 Tie-Out:  Reconcile Box 1 vs Sum(Box 16) (Flag Expected NY Box 1 = Box 16 Overlap)</code></pre></div>
+<h2 id="2-20262027-suta-wage-bases-futa-12-credit-reduction-relocation-reset-math">2. 2026/2027 SUTA Wage Bases, FUTA <code>+1.2%</code> Credit Reduction &amp; Relocation Reset Math</h2>
+<ul><li><strong>2026/2027 Benchmark SUTA Wage Bases &amp; FUTA Credit-Reduction Surcharge:</strong> High-cap indexed states tower over the <code>$7,000.00</code> federal floor—notably <strong><code>WA $72,800</code></strong>, <strong><code>ID $55,300</code></strong>, <strong><code>OR $54,300</code></strong>, and <strong><code>NJ $43,300</code></strong>, compared to mid-tier <strong><code>MA $15,000</code></strong>, <strong><code>NY $12,800</code></strong>, <strong><code>PA $10,000</code></strong>, <strong><code>TX $9,000</code></strong>, and floor states <strong><code>CA $7,000</code></strong> and <strong><code>FL $7,000</code></strong>. On the federal side, gross FUTA is <code>6.0%</code> on the first <code>$7,000.00</code> of wages minus the <code>5.4%</code> timely SUTA credit = <strong><code>0.6%</code></strong> (<strong><code>$42.00</code></strong> per capped employee). However, when states carry unpaid federal Title XII UI loans—as modeled for <strong>CA</strong> and <strong>NY</strong> at a <strong><code>+1.2%</code> credit-reduction surcharge</strong>—the net FUTA rate triples to <strong><code>1.8%</code></strong> (<strong><code>$126.00</code></strong> per employee, <strong><code>+$84.00</code></strong> extra on Form 940 Schedule A, or <strong><code>+$4,200.00</code></strong> in unexpected January cash tax per 50 employees).</li><li><strong>Mid-Year Relocation SUTA Wage Credit vs. Non-Creditable Double-SUTA Reset:</strong></li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Mid-Year Interstate Relocation SUTA &amp; FUTA Equations (State A -&gt; State B)
+  TaxableSUTA_A        = min(Wages_A, Base_A)
+  SameFEIN_RemCap_B    = max(0, Base_B - TaxableSUTA_A)              // Interstate wage-base credit
+  SameFEIN_SUTA_B      = round(min(Wages_B, SameFEIN_RemCap_B) * Rate_B)
+  Reset_SUTA_B         = round(min(Wages_B, Base_B) * Rate_B)        // PEO/FEIN change or payroll bug
+  DoubleSUTA_Penalty   = Reset_SUTA_B - SameFEIN_SUTA_B
+
+  SameFEIN_FUTA_B      = round(min(Wages_B, max(0, $7,000 - min(Wages_A, $7,000))) * FUTA_Rate_B)
+  Reset_FUTA_B         = round(min(Wages_B, $7,000) * FUTA_Rate_B)   // Hard $7K reset on new FEIN</code></pre></div>
+<p>Moving a <code>$120,000.00</code> employee mid-year (<code>$60K</code> in <code>NJ</code> at <code>3.40%</code>, <code>$60K</code> in <code>OR</code> at <code>2.40%</code>) under the <strong>same FEIN</strong> credits NJ&#x27;s <code>$43,300.00</code> taxable base against OR&#x27;s <code>$54,300.00</code> cap, leaving only <code>$11,000.00</code> taxable in OR (<code>$264.00</code>, total <strong><code>$1,736.20</code></strong>). If a mid-year <strong>PEO migration, subsidiary transfer, or misconfigured payroll export</strong> wipes prior-state YTD wage credits, OR re-taxes the full <code>$54,300.00</code> (<code>$1,303.20</code>, total <strong><code>$2,775.40</code></strong>)—a <strong><code>+$1,039.20</code></strong> pure double-SUTA waste on one employee (plus <strong><code>+$42.00</code></strong> extra FUTA, or <strong><code>+$126.00</code></strong> extra FUTA when resetting into a <code>+1.2%</code> credit-reduction state like <code>WA -&gt; NY</code>!).</p>
+<h2 id="3-runnable-nodejs-2026-multi-state-payroll-cote-suta-reset-engine">3. Runnable Node.js 2026 Multi-State Payroll, COTE &amp; SUTA Reset Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const $ = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (n) =&gt; `${(n * 100).toFixed(2)}%`;
+
+// 16 U.S. reciprocity jurisdictions (15 states + DC): workState -&gt; { resState: exemptionForm }
+const RECIPROCITY = {
+  DC: { ALL_NON_DC: &#x27;D-4A&#x27; },
+  IL: { IA: &#x27;IL-W-5-NR&#x27;, KY: &#x27;IL-W-5-NR&#x27;, MI: &#x27;IL-W-5-NR&#x27;, WI: &#x27;IL-W-5-NR&#x27; },
+  IN: { KY: &#x27;WH-47&#x27;, MI: &#x27;WH-47&#x27;, OH: &#x27;WH-47&#x27;, PA: &#x27;WH-47&#x27;, WI: &#x27;WH-47&#x27; },
+  IA: { IL: &#x27;44-016&#x27; },
+  KY: { IL: &#x27;42A809&#x27;, IN: &#x27;42A809&#x27;, MI: &#x27;42A809&#x27;, OH: &#x27;42A809&#x27;, VA: &#x27;42A809&#x27;, WV: &#x27;42A809&#x27;, WI: &#x27;42A809&#x27; },
+  MD: { DC: &#x27;MW507&#x27;, PA: &#x27;MW507&#x27;, VA: &#x27;MW507&#x27;, WV: &#x27;MW507&#x27; },
+  MI: { IL: &#x27;MI-W4&#x27;, IN: &#x27;MI-W4&#x27;, KY: &#x27;MI-W4&#x27;, MN: &#x27;MI-W4&#x27;, OH: &#x27;MI-W4&#x27;, WI: &#x27;MI-W4&#x27; },
+  MN: { MI: &#x27;MWR&#x27;, ND: &#x27;MWR&#x27; },
+  MT: { ND: &#x27;MW-4&#x27; },
+  NJ: { PA: &#x27;NJ-165&#x27; },
+  ND: { MN: &#x27;NDW-R&#x27;, MT: &#x27;NDW-R&#x27; },
+  OH: { IN: &#x27;IT 4NR&#x27;, KY: &#x27;IT 4NR&#x27;, MI: &#x27;IT 4NR&#x27;, PA: &#x27;IT 4NR&#x27;, WV: &#x27;IT 4NR&#x27; },
+  PA: { IN: &#x27;REV-419&#x27;, MD: &#x27;REV-419&#x27;, NJ: &#x27;REV-419&#x27;, OH: &#x27;REV-419&#x27;, VA: &#x27;REV-419&#x27;, WV: &#x27;REV-419&#x27; },
+  VA: { DC: &#x27;VA-4&#x27;, KY: &#x27;VA-4&#x27;, MD: &#x27;VA-4&#x27;, PA: &#x27;VA-4&#x27;, WV: &#x27;VA-4&#x27; },
+  WV: { KY: &#x27;WV/IT-104&#x27;, MD: &#x27;WV/IT-104&#x27;, OH: &#x27;WV/IT-104&#x27;, PA: &#x27;WV/IT-104&#x27;, VA: &#x27;WV/IT-104&#x27; },
+  WI: { IL: &#x27;W-220&#x27;, IN: &#x27;W-220&#x27;, KY: &#x27;W-220&#x27;, MI: &#x27;W-220&#x27; },
+};
+
+const STRICT_COTE = new Set([&#x27;NY&#x27;, &#x27;DE&#x27;, &#x27;NE&#x27;, &#x27;PA&#x27;]);
+const RETALIATORY_COTE = new Set([&#x27;CT&#x27;, &#x27;NJ&#x27;]);
+const SUTA_BASE = { WA: 72800, ID: 55300, OR: 54300, NJ: 43300, MA: 15000, NY: 12800, PA: 10000, TX: 9000, CA: 7000, FL: 7000 };
+const FUTA_CAP = 7000, FUTA_BASE_RATE = 0.006, FUTA_CR_STATES = { CA: 0.012, NY: 0.012 };
+
+export function resolveWithholding({ name, wages, res, work, resRate, workRate, workDays, homeDays, bonaFideHomeOffice = false, formFiled = true }) {
+  const totDays = workDays + homeDays;
+  const recipForm = RECIPROCITY[work]?.[res] || (work === &#x27;DC&#x27; &amp;&amp; res !== &#x27;DC&#x27; ? &#x27;D-4A&#x27; : null);
+  const recipApplies = Boolean(recipForm &amp;&amp; formFiled);
+  const strictCote = STRICT_COTE.has(work) &amp;&amp; !recipApplies &amp;&amp; !bonaFideHomeOffice &amp;&amp; work !== res &amp;&amp; homeDays &gt; 0;
+  const retalCote = RETALIATORY_COTE.has(work) &amp;&amp; STRICT_COTE.has(res) &amp;&amp; !recipApplies &amp;&amp; !bonaFideHomeOffice &amp;&amp; homeDays &gt; 0;
+  const coteTriggered = strictCote || retalCote;
+
+  const physWorkWages = r2(wages * (workDays / totDays));
+  const workTaxableWages = recipApplies ? 0 : coteTriggered ? wages : physWorkWages;
+  const workTax = r2(workTaxableWages * workRate);
+
+  const resGrossTax = r2(wages * resRate);
+  const resCredit = recipApplies ? 0 : r2(Math.min(r2(physWorkWages * workRate), r2(physWorkWages * resRate)));
+  const resNetTax = Math.max(0, r2(resGrossTax - resCredit));
+  const totalTax = r2(workTax + resNetTax);
+  const noCoteTotal = r2((recipApplies ? 0 : r2(physWorkWages * workRate)) + resNetTax);
+
+  return {
+    name, recipForm, recipApplies, coteTriggered, workTaxableWages, workTax, resCredit, resNetTax,
+    totalTax, doubleTaxPenalty: r2(totalTax - noCoteTotal), effRate: totalTax / wages,
+  };
+}
+
+export function calcRelocationSutaFuta({ label, stateA, wagesA, rateA, stateB, wagesB, rateB }) {
+  const baseA = SUTA_BASE[stateA], baseB = SUTA_BASE[stateB];
+  const taxWagesA = Math.min(wagesA, baseA), sutaA = r2(taxWagesA * rateA);
+  const taxWagesB_credit = Math.min(wagesB, Math.max(0, baseB - taxWagesA)), sutaB_credit = r2(taxWagesB_credit * rateB);
+  const taxWagesB_reset = Math.min(wagesB, baseB), sutaB_reset = r2(taxWagesB_reset * rateB);
+  const sutaCreditTot = r2(sutaA + sutaB_credit), sutaResetTot = r2(sutaA + sutaB_reset);
+
+  const futaRateA = FUTA_BASE_RATE + (FUTA_CR_STATES[stateA] || 0);
+  const futaRateB = FUTA_BASE_RATE + (FUTA_CR_STATES[stateB] || 0);
+  const futaWagesA = Math.min(wagesA, FUTA_CAP), futaA = r2(futaWagesA * futaRateA);
+  const futaB_same = r2(Math.min(wagesB, Math.max(0, FUTA_CAP - futaWagesA)) * futaRateB);
+  const futaB_reset = r2(Math.min(wagesB, FUTA_CAP) * futaRateB);
+
+  return {
+    label, taxWagesA, sutaA, taxWagesB_credit, sutaB_credit, sutaCreditTot,
+    taxWagesB_reset, sutaB_reset, sutaResetTot, sutaPenalty: r2(sutaResetTot - sutaCreditTot),
+    futaSameTot: r2(futaA + futaB_same), futaResetTot: r2(futaA + futaB_reset),
+    futaResetPenalty: r2(r2(futaA + futaB_reset) - r2(futaA + futaB_same)),
+  };
+}
+
+const scenarios = [
+  resolveWithholding({ name: &#x27;Emp A (MA remote -&gt; NY HQ, COTE)&#x27;, wages: 160000, res: &#x27;MA&#x27;, work: &#x27;NY&#x27;, resRate: 0.05, workRate: 0.0625, workDays: 60, homeDays: 180 }),
+  resolveWithholding({ name: &#x27;Emp B (NY remote -&gt; NJ HQ, Retal.)&#x27;, wages: 160000, res: &#x27;NY&#x27;, work: &#x27;NJ&#x27;, resRate: 0.0625, workRate: 0.055, workDays: 60, homeDays: 180 }),
+  resolveWithholding({ name: &#x27;Emp C (NJ res -&gt; PA office, Recip.)&#x27;, wages: 110000, res: &#x27;NJ&#x27;, work: &#x27;PA&#x27;, resRate: 0.045, workRate: 0.0307, workDays: 240, homeDays: 0 }),
+  resolveWithholding({ name: &#x27;Emp D (NJ res -&gt; NY office, No Recip.)&#x27;, wages: 140000, res: &#x27;NJ&#x27;, work: &#x27;NY&#x27;, resRate: 0.05, workRate: 0.06, workDays: 240, homeDays: 0 }),
+];
+
+const relocs = [
+  calcRelocationSutaFuta({ label: &#x27;CA -&gt; WA ($40K/$80K)&#x27;, stateA: &#x27;CA&#x27;, wagesA: 40000, rateA: 0.034, stateB: &#x27;WA&#x27;, wagesB: 80000, rateB: 0.025 }),
+  calcRelocationSutaFuta({ label: &#x27;NJ -&gt; OR ($60K/$60K)&#x27;, stateA: &#x27;NJ&#x27;, wagesA: 60000, rateA: 0.034, stateB: &#x27;OR&#x27;, wagesB: 60000, rateB: 0.024 }),
+  calcRelocationSutaFuta({ label: &#x27;WA -&gt; NY ($80K/$40K)&#x27;, stateA: &#x27;WA&#x27;, wagesA: 80000, rateA: 0.025, stateB: &#x27;NY&#x27;, wagesB: 40000, rateB: 0.041 }),
+  calcRelocationSutaFuta({ label: &#x27;FL -&gt; ID ($50K/$70K)&#x27;, stateA: &#x27;FL&#x27;, wagesA: 50000, rateA: 0.027, stateB: &#x27;ID&#x27;, wagesB: 70000, rateB: 0.018 }),
+];
+
+const w2Roster = [
+  { emp: &#x27;Emp A (MA / NY COTE)&#x27;, box1: 160000, states: [{ st: &#x27;NY&#x27;, box16: 160000, box17: 10000 }, { st: &#x27;MA&#x27;, box16: 160000, box17: 6000 }] },
+  { emp: &#x27;Emp C (NJ / PA REV-419)&#x27;, box1: 110000, states: [{ st: &#x27;PA&#x27;, box16: 0, box17: 0 }, { st: &#x27;NJ&#x27;, box16: 110000, box17: 4950 }] },
+  { emp: &#x27;Emp D (NJ / NY Commuter)&#x27;, box1: 140000, states: [{ st: &#x27;NY&#x27;, box16: 140000, box17: 8400 }, { st: &#x27;NJ&#x27;, box16: 140000, box17: 0 }] },
+  { emp: &#x27;Emp E (NJ -&gt; OR Jul 1 Move)&#x27;, box1: 120000, states: [{ st: &#x27;NJ&#x27;, box16: 60000, box17: 2700 }, { st: &#x27;OR&#x27;, box16: 60000, box17: 4800 }] },
+];
+
+const totBox1 = r2(w2Roster.reduce((s, e) =&gt; s + e.box1, 0));
+const totBox16 = r2(w2Roster.reduce((s, e) =&gt; s + e.states.reduce((a, b) =&gt; a + b.box16, 0), 0));
+const totBox17 = r2(w2Roster.reduce((s, e) =&gt; s + e.states.reduce((a, b) =&gt; a + b.box17, 0), 0));
+
+console.log(&#x27;WITHHOLDING:&#x27;, scenarios.map((s) =&gt; ({
+  name: s.name, recip: s.recipApplies ? s.recipForm : &#x27;NONE&#x27;, cote: s.coteTriggered,
+  workTax: $(s.workTax), resCredit: $(s.resCredit), resNet: $(s.resNetTax),
+  totalTax: $(s.totalTax), doubleTax: $(s.doubleTaxPenalty), eff: pct(s.effRate),
+})));
+console.log(&#x27;RELOCATIONS:&#x27;, relocs.map((r) =&gt; ({
+  label: r.label, sutaA: $(r.sutaA), sutaB_cred: $(r.sutaB_credit), totCred: $(r.sutaCreditTot),
+  sutaB_rst: $(r.sutaB_reset), totReset: $(r.sutaResetTot), sutaPen: $(r.sutaPenalty),
+  futaSame: $(r.futaSameTot), futaReset: $(r.futaResetTot), futaPen: $(r.futaResetPenalty),
+})));
+console.log(&#x27;W2_TIEOUT:&#x27;, { totBox1: $(totBox1), totBox16: $(totBox16), ratio: pct(totBox16 / totBox1), overlap: $(totBox16 - totBox1), totBox17: $(totBox17) });</code></pre></div>
+<h2 id="4-verified-2026-multi-state-withholding-suta-reset-w-2-box-16-tie-out">4. Verified 2026 Multi-State Withholding, SUTA Reset &amp; W-2 Box 16 Tie-Out</h2>
+<p><strong>Reciprocity vs. Strict/Retaliatory Convenience-of-the-Employer (COTE) Withholding Matrix (<code>240</code> Annual Workdays):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Employee Scenario</th><th style="text-align:center">Rule / Form</th><th style="text-align:right">Work-State Tax</th><th style="text-align:right">Resident Credit</th><th style="text-align:right">Net Res. Tax</th><th style="text-align:right"><strong>Combined Tax</strong></th><th style="text-align:right"><strong>Double-Tax Hit</strong></th><th style="text-align:center">Eff. Rate</th></tr></thead><tbody><tr><td><strong>Emp A (<code>MA</code> Remote -&gt; <code>NY</code> HQ, <code>60/180</code>d, <code>$160K</code>)</strong></td><td style="text-align:center"><strong>NY Strict COTE</strong></td><td style="text-align:right"><code>$10,000.00</code></td><td style="text-align:right"><code>$2,000.00</code></td><td style="text-align:right"><code>$6,000.00</code></td><td style="text-align:right"><strong><code>$16,000.00</code></strong></td><td style="text-align:right"><strong><code>+$7,500.00</code></strong></td><td style="text-align:center"><strong><code>10.00%</code></strong></td></tr><tr><td><strong>Emp B (<code>NY</code> Remote -&gt; <code>NJ</code> HQ, <code>60/180</code>d, <code>$160K</code>)</strong></td><td style="text-align:center"><strong>NJ Retal. COTE</strong></td><td style="text-align:right"><code>$8,800.00</code></td><td style="text-align:right"><code>$2,200.00</code></td><td style="text-align:right"><code>$7,800.00</code></td><td style="text-align:right"><strong><code>$16,600.00</code></strong></td><td style="text-align:right"><strong><code>+$6,600.00</code></strong></td><td style="text-align:center"><strong><code>10.38%</code></strong></td></tr><tr><td><strong>Emp C (<code>NJ</code> Res. -&gt; <code>PA</code> Office, <code>240/0</code>d, <code>$110K</code>)</strong></td><td style="text-align:center"><strong>Recip. <code>REV-419</code></strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$4,950.00</code></td><td style="text-align:right"><strong><code>$4,950.00</code></strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:center"><code>4.50%</code></td></tr><tr><td><strong>Emp D (<code>NJ</code> Res. -&gt; <code>NY</code> Office, <code>240/0</code>d, <code>$140K</code>)</strong></td><td style="text-align:center">No Reciprocity</td><td style="text-align:right"><code>$8,400.00</code></td><td style="text-align:right"><code>$7,000.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><strong><code>$8,400.00</code></strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:center"><code>6.00%</code></td></tr></tbody></table></div>
+<p><strong>Mid-Year Relocation SUTA Interstate Credit vs. Non-Creditable FEIN/PEO Reset (<code>$120,000.00</code> Annual Wages):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Relocation (<code>State A -&gt; State B</code>)</th><th style="text-align:right">State A SUTA</th><th style="text-align:right">State B SUTA (Credit)</th><th style="text-align:right"><strong>Same-FEIN SUTA</strong></th><th style="text-align:right">State B SUTA (Reset)</th><th style="text-align:right"><strong>Reset SUTA</strong></th><th style="text-align:right"><strong>Avoidable SUTA Waste</strong></th><th style="text-align:center">FUTA Same vs. Reset (<code>Delta</code>)</th></tr></thead><tbody><tr><td><strong><code>CA</code> (<code>$7K</code>) -&gt; <code>WA</code> (<code>$72.8K</code>)</strong> (<code>$40K/$80K</code>)</td><td style="text-align:right"><code>$238.00</code></td><td style="text-align:right"><code>$1,645.00</code></td><td style="text-align:right"><strong><code>$1,883.00</code></strong></td><td style="text-align:right"><code>$1,820.00</code></td><td style="text-align:right"><code>$2,058.00</code></td><td style="text-align:right"><strong><code>+$175.00</code></strong></td><td style="text-align:center"><code>$126.00</code> vs. <code>$168.00</code> (<code>+$42.00</code>)</td></tr><tr><td><strong><code>NJ</code> (<code>$43.3K</code>) -&gt; <code>OR</code> (<code>$54.3K</code>)</strong> (<code>$60K/$60K</code>)</td><td style="text-align:right"><code>$1,472.20</code></td><td style="text-align:right"><code>$264.00</code></td><td style="text-align:right"><strong><code>$1,736.20</code></strong></td><td style="text-align:right"><code>$1,303.20</code></td><td style="text-align:right"><code>$2,775.40</code></td><td style="text-align:right"><strong><code>+$1,039.20</code></strong></td><td style="text-align:center"><code>$42.00</code> vs. <code>$84.00</code> (<code>+$42.00</code>)</td></tr><tr><td><strong><code>WA</code> (<code>$72.8K</code>) -&gt; <code>NY</code> (<code>$12.8K</code>)</strong> (<code>$80K/$40K</code>)</td><td style="text-align:right"><code>$1,820.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><strong><code>$1,820.00</code></strong></td><td style="text-align:right"><code>$524.80</code></td><td style="text-align:right"><code>$2,344.80</code></td><td style="text-align:right"><strong><code>+$524.80</code></strong></td><td style="text-align:center"><code>$42.00</code> vs. <code>$168.00</code> (<strong><code>+$126.00</code></strong>)</td></tr><tr><td><strong><code>FL</code> (<code>$7K</code>) -&gt; <code>ID</code> (<code>$55.3K</code>)</strong> (<code>$50K/$70K</code>)</td><td style="text-align:right"><code>$189.00</code></td><td style="text-align:right"><code>$869.40</code></td><td style="text-align:right"><strong><code>$1,058.40</code></strong></td><td style="text-align:right"><code>$995.40</code></td><td style="text-align:right"><code>$1,184.40</code></td><td style="text-align:right"><strong><code>+$126.00</code></strong></td><td style="text-align:center"><code>$42.00</code> vs. <code>$84.00</code> (<code>+$42.00</code>)</td></tr></tbody></table></div>
+<ul><li><strong>CA/NY FUTA Credit-Reduction Cash Impact (<code>Form 940 Schedule A</code>):</strong> Standard net FUTA is <strong><code>$42.00</code></strong> (<code>0.6% * $7,000.00</code>); adding the <strong><code>+1.2%</code></strong> CA/NY credit-reduction surcharge (<code>+$84.00</code>) pushes per-employee FUTA to <strong><code>$126.00</code></strong> (<code>1.8%</code>)—a <strong><code>+$4,200.00</code></strong> unbudgeted January Form 940 payment across 50 CA/NY employees.</li></ul>
+<p><strong>Year-End Form W-2 Box 15 / Box 16 / Box 17 Multi-State Tie-Out (<code>4</code> Employees):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Employee</th><th style="text-align:right">Federal Box 1</th><th>Box 15 State 1 (<code>Box 16</code> / <code>Box 17</code>)</th><th>Box 15 State 2 (<code>Box 16</code> / <code>Box 17</code>)</th><th style="text-align:right">Sum Box 16 vs. Box 1</th><th>Audit Status</th></tr></thead><tbody><tr><td><strong>Emp A (<code>MA</code> / <code>NY</code> COTE)</strong></td><td style="text-align:right"><code>$160,000.00</code></td><td><code>NY</code>: <code>$160,000.00</code> / <code>$10,000.00</code></td><td><code>MA</code>: <code>$160,000.00</code> / <code>$6,000.00</code></td><td style="text-align:right"><strong><code>+$160,000.00</code></strong></td><td><strong>EXPECTED</strong> (<code>NY Box 16 = Box 1</code>)</td></tr><tr><td><strong>Emp C (<code>NJ</code> / <code>PA</code> <code>REV-419</code>)</strong></td><td style="text-align:right"><code>$110,000.00</code></td><td><code>PA</code>: <code>$0.00</code> / <code>$0.00</code></td><td><code>NJ</code>: <code>$110,000.00</code> / <code>$4,950.00</code></td><td style="text-align:right"><code>$0.00</code></td><td><strong>EXACT TIE-OUT</strong> (<code>Reciprocity</code>)</td></tr><tr><td><strong>Emp D (<code>NJ</code> / <code>NY</code> Commuter)</strong></td><td style="text-align:right"><code>$140,000.00</code></td><td><code>NY</code>: <code>$140,000.00</code> / <code>$8,400.00</code></td><td><code>NJ</code>: <code>$140,000.00</code> / <code>$0.00</code></td><td style="text-align:right"><strong><code>+$140,000.00</code></strong></td><td><strong>EXPECTED</strong> (<code>NY</code> + Res. Report)</td></tr><tr><td><strong>Emp E (<code>NJ</code> -&gt; <code>OR</code> Jul 1)</strong></td><td style="text-align:right"><code>$120,000.00</code></td><td><code>NJ</code>: <code>$60,000.00</code> / <code>$2,700.00</code></td><td><code>OR</code>: <code>$60,000.00</code> / <code>$4,800.00</code></td><td style="text-align:right"><code>$0.00</code></td><td><strong>EXACT TIE-OUT</strong> (<code>Split Residency</code>)</td></tr><tr><td><strong>W-3 / State Roster Total</strong></td><td style="text-align:right"><strong><code>$530,000.00</code></strong></td><td><strong>Total State Box 16: <code>$830,000.00</code></strong></td><td><strong>Total State Box 17: <code>$36,850.00</code></strong></td><td style="text-align:right"><strong><code>+$300,000.00</code> (<code>156.60%</code>)</strong></td><td><strong>RECONCILED</strong> (<code>$300K</code> NY Overlap)</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for U.S. multi-state payroll withholding reciprocity, Convenience-of-the-Employer sourcing, SUTA/FUTA wage-base rules, and W-2 Box 15/16/17 tie-outs only—not CPA, tax, legal, or licensed payroll-provider advice. Verify live state SUTA taxable wage bases, DOL final annual Form 940 FUTA credit-reduction certifications, local municipal taxes (e.g., NYC/PA EIT/OH RITA), and state-specific interstate SUTA credit exceptions (such as LA/MN or PEO successor rules) with your payroll provider and qualified employment tax advisor.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local multi-state payroll compliance workbench <a href="https://multistate.hanzilla.co" target="_blank" rel="noopener noreferrer">MultiStatePayrollSheet</a>, its zero-dependency MIT Node.js CLI companion <a href="https://github.com/hanzili/multistate-w2-reciprocity-suta-cli" target="_blank" rel="noopener noreferrer">multistate-w2-reciprocity-suta-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these 16-state reciprocity checks, Convenience-of-the-Employer workday allocations, 50-state SUTA/FUTA reset calculations, and W-2 Box 15–17 reconciliations client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>MultiStatePayrollSheet:</strong> 2026/2027 U.S. multi-state W-2 payroll engine with 16-state reciprocity forms, NY/DE/NE/PA/CT/NJ Convenience-of-the-Employer double-tax checks, 50-state SUTA/FUTA credit reduction &amp; Box 16 tie-out.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://multistate.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch MultiStatePayrollSheet (multistate.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/multistate-w2-reciprocity-suta-cli" target="_blank" rel="noopener noreferrer">MIT CLI: multistate-w2-reciprocity-suta-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../48-2026-asc-718-ifrs-2-black-scholes-sab-107-forfeiture-true-up-math/"><span class="pager-dir">&larr; Previous Guide (48)</span><span class="pager-title">Engineering a 2026 ASC 718 &amp; IFRS 2 Stock-Based Compensation Engine in…</span></a><a class="pager-link" href="../50-2026-irc-482-oecd-transfer-pricing-iqr-interquartile-range-cost-plus-math/"><span class="pager-dir">Next Guide (50) &rarr;</span><span class="pager-title">Engineering a 2026 IRC §482 &amp; OECD Transfer Pricing Engine in JavaScript…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

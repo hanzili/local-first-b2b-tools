@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 ASC 718 &amp; IFRS 2 Stock-Based Compensation…</title>
+  <meta name="description" content="Deterministic 2026 ASC 718 and IFRS 2 stock option accounting engine in JavaScript: Black-Scholes-Merton grant-date fair value (d1, d2, N(d1), N(d2)…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/48-2026-asc-718-ifrs-2-black-scholes-sab-107-forfeiture-true-up-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 ASC 718 &amp; IFRS 2 Stock-Based Compensation…" />
+  <meta property="og:description" content="Deterministic 2026 ASC 718 and IFRS 2 stock option accounting engine in JavaScript: Black-Scholes-Merton grant-date fair value (d1, d2, N(d1), N(d2)…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/48-2026-asc-718-ifrs-2-black-scholes-sab-107-forfeiture-true-up-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 ASC 718 &amp; IFRS 2 Stock-Based Compensation…" />
+  <meta name="twitter:description" content="Deterministic 2026 ASC 718 and IFRS 2 stock option accounting engine in JavaScript: Black-Scholes-Merton grant-date fair value (d1, d2, N(d1), N(d2)…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 ASC 718 & IFRS 2 Stock-Based Compensation Engine in JavaScript: Black-Scholes-Merton, SAB 107 Expected Term, Graded Waterfall, Forfeiture True-Up & Audit Rollforward Math","description":"Deterministic 2026 ASC 718 and IFRS 2 stock option accounting engine in JavaScript: Black-Scholes-Merton grant-date fair value (d1, d2, N(d1), N(d2)…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/48-2026-asc-718-ifrs-2-black-scholes-sab-107-forfeiture-true-up-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/48-2026-asc-718-ifrs-2-black-scholes-sab-107-forfeiture-true-up-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, finance, startup","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 58 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">58 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">50 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 48</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 ASC 718 &amp; IFRS 2 Stock-Based Compensation Engine in JavaScript: Black-Scholes-Merton, SAB 107 Expected Term, Graded Waterfall, Forfeiture True-Up &amp; Audit Rollforward Math</h1>
+        <div class="article-meta">
+          <span>Guide 48 of 50</span>
+          <span>&middot;</span>
+          <span>12 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/48-2026-asc-718-ifrs-2-black-scholes-sab-107-forfeiture-true-up-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">finance</span><span class="tag">startup</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>StockCompASC718:</strong> 2026 FASB ASC 718 &amp; IFRS 2 stock-based compensation engine with Black-Scholes-Merton GDFV/Greeks, SAB 107 expected term, SL vs FIN 28 graded waterfalls, ASU 2016-09 forfeitures &amp; $0.00 SBC/DTA JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://asc718.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch StockCompASC718 (asc718.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc718-ifrs2-black-scholes-sbc-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc718-ifrs2-black-scholes-sbc-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Startup and growth-stage stock-based compensation (SBC) spreadsheets</strong> trigger audit restatements and broken GAAP footnotes across five recurring errors: plugging the full <code>10</code>-year contractual life into <strong>Black-Scholes-Merton (BSM)</strong> instead of the <strong>SEC SAB 107/110 Simplified Expected Term (<code>6.25</code> years)</strong>—inflating grant-date fair value (<code>GDFV</code>) and operating expenses; booking <strong>ASC 718 Straight-Line</strong> expense (<code>25.00%</code> in Year 1) on an <strong>IFRS 2</strong> or graded-vesting (<code>FIN 28</code>) ledger that legally requires tranche-by-tranche acceleration (<strong><code>52.08%</code></strong> in Year 1—a <strong><code>+$207,187.50</code></strong> Year 1 expense understatement on a <code>$765,000</code> grant); misapplying <strong>ASU 2016-09 forfeiture elections</strong> by failing to book negative catch-up reversals when unvested options lapse; booking <strong>Deferred Tax Assets (DTAs)</strong> on Incentive Stock Options (<strong>ISOs</strong>) instead of restricting DTAs to Non-Qualified Stock Options (<strong>NSOs</strong>); and routing post-exercise <strong>Tax Windfalls/Shortfalls</strong> to APIC instead of <strong>Income Tax Expense (P&amp;L)</strong>. Running equity compensation math locally keeps cap tables, 409A valuations, and executive option grants completely private.</p>
+<h2 id="1-black-scholes-merton-bsm-option-greeks-sec-sab-107110-simplified-expected-term">1. Black-Scholes-Merton (BSM), Option Greeks &amp; SEC SAB 107/110 Simplified Expected Term</h2>
+<p>Under <strong>ASC 718-10-30</strong> and <strong>IFRS 2</strong>, plain-vanilla employee stock options are valued once at grant date using <strong>Black-Scholes-Merton</strong> with the <strong>SEC SAB 107 / SAB 110 Simplified Expected Term</strong> (<code>T</code>) when the issuer lacks sufficient historical exercise data:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">SEC SAB 107 / 110 Simplified Expected Term &amp; Black-Scholes-Merton Equations
+  T_simplified   = (WeightedAvgVestingTerm + ContractualTerm) / 2
+                   // 4-yr annual graded (25%/yr, 10-yr term): (2.50 + 10.00) / 2 = 6.25 yrs
+                   // 1-yr 25% cliff + 36 monthly (10-yr term): (2.15625 + 10.00) / 2 = 6.0781 yrs
+
+  d1             = (ln(S0 / K) + (r - q + 0.5 * sigma^2) * T) / (sigma * sqrt(T))
+  d2             = d1 - sigma * sqrt(T)
+  GDFV (Call)    = S0 * exp(-q * T) * N(d1) - K * exp(-r * T) * N(d2)
+
+Option Greeks (Sensitivity &amp; Audit Disclosure Diagnostics)
+  Delta          = exp(-q * T) * N(d1)                                  // Change per +$1.00 FMV move
+  Vega (per +1%) = S0 * exp(-q * T) * n(d1) * sqrt(T) / 100             // Change per +100 bps volatility
+  Theta (Annual) = -(S0 * exp(-q * T) * n(d1) * sigma) / (2 * sqrt(T)) - r * K * exp(-r * T) * N(d2) + q * S0 * exp(-q * T) * N(d1)</code></pre></div>
+<p>For an at-the-money 2026 grant (<code>S0 = K = $12.00</code> 409A FMV, <code>T = 6.25 yrs</code>, continuous risk-free rate <code>r = 4.25%</code>, volatility <code>sigma = 65.00%</code>, dividend yield <code>q = 0.00%</code>), BSM yields <code>d1 = 0.9760</code>, <code>d2 = -0.6490</code>, <code>N(d1) = 0.8355</code>, <code>N(d2) = 0.2582</code>, and <strong><code>GDFV = $7.65</code></strong> per share (<code>$7.650272</code> exact), with <strong><code>Delta = 0.8355</code></strong>, <strong><code>Vega = $0.0743</code> per <code>+1%</code> vol</strong>, and <strong><code>Theta = -$0.4875/yr</code></strong> (<code>-$0.0013/day</code>).</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 ASC 718 / IFRS 2 Stock-Based Compensation &amp; Audit Pipeline
+ ├─ 1. Grant Valuation:   SAB 107 Term (6.25 yrs) -&gt; BSM GDFV ($7.65) + Greeks (Delta / Vega / Theta)
+ ├─ 2. Amortization:      ASC 718 Straight-Line (25%/yr) vs IFRS 2 / FIN 28 Graded (52.08% Yr 1 Front-Load)
+ ├─ 3. ASU 2016-09 Policy:Estimated Forfeiture Rate (10% + True-Up) vs Actual-as-Occurred (Q4 Reversal)
+ └─ 4. Audit &amp; Tax Close: ASC 718-10-50-2 Rollforward -&gt; $0.00 Dept SBC JEs -&gt; NSO DTA &amp; P&amp;L Windfall/Shortfall</code></pre></div>
+<h2 id="2-asc-718-straight-line-vs-ifrs-2-graded-acceleration-asu-2016-09-forfeitures-tax-windfalls">2. ASC 718 Straight-Line vs. IFRS 2 Graded Acceleration, ASU 2016-09 Forfeitures &amp; Tax Windfalls</h2>
+<ul><li><strong>ASC 718 Straight-Line vs. IFRS 2 / FIN 28 Graded (Accelerated) Attribution:</strong> Under <strong>ASC 718-10-35-8</strong>, entities may elect straight-line expense for service-only graded awards provided cumulative recognized expense never falls below the legally vested portion (<code>25%, 50%, 75%, 100%</code>). Under <strong>IFRS 2 (IG11)</strong> and <strong>ASC 718 graded (<code>FIN 28</code>)</strong>, every vesting tranche is amortized independently over its own service period (<code>1</code>, <code>2</code>, <code>3</code>, and <code>4</code> years):</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Tranche-by-Tranche Graded Attribution &amp; ASU 2016-09 Tax Equations
+  Graded_Year(y)  = sum_{k = y..M} (TrancheFV_k / k)                    // Yr 1 = 25% + 12.5% + 8.33% + 6.25% = 52.08%
+  Forfeiture CatchUp (Policy B) = -ForfeitedShares * (QuartersAccrued / TotalQuarters) * GDFV
+  Forfeiture TrueUp  (Policy A) = -(ActualForfeited - EstForfeited) * (QuartersAccrued / TotalQuarters) * GDFV
+
+  NSO Deferred Tax Asset (DTA)  = SBC_NSO * TaxRate                     // ISOs carry $0.00 DTA unless disqualifying disp.
+  Tax Windfall / (Shortfall)    = ((FMV_ex - K) - GDFV) * ExercisedShares * TaxRate   // Flows directly to P&amp;L Tax Expense!</code></pre></div>
+<ul><li><strong>Why Year 1 Front-Loading Matters:</strong> On <code>100,000</code> options (<code>$765,000.00</code> total fair value, <code>$191,250.00</code> per annual tranche), ASC 718 Straight-Line recognizes <strong><code>$191,250.00</code></strong> (<code>25.00%</code>) in Year 1, whereas IFRS 2 / FIN 28 Graded recognizes <strong><code>$398,437.50</code></strong> (<code>52.08%</code>)—a <strong><code>+$207,187.50</code></strong> (<code>2.08x</code>) Year 1 P&amp;L hit that reverses in Years 3 (<code>-$79,687.50</code>) and 4 (<code>-$143,437.50</code>) while converging to the identical <code>$765,000.00</code> lifetime total.</li><li><strong>ASU 2016-09 Forfeiture Election Convergence:</strong> When <code>16,000</code> unvested R&amp;D options forfeit on October 1 before the Year 1 cliff (<code>84,000</code> surviving -&gt; <code>21,000</code> vest at Year 1 = <strong><code>$160,650.00</code></strong>), <strong>Policy B (Actual-as-Occurred)</strong> accrues <code>$47,812.50/qtr</code> in Q1–Q3 and books a <strong><code>-$22,950.00</code></strong> catch-up reversal in Q4 (net Q4 = <code>$17,212.50</code>), whereas <strong>Policy A (<code>10%</code> Estimated Forfeiture)</strong> accrues <code>$43,031.25/qtr</code> in Q1–Q3 and takes a smoother <strong><code>-$8,606.25</code></strong> true-up in Q4 (net Q4 = <code>$31,556.25</code>). Both policies reconcile to <strong><code>$160,650.00</code></strong> (<code>$0.00</code> full-year variance).</li></ul>
+<h2 id="3-runnable-nodejs-2026-asc-718-ifrs-2-bsm-sbc-engine">3. Runnable Node.js 2026 ASC 718 / IFRS 2 BSM &amp; SBC Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.sign(n) * Math.round((Math.abs(n) + Number.EPSILON) * 100) / 100;
+const $ = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+function erf(x) {
+  const s = x &lt; 0 ? -1 : 1, ax = Math.abs(x), t = 1 / (1 + 0.3275911 * ax);
+  return s * (1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-ax * ax));
+}
+const N = (x) =&gt; 0.5 * (1 + erf(x / Math.SQRT2));
+const n = (x) =&gt; Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+
+export function bsmCall({ S0, K, T, r, sigma, q = 0 }) {
+  const sqT = Math.sqrt(T), d1 = (Math.log(S0 / K) + (r - q + 0.5 * sigma * sigma) * T) / (sigma * sqT), d2 = d1 - sigma * sqT;
+  const Nd1 = N(d1), Nd2 = N(d2), nd1 = n(d1), eQ = Math.exp(-q * T), eR = Math.exp(-r * T);
+  const fv = S0 * eQ * Nd1 - K * eR * Nd2;
+  const thetaYr = -(S0 * eQ * nd1 * sigma) / (2 * sqT) - r * K * eR * Nd2 + q * S0 * eQ * Nd1;
+  return { d1, d2, Nd1, Nd2, fv, gdfv: r2(fv), delta: eQ * Nd1, vega1Pct: (S0 * eQ * nd1 * sqT) / 100, thetaYr, thetaDay: thetaYr / 365 };
+}
+
+const T = ([1, 2, 3, 4].reduce((a, b) =&gt; a + b, 0) / 4 + 10) / 2; // SAB 107 = 6.25 yrs
+const b26 = bsmCall({ S0: 12, K: 12, T, r: 0.0425, sigma: 0.65 });
+const b24 = bsmCall({ S0: 6, K: 6, T, r: 0.04, sigma: 0.7 });
+const totFV = r2(100000 * b26.gdfv), trFV = r2(totFV / 4);
+
+const sl = [0, 1, 2, 3].map(() =&gt; trFV);
+const gr = [0, 1, 2, 3].map((y) =&gt; r2([1, 2, 3, 4].slice(y).reduce((s, k) =&gt; s + r2(trFV / k), 0)));
+const qA = [5625, 5625, 5625, 4125].map((sh) =&gt; r2(sh * b26.gdfv)); // Policy A: 10% Est + Q4 True-Up
+const qB = [6250, 6250, 6250, 2250].map((sh) =&gt; r2(sh * b26.gdfv)); // Policy B: Actual-as-Occurred
+
+const fmvEnd = 18, lots = [
+  { dept: &#x27;R&amp;D&#x27;, type: &#x27;NSO&#x27;, out: 30000, v: 20000, u: 10000, K: 6, gdfv: b24.gdfv, life: 7, rv: 1 },
+  { dept: &#x27;G&amp;A&#x27;, type: &#x27;ISO&#x27;, out: 20000, v: 15000, u: 5000, K: 6, gdfv: b24.gdfv, life: 7, rv: 1 },
+  { dept: &#x27;R&amp;D&#x27;, type: &#x27;NSO&#x27;, out: 44000, v: 11000, u: 33000, K: 12, gdfv: b26.gdfv, life: 9, rv: 3 },
+  { dept: &#x27;S&amp;M&#x27;, type: &#x27;NSO&#x27;, out: 25000, v: 6250, u: 18750, K: 12, gdfv: b26.gdfv, life: 9, rv: 3 },
+  { dept: &#x27;G&amp;A&#x27;, type: &#x27;ISO&#x27;, out: 15000, v: 3750, u: 11250, K: 12, gdfv: b26.gdfv, life: 9, rv: 3 },
+];
+const sum = (fn) =&gt; lots.reduce((s, l) =&gt; s + fn(l), 0);
+const endOut = sum((l) =&gt; l.out), vestOut = sum((l) =&gt; l.v), unrec = r2(sum((l) =&gt; l.u * l.gdfv));
+
+const rd = r2(10000 * b24.gdfv + 11000 * b26.gdfv), sm = r2(6250 * b26.gdfv), ga = r2(5000 * b24.gdfv + 3750 * b26.gdfv);
+const apic = r2(rd + sm + ga), dta26 = r2((rd + sm) * 0.25);
+const exDta = r2(10000 * b24.gdfv * 0.25), windfall = r2(10000 * (18 - 6) * 0.25 - exDta), shortfall = r2(10000 * (9 - 6) * 0.25 - exDta);
+
+console.log(&#x27;BSM_2026:&#x27;, { T, d1: b26.d1.toFixed(4), d2: b26.d2.toFixed(4), Nd1: b26.Nd1.toFixed(4), Nd2: b26.Nd2.toFixed(4), gdfv: $(b26.gdfv), delta: b26.delta.toFixed(4), vega1Pct: `$${b26.vega1Pct.toFixed(4)}`, thetaYr: `-$${Math.abs(b26.thetaYr).toFixed(4)}` });
+console.log(&#x27;WATERFALL:&#x27;, [0, 1, 2, 3].map((y) =&gt; ({ yr: y + 1, sl: $(sl[y]), graded: $(gr[y]), spread: $(r2(gr[y] - sl[y])) })));
+console.log(&#x27;FORFEITURE_YR1:&#x27;, { qA: qA.map($), totA: $(qA.reduce((a, b) =&gt; r2(a + b), 0)), qB: qB.map($), totB: $(qB.reduce((a, b) =&gt; r2(a + b), 0)) });
+console.log(&#x27;ROLLFORWARD:&#x27;, { endOut, endWaep: $(sum((l) =&gt; l.out * l.K) / endOut), endWagdfv: $(sum((l) =&gt; l.out * l.gdfv) / endOut), endWarcl: (sum((l) =&gt; l.out * l.life) / endOut).toFixed(2), endAiv: $(sum((l) =&gt; l.out * (fmvEnd - l.K))), vestOut, vestWaep: $(sum((l) =&gt; l.v * l.K) / vestOut), vestWagdfv: $(sum((l) =&gt; l.v * l.gdfv) / vestOut), vestWarcl: (sum((l) =&gt; l.v * l.life) / vestOut).toFixed(2), vestAiv: $(sum((l) =&gt; l.v * (fmvEnd - l.K))), unrec: $(unrec), recYrs: (sum((l) =&gt; l.u * l.gdfv * l.rv) / unrec).toFixed(2) });
+console.log(&#x27;JOURNAL_TAX:&#x27;, { rd: $(rd), sm: $(sm), ga: $(ga), apic: $(apic), diff: $(r2(rd + sm + ga - apic)), dta26: $(dta26), exDta: $(exDta), windfall: $(windfall), shortfall: $(shortfall) });</code></pre></div>
+<h2 id="4-verified-2026-asc-718-ifrs-2-waterfall-rollforward-000-journal-tie-out">4. Verified 2026 ASC 718 / IFRS 2 Waterfall, Rollforward &amp; <code>$0.00</code> Journal Tie-Out</h2>
+<p><strong>ASC 718 Straight-Line vs. IFRS 2 / FIN 28 Graded Amortization Waterfall (<code>100,000</code> Options, <code>$7.65</code> GDFV, <code>$765,000.00</code> Total):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Vesting Year</th><th style="text-align:right">Tranche 1 (<code>1 yr</code>)</th><th style="text-align:right">Tranche 2 (<code>2 yr</code>)</th><th style="text-align:right">Tranche 3 (<code>3 yr</code>)</th><th style="text-align:right">Tranche 4 (<code>4 yr</code>)</th><th style="text-align:right"><strong>ASC 718 SL (<code>%</code>)</strong></th><th style="text-align:right"><strong>IFRS 2 Graded (<code>%</code>)</strong></th><th style="text-align:right"><strong>Graded - SL Spread</strong></th></tr></thead><tbody><tr><td style="text-align:center"><strong>Year 1</strong></td><td style="text-align:right"><code>$191,250.00</code></td><td style="text-align:right"><code>$95,625.00</code></td><td style="text-align:right"><code>$63,750.00</code></td><td style="text-align:right"><code>$47,812.50</code></td><td style="text-align:right"><code>$191,250.00</code> (<code>25.00%</code>)</td><td style="text-align:right"><strong><code>$398,437.50</code> (<code>52.08%</code>)</strong></td><td style="text-align:right"><strong><code>+$207,187.50</code> (<code>2.08x</code>)</strong></td></tr><tr><td style="text-align:center"><strong>Year 2</strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$95,625.00</code></td><td style="text-align:right"><code>$63,750.00</code></td><td style="text-align:right"><code>$47,812.50</code></td><td style="text-align:right"><code>$191,250.00</code> (<code>25.00%</code>)</td><td style="text-align:right"><code>$207,187.50</code> (<code>27.08%</code>)</td><td style="text-align:right"><code>+$15,937.50</code></td></tr><tr><td style="text-align:center"><strong>Year 3</strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$63,750.00</code></td><td style="text-align:right"><code>$47,812.50</code></td><td style="text-align:right"><code>$191,250.00</code> (<code>25.00%</code>)</td><td style="text-align:right"><code>$111,562.50</code> (<code>14.58%</code>)</td><td style="text-align:right"><code>-$79,687.50</code></td></tr><tr><td style="text-align:center"><strong>Year 4</strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$47,812.50</code></td><td style="text-align:right"><code>$191,250.00</code> (<code>25.00%</code>)</td><td style="text-align:right"><code>$47,812.50</code> (<code>6.25%</code>)</td><td style="text-align:right"><code>-$143,437.50</code></td></tr><tr><td style="text-align:center"><strong>4-Yr Total</strong></td><td style="text-align:right"><code>$191,250.00</code></td><td style="text-align:right"><code>$191,250.00</code></td><td style="text-align:right"><code>$191,250.00</code></td><td style="text-align:right"><code>$191,250.00</code></td><td style="text-align:right"><strong><code>$765,000.00</code> (<code>100%</code>)</strong></td><td style="text-align:right"><strong><code>$765,000.00</code> (<code>100%</code>)</strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td></tr></tbody></table></div>
+<p><strong>ASU 2016-09 Forfeiture Election Quarterly Comparison (<code>16,000</code> R&amp;D Options Forfeited Oct 1 Before Year 1 Cliff):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Quarter (FY2026)</th><th style="text-align:right">Policy A (<code>10%</code> Est. + Q4 True-Up)</th><th style="text-align:right">Policy B (Actual-as-Occurred)</th><th style="text-align:right">Variance (<code>B - A</code>)</th><th>Q4 Adjustment Mechanics</th></tr></thead><tbody><tr><td style="text-align:center"><strong>Q1 / Q2 / Q3 (each)</strong></td><td style="text-align:right"><code>$43,031.25</code> (<code>5,625</code> sh/qtr)</td><td style="text-align:right"><code>$47,812.50</code> (<code>6,250</code> sh/qtr)</td><td style="text-align:right"><code>+$4,781.25</code></td><td><code>3</code>-qtr cum: <code>$129,093.75</code> (A) vs. <code>$143,437.50</code> (B)</td></tr><tr><td style="text-align:center"><strong>Q4 (16K Forfeited)</strong></td><td style="text-align:right"><strong><code>$31,556.25</code></strong> (<code>4,125</code> sh net)</td><td style="text-align:right"><strong><code>$17,212.50</code></strong> (<code>2,250</code> sh net)</td><td style="text-align:right"><strong><code>-$14,343.75</code></strong></td><td>Regular <code>$40,162.50</code> minus <code>-$8,606.25</code> (A) vs. <code>-$22,950.00</code> (B)</td></tr><tr><td style="text-align:center"><strong>Full Year 1 Total</strong></td><td style="text-align:right"><strong><code>$160,650.00</code></strong> (<code>21,000</code> sh)</td><td style="text-align:right"><strong><code>$160,650.00</code></strong> (<code>21,000</code> sh)</td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td><strong>Exact Full-Year Convergence</strong> on <code>84,000</code> surviving grants</td></tr></tbody></table></div>
+<p><strong>ASC 718-10-50-2 Audit Footnote Rollforward (<code>FY2026</code>, Dec 31 FMV = <code>$18.00/sh</code>, 2024 GDFV = <code>$3.99</code>, 2026 GDFV = <code>$7.65</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Stock Option Activity</th><th style="text-align:right">Options</th><th style="text-align:right"><code>WAEP</code></th><th style="text-align:right"><code>WAGDFV</code></th><th style="text-align:center"><code>WARCL</code></th><th style="text-align:right">Aggregate Intrinsic Value</th></tr></thead><tbody><tr><td><strong>Outstanding — Jan 1, 2026</strong></td><td style="text-align:right"><code>60,000</code></td><td style="text-align:right"><code>$6.00</code></td><td style="text-align:right"><code>$3.99</code></td><td style="text-align:center">—</td><td style="text-align:right">—</td></tr><tr><td><strong>+ Granted (<code>60K</code> R&amp;D / <code>25K</code> S&amp;M / <code>15K</code> G&amp;A)</strong></td><td style="text-align:right"><code>100,000</code></td><td style="text-align:right"><code>$12.00</code></td><td style="text-align:right"><code>$7.65</code></td><td style="text-align:center">—</td><td style="text-align:right">—</td></tr><tr><td><strong>- Exercised (<code>2024-A</code> NSO @ <code>$18.00</code> FMV)</strong></td><td style="text-align:right"><code>(10,000)</code></td><td style="text-align:right"><code>$6.00</code></td><td style="text-align:right"><code>$3.99</code></td><td style="text-align:center">—</td><td style="text-align:right"><code>$120,000.00</code> (at exercise)</td></tr><tr><td><strong>- Forfeited (<code>2026-A</code> R&amp;D NSO)</strong></td><td style="text-align:right"><code>(16,000)</code></td><td style="text-align:right"><code>$12.00</code></td><td style="text-align:right"><code>$7.65</code></td><td style="text-align:center">—</td><td style="text-align:right">—</td></tr><tr><td><strong>Outstanding — Dec 31, 2026</strong></td><td style="text-align:right"><strong><code>134,000</code></strong></td><td style="text-align:right"><strong><code>$9.76</code></strong></td><td style="text-align:right"><strong><code>$6.28</code></strong></td><td style="text-align:center"><strong><code>8.25 yrs</code></strong></td><td style="text-align:right"><strong><code>$1,104,000.00</code></strong></td></tr><tr><td><strong>Vested &amp; Exercisable — Dec 31, 2026</strong></td><td style="text-align:right"><strong><code>56,000</code></strong></td><td style="text-align:right"><strong><code>$8.25</code></strong></td><td style="text-align:right"><strong><code>$5.36</code></strong></td><td style="text-align:center"><strong><code>7.75 yrs</code></strong></td><td style="text-align:right"><strong><code>$546,000.00</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>ASC 718-10-50-2(i) Disclosure:</strong> Unrecognized compensation cost at December 31, 2026 equals <strong><code>$541,800.00</code></strong>, to be recognized over a weighted-average remaining period of <strong><code>2.78</code> years</strong>.</li></ul>
+<p><strong><code>$0.00</code> Balanced FY2026 Department SBC, NSO DTA &amp; ASU 2016-09 Tax Windfall/Shortfall Journal Entries (<code>25.00%</code> Statutory Tax Rate):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Journal Entry / Scenario</th><th>Account</th><th style="text-align:right">Debit (<code>DR</code>)</th><th style="text-align:right">Credit (<code>CR</code>)</th><th>Imbalance / Rule Check</th></tr></thead><tbody><tr><td><strong>JE #1: FY2026 SBC Accrual</strong> (<code>2024</code> Yr 3 <code>$59,850</code> + <code>2026</code> Yr 1 <code>$160,650</code>)</td><td>SBC Expense — R&amp;D / S&amp;M / G&amp;A</td><td style="text-align:right"><code>$124,050.00</code> / <code>$47,812.50</code> / <code>$48,637.50</code></td><td style="text-align:right">—</td><td>Total DR <strong><code>$220,500.00</code></strong></td></tr><tr><td></td><td>Additional Paid-In Capital (APIC)</td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>$220,500.00</code></strong></td><td><strong><code>$0.00</code> Balanced</strong></td></tr><tr><td><strong>JE #2: FY2026 NSO DTA (<code>25%</code>)</strong> (Excludes <code>$48,637.50</code> G&amp;A ISOs!)</td><td>Deferred Tax Asset (DTA) / Deferred Tax Benefit</td><td style="text-align:right"><strong><code>$42,965.63</code></strong></td><td style="text-align:right"><strong><code>$42,965.63</code></strong></td><td><strong><code>$0.00</code> Balanced</strong> (<code>25% * $171,862.50</code>)</td></tr><tr><td><strong>JE #3: NSO Exercise Windfall</strong> (<code>10K</code> sh @ <code>$18.00</code> FMV, <code>$120K</code> ded.)</td><td>Income Tax Payable (<code>$120K * 25%</code>)</td><td style="text-align:right"><strong><code>$30,000.00</code></strong></td><td style="text-align:right">—</td><td>Excess benefit -&gt; P&amp;L!</td></tr><tr><td></td><td>DTA Reversal (<code>10K * $3.99 * 25%</code>) / <strong>Tax Windfall (P&amp;L)</strong></td><td style="text-align:right">—</td><td style="text-align:right"><code>$9,975.00</code> / <strong><code>$20,025.00</code></strong></td><td><strong><code>$0.00</code> Balanced</strong> (ASU 2016-09)</td></tr><tr><td><strong>Sensitivity: Tax Shortfall</strong> (Same <code>10K</code> NSOs @ <code>$9.00</code> FMV, <code>$30K</code> ded.)</td><td>Income Tax Payable / <strong>Tax Shortfall (P&amp;L)</strong></td><td style="text-align:right"><code>$7,500.00</code> / <strong><code>$2,475.00</code></strong></td><td style="text-align:right">—</td><td>Deficiency -&gt; P&amp;L Tax Exp.!</td></tr><tr><td></td><td>DTA Reversal (<code>10K * $3.99 * 25%</code>)</td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>$9,975.00</code></strong></td><td><strong><code>$0.00</code> Balanced</strong> (No APIC pool)</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for ASC 718 / IFRS 2 stock-based compensation math, Black-Scholes-Merton modeling, SAB 107 simplified expected term, and ASU 2016-09 forfeiture/tax mechanics only—not CPA, audit, legal, tax, or IRC §409A valuation advice. Obtain independent 409A fair market valuations, peer-group volatility studies, and auditor sign-off on market/performance awards, modifications, and international tax withholding before finalizing GAAP or IFRS financial statements.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local ASC 718 &amp; IFRS 2 stock compensation calculator and audit rollforward workbench <a href="https://asc718.hanzilla.co" target="_blank" rel="noopener noreferrer">StockCompASC718</a>, its zero-dependency MIT Node.js CLI companion <a href="https://github.com/hanzili/asc718-ifrs2-black-scholes-sbc-cli" target="_blank" rel="noopener noreferrer">asc718-ifrs2-black-scholes-sbc-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these Black-Scholes-Merton valuations, SAB 107 terms, graded vs. straight-line waterfalls, forfeiture true-ups, and <code>$0.00</code> balanced journal entries entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>StockCompASC718:</strong> 2026 FASB ASC 718 &amp; IFRS 2 stock-based compensation engine with Black-Scholes-Merton GDFV/Greeks, SAB 107 expected term, SL vs FIN 28 graded waterfalls, ASU 2016-09 forfeitures &amp; $0.00 SBC/DTA JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://asc718.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch StockCompASC718 (asc718.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc718-ifrs2-black-scholes-sbc-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc718-ifrs2-black-scholes-sbc-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../47-2026-iso-20022-sepa-pain-001-001-09-iban-mod97-structured-address-math/"><span class="pager-dir">&larr; Previous Guide (47)</span><span class="pager-title">Engineering a 2026 ISO 20022 SEPA pain.001.001.09 Payment Engine in…</span></a><a class="pager-link" href="../49-2026-us-multi-state-payroll-reciprocity-convenience-rule-suta-reset-math/"><span class="pager-dir">Next Guide (49) &rarr;</span><span class="pager-title">Engineering a 2026 U.S. Multi-State Payroll Engine in JavaScript: 16-State…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

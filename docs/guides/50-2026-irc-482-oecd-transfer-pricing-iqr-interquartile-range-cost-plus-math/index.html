@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 IRC §482 &amp; OECD Transfer Pricing Engine in…</title>
+  <meta name="description" content="Deterministic 2026 IRC §482 &amp; OECD Transfer Pricing workbench in JavaScript: exact Treas. Reg. §1.482-1(e)(2)(iii)(C) Interquartile Range (Q1/Median/Q3) vs…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/50-2026-irc-482-oecd-transfer-pricing-iqr-interquartile-range-cost-plus-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 IRC §482 &amp; OECD Transfer Pricing Engine in…" />
+  <meta property="og:description" content="Deterministic 2026 IRC §482 &amp; OECD Transfer Pricing workbench in JavaScript: exact Treas. Reg. §1.482-1(e)(2)(iii)(C) Interquartile Range (Q1/Median/Q3) vs…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/50-2026-irc-482-oecd-transfer-pricing-iqr-interquartile-range-cost-plus-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 IRC §482 &amp; OECD Transfer Pricing Engine in…" />
+  <meta name="twitter:description" content="Deterministic 2026 IRC §482 &amp; OECD Transfer Pricing workbench in JavaScript: exact Treas. Reg. §1.482-1(e)(2)(iii)(C) Interquartile Range (Q1/Median/Q3) vs…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 IRC §482 & OECD Transfer Pricing Engine in JavaScript: Interquartile Range (IQR), Median True-Up, §6662 Penalties & Chapter VII Cost-Plus Math","description":"Deterministic 2026 IRC §482 & OECD Transfer Pricing workbench in JavaScript: exact Treas. Reg. §1.482-1(e)(2)(iii)(C) Interquartile Range (Q1/Median/Q3) vs…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/50-2026-irc-482-oecd-transfer-pricing-iqr-interquartile-range-cost-plus-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/50-2026-irc-482-oecd-transfer-pricing-iqr-interquartile-range-cost-plus-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, transferpricing, tax, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 58 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">58 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">50 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 50</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 IRC §482 &amp; OECD Transfer Pricing Engine in JavaScript: Interquartile Range (IQR), Median True-Up, §6662 Penalties &amp; Chapter VII Cost-Plus Math</h1>
+        <div class="article-meta">
+          <span>Guide 50 of 50</span>
+          <span>&middot;</span>
+          <span>14 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/50-2026-irc-482-oecd-transfer-pricing-iqr-interquartile-range-cost-plus-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">transferpricing</span><span class="tag">tax</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>TransferPricingSheet:</strong> 2026 IRC §482 &amp; OECD Transfer Pricing IQR workbench (exact Treas. Reg. §1.482-1(e) quartiles), Median True-Up, §6662 20%/40% penalties, Chapter VII LVAIGS/SCM fees, $0.00 elim JEs &amp; Form 5472/CbCR.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://transferprice.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch TransferPricingSheet (transferprice.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/oecd-irc482-transfer-pricing-iqr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: oecd-irc482-transfer-pricing-iqr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Cross-border intercompany pricing spreadsheets</strong> fail IRS IRC §482 audits and trigger severe tax adjustments across five recurring bugs: calling Excel <code>PERCENTILE.INC</code> instead of the exact <strong>Treas. Reg. §1.482-1(e)(2)(iii)(C)</strong> quartile rule—falsely marking compliant tested parties as out-of-range by <code>30–60 bps</code>; assuming an out-of-range tested party adjusts merely to the nearest quartile edge (<code>Q1</code> or <code>Q3</code>) when <strong>Treas. Reg. §1.482-1(e)(3)</strong> snaps the result <strong>all the way back to the <code>50th</code> percentile Median</strong>; thinking <strong>IRC §6662(e)/(h)</strong> <code>20%/40%</code> valuation misstatement penalties only hit <code>$5M/$20M</code> Fortune 500s while overlooking the <strong><code>10% / 20%</code> of gross receipts</strong> lower bound that catches mid-market subsidiaries; bundling <strong>0% non-rechargeable Shareholder Costs</strong> into <strong>OECD Chapter VII</strong> management fee pools or misbooking eliminating consolidation JEs; and missing <strong>IRS Form 5472 <code>$25,000</code></strong> per-party penalties or the <strong><code>€750M</code> OECD CbCR vs. <code>$850M</code> IRS Form 8975</strong> FX secondary-filing trap. Running transfer pricing benchmarks locally keeps comparable sets, intercompany agreements, and subsidiary trial balances private.</p>
+<h2 id="1-exact-treas-reg-1482-1e2iiic-iqr-quartiles-plis-median-true-up-math">1. Exact Treas. Reg. §1.482-1(e)(2)(iii)(C) IQR Quartiles, PLIs &amp; Median True-Up Math</h2>
+<p>Under <strong>Treas. Reg. §1.482-1(e)(2)(iii)(C)</strong>, quartiles over <code>n</code> sorted uncontrolled comparable Profit Level Indicators (<code>x[1] &lt;= ... &lt;= x[n]</code>, 1-indexed) do <strong>not</strong> use linear interpolation (<code>1 + (n - 1) * p</code>). Instead, for percentile <code>p</code> (<code>0.25</code>, <code>0.50</code>, <code>0.75</code>), compute <code>k = n * p</code>: if <code>k</code> is an <strong>exact integer</strong>, take the midpoint <code>(x[k] + x[k + 1]) / 2</code>; if <code>k</code> is <strong>not an integer</strong>, take the single observation <code>x[ceil(k)]</code>:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Treas. Reg. §1.482-1(e)(2)(iii)(C) IQR &amp; Profit Level Indicator (PLI) Formulas
+  k                  = n * p                                         // p in {0.25, 0.50, 0.75}
+  IRS_Percentile(p)  = isInteger(k) ? (x[k] + x[k + 1]) / 2 : x[ceil(k)]
+
+  Net Cost Plus (NCP)= OperatingProfit / (COGS + OpEx)               // Captive R&amp;D / Contract Mfg
+  Operating Margin   = OperatingProfit / NetRevenue                  // Limited-Risk Distributor
+  Berry Ratio        = GrossProfit / OperatingExpenses               // Routine Intermediary (&gt;1.00x)
+  Resale-Minus (RPM) = GrossProfit / ThirdPartyResaleRevenue         // TransferPrice = Rev*(1 - GM)
+
+Automatic Median True-Up (Treas. Reg. §1.482-1(e)(3))
+  InRange            = (TestedPLI &gt;= Q1) AND (TestedPLI &lt;= Q3)
+  TargetPLI          = InRange ? TestedPLI : Median                  // Snaps to Median, NOT Q1/Q3
+  MedianTrueUp       = InRange ? 0 : abs(BilledRevenue - round(TotalCosts * (1 + Median)))</code></pre></div>
+<ul><li><strong>Why Excel <code>PERCENTILE.INC</code> Breaks IRS Audits:</strong> On <code>8</code> sorted Net Cost Plus (NCP) comparables (<code>[4.20%, 5.60%, 6.80%, 7.40%, 8.60%, 9.20%, 10.80%, 13.40%]</code>), <strong>Treas. Reg. §1.482-1(e)(2)(iii)(C)</strong> yields <code>Q1 = 6.20%</code>, <code>Median = 8.00%</code>, <code>Q3 = 10.00%</code> (whereas Excel <code>PERCENTILE.INC</code> narrows the band to <code>[6.50%, 9.60%]</code>, shrinking <code>Q1</code> by <code>+30 bps</code> and <code>Q3</code> by <code>-40 bps</code>!). A captive R&amp;D subsidiary earning <strong><code>6.35%</code> NCP</strong> passes cleanly under IRS law (<code>$0.00</code> adjustment), yet fails under Excel <code>PERCENTILE.INC</code>! On an odd <code>n = 7</code> sample (<code>[4.50%, 6.00%, 7.20%, 8.10%, 9.50%, 11.20%, 14.00%]</code>), the <code>ceil(k)</code> rule produces <code>[6.00%, 8.10%, 11.20%]</code> vs. Excel&#x27;s <code>[6.60%, 8.10%, 10.35%]</code> (<code>60–85 bps</code> drift!).</li><li><strong>Automatic Median Snap-Back &amp; IRC §6662(e)/(h) <code>20% / 40%</code> Penalties:</strong> When foreign captive R&amp;D sub <code>DevSub</code> (<code>$25,000,000.00</code> costs) bills U.S. parent <code>USCo</code> <code>$28,500,000.00</code> (<code>14.00%</code> NCP &gt; <code>Q3 10.00%</code>), §482 snaps <code>DevSub</code> back to the <strong><code>8.00%</code> Median</strong> (<code>$27,000,000.00</code>), generating a <strong><code>$1,500,000.00</code></strong> U.S. taxable-income adjustment (<strong><code>+$500,000.00</code></strong> worse than a naive <code>Q3</code> boundary adjustment!). Under <strong>IRC §6662(e)(1)(B)(ii)</strong> and <strong>§6662(h)(2)(A)(iii)</strong> (absent contemporaneous <strong>Treas. Reg. §1.6662-6(d)</strong> documentation), the net §482 penalty triggers at the <strong>lesser of <code>$5M</code> or <code>10%</code> of gross receipts (<code>20%</code> penalty)</strong> and the <strong>lesser of <code>$20M</code> or <code>20%</code> of gross receipts (<code>40%</code> penalty)</strong>—in addition to the transactional <code>&gt;= 200% / &lt;= 50%</code> (<code>20%</code>) and <code>&gt;= 400% / &lt;= 25%</code> (<code>40%</code>) price tests. Thus, on <code>$12,000,000.00</code> U.S. gross receipts (<code>10% = $1.2M</code>), that <code>$1.5M</code> adjustment triggers <strong><code>$315,000.00</code></strong> tax (<code>21%</code>) + <strong><code>$63,000.00</code></strong> (<code>20%</code> penalty); on <code>$7,000,000.00</code> gross receipts (<code>20% = $1.4M</code>), it triggers the <strong><code>40%</code> gross penalty (<code>$126,000.00</code>)</strong>!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 IRC §482 &amp; OECD Transfer Pricing Compliance Pipeline
+ ├─ 1. Benchmark IQR: Sort Comparables -&gt; Apply §1.482-1(e)(2)(iii)(C) k = n*p Rule (No Excel Drift)
+ ├─ 2. Median True-Up: Outside [Q1, Q3] -&gt; Snap to 50th Median -&gt; Test §6662(e) 20% / §6662(h) 40%
+ ├─ 3. Ch. VII Fees:  Carve Out 0% Shareholder Costs -&gt; 5% OECD LVAIGS vs 0% IRS SCM -&gt; $0.00 Elim JEs
+ └─ 4. Global Filing: Form 5472 ($25K/Party + 30-Day Rolls) | €750M OECD CbCR vs $850M IRS Form 8975</code></pre></div>
+<h2 id="2-oecd-chapter-vii-management-fees-000-eliminating-jes-form-5472-cbcr-thresholds">2. OECD Chapter VII Management Fees, <code>$0.00</code> Eliminating JEs, Form 5472 &amp; CbCR Thresholds</h2>
+<ul><li><strong>OECD Chapter VII Intercompany Management Fee Allocation (LVAIGS vs. IRS SCM):</strong> Headquarters shared-service pools must first strip out <strong>Shareholder / Stewardship Costs</strong> (board governance, parent investor relations, M&amp;A equity structuring, consolidated statutory audit — <strong>OECD ¶7.9–7.10</strong>, <strong>Treas. Reg. §1.482-9(l)(3)(iv)</strong>), which carry a mandatory <strong><code>0.00%</code> recharge</strong> and stay on the parent&#x27;s books. Remaining direct-charged and pooled routine back-office services (IT helpdesk, payroll ops, AP/AR) are allocated via objective keys (headcount/revenue) under either: 1. <strong>OECD <code>5.00%</code> LVAIGS Safe Harbor (Chapter VII Section D, ¶7.43–7.65):</strong> Applies a fixed <code>5.00%</code> markup without a bespoke benchmark study; or 2. <strong>IRS Services Cost Method (SCM, Treas. Reg. §1.482-9(b)):</strong> Permits a <strong><code>0.00%</code> markup (at cost)</strong> for specified covered back-office services (<strong>Rev. Proc. 2007-13</strong>) or low-margin services (<code>median &lt;= 7%</code>) that are not core business activities.</li><li><strong>Balanced <code>$0.00</code> Eliminating Consolidation JEs:</strong> On a <code>$3,000,000.00</code> HQ cost pool (<code>$450,000.00</code> Shareholder carve-out, <code>$150,000.00</code> direct-charged routine LVAIGS onboarding to <code>DE_GmbH</code>, <code>$2,400,000.00</code> pooled across <code>US_Parent 40% / UK_Ltd 35% / DE_GmbH 25%</code>), <code>US_Parent</code> retains <code>$1,410,000.00</code> at cost and invoices subsidiaries <strong><code>$1,669,500.00</code></strong> under OECD <code>5.00%</code> LVAIGS (<code>$1,590,000.00</code> cost + <strong><code>$79,500.00</code></strong> markup) vs. <strong><code>$1,590,000.00</code></strong> under IRS SCM. In GAAP/IFRS consolidation, eliminating intercompany revenue/expense (<code>$1,669,500.00</code>) and IC A/R &amp; A/P (<code>$1,669,500.00</code>) totals <strong><code>$3,339,000.00</code> DR = <code>$3,339,000.00</code> CR (<code>$0.00</code> net proof)</strong>, restoring consolidated HQ expense to exactly <code>$3,000,000.00</code>.</li><li><strong>Form 5472 <code>$25,000</code> Penalty &amp; <code>€750M</code> OECD CbCR (<code>Form 8975</code>) FX Trap:</strong></li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Statutory Reporting &amp; Penalty Threshold Formulas
+  Form5472_Penalty   = RelatedParties * $25,000 * (1 + ceil(DaysPast90DayIRSNotice / 30))
+  OECD_CbCR_Trigger  = (GroupRevenue_USD / EUR_USD_FX) &gt;= €750,000,000
+  IRS_8975_Trigger   = GroupRevenue_USD &gt;= $850,000,000
+  SecondaryCbCR_Trap = (!IRS_8975_Trigger) AND OECD_CbCR_Trigger     // EU local filing exposure!</code></pre></div>
+<p>Any <code>25%</code> foreign-owned U.S. corporation—or <strong>foreign-owned single-member U.S. disregarded LLC</strong> (<strong>Treas. Reg. §301.7701-2(c)(2)(vi)</strong>)—that misses <strong>Form 5472</strong> for <code>3</code> foreign related parties and runs <code>60</code> days past the IRS 90-day cure notice owes <strong><code>$225,000.00</code></strong> (<code>3 * $25,000</code> initial + <code>3 * 2 * $25,000</code> continuation) even with <code>$0.00</code> U.S. taxable income! Likewise, a U.S.-parented group with <strong><code>$830,000,000.00</code></strong> revenue sits <em>below</em> the IRS <strong>Form 8975 <code>$850M</code></strong> floor (<strong>Treas. Reg. §1.6038-4(h)</strong>), yet at <code>1.08 EUR/USD</code> equals <strong><code>€768,518,518.52 &gt;= €750M</code></strong>, exposing EU subsidiaries to local <strong>secondary CbCR filing</strong> unless the U.S. parent files Form 8975 voluntarily.</p>
+<h2 id="3-runnable-nodejs-2026-irc-482-oecd-transfer-pricing-engine">3. Runnable Node.js 2026 IRC §482 &amp; OECD Transfer Pricing Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) =&gt; Math.round((n + Number.EPSILON) * 10000) / 10000;
+const $ = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (n) =&gt; `${(n * 100).toFixed(2)}%`;
+
+// 1. Exact Treas. Reg. §1.482-1(e)(2)(iii)(C) quartile rule vs Excel PERCENTILE.INC
+export function irs482Percentile(sorted, p) {
+  const k = sorted.length * p;
+  return Number.isInteger(k) ? r4((sorted[k - 1] + sorted[k]) / 2) : r4(sorted[Math.ceil(k) - 1]);
+}
+
+export function excelPercentileInc(sorted, p) {
+  const pos = (sorted.length - 1) * p, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return r4(sorted[lo] + (pos - lo) * (sorted[hi] - sorted[lo]));
+}
+
+export function computeIqr(values) {
+  const s = [...values].sort((a, b) =&gt; a - b);
+  return {
+    irs: { q1: irs482Percentile(s, 0.25), med: irs482Percentile(s, 0.50), q3: irs482Percentile(s, 0.75) },
+    excel: { q1: excelPercentileInc(s, 0.25), med: excelPercentileInc(s, 0.50), q3: excelPercentileInc(s, 0.75) },
+  };
+}
+
+// 2. Profit Level Indicators (NCP, Operating Margin, Berry Ratio, Resale-Minus)
+export function calcPlis({ revenue, cogs, opex }) {
+  const gp = r2(revenue - cogs), totalCosts = r2(cogs + opex), opProfit = r2(revenue - totalCosts);
+  return { gp, totalCosts, opProfit, ncp: opProfit / totalCosts, om: opProfit / revenue, berry: gp / opex, rpmGm: gp / revenue };
+}
+
+// 3. Automatic Median True-Up &amp; IRC §6662(e)/(h) Net §482 Penalty Calculator
+export function evalTestedPartyNcp({ name, totalCosts, billedRevenue, iqr, usGrossReceipts, corpTaxRate = 0.21 }) {
+  const actualNcp = r2(billedRevenue - totalCosts) / totalCosts;
+  const inRange = actualNcp &gt;= iqr.q1 &amp;&amp; actualNcp &lt;= iqr.q3;
+  const targetNcp = inRange ? actualNcp : iqr.med;
+  const armLengthCharge = r2(totalCosts * (1 + targetNcp));
+  const adjustment = inRange ? 0 : r2(Math.abs(billedRevenue - armLengthCharge));
+  const medianSnapExtra = inRange ? 0 : r2(Math.abs(r2(totalCosts * (1 + iqr.q3)) - armLengthCharge));
+
+  const thresh20 = Math.min(5000000, r2(usGrossReceipts * 0.10));
+  const thresh40 = Math.min(20000000, r2(usGrossReceipts * 0.20));
+  const penaltyRate = adjustment &gt; thresh40 ? 0.40 : adjustment &gt; thresh20 ? 0.20 : 0;
+  const addlTax = r2(adjustment * corpTaxRate), penaltyAmt = r2(addlTax * penaltyRate);
+  return { name, actualNcp, inRange, targetNcp, adjustment, medianSnapExtra, penaltyRate, addlTax, penaltyAmt, totalCashHit: r2(addlTax + penaltyAmt) };
+}
+
+// 4. OECD Chapter VII Management Fee Pool (0% Shareholder Carve-Out, 5% LVAIGS vs 0% IRS SCM) &amp; $0.00 Elim JEs
+export function allocateMgmtFees({ totalHqPool, shareholderCosts, directChargeDe, shares, lvaigsMarkup = 0.05 }) {
+  const allocablePool = r2(totalHqPool - shareholderCosts - directChargeDe);
+  const rows = shares.map((s) =&gt; {
+    const baseAlloc = r2(allocablePool * s.weight);
+    const direct = s.entity === &#x27;DE_GmbH&#x27; ? directChargeDe : 0;
+    const retainedShareholder = s.entity === &#x27;US_Parent&#x27; ? shareholderCosts : 0;
+    const costBase = r2(baseAlloc + direct + retainedShareholder);
+    const isParent = s.entity === &#x27;US_Parent&#x27;;
+    const lvaigsMarkupAmt = isParent ? 0 : r2(costBase * lvaigsMarkup);
+    const lvaigsFee = isParent ? 0 : r2(costBase + lvaigsMarkupAmt);
+    const scmFee = isParent ? 0 : costBase;
+    return { entity: s.entity, baseAlloc, direct, retainedShareholder, costBase, lvaigsMarkupAmt, lvaigsFee, scmFee };
+  });
+
+  const subs = rows.filter((r) =&gt; r.entity !== &#x27;US_Parent&#x27;);
+  const totalIcLvaigs = r2(subs.reduce((a, b) =&gt; a + b.lvaigsFee, 0));
+  const totalIcScm = r2(subs.reduce((a, b) =&gt; a + b.scmFee, 0));
+  const totalIcMarkup = r2(subs.reduce((a, b) =&gt; a + b.lvaigsMarkupAmt, 0));
+  const elimJEs = [
+    { acct: &#x27;DR IC Management Fee Revenue (US_Parent)&#x27;, dr: totalIcLvaigs, cr: 0 },
+    ...subs.map((s) =&gt; ({ acct: `CR IC Management Fee Expense (${s.entity})`, dr: 0, cr: s.lvaigsFee })),
+    ...subs.map((s) =&gt; ({ acct: `DR IC Payable — Due to US_Parent (${s.entity})`, dr: s.lvaigsFee, cr: 0 })),
+    { acct: &#x27;CR IC Receivable — Due from Subs (US_Parent)&#x27;, dr: 0, cr: totalIcLvaigs },
+  ];
+  const totDr = r2(elimJEs.reduce((a, b) =&gt; a + b.dr, 0)), totCr = r2(elimJEs.reduce((a, b) =&gt; a + b.cr, 0));
+  return { allocablePool, rows, totalIcLvaigs, totalIcScm, totalIcMarkup, totDr, totCr, proof: r2(totDr - totCr) };
+}
+
+// 5. Form 5472 Penalty &amp; OECD CbCR / IRS Form 8975 Thresholds
+export function check5472AndCbcr({ relatedParties, daysPast90DayNotice, groupRevUsd, eurUsdRate }) {
+  const initial5472 = r2(relatedParties * 25000);
+  const continuation5472 = r2(relatedParties * (daysPast90DayNotice &gt; 0 ? Math.ceil(daysPast90DayNotice / 30) : 0) * 25000);
+  const groupRevEur = r2(groupRevUsd / eurUsdRate);
+  return {
+    initial5472, continuation5472, total5472Penalty: r2(initial5472 + continuation5472),
+    groupRevEur, triggersIrs8975: groupRevUsd &gt;= 850000000, triggersOecdCbcr: groupRevEur &gt;= 750000000,
+    secondaryFilingTrap: groupRevUsd &lt; 850000000 &amp;&amp; groupRevEur &gt;= 750000000,
+  };
+}
+
+const iqr8 = computeIqr([0.042, 0.056, 0.068, 0.074, 0.086, 0.092, 0.108, 0.134]);
+const iqr7 = computeIqr([0.045, 0.060, 0.072, 0.081, 0.095, 0.112, 0.140]);
+const pliDist = calcPlis({ revenue: 40000000, cogs: 32000000, opex: 6400000 });
+const cases = [
+  evalTestedPartyNcp({ name: &#x27;DevSub Borderline (6.35% NCP)&#x27;, totalCosts: 25000000, billedRevenue: 26587500, iqr: iqr8.irs, usGrossReceipts: 12000000 }),
+  evalTestedPartyNcp({ name: &#x27;DevSub Overcharge ($12M US Rev)&#x27;, totalCosts: 25000000, billedRevenue: 28500000, iqr: iqr8.irs, usGrossReceipts: 12000000 }),
+  evalTestedPartyNcp({ name: &#x27;DevSub Overcharge ($7M US Rev)&#x27;, totalCosts: 25000000, billedRevenue: 28500000, iqr: iqr8.irs, usGrossReceipts: 7000000 }),
+  evalTestedPartyNcp({ name: &#x27;Enterprise Sub ($100M US Rev)&#x27;, totalCosts: 100000000, billedRevenue: 114000000, iqr: iqr8.irs, usGrossReceipts: 100000000 }),
+  evalTestedPartyNcp({ name: &#x27;Enterprise Sub ($200M US Rev)&#x27;, totalCosts: 220000000, billedRevenue: 259600000, iqr: iqr8.irs, usGrossReceipts: 200000000 }),
+];
+const mgmt = allocateMgmtFees({
+  totalHqPool: 3000000, shareholderCosts: 450000, directChargeDe: 150000,
+  shares: [{ entity: &#x27;US_Parent&#x27;, weight: 0.40 }, { entity: &#x27;UK_Ltd&#x27;, weight: 0.35 }, { entity: &#x27;DE_GmbH&#x27;, weight: 0.25 }],
+});
+const reg = check5472AndCbcr({ relatedParties: 3, daysPast90DayNotice: 60, groupRevUsd: 830000000, eurUsdRate: 1.08 });
+
+console.log(&#x27;IQR_N8:&#x27;, { irs: Object.fromEntries(Object.entries(iqr8.irs).map(([k, v]) =&gt; [k, pct(v)])), excel: Object.fromEntries(Object.entries(iqr8.excel).map(([k, v]) =&gt; [k, pct(v)])) });
+console.log(&#x27;IQR_N7:&#x27;, { irs: Object.fromEntries(Object.entries(iqr7.irs).map(([k, v]) =&gt; [k, pct(v)])), excel: Object.fromEntries(Object.entries(iqr7.excel).map(([k, v]) =&gt; [k, pct(v)])) });
+console.log(&#x27;PLI_DIST:&#x27;, { gp: $(pliDist.gp), opProfit: $(pliDist.opProfit), ncp: pct(pliDist.ncp), om: pct(pliDist.om), berry: `${pliDist.berry.toFixed(2)}x`, rpmGm: pct(pliDist.rpmGm) });
+console.log(&#x27;TRUEUP_6662:&#x27;, cases.map((t) =&gt; ({ name: t.name, ncp: pct(t.actualNcp), inRange: t.inRange, target: pct(t.targetNcp), adj: $(t.adjustment), snapExtra: $(t.medianSnapExtra), penRate: pct(t.penaltyRate), tax: $(t.addlTax), pen: $(t.penaltyAmt), total: $(t.totalCashHit) })));
+console.log(&#x27;MGMT_FEES:&#x27;, { pool: $(mgmt.allocablePool), icLvaigs: $(mgmt.totalIcLvaigs), icScm: $(mgmt.totalIcScm), markup: $(mgmt.totalIcMarkup), jeDr: $(mgmt.totDr), jeCr: $(mgmt.totCr), proof: $(mgmt.proof) });
+console.log(&#x27;REG_5472_CBCR:&#x27;, { init: $(reg.initial5472), cont: $(reg.continuation5472), total: $(reg.total5472Penalty), revEur: `€${reg.groupRevEur.toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2 })}`, trap: reg.secondaryFilingTrap });</code></pre></div>
+<h2 id="4-verified-2026-irc-482-iqr-median-true-up-chapter-vii-eliminating-je-tie-out">4. Verified 2026 IRC §482 IQR, Median True-Up, Chapter VII &amp; Eliminating JE Tie-Out</h2>
+<p><strong>Treas. Reg. §1.482-1(e)(2)(iii)(C) Quartiles vs. Excel <code>PERCENTILE.INC</code> Drift &amp; Distributor PLI Check:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Benchmark Set / PLI Test</th><th style="text-align:center"><strong>IRS §1.482 IQR (<code>Q1</code> / <code>Med</code> / <code>Q3</code>)</strong></th><th style="text-align:center">Excel <code>PERCENTILE.INC</code></th><th style="text-align:center">Boundary Drift (<code>Q1</code> / <code>Q3</code>)</th><th>Compliance Impact</th></tr></thead><tbody><tr><td><strong><code>n = 8</code> NCP Comps (<code>k = 2, 4, 6</code>)</strong></td><td style="text-align:center"><strong><code>6.20%</code> / <code>8.00%</code> / <code>10.00%</code></strong></td><td style="text-align:center"><code>6.50%</code> / <code>8.00%</code> / <code>9.60%</code></td><td style="text-align:center"><code>+30 bps</code> / <code>-40 bps</code></td><td><code>6.35%</code> Tested Party: <strong>IRS PASS</strong> vs. Excel FAIL</td></tr><tr><td><strong><code>n = 7</code> NCP Comps (<code>ceil(k)</code>)</strong></td><td style="text-align:center"><strong><code>6.00%</code> / <code>8.10%</code> / <code>11.20%</code></strong></td><td style="text-align:center"><code>6.60%</code> / <code>8.10%</code> / <code>10.35%</code></td><td style="text-align:center"><code>+60 bps</code> / <code>-85 bps</code></td><td>Exact observation rule widens arm&#x27;s-length band</td></tr><tr><td><strong>Distributor PLIs (<code>$40M</code> Rev, <code>$32M</code> COGS, <code>$6.4M</code> OpEx)</strong></td><td style="text-align:center"><strong>GP <code>$8.00M</code> / EBIT <code>$1.60M</code></strong></td><td style="text-align:center"><strong>NCP <code>4.17%</code> / OM <code>4.00%</code></strong></td><td style="text-align:center"><strong>Berry <code>1.25x</code> / RPM <code>20.00%</code></strong></td><td>All 4 TNMM/RPM PLIs reconciled to exact cent</td></tr></tbody></table></div>
+<p><strong>Automatic Median True-Up (<code>8.00%</code> Target on <code>[6.20%, 10.00%]</code>) &amp; IRC §6662(e)/(h) Penalty Exposure (<code>21%</code> U.S. Corp Tax):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Tested Party Scenario</th><th style="text-align:center">Actual NCP</th><th style="text-align:center">Status -&gt; Target</th><th style="text-align:right"><strong>§482 Adjustment</strong></th><th style="text-align:right">Extra Median Snap vs. Q3</th><th style="text-align:center">Penalty Tier</th><th style="text-align:right">Add&#x27;l Tax (<code>21%</code>)</th><th style="text-align:right"><strong>§6662 Penalty</strong></th><th style="text-align:right"><strong>Total Cash Hit</strong></th></tr></thead><tbody><tr><td><strong>DevSub Borderline (<code>$12M</code> US Rev)</strong></td><td style="text-align:center"><code>6.35%</code></td><td style="text-align:center"><strong>PASS</strong> -&gt; <code>6.35%</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:center"><code>0.00%</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td></tr><tr><td><strong>DevSub Overcharge (<code>$12M</code> US Rev)</strong></td><td style="text-align:center"><code>14.00%</code></td><td style="text-align:center"><strong>FAIL</strong> -&gt; <code>8.00%</code></td><td style="text-align:right"><strong><code>$1,500,000.00</code></strong></td><td style="text-align:right"><code>+$500,000.00</code></td><td style="text-align:center"><strong><code>20.00%</code></strong> (<code>&gt;$1.2M</code>)</td><td style="text-align:right"><code>$315,000.00</code></td><td style="text-align:right"><strong><code>$63,000.00</code></strong></td><td style="text-align:right"><strong><code>$378,000.00</code></strong></td></tr><tr><td><strong>DevSub Overcharge (<code>$7M</code> US Rev)</strong></td><td style="text-align:center"><code>14.00%</code></td><td style="text-align:center"><strong>FAIL</strong> -&gt; <code>8.00%</code></td><td style="text-align:right"><strong><code>$1,500,000.00</code></strong></td><td style="text-align:right"><code>+$500,000.00</code></td><td style="text-align:center"><strong><code>40.00%</code></strong> (<code>&gt;$1.4M</code>)</td><td style="text-align:right"><code>$315,000.00</code></td><td style="text-align:right"><strong><code>$126,000.00</code></strong></td><td style="text-align:right"><strong><code>$441,000.00</code></strong></td></tr><tr><td><strong>Enterprise Sub (<code>$100M</code> US Rev)</strong></td><td style="text-align:center"><code>14.00%</code></td><td style="text-align:center"><strong>FAIL</strong> -&gt; <code>8.00%</code></td><td style="text-align:right"><strong><code>$6,000,000.00</code></strong></td><td style="text-align:right"><code>+$2,000,000.00</code></td><td style="text-align:center"><strong><code>20.00%</code></strong> (<code>&gt;$5.0M</code>)</td><td style="text-align:right"><code>$1,260,000.00</code></td><td style="text-align:right"><strong><code>$252,000.00</code></strong></td><td style="text-align:right"><strong><code>$1,512,000.00</code></strong></td></tr><tr><td><strong>Enterprise Sub (<code>$200M</code> US Rev)</strong></td><td style="text-align:center"><code>18.00%</code></td><td style="text-align:center"><strong>FAIL</strong> -&gt; <code>8.00%</code></td><td style="text-align:right"><strong><code>$22,000,000.00</code></strong></td><td style="text-align:right"><code>+$4,400,000.00</code></td><td style="text-align:center"><strong><code>40.00%</code></strong> (<code>&gt;$20.0M</code>)</td><td style="text-align:right"><code>$4,620,000.00</code></td><td style="text-align:right"><strong><code>$1,848,000.00</code></strong></td><td style="text-align:right"><strong><code>$6,468,000.00</code></strong></td></tr></tbody></table></div>
+<p><strong>OECD Chapter VII HQ Management Fee Pool (<code>$3,000,000.00</code> Total: <code>$450K</code> 0% Shareholder, <code>$150K</code> Direct LVAIGS, <code>$2.4M</code> Pooled):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Legal Entity</th><th style="text-align:center">Allocation Key</th><th style="text-align:right">Pooled Share</th><th style="text-align:right">Direct / Retained</th><th style="text-align:right">Total Cost Base</th><th style="text-align:right"><strong>OECD <code>5%</code> LVAIGS Billing</strong> (<code>Markup</code>)</th><th style="text-align:right"><strong>IRS <code>0%</code> SCM Billing</strong></th></tr></thead><tbody><tr><td><strong><code>US_Parent</code> (Retained — Non-Billed)</strong></td><td style="text-align:center"><code>40.00%</code></td><td style="text-align:right"><code>$960,000.00</code></td><td style="text-align:right"><code>$450,000.00</code> (<code>0%</code> SH)</td><td style="text-align:right"><code>$1,410,000.00</code></td><td style="text-align:right"><code>$0.00</code> (<code>Retained at Cost</code>)</td><td style="text-align:right"><code>$0.00</code> (<code>Retained</code>)</td></tr><tr><td><strong><code>UK_Ltd</code> (IC Billed)</strong></td><td style="text-align:center"><code>35.00%</code></td><td style="text-align:right"><code>$840,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$840,000.00</code></td><td style="text-align:right"><strong><code>$882,000.00</code></strong> (<code>+$42,000.00</code>)</td><td style="text-align:right"><strong><code>$840,000.00</code></strong></td></tr><tr><td><strong><code>DE_GmbH</code> (IC Billed)</strong></td><td style="text-align:center"><code>25.00%</code></td><td style="text-align:right"><code>$600,000.00</code></td><td style="text-align:right"><code>$150,000.00</code> (Direct)</td><td style="text-align:right"><code>$750,000.00</code></td><td style="text-align:right"><strong><code>$787,500.00</code></strong> (<code>+$37,500.00</code>)</td><td style="text-align:right"><strong><code>$750,000.00</code></strong></td></tr><tr><td><strong>Group Cost / Intercompany Total</strong></td><td style="text-align:center"><strong><code>100.00%</code></strong></td><td style="text-align:right"><strong><code>$2,400,000.00</code></strong></td><td style="text-align:right"><strong><code>$600,000.00</code></strong></td><td style="text-align:right"><strong><code>$3,000,000.00</code></strong></td><td style="text-align:right"><strong><code>$1,669,500.00</code></strong> (<strong><code>+$79,500.00</code></strong>)</td><td style="text-align:right"><strong><code>$1,590,000.00</code></strong></td></tr></tbody></table></div>
+<ul><li><strong><code>$0.00</code> Balanced Eliminating Consolidation JEs (OECD <code>5%</code> LVAIGS Basis):</strong></li><li>P&amp;L Elimination: <code>DR IC Management Fee Revenue (US_Parent) $1,669,500.00</code> / <code>CR IC Expense (UK_Ltd) $882,000.00</code> / <code>CR IC Expense (DE_GmbH) $787,500.00</code>.</li><li>Balance Sheet Elimination: <code>DR IC Payable (UK_Ltd) $882,000.00</code> / <code>DR IC Payable (DE_GmbH) $787,500.00</code> / <code>CR IC Receivable (US_Parent) $1,669,500.00</code>.</li><li><strong>Consolidation Proof:</strong> Total Debits <strong><code>$3,339,000.00</code></strong> = Total Credits <strong><code>$3,339,000.00</code></strong> (<strong><code>$0.00</code> Variance</strong>; consolidated HQ expense returns cleanly to <code>$3,000,000.00</code>).</li><li><strong>Form 5472 &amp; OECD CbCR (<code>Form 8975</code>) Compliance Alerts:</strong></li><li><strong>Form 5472 Penalty (<code>3</code> Foreign Related Parties, <code>60</code> Days Past IRS 90-Day Notice):</strong> <code>$75,000.00</code> initial (<code>3 * $25,000</code>) + <code>$150,000.00</code> continuation (<code>3 * 2 * $25,000</code>) = <strong><code>$225,000.00</code></strong> statutory penalty.</li><li><strong>CbCR FX Secondary-Filing Trap (<code>$830,000,000.00</code> Revenue @ <code>1.08 EUR/USD</code>):</strong> Below IRS Form 8975&#x27;s <code>$850M</code> threshold (<code>triggersIrs8975 = false</code>), yet equals <strong><code>€768,518,518.52 &gt;= €750M</code></strong> (<code>triggersOecdCbcr = true</code>) -&gt; <strong>SECONDARY FILING TRAP</strong> in EU jurisdictions unless U.S. parent voluntarily files Form 8975.</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for IRC §482 interquartile range statistics, Profit Level Indicators, IRC §6662(e)/(h) penalty thresholds, OECD Chapter VII management fee allocations, and Form 5472 / Form 8975 CbCR rules only—not CPA, international tax, legal, or transfer-pricing economist advice. Contemporaneous Treas. Reg. §1.6662-6(d) documentation, functional/FAR analyses, local-country LVAIGS adoption, withholding taxes on management fees, and DEMPE intangible rules must be reviewed with a qualified international tax advisor.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local transfer pricing and intercompany benchmark workbench <a href="https://transferprice.hanzilla.co" target="_blank" rel="noopener noreferrer">TransferPricingSheet</a>, its zero-dependency MIT Node.js CLI companion <a href="https://github.com/hanzili/oecd-irc482-transfer-pricing-iqr-cli" target="_blank" rel="noopener noreferrer"><code>oecd-irc482-transfer-pricing-iqr-cli</code></a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these exact Treas. Reg. §1.482-1(e)(2)(iii)(C) IQR solvers, Median True-Up calculations, OECD Chapter VII LVAIGS/SCM fee allocations, and <code>$0.00</code> balanced eliminating consolidation JEs client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>TransferPricingSheet:</strong> 2026 IRC §482 &amp; OECD Transfer Pricing IQR workbench (exact Treas. Reg. §1.482-1(e) quartiles), Median True-Up, §6662 20%/40% penalties, Chapter VII LVAIGS/SCM fees, $0.00 elim JEs &amp; Form 5472/CbCR.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://transferprice.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch TransferPricingSheet (transferprice.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/oecd-irc482-transfer-pricing-iqr-cli" target="_blank" rel="noopener noreferrer">MIT CLI: oecd-irc482-transfer-pricing-iqr-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../49-2026-us-multi-state-payroll-reciprocity-convenience-rule-suta-reset-math/"><span class="pager-dir">&larr; Previous Guide (49)</span><span class="pager-title">Engineering a 2026 U.S. Multi-State Payroll Engine in JavaScript: 16-State…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

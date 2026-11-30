@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="Engineering a 2026 DMARC RUA XML, Public Suffix Alignment…" />
   <meta name="twitter:description" content="Deterministic 2026 DMARC RUA XML and RFC 7208 SPF engine in JavaScript: Public Suffix List organizational domain extraction, adkim/aspf strict vs relaxed…" />
   <link rel="stylesheet" href="../../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 DMARC RUA XML, Public Suffix Alignment, DKIM-2048 & RFC 7208 SPF 10-Lookup Engine in JavaScript","description":"Deterministic 2026 DMARC RUA XML and RFC 7208 SPF engine in JavaScript: Public Suffix List organizational domain extraction, adkim/aspf strict vs relaxed…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/33-2026-dmarc-rua-xml-spf-10-lookup-dkim-2048-alignment-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/33-2026-dmarc-rua-xml-spf-10-lookup-dkim-2048-alignment-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, email, security, devops","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 54 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 DMARC RUA XML, Public Suffix Alignment, DKIM-2048 & RFC 7208 SPF 10-Lookup Engine in JavaScript","description":"Deterministic 2026 DMARC RUA XML and RFC 7208 SPF engine in JavaScript: Public Suffix List organizational domain extraction, adkim/aspf strict vs relaxed…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/33-2026-dmarc-rua-xml-spf-10-lookup-dkim-2048-alignment-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/33-2026-dmarc-rua-xml-spf-10-lookup-dkim-2048-alignment-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, email, security, devops","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 58 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">54 Browser Tools</a>
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">46 Technical Guides</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">58 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">50 Technical Guides</a>
         <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -46,7 +46,7 @@
       <header>
         <h1>Engineering a 2026 DMARC RUA XML, Public Suffix Alignment, DKIM-2048 &amp; RFC 7208 SPF 10-Lookup Engine in JavaScript</h1>
         <div class="article-meta">
-          <span>Guide 33 of 46</span>
+          <span>Guide 33 of 50</span>
           <span>&middot;</span>
           <span>7 min read</span>
           <span>&middot;</span>
@@ -55,7 +55,7 @@
         </div>
       </header>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DMARCLens:</strong> Offline DMARC RUA XML/GZ report analyzer, RFC 7208 SPF 10-DNS-lookup tree auditor &amp; CIDR flattener, and DMARC/MTA-STS/TLS-RPT/BIMI DNS generator.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://dmarc.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DMARCLens (dmarc.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/dmarc-rua-spf-cli" target="_blank" rel="noopener noreferrer">MIT CLI: dmarc-rua-spf-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DMARCLens:</strong> Offline DMARC RUA XML/GZ report analyzer, RFC 7208 SPF 10-DNS-lookup tree auditor &amp; CIDR flattener, and DMARC/MTA-STS/TLS-RPT/BIMI DNS generator.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://dmarc.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DMARCLens (dmarc.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/dmarc-rua-spf-cli" target="_blank" rel="noopener noreferrer">MIT CLI: dmarc-rua-spf-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
 
       <div class="article-body">
         <p>Email authentication rollouts fail in <strong>2026</strong> across four deterministic bugs: extracting <strong>RFC 7489</strong> Organizational Domains with naive <code>slice(-2)</code> splitting (collapsing <code>acme.co.uk</code> and <code>evil.co.uk</code> to <code>co.uk</code> and falsely passing spoofs); enforcing <code>adkim=s</code> or <code>p=reject</code> without auditing <strong>Sender Rewriting Scheme (<code>SRS</code>)</strong> forwarding traffic that survives <strong>only</strong> via aligned <strong>DKIM</strong>; leaving <strong><code>1024-bit</code> RSA DKIM</strong> selectors live under <strong>Google, Yahoo, and Microsoft 2026 bulk-sender rules</strong> (<code>&gt;= 5,000</code> msgs/day); and letting SaaS <code>include:</code> chains push <strong>RFC 7208 SPF</strong> past <strong><code>10</code> DNS lookups</strong> (<code>PermError</code>). Parsing RUA XML and SPF trees locally keeps relay IPs and mail topology off third-party clouds.</p>
@@ -163,7 +163,7 @@ console.log(&#x27;SPF_AFTER:&#x27;, auditSpf(&#x27;acme.co.uk.fixed&#x27;, DNS))
 <p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/dmarc-rua-spf-cli" target="_blank" rel="noopener noreferrer">dmarc-rua-spf-cli</a> and browser-local mail auditor <a href="https://dmarc.hanzilla.co" target="_blank" rel="noopener noreferrer">DMARCLens</a> running these DMARC RUA XML, Public Suffix alignment, DKIM-2048, and RFC 7208 SPF 10-lookup checks client-side.</em></p>
       </div>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DMARCLens:</strong> Offline DMARC RUA XML/GZ report analyzer, RFC 7208 SPF 10-DNS-lookup tree auditor &amp; CIDR flattener, and DMARC/MTA-STS/TLS-RPT/BIMI DNS generator.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://dmarc.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DMARCLens (dmarc.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/dmarc-rua-spf-cli" target="_blank" rel="noopener noreferrer">MIT CLI: dmarc-rua-spf-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DMARCLens:</strong> Offline DMARC RUA XML/GZ report analyzer, RFC 7208 SPF 10-DNS-lookup tree auditor &amp; CIDR flattener, and DMARC/MTA-STS/TLS-RPT/BIMI DNS generator.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://dmarc.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DMARCLens (dmarc.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/dmarc-rua-spf-cli" target="_blank" rel="noopener noreferrer">MIT CLI: dmarc-rua-spf-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
     </article>
 
     <nav class="pager" aria-label="Guide navigation">
