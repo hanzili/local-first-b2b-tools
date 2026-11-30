@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 UK HMRC MTD 9-Box VAT Engine in JavaScript</title>
+  <meta name="description" content="Deterministic 2026 UK HMRC Making Tax Digital (MTD) 9-Box VAT return engine in JavaScript: Construction Industry Scheme (CIS) Domestic Reverse Charge (Box…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/51-2026-uk-hmrc-mtd-9-box-vat-domestic-reverse-charge-frs-16-5-partial-exemption-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 UK HMRC MTD 9-Box VAT Engine in JavaScript" />
+  <meta property="og:description" content="Deterministic 2026 UK HMRC Making Tax Digital (MTD) 9-Box VAT return engine in JavaScript: Construction Industry Scheme (CIS) Domestic Reverse Charge (Box…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/51-2026-uk-hmrc-mtd-9-box-vat-domestic-reverse-charge-frs-16-5-partial-exemption-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 UK HMRC MTD 9-Box VAT Engine in JavaScript" />
+  <meta name="twitter:description" content="Deterministic 2026 UK HMRC Making Tax Digital (MTD) 9-Box VAT return engine in JavaScript: Construction Industry Scheme (CIS) Domestic Reverse Charge (Box…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 UK HMRC MTD 9-Box VAT Engine in JavaScript: Construction CIS Domestic Reverse Charge, PVA Imports, FRS 16.5% LCT & Partial Exemption De Minimis Math","description":"Deterministic 2026 UK HMRC Making Tax Digital (MTD) 9-Box VAT return engine in JavaScript: Construction Industry Scheme (CIS) Domestic Reverse Charge (Box…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/51-2026-uk-hmrc-mtd-9-box-vat-domestic-reverse-charge-frs-16-5-partial-exemption-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/51-2026-uk-hmrc-mtd-9-box-vat-domestic-reverse-charge-frs-16-5-partial-exemption-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, vat, hmrc, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 62 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">62 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">54 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 51</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 UK HMRC MTD 9-Box VAT Engine in JavaScript: Construction CIS Domestic Reverse Charge, PVA Imports, FRS 16.5% LCT &amp; Partial Exemption De Minimis Math</h1>
+        <div class="article-meta">
+          <span>Guide 51 of 54</span>
+          <span>&middot;</span>
+          <span>14 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/51-2026-uk-hmrc-mtd-9-box-vat-domestic-reverse-charge-frs-16-5-partial-exemption-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">vat</span><span class="tag">hmrc</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>UkVatMtdSheet:</strong> 2026 UK HMRC MTD 9-Box VAT return engine (Notice 700/12), CIS Domestic Reverse Charge, PVA CDS imports, Flat Rate Scheme 16.5% LCT test, Partial Exemption De Minimis &amp; £0.00 VAT clearing JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://ukvat.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch UkVatMtdSheet (ukvat.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/uk-hmrc-mtd-vat-drc-frs-cli" target="_blank" rel="noopener noreferrer">MIT CLI: uk-hmrc-mtd-vat-drc-frs-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 62 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>UK Making Tax Digital (MTD) VAT bridging spreadsheets</strong> trigger HMRC compliance enquiries, misstated turnover checks, and overpaid VAT across five recurring engineering failures: dumping <strong>Construction Industry Scheme (CIS) Domestic Reverse Charge (<code>VAT Act 1994 s.55A</code>)</strong> subcontractor purchases into <strong>Box 6</strong>—confusing CIS DRC with overseas B2B services reverse charges and inflating reported sales; misbooking <strong>Postponed VAT Accounting (PVA)</strong> monthly CDS import statements so businesses double-pay <code>20%</code> port VAT or omit Box 7 customs values; applying a <strong>Flat Rate Scheme (FRS)</strong> sector percentage (<code>12.0%–14.5%</code>) when the <strong>Limited Cost Trader (LCT)</strong> dual test (<code>&lt; 2.00%</code> relevant goods <strong>OR</strong> <code>&lt; £250.00/quarter</code>) mandates <strong><code>16.50%</code></strong> on VAT-inclusive turnover—and forgetting the single-purchase <strong><code>&gt;= £2,000.00</code> capital goods</strong> reclaim carve-out; rounding <strong>Partial Exemption</strong> standard-method recovery ratios down or to decimals instead of <strong>HMRC Regulation 101(4)&#x27;s mandatory ceiling to the next whole percentage point</strong>, or misapplying the <strong><code>&lt;= £625.00/month</code> AND <code>&lt;= 50.00%</code></strong> De Minimis cliff; and posting unbalanced period-end VAT clearing journals that leave lingering suspense balances against HMRC Box 5. Running MTD 9-Box VAT engines locally keeps sales ledgers, subcontractor invoices, and CDS import statements private.</p>
+<h2 id="1-hmrc-mtd-9-box-vat-mechanics-cis-domestic-reverse-charge-pva-imports">1. HMRC MTD 9-Box VAT Mechanics, CIS Domestic Reverse Charge &amp; PVA Imports</h2>
+<p>Under <strong>HMRC VAT Notice 700/12</strong> and <strong>MTD for VAT (<code>£90,000</code> registration threshold / <code>£88,000</code> deregistration threshold in 2025/2026)</strong>, Boxes <code>1</code>–<code>5</code> are reported to the exact penny (<code>£0.01</code>), while <strong>Boxes <code>6</code>–<code>9</code> MUST be truncated to whole pounds</strong> (<code>Math.trunc()</code>). The single highest-frequency UK construction accounting error is placing <strong>CIS Domestic Reverse Charge (DRC)</strong> subcontractor purchases into Box 6:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">HMRC MTD 9-Box Return Equations &amp; Self-Accounting Routing
+  Box 1 (Output VAT)   = StdSalesVAT + CIS_DRC_PurchVAT + PVA_ImportVAT + B2B_OverseasSvcVAT
+  Box 2 (NI EU Acq)    = NI_WindsorFramework_EU_AcqVAT                      // £0.00 for GB-only firms
+  Box 3 (Total VAT Due)= Box 1 + Box 2
+  Box 4 (Input VAT)    = StdPurchVAT + CIS_DRC_RecovVAT + PVA_RecovVAT - BlockedVAT - IrrecovExemptVAT
+  Box 5 (Net Payable)  = abs(Box 3 - Box 4)                                 // Pay HMRC if Box3 &gt;= Box4; else Reclaim
+  Box 6 (Net Outputs)  = trunc(StdSales + ZeroSales + CIS_DRC_Sales + ExemptSales)  // EXCLUDE CIS DRC Purch &amp; PVA!
+  Box 7 (Net Inputs)   = trunc(StdPurch + CIS_DRC_Purch + PVA_CustomsVal + OtherNetPurch)
+  Box 8 / Box 9        = NI_EU_Dispatches / NI_EU_Acquisitions              // £0 for GB-only firms
+
+CIS Domestic Reverse Charge (VAT Act 1994 s.55A) Asymmetry:
+  Supplier (Subcontractor): Box 1 = £0.00   | Box 6 = +NetSale (whole £)   | Invoice: &quot;Reverse charge: s.55A applies&quot;
+  Customer (Contractor)   : Box 1 = +20%VAT | Box 4 = +20%VAT | Box 7 = +NetPurch | Box 6 = £0 (NEVER include!)</code></pre></div>
+<ul><li><strong>Why CIS DRC Purchases Must Stay Out of Box 6:</strong> Unlike B2B overseas services reverse charges (where HMRC requires the UK customer to enter the net value in <em>both</em> Box 6 and Box 7), <strong>CIS Domestic Reverse Charge</strong> purchases by a UK main contractor enter <strong>Box 1</strong>, <strong>Box 4</strong>, and <strong>Box 7 ONLY</strong>. On a quarterly GB fit-out contractor with <code>£180,000</code> standard commercial sales (<code>£36,000</code> VAT), <code>£25,000</code> zero-rated residential new-build sales, <code>£45,000</code> DRC sales as subcontractor, <code>£70,000</code> UK materials (<code>£14,000</code> VAT), <strong><code>£35,000</code> CIS DRC electrical subcontractor purchases (<code>£7,000</code> self-accounted VAT)</strong>, <strong><code>£30,000</code> PVA HVAC imports (<code>£6,000</code> self-accounted VAT)</strong>, and <code>£2,500</code> client hospitality (<code>£500</code> blocked VAT), exact <strong>Box 6 = <code>£250,000</code></strong> (<code>£180k + £25k + £45k</code>). Mistakenly adding the <code>£35,000</code> DRC purchase bloats Box 6 to <strong><code>£285,000</code></strong> (<code>+14.00%</code> phantom turnover), triggering HMRC VAT/Corporation Tax turnover reconciliation notices.</li><li><strong>Postponed VAT Accounting (PVA) Cash-Flow Neutrality:</strong> Rather than paying <code>£6,000.00</code> import VAT upfront at the UK border and waiting for a C79 certificate, downloading the monthly <strong>CDS Postponed Import VAT Statement</strong> routes <code>+£6,000.00</code> into Box 1, <code>+£6,000.00</code> into Box 4 (for a <code>100%</code> taxable business; scaled by the recovery percentage if partially exempt), and <code>+£30,000</code> customs value into Box 7—yielding <strong><code>£0.00</code> net cash outflow</strong> (<code>£6,000 - £6,000</code>). Combined with standard purchases (<code>£14,000</code>) and DRC (<code>£7,000</code>), total Box 1 = <strong><code>£49,000.00</code></strong>, Box 4 = <strong><code>£27,000.00</code></strong> (<code>£500</code> entertaining VAT permanently blocked), and <strong>Box 5 payable = <code>£22,000.00</code></strong>.</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 UK HMRC MTD 9-Box VAT Compliance Pipeline
+ ├─ 1. Classify Txns:  Tag STD / ZERO / EXEMPT / CIS_DRC_SALE / CIS_DRC_PURCH / PVA_IMPORT / BLOCKED
+ ├─ 2. Regime Branch:  Standard vs FRS 16.5% LCT (&lt;2% OR &lt;£250/qtr) + &gt;=£2,000 CapEx Carve-Out
+ ├─ 3. Partial Exempt: Reg 101(4) ceil(Taxable/Total) % -&gt; Test De Minimis (&lt;=£625/mo AND &lt;=50%)
+ └─ 4. File &amp; Clear:   Emit Exact Pence Box 1-5 + Truncated Whole-£ Box 6-9 -&gt; £0.00 VAT Control JE</code></pre></div>
+<h2 id="2-flat-rate-scheme-165-lct-partial-exemption-de-minimis-000-clearing-jes">2. Flat Rate Scheme (<code>16.5%</code> LCT), Partial Exemption De Minimis &amp; <code>£0.00</code> Clearing JEs</h2>
+<ul><li><strong>Flat Rate Scheme (<code>VAT Notice 733</code>) &amp; the <code>16.5%</code> Limited Cost Trader Trap:</strong> Small UK businesses (<code>&lt;= £150,000</code> VAT-exclusive taxable turnover to join; must exit above <code>£230,000</code> VAT-inclusive total income) calculate Box 1 as <code>FRS_Rate * VAT_Inclusive_Turnover</code> (including zero-rated and exempt sales) and forfeit ordinary input VAT recovery—<strong>except</strong> on a single purchase of <strong>capital expenditure goods costing <code>&gt;= £2,000.00</code> (VAT-inclusive)</strong>. Every quarter, the trader MUST test <strong>Limited Cost Trader (LCT)</strong> status using VAT-inclusive spending on <strong>relevant goods</strong> (excluding services, SaaS, rent, accountancy, food/drink for staff, capital assets, and vehicles/fuel):</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Flat Rate Scheme (FRS 16.5% LCT) &amp; Partial Exemption (VAT Notice 706) Formulas
+  GrossTurnover       = NetTaxableSales * (1 + VAT_Rate) + ZeroRatedSales + ExemptSales
+  IsLimitedCostTrader = (RelevantGoodsIncVAT / GrossTurnover &lt; 0.02) OR (RelevantGoodsIncVAT &lt; £250.00)
+  AppliedFRS_Rate     = IsLimitedCostTrader ? 16.50% : SectorFRS_Rate
+  FRS_Box5_Payable    = round2(GrossTurnover * AppliedFRS_Rate) - CapExGoodsVAT_IfSinglePurchase&gt;=£2,000
+
+  Reg101(4)_RecovPct  = ceil((TaxableOutputs / (TaxableOutputs + ExemptOutputs)) * 100) / 100
+  TotalExemptInputVAT = DirectExemptInputVAT + ResidualInputVAT * (1 - Reg101(4)_RecovPct)
+  DeMinimis_PASS      = (TotalExemptInputVAT &lt;= £1,875.00/qtr [£625/mo]) AND (TotalExemptInputVAT &lt;= 50% * TotalInputVAT)
+  Box4_Recoverable    = DeMinimis_PASS ? TotalInputVAT : (DirectTaxableInputVAT + ResidualInputVAT * Reg101(4)_RecovPct)</code></pre></div>
+<p>Look closely at the <strong>dual-condition <code>OR</code> trap</strong> in the LCT test: on a <code>£36,000.00</code> VAT-inclusive quarter (<code>£30,000</code> net IT consultancy), buying <code>£480.00</code> of relevant goods (<code>1.33% &lt; 2.00%</code>) forces the <strong><code>16.50%</code> LCT rate</strong> (<code>£5,940.00</code> payable—an effective <strong><code>19.80%</code></strong> of net sales!), costing <strong><code>+£540.00</code> MORE</strong> than Standard VAT Accounting (<code>£5,400.00</code> after <code>£600.00</code> input VAT)! Even on a quiet <code>£10,000.00</code> VAT-inclusive quarter where relevant goods equal <code>£220.00</code> (<code>2.20% &gt;= 2.00%</code>), falling under the <strong><code>£250.00/quarter</code> floor</strong> STILL triggers <strong><code>16.50%</code> LCT</strong> (<code>£1,650.00</code> vs. <code>£1,416.67</code> standard VAT = <strong><code>+£233.33</code> overpayment</strong>). Conversely, a single <code>£2,400.00</code> VAT-inclusive server purchase (<code>&gt;= £2,000.00</code> capital goods) lets even an LCT reclaim <strong><code>£400.00</code></strong> in Box 4 (<code>£5,540.00</code> net payable).</p>
+<ul><li><strong>Partial Exemption Standard Method (<code>Regulation 101(4)</code>) &amp; De Minimis Cliff:</strong> For a mixed commercial/residential landlord generating <code>£148,200.00</code> taxable commercial rent (<code>20%</code> VAT = <code>£29,640.00</code>) and <code>£51,800.00</code> exempt residential rent (<code>£200,000.00</code> total), the raw taxable ratio is <strong><code>74.10%</code></strong>. Under <strong>VAT Regulations 1995 reg. 101(4)</strong>, any fractional recovery percentage rounds <strong>UP</strong> to the next whole percent (<strong><code>75.00%</code></strong>; two decimal places apply only if residual input tax exceeds <code>£400,000/month</code>). On <code>£12,000.00</code> direct taxable input VAT and <code>£4,000.00</code> residual overhead VAT (<code>25%</code> non-recoverable = <code>£1,000.00</code>):</li><li>If direct exempt input VAT is <strong><code>£800.00</code></strong>, total exempt input tax = <strong><code>£1,800.00</code></strong> (<code>&lt;= £1,875.00/qtr</code> AND <code>10.71% &lt;= 50.00%</code>) -&gt; <strong>De Minimis PASS</strong>, recovering <strong><code>100%</code> (<code>£16,800.00</code>)</strong> in Box 4 (<code>£0.00</code> irrecoverable!).</li><li>Add just <code>£600.00</code> of direct exempt roof repairs (<code>£1,400.00</code> direct exempt), and total exempt input tax jumps to <strong><code>£2,400.00</code></strong> (<code>&gt; £1,875.00</code>) -&gt; <strong>De Minimis FAIL</strong>, forfeiting the entire <strong><code>£2,400.00</code></strong> from Box 4 (<code>£15,000.00</code> reclaimed; <code>£2,400.00</code> expensed to P&amp;L; <code>£14,640.00</code> Box 5 payable)!</li></ul>
+<h2 id="3-runnable-nodejs-2026-uk-hmrc-mtd-9-box-vat-engine">3. Runnable Node.js 2026 UK HMRC MTD 9-Box VAT Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const gbp = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}£${Math.abs(r2(n)).toLocaleString(&#x27;en-GB&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (n) =&gt; `${(n * 100).toFixed(2)}%`;
+
+// 1. Standard MTD 9-Box Engine (CIS DRC Box 1/4/7 vs Box 6 Exclusion + PVA Imports + Blocked VAT)
+export function computeMtd9Box(txns) {
+  let b1 = 0, b2 = 0, b4 = 0, b6Raw = 0, b7Raw = 0, drcPurchNet = 0, blockedVat = 0;
+  for (const t of txns) {
+    const vat = r2(t.net * t.vatRate);
+    if (t.type === &#x27;STD_SALE&#x27;) { b1 = r2(b1 + vat); b6Raw += t.net; }
+    else if (t.type === &#x27;ZERO_SALE&#x27; || t.type === &#x27;DRC_SALE&#x27;) { b6Raw += t.net; }
+    else if (t.type === &#x27;STD_PURCH&#x27;) { b4 = r2(b4 + vat); b7Raw += t.net; }
+    else if (t.type === &#x27;DRC_PURCH&#x27;) { b1 = r2(b1 + vat); b4 = r2(b4 + vat); b7Raw += t.net; drcPurchNet += t.net; }
+    else if (t.type === &#x27;PVA_IMPORT&#x27;) { b1 = r2(b1 + vat); b4 = r2(b4 + vat); b7Raw += t.net; }
+    else if (t.type === &#x27;BLOCKED_ENT&#x27;) { blockedVat = r2(blockedVat + vat); b7Raw += t.net; }
+  }
+  const b3 = r2(b1 + b2), b5Signed = r2(b3 - b4);
+  return {
+    box1: b1, box2: b2, box3: b3, box4: b4, box5: Math.abs(b5Signed),
+    direction: b5Signed &gt;= 0 ? &#x27;PAYABLE_TO_HMRC&#x27; : &#x27;RECLAIM_FROM_HMRC&#x27;,
+    box6: Math.trunc(b6Raw), box7: Math.trunc(b7Raw), box8: 0, box9: 0,
+    blockedVat, buggyBox6WithDrc: Math.trunc(b6Raw + drcPurchNet),
+  };
+}
+
+// 2. Flat Rate Scheme (FRS) &amp; 16.5% Limited Cost Trader (&lt;2% OR &lt;£250/qtr) + &gt;=£2,000 CapEx Reclaim
+export function evalFrs({ name, netSales, exemptSales = 0, vatRate = 0.20, sectorRate, relGoodsIncVat, stdInputVat, capexGoodsIncVat = 0 }) {
+  const outVat = r2(netSales * vatRate);
+  const gross = r2(netSales + outVat + exemptSales);
+  const goodsPct = relGoodsIncVat / gross;
+  const isLct = goodsPct &lt; 0.02 || relGoodsIncVat &lt; 250;
+  const appliedRate = isLct ? 0.165 : sectorRate;
+  const capexReclaim = capexGoodsIncVat &gt;= 2000 ? r2(capexGoodsIncVat - capexGoodsIncVat / (1 + vatRate)) : 0;
+  const frsBox5 = r2(r2(gross * appliedRate) - capexReclaim);
+  const stdBox5 = r2(outVat - stdInputVat - capexReclaim);
+  return { name, gross, goodsPct, isLct, appliedRate, capexReclaim, frsBox5, stdBox5, frsExtraCost: r2(frsBox5 - stdBox5) };
+}
+
+// 3. Partial Exemption Standard Method (Reg 101(4) ceil %) &amp; De Minimis (&lt;=£1,875/qtr AND &lt;=50%)
+export function evalPartialExemption({ name, taxableOut, exemptOut, directTaxIn, directExemptIn, residualIn }) {
+  const rawRatio = taxableOut / (taxableOut + exemptOut);
+  const recoveryPct = Math.ceil(rawRatio * 100) / 100;
+  const recovResidual = r2(residualIn * recoveryPct);
+  const totalExemptInput = r2(directExemptIn + r2(residualIn - recovResidual));
+  const totalInput = r2(directTaxIn + directExemptIn + residualIn);
+  const exemptShare = totalExemptInput / totalInput;
+  const deMinimisPass = totalExemptInput &lt;= 1875 &amp;&amp; exemptShare &lt;= 0.50;
+  const box4Reclaim = deMinimisPass ? totalInput : r2(directTaxIn + recovResidual);
+  const irrecoverableVat = r2(totalInput - box4Reclaim);
+  const outputVat = r2(taxableOut * 0.20);
+  const box5Payable = r2(outputVat - box4Reclaim);
+  return { name, rawRatio, recoveryPct, totalExemptInput, totalInput, exemptShare, deMinimisPass, box4Reclaim, irrecoverableVat, outputVat, box5Payable };
+}
+
+// 4. Balanced £0.00 VAT Control Clearing Journal Entry Verifier
+const verifyJe = (lines) =&gt; {
+  const dr = r2(lines.reduce((s, x) =&gt; s + x.dr, 0)), cr = r2(lines.reduce((s, x) =&gt; s + x.cr, 0));
+  return { dr, cr, proof: r2(dr - cr) };
+};
+
+const contractor = computeMtd9Box([
+  { type: &#x27;STD_SALE&#x27;, net: 180000, vatRate: 0.20 },
+  { type: &#x27;ZERO_SALE&#x27;, net: 25000, vatRate: 0.00 },
+  { type: &#x27;DRC_SALE&#x27;, net: 45000, vatRate: 0.20 },
+  { type: &#x27;STD_PURCH&#x27;, net: 70000, vatRate: 0.20 },
+  { type: &#x27;DRC_PURCH&#x27;, net: 35000, vatRate: 0.20 },
+  { type: &#x27;PVA_IMPORT&#x27;, net: 30000, vatRate: 0.20 },
+  { type: &#x27;BLOCKED_ENT&#x27;, net: 2500, vatRate: 0.20 },
+]);
+
+const frsCases = [
+  evalFrs({ name: &#x27;IT Co (LCT: &lt;2% goods)&#x27;, netSales: 30000, sectorRate: 0.145, relGoodsIncVat: 480, stdInputVat: 600 }),
+  evalFrs({ name: &#x27;IT Co (Sector 14.5%: &gt;=2% &amp; &gt;=£250)&#x27;, netSales: 30000, sectorRate: 0.145, relGoodsIncVat: 900, stdInputVat: 600 }),
+  evalFrs({ name: &#x27;Quiet Qtr (LCT: 2.20% BUT &lt;£250)&#x27;, netSales: 8333.33, sectorRate: 0.145, relGoodsIncVat: 220, stdInputVat: 250 }),
+  evalFrs({ name: &#x27;IT Co + £2,400 CapEx Server (LCT)&#x27;, netSales: 30000, sectorRate: 0.145, relGoodsIncVat: 480, stdInputVat: 600, capexGoodsIncVat: 2400 }),
+];
+
+const pePass = evalPartialExemption({ name: &#x27;De Minimis PASS&#x27;, taxableOut: 148200, exemptOut: 51800, directTaxIn: 12000, directExemptIn: 800, residualIn: 4000 });
+const peFail = evalPartialExemption({ name: &#x27;De Minimis FAIL&#x27;, taxableOut: 148200, exemptOut: 51800, directTaxIn: 12000, directExemptIn: 1400, residualIn: 4000 });
+
+const jeContractor = verifyJe([
+  { acct: &#x27;DR Output VAT Control (Std £36k + DRC £7k + PVA £6k)&#x27;, dr: 49000, cr: 0 },
+  { acct: &#x27;CR Input VAT Control (Std £14k + DRC £7k + PVA £6k)&#x27;, dr: 0, cr: 27000 },
+  { acct: &#x27;CR HMRC VAT Control Payable (Box 5)&#x27;, dr: 0, cr: 22000 },
+]);
+
+const jePeFail = verifyJe([
+  { acct: &#x27;DR Output VAT Control (Box 1)&#x27;, dr: peFail.outputVat, cr: 0 },
+  { acct: &#x27;DR Irrecoverable Partial Exemption VAT Expense (P&amp;L)&#x27;, dr: peFail.irrecoverableVat, cr: 0 },
+  { acct: &#x27;CR Input VAT Control — Total Period Input Tax&#x27;, dr: 0, cr: peFail.totalInput },
+  { acct: &#x27;CR HMRC VAT Control Payable (Box 5)&#x27;, dr: 0, cr: peFail.box5Payable },
+]);
+
+console.log(&#x27;MTD_9BOX:&#x27;, { b1: gbp(contractor.box1), b3: gbp(contractor.box3), b4: gbp(contractor.box4), b5: gbp(contractor.box5), b6: contractor.box6, b7: contractor.box7, buggyB6: contractor.buggyBox6WithDrc });
+console.log(&#x27;FRS_MATRIX:&#x27;, frsCases.map((c) =&gt; ({ name: c.name, gross: gbp(c.gross), goodsPct: pct(c.goodsPct), lct: c.isLct, rate: pct(c.appliedRate), frsBox5: gbp(c.frsBox5), stdBox5: gbp(c.stdBox5), extraCost: gbp(c.frsExtraCost) })));
+console.log(&#x27;PE_TESTS:&#x27;, [pePass, peFail].map((p) =&gt; ({ name: p.name, raw: pct(p.rawRatio), reg101: pct(p.recoveryPct), exemptIn: gbp(p.totalExemptInput), share: pct(p.exemptShare), pass: p.deMinimisPass, box4: gbp(p.box4Reclaim), irrecov: gbp(p.irrecoverableVat), box5: gbp(p.box5Payable) })));
+console.log(&#x27;JE_PROOFS:&#x27;, { contractor: { dr: gbp(jeContractor.dr), cr: gbp(jeContractor.cr), diff: gbp(jeContractor.proof) }, peFail: { dr: gbp(jePeFail.dr), cr: gbp(jePeFail.cr), diff: gbp(jePeFail.proof) } });</code></pre></div>
+<h2 id="4-verified-2026-uk-hmrc-mtd-9-box-frs-165-partial-exemption-000-je-tie-out">4. Verified 2026 UK HMRC MTD 9-Box, FRS <code>16.5%</code>, Partial Exemption &amp; <code>£0.00</code> JE Tie-Out</h2>
+<p><strong>GB Construction Contractor MTD 9-Box Return (Standard + CIS DRC + PVA Import + Blocked Hospitality):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>HMRC MTD Box</th><th style="text-align:right">Exact Filed Value</th><th>Transaction Composition / Statutory Rule</th><th>Common Spreadsheet Bug Prevented</th></tr></thead><tbody><tr><td><strong>Box 1</strong> (VAT Due on Sales &amp; Self-Accounted)</td><td style="text-align:right"><strong><code>£49,000.00</code></strong></td><td><code>£36,000.00</code> Std Sales + <code>£7,000.00</code> CIS DRC Purch + <code>£6,000.00</code> PVA Import</td><td>Omitting DRC/PVA self-accounted output VAT</td></tr><tr><td><strong>Box 2</strong> (NI EU Goods Acquisitions)</td><td style="text-align:right"><strong><code>£0.00</code></strong></td><td>GB-only entity (Windsor Framework N/A)</td><td>Legacy pre-Brexit EU acquisition posting</td></tr><tr><td><strong>Box 3</strong> (Total VAT Due: <code>Box 1 + Box 2</code>)</td><td style="text-align:right"><strong><code>£49,000.00</code></strong></td><td>Exact penny sum (<code>£49,000.00 + £0.00</code>)</td><td>Manual Box 3 override mismatch</td></tr><tr><td><strong>Box 4</strong> (VAT Reclaimed on Purchases)</td><td style="text-align:right"><strong><code>£27,000.00</code></strong></td><td><code>£14,000.00</code> UK Std + <code>£7,000.00</code> CIS DRC + <code>£6,000.00</code> PVA (<code>£500</code> ent. blocked)</td><td>Reclaiming blocked client entertaining VAT</td></tr><tr><td><strong>Box 5</strong> (Net VAT Payable to HMRC)</td><td style="text-align:right"><strong><code>£22,000.00</code></strong></td><td><code>Box 3 - Box 4</code> (<strong><code>PAYABLE_TO_HMRC</code></strong>; exact <code>£0.00</code> cash hit from DRC &amp; PVA)</td><td>Double-paying import VAT at port</td></tr><tr><td><strong>Box 6</strong> (Total Net Outputs — Whole <code>£</code>)</td><td style="text-align:right"><strong><code>£250,000</code></strong></td><td><code>£180,000</code> Std + <code>£25,000</code> Zero + <code>£45,000</code> DRC Sales (<strong>Excludes <code>£35k</code> DRC Purch!</strong>)</td><td>Adding DRC purch bloats Box 6 to <strong><code>£285,000</code></strong>!</td></tr><tr><td><strong>Box 7</strong> (Total Net Inputs — Whole <code>£</code>)</td><td style="text-align:right"><strong><code>£137,500</code></strong></td><td><code>£70,000</code> Std + <code>£35,000</code> DRC Purch + <code>£30,000</code> PVA Customs + <code>£2,500</code> Hosp.</td><td>Dropping PVA customs value from Box 7</td></tr><tr><td><strong>Box 8 / Box 9</strong> (NI EU Dispatches / Acq.)</td><td style="text-align:right"><strong><code>£0</code> / <code>£0</code></strong></td><td>GB-only entity (<code>£0</code> whole pounds)</td><td>Populating GB exports/imports in Box 8/9</td></tr></tbody></table></div>
+<p><strong>Flat Rate Scheme (FRS) <code>16.50%</code> Limited Cost Trader vs. Sector <code>14.50%</code> vs. Standard VAT Accounting:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Quarterly Scenario (IT Consultancy <code>14.50%</code> Sector)</th><th style="text-align:right">VAT-Inc Turnover</th><th style="text-align:center">Relevant Goods (<code>%</code>)</th><th style="text-align:center">LCT Trigger?</th><th style="text-align:center">Applied Rate</th><th style="text-align:right">CapEx Reclaim</th><th style="text-align:right"><strong>FRS Box 5</strong></th><th style="text-align:right"><strong>Standard Box 5</strong></th><th style="text-align:right"><strong>FRS Extra Cost / (Saving)</strong></th></tr></thead><tbody><tr><td><strong>IT Co — Goods <code>&lt; 2%</code> (<code>£480</code> goods)</strong></td><td style="text-align:right"><code>£36,000.00</code></td><td style="text-align:center"><code>£480.00</code> (<code>1.33%</code>)</td><td style="text-align:center"><strong>YES (<code>&lt;2%</code>)</strong></td><td style="text-align:center"><strong><code>16.50%</code></strong></td><td style="text-align:right"><code>£0.00</code></td><td style="text-align:right"><strong><code>£5,940.00</code></strong></td><td style="text-align:right"><code>£5,400.00</code></td><td style="text-align:right"><strong><code>+£540.00</code> (OVERPAID)</strong></td></tr><tr><td><strong>IT Co — Non-LCT (<code>£900</code> goods)</strong></td><td style="text-align:right"><code>£36,000.00</code></td><td style="text-align:center"><code>£900.00</code> (<code>2.50%</code>)</td><td style="text-align:center"><strong>NO</strong></td><td style="text-align:center"><strong><code>14.50%</code></strong></td><td style="text-align:right"><code>£0.00</code></td><td style="text-align:right"><strong><code>£5,220.00</code></strong></td><td style="text-align:right"><code>£5,400.00</code></td><td style="text-align:right"><strong><code>-£180.00</code> (SAVING)</strong></td></tr><tr><td><strong>Quiet Quarter — <code>&gt;= 2%</code> BUT <code>&lt; £250</code></strong></td><td style="text-align:right"><code>£10,000.00</code></td><td style="text-align:center"><code>£220.00</code> (<code>2.20%</code>)</td><td style="text-align:center"><strong>YES (<code>&lt;£250</code>)</strong></td><td style="text-align:center"><strong><code>16.50%</code></strong></td><td style="text-align:right"><code>£0.00</code></td><td style="text-align:right"><strong><code>£1,650.00</code></strong></td><td style="text-align:right"><code>£1,416.67</code></td><td style="text-align:right"><strong><code>+£233.33</code> (OVERPAID)</strong></td></tr><tr><td><strong>IT Co + <code>£2,400</code> Single Server CapEx</strong></td><td style="text-align:right"><code>£36,000.00</code></td><td style="text-align:center"><code>£480.00</code> (<code>1.33%</code>)</td><td style="text-align:center"><strong>YES (<code>&lt;2%</code>)</strong></td><td style="text-align:center"><strong><code>16.50%</code></strong></td><td style="text-align:right"><strong><code>£400.00</code></strong></td><td style="text-align:right"><strong><code>£5,540.00</code></strong></td><td style="text-align:right"><code>£5,000.00</code></td><td style="text-align:right"><strong><code>+£540.00</code> (<code>£400</code> saved!)</strong></td></tr></tbody></table></div>
+<p><strong>Partial Exemption Standard Method (<code>£148,200</code> Taxable / <code>£51,800</code> Exempt -&gt; <code>74.10%</code> Raw -&gt; Reg. 101(4) <code>75.00%</code> Rounded Up):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Partial Exemption Scenario</th><th style="text-align:center">Direct Taxable / Exempt / Residual</th><th style="text-align:right">Exempt Input Tax (<code>&lt;= £1,875?</code>)</th><th style="text-align:center">Share of Total (<code>&lt;= 50%?</code>)</th><th style="text-align:center"><strong>De Minimis Verdict</strong></th><th style="text-align:right"><strong>Box 4 Reclaim</strong></th><th style="text-align:right"><strong>Irrecoverable P&amp;L</strong></th><th style="text-align:right"><strong>Box 5 Payable</strong></th></tr></thead><tbody><tr><td><strong>Advisory/Property (PASS)</strong></td><td style="text-align:center"><code>£12,000</code> / <code>£800</code> / <code>£4,000</code></td><td style="text-align:right"><strong><code>£1,800.00</code></strong> (<code>PASS</code>)</td><td style="text-align:center"><code>10.71%</code> (<code>PASS</code>)</td><td style="text-align:center"><strong>PASS (<code>100%</code> Recov)</strong></td><td style="text-align:right"><strong><code>£16,800.00</code></strong></td><td style="text-align:right"><strong><code>£0.00</code></strong></td><td style="text-align:right"><strong><code>£12,840.00</code></strong></td></tr><tr><td><strong>Mixed Landlord (FAIL)</strong></td><td style="text-align:center"><code>£12,000</code> / <code>£1,400</code> / <code>£4,000</code></td><td style="text-align:right"><strong><code>£2,400.00</code></strong> (<code>FAIL</code>)</td><td style="text-align:center"><code>13.79%</code> (<code>PASS</code>)</td><td style="text-align:center"><strong>FAIL (Blocked!)</strong></td><td style="text-align:right"><strong><code>£15,000.00</code></strong></td><td style="text-align:right"><strong><code>£2,400.00</code></strong></td><td style="text-align:right"><strong><code>£14,640.00</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>Balanced <code>£0.00</code> Period-End VAT Control Clearing Journal Entries:</strong></li><li><strong>GB Construction Contractor (Scenario A):</strong> <code>DR Output VAT Control £49,000.00</code> (<code>£36,000</code> Std + <code>£7,000</code> CIS DRC + <code>£6,000</code> PVA) / <code>CR Input VAT Control £27,000.00</code> (<code>£14,000</code> Std + <code>£7,000</code> CIS DRC + <code>£6,000</code> PVA) / <code>CR HMRC VAT Control Payable (Box 5) £22,000.00</code> -&gt; <strong>Total DR <code>£49,000.00</code> = Total CR <code>£49,000.00</code> (<code>£0.00</code> Variance)</strong>.</li><li><strong>Partially Exempt Landlord (De Minimis FAIL):</strong> <code>DR Output VAT Control £29,640.00</code> / <code>DR Irrecoverable Partial Exemption VAT Expense (P&amp;L) £2,400.00</code> / <code>CR Input VAT Control £17,400.00</code> / <code>CR HMRC VAT Control Payable (Box 5) £14,640.00</code> -&gt; <strong>Total DR <code>£32,040.00</code> = Total CR <code>£32,040.00</code> (<code>£0.00</code> Variance)</strong>.</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for UK HMRC Making Tax Digital (MTD) 9-Box VAT calculations, Construction CIS Domestic Reverse Charge (<code>VAT Act 1994 s.55A</code>), Postponed VAT Accounting (PVA), Flat Rate Scheme Limited Cost Trader rules (<code>VAT Notice 733</code>), and Partial Exemption (<code>VAT Notice 706</code>) only—not ICAEW/ACCA chartered accountant, tax advisor, legal, or HMRC filing advice. Confirm Capital Goods Scheme (<code>&gt;= £250,000</code> property / <code>&gt;= £50,000</code> IT), annual Partial Exemption adjustments, Northern Ireland Windsor Framework status, and MTD API digital-link rules with a qualified UK VAT specialist before submitting returns.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local UK MTD VAT calculator and 9-Box reconciliation workbench <a href="https://ukvat.hanzilla.co" target="_blank" rel="noopener noreferrer">UkVatMtdSheet</a>, its zero-dependency MIT Node.js CLI companion <a href="https://github.com/hanzili/uk-hmrc-mtd-vat-drc-frs-cli" target="_blank" rel="noopener noreferrer">uk-hmrc-mtd-vat-drc-frs-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these HMRC 9-Box CIS DRC/PVA routings, FRS <code>16.5%</code> LCT tests, Partial Exemption Regulation 101(4) De Minimis checks, and <code>£0.00</code> VAT Control clearing JEs entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>UkVatMtdSheet:</strong> 2026 UK HMRC MTD 9-Box VAT return engine (Notice 700/12), CIS Domestic Reverse Charge, PVA CDS imports, Flat Rate Scheme 16.5% LCT test, Partial Exemption De Minimis &amp; £0.00 VAT clearing JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://ukvat.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch UkVatMtdSheet (ukvat.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/uk-hmrc-mtd-vat-drc-frs-cli" target="_blank" rel="noopener noreferrer">MIT CLI: uk-hmrc-mtd-vat-drc-frs-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 62 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../50-2026-irc-482-oecd-transfer-pricing-iqr-interquartile-range-cost-plus-math/"><span class="pager-dir">&larr; Previous Guide (50)</span><span class="pager-title">Engineering a 2026 IRC §482 &amp; OECD Transfer Pricing Engine in JavaScript…</span></a><a class="pager-link" href="../52-2026-us-cbp-tftea-19-usc-1313-section-301-duty-drawback-99-percent-refund-fifo-math/"><span class="pager-dir">Next Guide (52) &rarr;</span><span class="pager-title">Engineering a 2026 US CBP TFTEA 19 U.S.C. §1313 Duty Drawback Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

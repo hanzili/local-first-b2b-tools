@@ -3,15 +3,15 @@
 Deterministic, zero-dependency static-site generator for local-first-b2b-tools.
 
 Reads:
-  - data/catalog.json (58 zero-upload browser utilities + 58 MIT CLIs across 6 domains)
-  - guides/01-*.md .. guides/50-*.md (50 math-verified technical guides)
+  - data/catalog.json (62 zero-upload browser utilities + 62 MIT CLIs across 6 domains)
+  - guides/01-*.md .. guides/54-*.md (54 math-verified technical guides)
 
 Writes:
   - docs/.nojekyll
   - docs/assets/style.css
   - docs/index.html
-  - docs/guides/<slug>/index.html (50 pages)
-  - docs/sitemap.xml (51 unique URLs)
+  - docs/guides/<slug>/index.html (54 pages)
+  - docs/sitemap.xml (55 unique URLs)
   - docs/robots.txt
 """
 
@@ -1448,7 +1448,7 @@ def render_shell(
 """
 
 
-def build_cta_box(related_tools: list[dict], tool_count: int = 58) -> str:
+def build_cta_box(related_tools: list[dict], tool_count: int = 62) -> str:
     """Render a prominent live browser utility + MIT CLI CTA card on guide pages."""
     if not related_tools:
         return (
@@ -1488,16 +1488,16 @@ def build_site() -> None:
     tool_by_url = {t["url"].rstrip("/"): t for t in all_tools}
 
     guide_files = sorted(GUIDES_DIR.glob("[0-9][0-9]-*.md"))
-    if len(all_tools) != 58:
-        raise RuntimeError(f"Expected 58 tools in {CATALOG_PATH}, found {len(all_tools)}")
-    if len(tool_by_url) != 58:
-        raise RuntimeError(f"Expected 58 unique tool URLs, found {len(tool_by_url)}")
-    if len(set(t["cli_url"] for t in all_tools)) != 58:
-        raise RuntimeError("Expected 58 unique MIT CLI URLs")
-    if len(guide_files) != 50:
-        raise RuntimeError(f"Expected 50 guides in {GUIDES_DIR}, found {len(guide_files)}")
+    if len(all_tools) != 62:
+        raise RuntimeError(f"Expected 62 tools in {CATALOG_PATH}, found {len(all_tools)}")
+    if len(tool_by_url) != 62:
+        raise RuntimeError(f"Expected 62 unique tool URLs, found {len(tool_by_url)}")
+    if len(set(t["cli_url"] for t in all_tools)) != 62:
+        raise RuntimeError("Expected 62 unique MIT CLI URLs")
+    if len(guide_files) != 54:
+        raise RuntimeError(f"Expected 54 guides in {GUIDES_DIR}, found {len(guide_files)}")
 
-    # Parse all 50 guides
+    # Parse all 54 guides
     guides: list[dict] = []
     for gf in guide_files:
         slug = gf.stem
@@ -1632,8 +1632,8 @@ def build_site() -> None:
     </section>
   </main>"""
 
-    index_title = "Local-First B2B Tools — 58 Zero-Upload Web Apps & MIT CLIs"
-    index_desc = "58 zero-upload browser-local B2B utilities, 58 MIT open-source CLIs, and 50 math-verified technical guides for tax, treasury, audit, trade, CRE, legal & DevOps."
+    index_title = "Local-First B2B Tools — 62 Zero-Upload Web Apps & MIT CLIs"
+    index_desc = "62 zero-upload browser-local B2B utilities, 62 MIT open-source CLIs, and 54 math-verified technical guides for tax, treasury, audit, trade, CRE, legal & DevOps."
     index_json_ld = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
@@ -1678,7 +1678,7 @@ def build_site() -> None:
     )
     (DOCS_DIR / "index.html").write_text(index_html, encoding="utf-8")
 
-    # Build 50 guide pages
+    # Build 54 guide pages
     for idx, g in enumerate(guides):
         prev_g = guides[idx - 1] if idx > 0 else None
         next_g = guides[idx + 1] if idx + 1 < len(guides) else None
@@ -1770,9 +1770,9 @@ def build_site() -> None:
         g_dir.mkdir(parents=True, exist_ok=True)
         (g_dir / "index.html").write_text(page_html, encoding="utf-8")
 
-    # Build sitemap.xml (51 unique URLs)
+    # Build sitemap.xml (55 unique URLs)
     sitemap_urls = [(SITE_URL, "1.0")] + [(g["url"], "0.8") for g in guides]
-    assert len(set(u for u, _ in sitemap_urls)) == 51, f"Expected 51 unique sitemap URLs, got {len(set(u for u, _ in sitemap_urls))}"
+    assert len(set(u for u, _ in sitemap_urls)) == 55, f"Expected 55 unique sitemap URLs, got {len(set(u for u, _ in sitemap_urls))}"
     url_entries = "\n".join(
         f"  <url>\n    <loc>{html.escape(u)}</loc>\n    <lastmod>{BUILD_DATE}</lastmod>\n    <priority>{prio}</priority>\n  </url>"
         for u, prio in sitemap_urls

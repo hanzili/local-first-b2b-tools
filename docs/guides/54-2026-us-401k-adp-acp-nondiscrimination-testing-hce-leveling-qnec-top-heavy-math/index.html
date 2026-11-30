@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 US 401(k) ADP/ACP Nondiscrimination Engine…</title>
+  <meta name="description" content="Deterministic 2026 US 401(k) ADP/ACP nondiscrimination and ERISA compliance engine in JavaScript: 2025/2026 HCE ($160K lookback / &gt;5% owner + IRC §318…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/54-2026-us-401k-adp-acp-nondiscrimination-testing-hce-leveling-qnec-top-heavy-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 US 401(k) ADP/ACP Nondiscrimination Engine…" />
+  <meta property="og:description" content="Deterministic 2026 US 401(k) ADP/ACP nondiscrimination and ERISA compliance engine in JavaScript: 2025/2026 HCE ($160K lookback / &gt;5% owner + IRC §318…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/54-2026-us-401k-adp-acp-nondiscrimination-testing-hce-leveling-qnec-top-heavy-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 US 401(k) ADP/ACP Nondiscrimination Engine…" />
+  <meta name="twitter:description" content="Deterministic 2026 US 401(k) ADP/ACP nondiscrimination and ERISA compliance engine in JavaScript: 2025/2026 HCE ($160K lookback / &gt;5% owner + IRC §318…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 US 401(k) ADP/ACP Nondiscrimination Engine in JavaScript: HCE Dollar-Leveling, SECURE 2.0 Super Catch-Up, Form 5330 Excise, Bottom-Up QNEC & IRC §416 Top-Heavy Math","description":"Deterministic 2026 US 401(k) ADP/ACP nondiscrimination and ERISA compliance engine in JavaScript: 2025/2026 HCE ($160K lookback / >5% owner + IRC §318…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/54-2026-us-401k-adp-acp-nondiscrimination-testing-hce-leveling-qnec-top-heavy-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/54-2026-us-401k-adp-acp-nondiscrimination-testing-hce-leveling-qnec-top-heavy-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, payroll, hrtech, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 62 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">62 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">54 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 54</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 US 401(k) ADP/ACP Nondiscrimination Engine in JavaScript: HCE Dollar-Leveling, SECURE 2.0 Super Catch-Up, Form 5330 Excise, Bottom-Up QNEC &amp; IRC §416 Top-Heavy Math</h1>
+        <div class="article-meta">
+          <span>Guide 54 of 54</span>
+          <span>&middot;</span>
+          <span>14 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/54-2026-us-401k-adp-acp-nondiscrimination-testing-hce-leveling-qnec-top-heavy-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">payroll</span><span class="tag">hrtech</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>Plan401kSheet:</strong> 2025/2026 US 401(k) ADP/ACP nondiscrimination engine, IRS 2-step HCE dollar-leveling, SECURE 2.0 Age 60–63 $11,250 catch-up, Bottom-Up QNEC, IRC §416 60% Top-Heavy &amp; Form 5500 100-balance audit.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://plan401k.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch Plan401kSheet (plan401k.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/plan401k-adp-acp-top-heavy-cli" target="_blank" rel="noopener noreferrer">MIT CLI: plan401k-adp-acp-top-heavy-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 62 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>In-house 401(k) compliance spreadsheets</strong> fail IRS EPCRS audits and trigger avoidable executive refund checks and Form 5330 penalties across five recurring bugs: misclassifying <strong>Highly Compensated Employees (HCEs)</strong> by forgetting <strong>IRC §318 family attribution</strong> (an owner&#x27;s spouse earning <code>$90,000</code> is an HCE!) or omitting <strong><code>$0.00</code>-deferral eligible NHCEs</strong> from the ADP denominator—artificially inflating NHCE ADP by <code>90 bps</code>; forgetting to cap executive compensation at <strong>IRC §401(a)(17)</strong> (<code>$350,000</code> in 2025 / <strong><code>$360,000</code> in 2026</strong>); refunding failed ADP excess contributions <strong>proportionally by percentage</strong> instead of implementing the mandatory <strong>IRS two-step method (<code>Treas. Reg. §1.401(k)-2(b)(2)</code>)</strong>—Step 1 percentage-leveling to size the total pool, then Step 2 <strong>dollar-leveling</strong> against the highest-dollar HCEs; issuing taxable 1099-R refund checks to HCEs age <code>50+</code> without first applying <strong>SECURE 2.0 catch-up recharacterization</strong> (<code>$8,000</code> age 50–59/64+ and <strong><code>$11,250</code> Age 60–63 Super Catch-Up</strong> in 2026); and confusing the <strong><code>$160,000</code> HCE test</strong> with the <strong>IRC §416 <code>60%</code> Key Employee Top-Heavy test</strong> or the <strong>DOL Form 5500 <code>100</code>-account-balance IQPA audit rule</strong>. Running 401(k) nondiscrimination engines locally keeps employee payroll censuses, owner equity tables, and account balances private.</p>
+<h2 id="1-20252026-statutory-limits-3-bracket-adpacp-passing-rules-irs-two-step-dollar-leveling">1. 2025/2026 Statutory Limits, 3-Bracket ADP/ACP Passing Rules &amp; IRS Two-Step Dollar-Leveling</h2>
+<p>Under <strong>IRS Notice 2024-80 (2025)</strong> and <strong>Notice 2025-67 (2026)</strong>, every participant&#x27;s <strong>Actual Deferral Ratio (<code>ADR</code>)</strong> and <strong>Actual Contribution Ratio (<code>ACR</code>)</strong> must use compensation capped under <strong>IRC §401(a)(17)</strong> (<code>$350,000</code> for 2025; <strong><code>$360,000</code> for 2026</strong>). For the <strong>2026 plan year</strong>, an employee is an <strong>HCE (<code>IRC §414(q)</code>)</strong> if they owned <strong><code>&gt; 5.00%</code></strong> of the company in 2025 or 2026 (including <strong>IRC §318</strong> spouse/children/parents/grandparents attribution!) <strong>OR</strong> earned <strong><code>&gt; $160,000</code></strong> in the <strong>2025 lookback year</strong> (the <code>$160,000</code> threshold also applies to 2026 earnings for 2027 testing; 2024 lookback for 2025 testing was <code>$155,000</code>). Elective deferrals cap at <code>$23,500</code> (2025) / <strong><code>$24,500</code> (2026)</strong>, with catch-up limits of <code>$7,500</code> (2025) / <strong><code>$8,000</code> (2026)</strong> for age <code>50+</code> and <strong><code>$11,250</code></strong> for <strong>SECURE 2.0 Age 60–63 Super Catch-Up</strong> <em>(note: SECURE 2.0 §603 requires prior-year FICA earners <code>&gt; $150,000</code> to make 2026 catch-ups on a Roth basis)</em>.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 IRC §401(k)/(m) 3-Bracket ADP/ACP Limit &amp; IRS 2-Step Leveling (Treas. Reg. §1.401(k)-2(b)(2))
+  CappedComp_i     = min(GrossComp_i, $360,000)                // $350,000 for 2025 plan year
+  ADR_i            = ElectiveDeferral_i / CappedComp_i         // Exclude catch-up; INCLUDE $0-deferral eligible NHCEs!
+  ADP_NHCE         = mean(ADR_i for ALL eligible NHCEs)
+
+  3-Bracket Statutory Ceiling (Exact Closed Form):
+    ADP_NHCE &lt; 2.00%         -&gt; Max_HCE = ADP_NHCE * 2.00
+    2.00% &lt;= ADP_NHCE &lt;= 8%  -&gt; Max_HCE = ADP_NHCE + 2.00%
+    ADP_NHCE &gt; 8.00%         -&gt; Max_HCE = ADP_NHCE * 1.25
+    Compact Identity         -&gt; Max_HCE = max(ADP_NHCE * 1.25, min(ADP_NHCE * 2.00, ADP_NHCE + 0.02))
+
+  Two-Step Excess Contribution Method (When ADP_HCE &gt; Max_HCE):
+    Step 1 (Pct-Leveling)    : Lower highest-ADR HCEs down sequentially until mean(HCE_ADR) === Max_HCE
+                               TotalExcessPool = sum(OrigDeferral_i - LeveledADR_i * CappedComp_i)
+    Step 2 (Dollar-Leveling) : Lower highest-DOLLAR HCE deferrals sequentially until sum(Cuts) === TotalExcessPool
+    Catch-Up Rechar (§414(v)): Rechar_i = min(Step2Alloc_i, UnusedCatchUpRoom_i)   // Stays in plan tax-advantaged!
+    NetTaxableRefund_i       = Step2Alloc_i - Rechar_i                             // Distribute by March 15!</code></pre></div>
+<ul><li><strong>Why the IRS Two-Step Method Shocks Executives (Worked Proof):</strong> On our 10-employee 2026 census (<code>4</code> HCEs, <code>6</code> NHCEs including <code>E10</code> deferring <code>$0.00</code>), <strong><code>ADP_NHCE = 4.50%</code></strong> (dropping <code>E10</code> falsely inflates <code>ADP_NHCE</code> to <strong><code>5.40%</code></strong>!), setting the statutory passing ceiling at <strong><code>6.50%</code></strong> (<code>4.50% + 2.00%</code>). Meanwhile <strong><code>ADP_HCE = 10.72%</code></strong> (<strong>FAIL</strong>; note <code>ACP</code> passes cleanly at <code>2.75% &lt;= 4.50%</code>):</li><li><strong>Step 1 (Percentage-Leveling):</strong> Founder/CEO <code>E01</code> (<code>$420K</code> comp capped at <strong><code>$360,000</code></strong>, <code>$23,200</code> deferral) has an ADR of <strong><code>6.44%</code></strong>—<em>already below</em> the <code>6.50%</code> ceiling (<code>$0.00</code> Step 1 excess!). Owner&#x27;s spouse <code>E04</code> (<code>$90,000</code> comp, <code>40%</code> §318 attribution, <code>$12,600</code> deferral -&gt; <strong><code>14.00%</code> ADR</strong>), <code>E03</code> (<code>13.00%</code>), and <code>E02</code> (<code>9.42%</code>) level down to <strong><code>6.52%</code></strong> (<code>mean([6.52, 6.52, 6.52, 6.44]) = 6.50%</code>), producing a <strong>Total Excess Pool of <code>$25,951.85</code></strong>.</li><li><strong>Step 2 (Dollar-Leveling) + SECURE 2.0 Age 60–63 Super Catch-Up Rescue:</strong> Step 2 completely ignores Step 1 percentages and chops the <strong>highest dollar deferrals</strong> (<code>E02 $24,500</code>, <code>E03 $23,400</code>, <code>E01 $23,200</code>) down to <code>$15,049.38</code>! Remarkably, <code>E04</code> (who caused <code>$6,733.33</code> in Step 1!) gets <strong><code>$0.00</code> refund</strong>, while Founder <code>E01</code> (<code>$0.00</code> in Step 1!) gets hit with <strong><code>$8,150.61</code></strong>! Because <code>E01</code> is <strong>Age 61</strong>, SECURE 2.0&#x27;s <strong><code>$11,250</code> Super Catch-Up</strong> absorbs ALL <strong><code>$8,150.61</code></strong> (<code>$0.00</code> taxable refund—saving <code>$150.61</code> vs. regular Age 50 <code>$8,000</code> catch-up!). VP Sales <code>E02</code> (Age 54) absorbs <code>$8,000.00</code> regular catch-up, leaving <strong><code>$1,450.62</code></strong> taxable refund, while <code>E03</code> (Age 38) owes <strong><code>$8,350.62</code></strong>—cutting total taxable refunds from <code>$25,951.85</code> down to <strong><code>$9,801.24</code></strong>!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 US 401(k) Nondiscrimination, Top-Heavy &amp; Form 5500 Audit Pipeline
+ ├─ 1. Classify:      Tag HCE (&gt;5% + §318 or &gt;$160K 2025) &amp; Key (§416) -&gt; Cap Comp @ $360,000 (§401(a)(17))
+ ├─ 2. ADP/ACP Test:  Include $0-Deferral Eligible NHCEs -&gt; 3-Bracket Limit -&gt; 2-Step Pct-Then-Dollar Leveling
+ ├─ 3. Cure &amp; Shield: Apply Age 50 ($8K) / Age 60-63 ($11.25K) Catch-Up -&gt; Compare 5330 10% vs QNEC vs Safe Harbor
+ └─ 4. ERISA Traps:   Run §416 60% Top-Heavy Minimum (3%) &amp; Form 5500 100-Balance (80-120 Rule) IQPA Audit Check</code></pre></div>
+<h2 id="2-march-15-form-5330-10-excise-tax-bottom-up-qnec-safe-harbor-irc-416-top-heavy-form-5500">2. March 15 Form 5330 <code>10%</code> Excise Tax, Bottom-Up QNEC, Safe Harbor, IRC §416 Top-Heavy &amp; Form 5500</h2>
+<ul><li><strong>Four Remediation Paths Compared (Dollar-for-Dollar):</strong> 1. <strong>Timely Corrective Refunds (by March 15, 2027):</strong> Distribute <strong><code>$9,801.24</code></strong> (plus allocable gap/earnings) to <code>E02</code>/<code>E03</code>; <code>$0.00</code> employer excise tax (<code>$16,150.61</code> stays sheltered via catch-up recharacterization). 2. <strong>Late Corrective Refunds (March 16 – Dec 31):</strong> Triggers a <strong><code>10.00%</code> IRS Form 5330 employer excise tax</strong> = <strong><code>$980.12</code></strong> (<code>10% × $9,801.24</code>; missing Dec 31 risks plan disqualification requiring EPCRS 1-to-1 QNEC correction). 3. <strong>Bottom-Up QNEC (<code>Treas. Reg. §1.401(k)-2(a)(6)(iv)</code> — <code>5.00%</code> Anti-Abuse Cap):</strong> To pass without <em>any</em> HCE refunds (<code>ADP_HCE = 10.72%</code>), <code>ADP_NHCE</code> must rise from <code>4.50%</code> to <strong><code>8.57%</code></strong> (<code>10.72% / 1.25</code>, crossing into the <code>&gt; 8%</code> <code>1.25x</code> bracket!). Funding the lowest-paid NHCEs first (<code>E10</code> <code>$40K</code> through <code>E06</code> <code>$95K</code>) subject to the IRS <strong><code>5.00%</code> per-NHCE anti-abuse cap</strong> (greater of <code>5%</code> or <code>2×</code> representative rate) costs <strong><code>$15,968.97</code></strong> in 100%-vested employer cash. 4. <strong>Safe Harbor Election (Next Plan Year — Exempts ADP/ACP &amp; Top-Heavy!):</strong> A <strong><code>3.00%</code> Safe Harbor Non-Elective Contribution</strong> costs <strong><code>$13,200.00</code></strong> (NHCE-only) or <strong><code>$39,900.00</code></strong> (all employees across <code>$1,330,000</code> capped payroll), while a <strong><code>4.00%</code> Basic Match</strong> (<code>100%</code> on first <code>3%</code> + <code>50%</code> on next <code>2%</code>) caps at <strong><code>$53,200.00</code></strong> (<code>100%</code> participation)—completely eliminating ADP/ACP testing AND satisfying Top-Heavy minimums!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">IRC §416 60% Top-Heavy &amp; Form 5500 100-Account-Balance IQPA Audit Formulas
+  IsKeyEmployee_2026 = (OwnerPct &gt; 5%) OR (OwnerPct &gt; 1% AND Comp &gt; $150K) OR (Officer AND Comp &gt; $235K)
+  TopHeavyRatio      = Sum(KeyEmployeeBalances + AddBacks) / Sum(AllActiveBalances)
+  IsTopHeavy         = TopHeavyRatio &gt; 60.00%                  // Triggers 3% minimum for ALL non-Key employees!
+
+  Form5500_IQPA_Audit= (Balances_Jan1 &gt;= 121) OR (Balances_Jan1 &gt;= 100 AND FiledLargePriorYear)
+  // DOL 2023+ Rule: Count ONLY participants with Account Balance &gt; $0.00 (NOT eligible-but-$0 employees!)</code></pre></div>
+<ul><li><strong>IRC §416 <code>60.00%</code> Top-Heavy &amp; Form 5500 <code>100</code>-Account-Balance IQPA Audit Cliff:</strong> Notice that <code>E03</code> (Principal Engineer, <code>$180K</code>, non-owner, non-officer) is an <strong>HCE</strong> but <strong>NOT a Key Employee</strong> (<code>E01</code>, <code>E02</code> officer <code>&gt; $235K</code>, and <code>E04</code> <code>40%</code> attributed owner are Key!). Key Employee balances total <strong><code>$1,185,000.00</code></strong> out of <strong><code>$1,700,000.00</code></strong> = <strong><code>69.71% &gt; 60.00%</code> (TOP-HEAVY!)</strong>, triggering a mandatory <strong><code>3.00%</code> minimum contribution (<code>$18,600.00</code>)</strong> across all <code>$620,000.00</code> of non-Key capped payroll (including <code>E03</code>!). Meanwhile, under the <strong>DOL Form 5500 participant-counting rule</strong>, an employer with <code>142</code> eligible employees but only <strong><code>118</code> participants with balances <code>&gt; $0.00</code></strong> stays a <strong>Small Plan (Form 5500-SF, <code>$0</code> audit fee)</strong> under the <strong>80–120 Transition Rule</strong>; crossing to <strong><code>124</code> balances</strong> triggers a <code>$15,000–$25,000</code> <strong>IQPA CPA audit</strong> unless the plan executes a <strong>SECURE 2.0 <code>&lt;= $7,000</code> mandatory force-out</strong> of <code>8</code> terminated small accounts before Jan 1 (dropping back to <strong><code>116</code> balances</strong>!).</li></ul>
+<h2 id="3-runnable-nodejs-2026-us-401k-adpacp-leveling-qnec-top-heavy-engine">3. Runnable Node.js 2026 US 401(k) ADP/ACP, Leveling, QNEC &amp; Top-Heavy Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const $ = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (n) =&gt; `${(n * 100).toFixed(2)}%`;
+
+const COMP_CAP = 360000, HCE_LOOKBACK = 160000, KEY_OFFICER = 235000;
+const maxAllowed = (nhceAvg) =&gt; Math.max(nhceAvg * 1.25, Math.min(nhceAvg * 2.00, nhceAvg + 0.02));
+const avg = (arr, fn) =&gt; arr.reduce((s, x) =&gt; s + fn(x), 0) / arr.length;
+
+const census = [
+  { id: &#x27;E01&#x27;, role: &#x27;Founder/CEO (Age 61, 40% Own)&#x27;, age: 61, ownerPct: 40, officer: true, priorComp: 420000, comp: 420000, deferral: 23200, match: 9000, bal: 680000 },
+  { id: &#x27;E02&#x27;, role: &#x27;VP Sales (Age 54, Officer)&#x27;, age: 54, ownerPct: 0, officer: true, priorComp: 260000, comp: 260000, deferral: 24500, match: 6500, bal: 410000 },
+  { id: &#x27;E03&#x27;, role: &#x27;Principal Eng (Age 38, HCE)&#x27;, age: 38, ownerPct: 0, officer: false, priorComp: 180000, comp: 180000, deferral: 23400, match: 5400, bal: 145000 },
+  { id: &#x27;E04&#x27;, role: &#x27;Owner Spouse (Age 45, §318)&#x27;, age: 45, ownerPct: 40, officer: false, priorComp: 90000, comp: 90000, deferral: 12600, match: 2700, bal: 95000 },
+  { id: &#x27;E05&#x27;, role: &#x27;Sr Analyst (NHCE)&#x27;, age: 34, ownerPct: 0, officer: false, priorComp: 110000, comp: 110000, deferral: 8800, match: 3300, bal: 120000 },
+  { id: &#x27;E06&#x27;, role: &#x27;Product Mgr (NHCE)&#x27;, age: 31, ownerPct: 0, officer: false, priorComp: 95000, comp: 95000, deferral: 5700, match: 2850, bal: 95000 },
+  { id: &#x27;E07&#x27;, role: &#x27;Account Exec (NHCE)&#x27;, age: 29, ownerPct: 0, officer: false, priorComp: 80000, comp: 80000, deferral: 4000, match: 2400, bal: 70000 },
+  { id: &#x27;E08&#x27;, role: &#x27;Ops Lead (NHCE)&#x27;, age: 36, ownerPct: 0, officer: false, priorComp: 65000, comp: 65000, deferral: 3250, match: 1950, bal: 55000 },
+  { id: &#x27;E09&#x27;, role: &#x27;Support Spec (NHCE)&#x27;, age: 26, ownerPct: 0, officer: false, priorComp: 50000, comp: 50000, deferral: 1500, match: 1500, bal: 30000 },
+  { id: &#x27;E10&#x27;, role: &#x27;Warehouse (NHCE, $0 Defer)&#x27;, age: 24, ownerPct: 0, officer: false, priorComp: 40000, comp: 40000, deferral: 0, match: 0, bal: 0 },
+].map((e) =&gt; {
+  const isHce = e.ownerPct &gt; 5 || e.priorComp &gt; HCE_LOOKBACK;
+  const isKey = e.ownerPct &gt; 5 || (e.ownerPct &gt; 1 &amp;&amp; e.comp &gt; 150000) || (e.officer &amp;&amp; e.comp &gt; KEY_OFFICER);
+  const cappedComp = Math.min(e.comp, COMP_CAP);
+  const catchUpLimit = e.age &gt;= 60 &amp;&amp; e.age &lt;= 63 ? 11250 : e.age &gt;= 50 ? 8000 : 0;
+  return { ...e, isHce, isKey, cappedComp, adr: e.deferral / cappedComp, acr: e.match / cappedComp, catchUpLimit };
+});
+
+const hces = census.filter((e) =&gt; e.isHce), nhces = census.filter((e) =&gt; !e.isHce);
+const adpNhce = avg(nhces, (x) =&gt; x.adr), adpHce = avg(hces, (x) =&gt; x.adr), maxAdp = maxAllowed(adpNhce);
+const acpNhce = avg(nhces, (x) =&gt; x.acr), acpHce = avg(hces, (x) =&gt; x.acr), maxAcp = maxAllowed(acpNhce);
+
+// Step 1: Percentage-Leveling -&gt; Total Excess Pool
+const s1 = hces.map((h) =&gt; ({ ...h, lvlAdr: h.adr })).sort((a, b) =&gt; b.lvlAdr - a.lvlAdr);
+let excessPts = s1.reduce((s, x) =&gt; s + x.lvlAdr, 0) - maxAdp * s1.length;
+for (let k = 0; k &lt; s1.length &amp;&amp; excessPts &gt; 1e-12; k++) {
+  const next = k + 1 &lt; s1.length ? s1[k + 1].lvlAdr : 0;
+  const drop = Math.min(s1[k].lvlAdr - next, excessPts / (k + 1));
+  for (let j = 0; j &lt;= k; j++) s1[j].lvlAdr -= drop;
+  excessPts -= drop * (k + 1);
+}
+let excessPool = 0;
+for (const h of s1) { h.s1Excess = r2(h.deferral - r2(h.lvlAdr * h.cappedComp)); excessPool = r2(excessPool + h.s1Excess); }
+
+// Step 2: Dollar-Leveling + SECURE 2.0 Catch-Up Recharacterization
+const s2 = hces.map((h) =&gt; ({ ...h, workDef: h.deferral })).sort((a, b) =&gt; b.workDef - a.workDef);
+let rem = excessPool;
+for (let k = 0; k &lt; s2.length &amp;&amp; rem &gt; 0.001; k++) {
+  const next = k + 1 &lt; s2.length ? s2[k + 1].workDef : 0;
+  const cut = Math.min(s2[k].workDef - next, rem / (k + 1));
+  for (let j = 0; j &lt;= k; j++) s2[j].workDef -= cut;
+  rem -= cut * (k + 1);
+}
+const cutIdx = s2.map((h, i) =&gt; (h.deferral - h.workDef &gt; 0.0001 ? i : -1)).filter((i) =&gt; i &gt;= 0);
+let run = 0;
+for (let i = 0; i &lt; s2.length; i++) {
+  const h = s2[i];
+  h.alloc = h.deferral - h.workDef &lt;= 0.0001 ? 0 : i === cutIdx[cutIdx.length - 1] ? r2(excessPool - run) : r2(h.deferral - h.workDef);
+  if (i !== cutIdx[cutIdx.length - 1]) run = r2(run + h.alloc);
+  h.rechar = r2(Math.min(h.alloc, h.catchUpLimit));
+  h.refund = r2(h.alloc - h.rechar);
+}
+const totRechar = r2(s2.reduce((s, h) =&gt; s + h.rechar, 0)), totRefund = r2(s2.reduce((s, h) =&gt; s + h.refund, 0));
+
+// Remedies: Form 5330 10% Excise vs Bottom-Up QNEC (5% anti-abuse cap) vs Safe Harbor 3%/4%
+const excise5330 = r2(totRefund * 0.10);
+const reqNhceAdp = adpHce &gt; 0.10 ? adpHce / 1.25 : adpHce - 0.02;
+let needPts = Math.max(0, reqNhceAdp * nhces.length - nhces.reduce((s, x) =&gt; s + x.adr, 0));
+const qnec = [...nhces].sort((a, b) =&gt; a.cappedComp - b.cappedComp).map((n) =&gt; {
+  const give = Math.min(0.05, needPts); needPts = Math.max(0, needPts - give);
+  return { id: n.id, comp: n.cappedComp, give, amt: r2(n.cappedComp * give) };
+});
+const totQnec = r2(qnec.reduce((s, x) =&gt; s + x.amt, 0));
+const nhceComp = nhces.reduce((s, x) =&gt; s + x.cappedComp, 0), allComp = census.reduce((s, x) =&gt; s + x.cappedComp, 0);
+
+// IRC §416 Top-Heavy Test &amp; Form 5500 100-Balance IQPA Check
+const keyBal = census.filter((e) =&gt; e.isKey).reduce((s, e) =&gt; s + e.bal, 0);
+const totBal = census.reduce((s, e) =&gt; s + e.bal, 0);
+const thRatio = keyBal / totBal;
+const nonKeyComp = census.filter((e) =&gt; !e.isKey).reduce((s, e) =&gt; s + e.cappedComp, 0);
+
+console.log(&#x27;ADP_ACP:&#x27;, { adpNhce: pct(adpNhce), maxAdp: pct(maxAdp), adpHce: pct(adpHce), buggyNoZero: pct(avg(nhces.filter((x) =&gt; x.deferral &gt; 0), (x) =&gt; x.adr)), acpNhce: pct(acpNhce), maxAcp: pct(maxAcp), acpHce: pct(acpHce) });
+console.log(&#x27;STEP1_PCT:&#x27;, s1.map((h) =&gt; ({ id: h.id, adr: pct(h.adr), lvl: pct(h.lvlAdr), s1Excess: $(h.s1Excess) })), &#x27;POOL:&#x27;, $(excessPool));
+console.log(&#x27;STEP2_DOLLAR:&#x27;, s2.map((h) =&gt; ({ id: h.id, age: h.age, def: $(h.deferral), alloc: $(h.alloc), rechar: $(h.rechar), refund: $(h.refund) })), { totRechar: $(totRechar), totRefund: $(totRefund), tieProof: $(r2(totRechar + totRefund - excessPool)) });
+console.log(&#x27;REMEDIES_&amp;_TH:&#x27;, { excise5330: $(excise5330), totQnec: $(totQnec), sh3Nhce: $(r2(nhceComp * 0.03)), sh3All: $(r2(allComp * 0.03)), sh4MatchMax: $(r2(allComp * 0.04)), thRatio: pct(thRatio), thMin3Pct: $(r2(nonKeyComp * 0.03)) });</code></pre></div>
+<h2 id="4-verified-2026-401k-adpacp-2-step-leveling-remedies-top-heavy-form-5500-tie-out">4. Verified 2026 401(k) ADP/ACP, 2-Step Leveling, Remedies, Top-Heavy &amp; Form 5500 Tie-Out</h2>
+<p><strong>2026 Participant Census Classification (<code>§401(a)(17)</code> <code>$360K</code> Cap, <code>§414(q)</code> <code>$160K</code> HCE, <code>§416</code> Key Employee):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">ID</th><th>Role (<code>Age</code> / Ownership)</th><th style="text-align:right">Capped Comp</th><th style="text-align:right">Deferral (<code>ADR</code>)</th><th style="text-align:right">Match (<code>ACR</code>)</th><th style="text-align:center">Class (<code>HCE</code> / <code>Key</code>)</th><th style="text-align:right">Catch-Up Cap</th><th style="text-align:right">Plan Balance</th></tr></thead><tbody><tr><td style="text-align:center"><strong><code>E01</code></strong></td><td>Founder/CEO (<code>61</code>, <code>40%</code> Owner)</td><td style="text-align:right"><strong><code>$360,000.00</code></strong> <em>(Capped)</em></td><td style="text-align:right"><code>$23,200.00</code> (<code>6.44%</code>)</td><td style="text-align:right"><code>$9,000.00</code> (<code>2.50%</code>)</td><td style="text-align:center"><strong><code>HCE</code> / <code>KEY</code></strong></td><td style="text-align:right"><strong><code>$11,250.00</code></strong></td><td style="text-align:right"><code>$680,000.00</code></td></tr><tr><td style="text-align:center"><strong><code>E02</code></strong></td><td>VP Sales (<code>54</code>, Officer <code>&gt;$235K</code>)</td><td style="text-align:right"><code>$260,000.00</code></td><td style="text-align:right"><code>$24,500.00</code> (<code>9.42%</code>)</td><td style="text-align:right"><code>$6,500.00</code> (<code>2.50%</code>)</td><td style="text-align:center"><strong><code>HCE</code> / <code>KEY</code></strong></td><td style="text-align:right"><strong><code>$8,000.00</code></strong></td><td style="text-align:right"><code>$410,000.00</code></td></tr><tr><td style="text-align:center"><strong><code>E03</code></strong></td><td>Principal Eng (<code>38</code>, <code>&gt;$160K</code> prior)</td><td style="text-align:right"><code>$180,000.00</code></td><td style="text-align:right"><code>$23,400.00</code> (<code>13.00%</code>)</td><td style="text-align:right"><code>$5,400.00</code> (<code>3.00%</code>)</td><td style="text-align:center"><strong><code>HCE</code> / <code>NON-KEY</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$145,000.00</code></td></tr><tr><td style="text-align:center"><strong><code>E04</code></strong></td><td>Owner Spouse (<code>45</code>, <code>40%</code> §318 Attr.)</td><td style="text-align:right"><code>$90,000.00</code></td><td style="text-align:right"><code>$12,600.00</code> (<code>14.00%</code>)</td><td style="text-align:right"><code>$2,700.00</code> (<code>3.00%</code>)</td><td style="text-align:center"><strong><code>HCE</code> / <code>KEY</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$95,000.00</code></td></tr><tr><td style="text-align:center"><strong><code>E05–E09</code></strong></td><td><code>5</code> Deferring NHCEs (<code>$110K</code>–<code>$50K</code>)</td><td style="text-align:right"><code>$400,000.00</code></td><td style="text-align:right"><code>$23,250.00</code> (<code>8%</code>–<code>3%</code>)</td><td style="text-align:right"><code>$12,000.00</code> (<code>3.00%</code>)</td><td style="text-align:center"><code>NHCE</code> / <code>NON-KEY</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$370,000.00</code></td></tr><tr><td style="text-align:center"><strong><code>E10</code></strong></td><td>Warehouse Coord (<code>24</code>, <code>$0</code> Defer)</td><td style="text-align:right"><code>$40,000.00</code></td><td style="text-align:right"><strong><code>$0.00</code> (<code>0.00%</code>)</strong></td><td style="text-align:right"><code>$0.00</code> (<code>0.00%</code>)</td><td style="text-align:center"><code>NHCE</code> / <code>NON-KEY</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td style="text-align:center"><strong>Test</strong></td><td><strong>ADP (<code>4.50%</code> NHCE -&gt; <code>6.50%</code> Max)</strong></td><td style="text-align:right"><strong><code>10.72%</code> HCE -&gt; FAIL!</strong></td><td style="text-align:right"><em>(No-Zero Bug: <code>5.40%</code>!)</em></td><td style="text-align:right"><strong>ACP <code>2.75% &lt;= 4.50%</code> PASS</strong></td><td style="text-align:center"><strong>Top-Heavy: <code>69.71%</code></strong></td><td style="text-align:right"><strong><code>&gt;60%</code> YES!</strong></td><td style="text-align:right"><strong><code>$1,700,000.00</code></strong></td></tr></tbody></table></div>
+<p><strong>IRS Two-Step Excess Contribution Leveling &amp; SECURE 2.0 Catch-Up Recharacterization (<code>$0.00</code> Exact Pool Proof):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">HCE</th><th style="text-align:center">Orig ADR -&gt; Step 1 Lvld</th><th style="text-align:right"><strong>Step 1 Excess (<code>Pct</code>)</strong></th><th style="text-align:right">Orig Deferral (<code>$</code>)</th><th style="text-align:right"><strong>Step 2 Alloc (<code>Dollar</code>)</strong></th><th style="text-align:right"><strong>Catch-Up Rechar.</strong></th><th style="text-align:right"><strong>Net Taxable Refund</strong></th><th>Why Step 2 Flips Step 1</th></tr></thead><tbody><tr><td style="text-align:center"><strong><code>E02</code></strong></td><td style="text-align:center"><code>9.42%</code> -&gt; <code>6.52%</code></td><td style="text-align:right"><code>$7,551.85</code></td><td style="text-align:right"><strong><code>$24,500.00</code></strong></td><td style="text-align:right"><strong><code>$9,450.62</code></strong></td><td style="text-align:right"><code>-$8,000.00</code> (Age 54)</td><td style="text-align:right"><strong><code>$1,450.62</code></strong></td><td>Regular <code>$8K</code> catch-up leaves <code>$1,450.62</code></td></tr><tr><td style="text-align:center"><strong><code>E03</code></strong></td><td style="text-align:center"><code>13.00%</code> -&gt; <code>6.52%</code></td><td style="text-align:right"><code>$11,666.67</code></td><td style="text-align:right"><strong><code>$23,400.00</code></strong></td><td style="text-align:right"><strong><code>$8,350.62</code></strong></td><td style="text-align:right"><code>$0.00</code> (Age 38)</td><td style="text-align:right"><strong><code>$8,350.62</code></strong></td><td>Under 50 -&gt; full taxable 1099-R refund</td></tr><tr><td style="text-align:center"><strong><code>E01</code></strong></td><td style="text-align:center"><strong><code>6.44%</code> -&gt; <code>6.44%</code></strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><strong><code>$23,200.00</code></strong></td><td style="text-align:right"><strong><code>$8,150.61</code></strong></td><td style="text-align:right"><strong><code>-$8,150.61</code> (Age 61!)</strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td><strong><code>$11.25K</code> Super Catch-Up saves <code>$150.61</code>!</strong></td></tr><tr><td style="text-align:center"><strong><code>E04</code></strong></td><td style="text-align:center"><code>14.00%</code> -&gt; <code>6.52%</code></td><td style="text-align:right"><code>$6,733.33</code></td><td style="text-align:right"><code>$12,600.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td>Highest ADR (<code>14%</code>), yet <code>$0</code> Step 2 cut!</td></tr><tr><td style="text-align:center"><strong>Total</strong></td><td style="text-align:center"><strong>HCE Avg <code>= 6.50%</code></strong></td><td style="text-align:right"><strong><code>$25,951.85</code></strong></td><td style="text-align:right"><code>$83,700.00</code></td><td style="text-align:right"><strong><code>$25,951.85</code></strong></td><td style="text-align:right"><strong><code>-$16,150.61</code></strong></td><td style="text-align:right"><strong><code>$9,801.24</code></strong></td><td><strong><code>$0.00</code> Variance (<code>$16,150.61 + $9,801.24</code>)</strong></td></tr></tbody></table></div>
+<p><strong>Remediation Cost Matrix, IRC §416 Top-Heavy Minimum &amp; Form 5500 <code>100</code>-Balance IQPA Audit Threshold:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Compliance Strategy / ERISA Threshold</th><th style="text-align:right">Cash / Tax Cost</th><th>Key Statutory Rule &amp; Executive Outcome</th></tr></thead><tbody><tr><td><strong>Timely Refund by March 15 (<code>1099-R</code>)</strong></td><td style="text-align:right"><strong><code>$0.00</code> Employer Tax</strong></td><td>Refund <code>$9,801.24</code> to <code>E02</code>/<code>E03</code>; <code>$16,150.61</code> sheltered inside plan via catch-ups</td></tr><tr><td><strong>Missed March 15 -&gt; IRS Form 5330 (<code>10%</code>)</strong></td><td style="text-align:right"><strong><code>$980.12</code> Excise Tax</strong></td><td><code>10% × $9,801.24</code> employer penalty (March 16 – Dec 31; disqualification risk past Dec 31)</td></tr><tr><td><strong>Bottom-Up QNEC (<code>5.00%</code> Anti-Abuse Cap)</strong></td><td style="text-align:right"><strong><code>$15,968.97</code> Employer</strong></td><td><code>5%</code> to <code>E10</code> (<code>$2K</code>), <code>E09</code> (<code>$2.5K</code>), <code>E08</code> (<code>$3.25K</code>), <code>E07</code> (<code>$4K</code>) + <code>4.44%</code> to <code>E06</code> (<code>$4,218.97</code>) -&gt; <code>ADP_NHCE = 8.57%</code></td></tr><tr><td><strong>Safe Harbor <code>3%</code> Non-Elective / <code>4%</code> Match</strong></td><td style="text-align:right"><strong><code>$13,200</code> (NHCE) / <code>$39,900</code> (All)</strong></td><td><code>4%</code> Basic Match max <code>$53,200.00</code>; exempts ADP/ACP AND satisfies Top-Heavy minimum!</td></tr><tr><td><strong>IRC §416 Top-Heavy (<code>69.71% &gt; 60.00%</code>)</strong></td><td style="text-align:right"><strong><code>$18,600.00</code> Minimum</strong></td><td><code>3.00% × $620,000.00</code> non-Key capped comp (<code>E03</code> + <code>E05–E10</code>) mandatory next plan year</td></tr><tr><td><strong>Form 5500 IQPA Audit (<code>124</code> -&gt; <code>116</code> Bals.)</strong></td><td style="text-align:right"><strong><code>$0</code> vs. <code>$15K–$25K</code> Audit</strong></td><td><code>142</code> eligible / <code>118</code> balances = Small Plan (80–120 Rule); <code>$7K</code> force-out of <code>8</code> termed restores Small Plan!</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for U.S. 401(k) ADP/ACP nondiscrimination testing (<code>IRC §401(k)/(m)</code>, <code>Treas. Reg. §1.401(k)-2</code>), SECURE 2.0 catch-up recharacterization, Form 5330 excise taxes, IRC §416 Top-Heavy rules, and DOL Form 5500 IQPA audit thresholds only—not ERISA attorney, Third-Party Administrator (TPA), CPA, or IRS/DOL compliance advice. Confirm allocable gain/loss calculations, prior-year vs. current-year testing elections, Top-Paid Group <code>20%</code> elections, SECURE 2.0 §603 mandatory Roth catch-up rules, and plan document language with your TPA and ERISA counsel.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local 401(k) ADP/ACP nondiscrimination, HCE leveling, QNEC, and Top-Heavy compliance workbench <a href="https://plan401k.hanzilla.co" target="_blank" rel="noopener noreferrer">Plan401kSheet</a>, its zero-dependency MIT open-source Node.js CLI companion <a href="https://github.com/hanzili/plan401k-adp-acp-top-heavy-cli" target="_blank" rel="noopener noreferrer">plan401k-adp-acp-top-heavy-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these IRC §401(a)(17) caps, 3-bracket ADP/ACP tests, IRS two-step dollar-leveling solvers, SECURE 2.0 Age 60–63 catch-up recharacterizations, and Form 5500 100-balance audit checks entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>Plan401kSheet:</strong> 2025/2026 US 401(k) ADP/ACP nondiscrimination engine, IRS 2-step HCE dollar-leveling, SECURE 2.0 Age 60–63 $11,250 catch-up, Bottom-Up QNEC, IRC §416 60% Top-Heavy &amp; Form 5500 100-balance audit.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://plan401k.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch Plan401kSheet (plan401k.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/plan401k-adp-acp-top-heavy-cli" target="_blank" rel="noopener noreferrer">MIT CLI: plan401k-adp-acp-top-heavy-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 62 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../53-2026-asc-350-ias-36-goodwill-impairment-wacc-capm-dcf-terminal-value-audit-math/"><span class="pager-dir">&larr; Previous Guide (53)</span><span class="pager-title">Engineering a 2026 ASC 350 &amp; IAS 36 Goodwill Impairment Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

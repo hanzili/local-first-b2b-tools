@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 ASC 350 &amp; IAS 36 Goodwill Impairment Engine…</title>
+  <meta name="description" content="Deterministic 2026 FASB ASC 350 (ASU 2017-04) &amp; IFRS IAS 36 Goodwill Impairment workbench in JavaScript: Hamada CAPM + Size Premium + CSRP -&gt; WACC math…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/53-2026-asc-350-ias-36-goodwill-impairment-wacc-capm-dcf-terminal-value-audit-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 ASC 350 &amp; IAS 36 Goodwill Impairment Engine…" />
+  <meta property="og:description" content="Deterministic 2026 FASB ASC 350 (ASU 2017-04) &amp; IFRS IAS 36 Goodwill Impairment workbench in JavaScript: Hamada CAPM + Size Premium + CSRP -&gt; WACC math…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/53-2026-asc-350-ias-36-goodwill-impairment-wacc-capm-dcf-terminal-value-audit-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 ASC 350 &amp; IAS 36 Goodwill Impairment Engine…" />
+  <meta name="twitter:description" content="Deterministic 2026 FASB ASC 350 (ASU 2017-04) &amp; IFRS IAS 36 Goodwill Impairment workbench in JavaScript: Hamada CAPM + Size Premium + CSRP -&gt; WACC math…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 ASC 350 & IAS 36 Goodwill Impairment Engine in JavaScript: CAPM WACC, Mid-Year UFCF DCF, Terminal Value Cross-Check, ASU 2017-04 DTA Loop & 5×5 Sensitivity Math","description":"Deterministic 2026 FASB ASC 350 (ASU 2017-04) & IFRS IAS 36 Goodwill Impairment workbench in JavaScript: Hamada CAPM + Size Premium + CSRP -> WACC math…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/53-2026-asc-350-ias-36-goodwill-impairment-wacc-capm-dcf-terminal-value-audit-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/53-2026-asc-350-ias-36-goodwill-impairment-wacc-capm-dcf-terminal-value-audit-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, accounting, valuation, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 62 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">62 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">54 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 53</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 ASC 350 &amp; IAS 36 Goodwill Impairment Engine in JavaScript: CAPM WACC, Mid-Year UFCF DCF, Terminal Value Cross-Check, ASU 2017-04 DTA Loop &amp; 5×5 Sensitivity Math</h1>
+        <div class="article-meta">
+          <span>Guide 53 of 54</span>
+          <span>&middot;</span>
+          <span>12 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/53-2026-asc-350-ias-36-goodwill-impairment-wacc-capm-dcf-terminal-value-audit-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">valuation</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>GoodwillImpairmentSheet:</strong> 2026 FASB ASC 350 (ASU 2017-04) &amp; IFRS IAS 36 goodwill impairment workbench, Hamada CAPM WACC, mid-year UFCF DCF, 5×5 sensitivity grid, IRC §197 DTA, ASC 805 PPA, PCC 10-yr amort &amp; $0.00 JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://asc350.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch GoodwillImpairmentSheet (asc350.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc350-ias36-goodwill-impairment-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc350-ias36-goodwill-impairment-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 62 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Annual goodwill impairment spreadsheets</strong> fail Big 4 PCAOB/AICPA audits and trigger financial restatements across five classic valuation bugs: discounting operating cash flows at <strong>end-of-year (<code>t = 1..5</code>)</strong> instead of <strong>mid-year (<code>t - 0.5</code>)</strong>—silently depressing discrete present value by <code>5.8%</code> at <code>12.00%</code> WACC—or comparing an <strong>Enterprise Value DCF</strong> directly against an <strong>Equity-basis Carrying Amount</strong> without bridging Cash and Debt; skipping the <strong>Gordon Growth vs. Exit EBITDA Multiple Terminal Value sanity cross-check</strong> when terminal value accounts for <code>65%–75%</code> of total enterprise value; recording impairment above the Reporting Unit&#x27;s goodwill balance instead of applying <strong>ASU 2017-04&#x27;s single-step cap (<code>min(Goodwill, max(0, Carrying - Fair Value))</code>)</strong>; missing the <strong>ASC 350-20-35-8B simultaneous Deferred Tax Asset (DTA) equation</strong> on tax-deductible IRC §197 goodwill, which understates book impairment by <code>TaxRate / (1 - TaxRate)</code> (<code>33.33%</code> at a <code>25%</code> tax rate!); and collapsing <strong>IFRS IAS 36&#x27;s <code>max(VIU, FVLCD)</code></strong> dual test into a single Value-in-Use DCF that overstates impairment when exit fair value exceeds restricted VIU. Running ASC 350 / IAS 36 valuation models locally keeps board forecasts, M&amp;A purchase price allocations, and impairment memos private.</p>
+<h2 id="1-capm-size-premium-csrp-wacc-mid-year-ufcf-dcf-terminal-value-cross-check">1. CAPM + Size Premium + CSRP -&gt; WACC, Mid-Year UFCF DCF &amp; Terminal Value Cross-Check</h2>
+<p>Under <strong>FASB ASC 350-20</strong> (and <strong>ASC 820</strong> fair value measurement), an Income Approach valuation discounts projected <strong>Unlevered Free Cash Flows (UFCF)</strong> at a market-participant <strong>Weighted Average Cost of Capital (WACC)</strong> built from re-levered peer beta (Hamada equation), <strong>Equity Risk Premium (ERP)</strong>, <strong>Kroll/Duff &amp; Phelps Size Premium</strong>, and <strong>Company-Specific Risk Premium (CSRP)</strong>:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 CAPM WACC, Mid-Year UFCF DCF &amp; Terminal Value Cross-Check Formulas
+  Beta_L           = Beta_U * (1 + (1 - TaxRate) * (DebtWeight / EquityWeight))
+  CostOfEquity Ke  = Rf + (Beta_L * ERP) + SizePremium + CSRP
+  AfterTax_Kd      = PreTax_Kd * (1 - TaxRate)
+  WACC             = (EquityWeight * Ke) + (DebtWeight * AfterTax_Kd)
+
+  UFCF_t           = EBIT_t * (1 - TaxRate) + DA_t - CapEx_t - DeltaNWC_t
+  PV_UFCF_MidYear  = sum_{t=1..5} [ UFCF_t / (1 + WACC)^(t - 0.5) ]
+  TV_Gordon        = UFCF_5 * (1 + g) / (WACC - g)
+  PV_TV            = TV_Gordon / (1 + WACC)^5                     // GGM values stream as of End of Year 5!
+  EnterpriseValue  = PV_UFCF_MidYear + PV_TV
+  EquityFairValue  = EnterpriseValue + Cash - TotalDebt           // MUST match Equity Carrying Amount basis!
+
+  Sanity Cross-Check (Gordon vs. Exit EBITDA Multiple):
+    ImpliedExitMult = TV_Gordon / EBITDA_5
+    ImpliedPerpG    = (TV_ExitMult * WACC - UFCF_5) / (TV_ExitMult + UFCF_5)</code></pre></div>
+<ul><li><strong>Exact <code>12.00%</code> WACC Build &amp; Mid-Year Discount Lift:</strong> Starting with <code>Rf = 4.50%</code>, unlevered peer <code>Beta_U = 0.96</code>, target capital structure <code>75.00%</code> Equity / <code>25.00%</code> Debt (<code>D/E = 1/3</code>), and <code>25.00%</code> tax rate, Hamada re-levering produces exact <strong><code>Beta_L = 1.20</code></strong>. Adding <code>ERP = 5.00%</code>, <code>Size Premium = 2.00%</code>, and <code>CSRP = 1.50%</code> yields <strong><code>Ke = 14.00%</code></strong> (<code>4.50% + 6.00% + 2.00% + 1.50%</code>). Paired with <code>8.00%</code> pre-tax debt (<code>6.00%</code> after-tax), <strong><code>WACC = 12.00%</code></strong> (<code>0.75 * 14.00% + 0.25 * 6.00%</code>). Discounting our 5-year UFCF stream (<code>$4.125M</code> -&gt; <code>$6.250M</code>) at mid-year (<code>0.5, 1.5, ..., 4.5</code>) yields <strong><code>$19,244,842.33</code></strong> vs. <code>$18,184,666.73</code> under end-of-year discounting—a <strong><code>+$1,060,175.60</code></strong> mid-year timing lift!</li><li><strong>Gordon Growth vs. Exit EBITDA Multiple Cross-Check:</strong> At <code>g = 2.50%</code>, <strong><code>TV_Gordon = $67,434,210.53</code></strong> (<code>PV = $38,263,982.05</code> at <code>t = 5.0</code>), producing <strong><code>Enterprise Value = $57,508,824.38</code></strong> (<code>66.54%</code> from Terminal Value) and <strong><code>Equity Fair Value = $48,508,824.38</code></strong> after adding <code>$3.50M</code> Cash and deducting <code>$12.50M</code> Debt. Notice the cross-check: Gordon Growth implies a conservative <strong><code>6.36x</code> Year-5 EBITDA (<code>$10.60M</code>)</strong>, whereas a <code>7.50x</code> market exit multiple yields <strong><code>TV_Mult = $79,500,000.00</code></strong> (<code>Equity FV = $55,355,277.36</code>, implying <code>g = 3.84%</code>, which exceeds long-term nominal GDP growth and invites audit scrutiny!).</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 ASC 350 / IAS 36 Goodwill Impairment Audit Pipeline
+ ├─ 1. WACC &amp; DCF:  Hamada Beta_L -&gt; CAPM + Size + CSRP -&gt; Mid-Year UFCF + GGM/Multiple TV -&gt; Equity FV
+ ├─ 2. Dual Regimes: ASU 2017-04 min(GW, max(0, Carry - FV)) vs IAS 36 max(VIU, FVLCD) Recoverable Amt
+ ├─ 3. Tax &amp; PPA:   Simultaneous DTA Loop [Deficit / (1 - Tax)] | ASC 805 DTL Step-Up | PCC 10-Yr Amort
+ └─ 4. Audit Proof: 5x5 WACC x g Sensitivity Matrix -&gt; $0.00 Balanced Impairment &amp; DTA Journal Entries</code></pre></div>
+<h2 id="2-asu-2017-04-single-step-cap-simultaneous-dta-loop-ias-36-asc-805-ppa-pcc-10-year-math">2. ASU 2017-04 Single-Step Cap, Simultaneous DTA Loop, IAS 36, ASC 805 PPA &amp; PCC <code>10</code>-Year Math</h2>
+<ul><li><strong>ASU 2017-04 Single-Step Cap &amp; the Simultaneous Tax-Deductible Goodwill DTA Trap (<code>ASC 350-20-35-8B</code>):</strong> Under <strong>ASU 2017-04</strong>, legacy Step 2 hypothetical PPA is abolished; impairment equals <code>min(Goodwill, max(0, Carrying - Fair Value))</code>. On a <strong><code>$54,000,000.00</code></strong> Equity Carrying Amount (<code>$14,000,000.00</code> Goodwill) vs. <strong><code>$48,508,824.38</code></strong> Fair Value, the initial deficit is <strong><code>$5,491,175.62</code></strong>.</li><li><strong>Non-Tax-Deductible Goodwill (Stock Acquisition):</strong> Permanent difference -&gt; Impairment Loss = <strong><code>$5,491,175.62</code></strong>, remaining Goodwill = <strong><code>$8,508,824.38</code></strong>, <code>$0.00</code> DTA impact. (And if Carrying were <code>$66,000,000.00</code>, the <code>$17,491,175.62</code> deficit is <strong>capped at <code>$14,000,000.00</code></strong>—leaving <code>$3,491,175.62</code> unrecorded rather than creating negative goodwill!)</li><li><strong>Tax-Deductible Goodwill (IRC §197 Asset Deal / §338(h)(10)):</strong> Writing down book goodwill below tax basis creates a <strong>Deferred Tax Asset (<code>DTA = TaxRate * Impairment</code>)</strong> inside the Reporting Unit, which <em>increases</em> the Reporting Unit&#x27;s carrying amount! Solving the simultaneous equation (<code>ASC 350-20-55-23C</code>):</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">ASU 2017-04 Simultaneous Tax-Deductible Goodwill Equation, IAS 36 &amp; ASC 805 PPA
+  Simultaneous_Loss   = min(Goodwill, InitialDeficit / (1 - TaxRate))
+  DTA_Created         = Simultaneous_Loss * TaxRate
+  PostImpairmentCarry = InitialCarry - Simultaneous_Loss + DTA_Created  === FairValue ($0.00 Proof!)
+
+  IAS 36 Recoverable  = max(ValueInUse_VIU, FairValueLessCostsOfDisposal_FVLCD)
+  ASC 805 PPA Goodwill= PurchasePrice - (TangibleNetAssets + IdentifiableIntangibles - DTL_on_Intangibles)
+  PCC_AnnualAmort     = InitialGoodwill / 10                            // Private Company Alternative (ASC 350-20-35-63)</code></pre></div>
+<p>At a <code>25.00%</code> tax rate, the simultaneous impairment jumps from <code>$5,491,175.62</code> to <strong><code>$7,321,567.49</code></strong> (<code>$5,491,175.62 / 0.75</code>), creating a <strong><code>$1,830,391.87</code></strong> DTA (<code>25%</code>) so that post-impairment Carrying Amount (<code>$54,000,000.00 - $7,321,567.49 + $1,830,391.87</code>) equals <strong><code>$48,508,824.38</code> (<code>$0.00</code> exact tie to Fair Value!)</strong>.</p>
+<ul><li><strong>IFRS IAS 36 <code>max(VIU, FVLCD)</code>, ASC 805 PPA DTL Step-Up &amp; PCC <code>10</code>-Year Alternative:</strong> Under <strong>IAS 36</strong>, if <code>VIU = $48,508,824.38</code> (excluding uncommitted restructuring benefits per IAS 36.44) while market-participant <strong><code>FVLCD = $50,800,000.00</code></strong> (net of <code>$800K</code> disposal costs), Recoverable Amount = <strong><code>$50,800,000.00</code></strong> -&gt; IAS 36 impairment is <strong><code>$3,200,000.00</code></strong> (<strong><code>$2,291,175.62</code> lower</strong> than VIU alone!). Meanwhile, our <code>$14,000,000.00</code> Goodwill ties directly back to an <strong>ASC 805 stock-deal PPA</strong>: <code>$60.00M</code> purchase price less <code>$28.00M</code> tangible net assets less <code>$24.00M</code> identifiable intangibles <strong>PLUS <code>$6.00M</code> DTL (<code>25% × $24.00M</code>)</strong> = <strong><code>$14,000,000.00</code></strong>. Under the <strong>PCC Private Company Alternative (<code>ASC 350-20-35-63</code>)</strong>, a private company amortizes that <code>$14.00M</code> straight-line at <strong><code>$1,400,000.00/year</code></strong> (<code>$9,800,000.00</code> carrying value after Year 3), avoiding annual quantitative testing absent a triggering event.</li></ul>
+<h2 id="3-runnable-nodejs-2026-asc-350-ias-36-goodwill-impairment-engine">3. Runnable Node.js 2026 ASC 350 &amp; IAS 36 Goodwill Impairment Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) =&gt; Math.round((n + Number.EPSILON) * 10000) / 10000;
+const $ = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (n) =&gt; `${(n * 100).toFixed(2)}%`;
+
+// 1. Hamada CAPM + Size Premium + CSRP -&gt; WACC
+export function calcWacc({ rf, betaU, erp, sizePrem, csrp, kd, taxRate, wE, wD }) {
+  const betaL = r4(betaU * (1 + (1 - taxRate) * (wD / wE)));
+  const ke = r4(rf + betaL * erp + sizePrem + csrp);
+  const kdAfterTax = r4(kd * (1 - taxRate));
+  const wacc = r4(wE * ke + wD * kdAfterTax);
+  return { betaL, ke, kdAfterTax, wacc };
+}
+
+// 2. 5-Year Mid-Year UFCF DCF + Gordon Growth vs Exit EBITDA Multiple Cross-Check
+const proj = [
+  { yr: 1, ebit: 6300000, da: 1600000, capex: 1800000, dNwc: 400000 },
+  { yr: 2, ebit: 6800000, da: 1700000, capex: 1850000, dNwc: 350000 },
+  { yr: 3, ebit: 7400000, da: 1800000, capex: 1900000, dNwc: 300000 },
+  { yr: 4, ebit: 8000000, da: 1900000, capex: 1950000, dNwc: 250000 },
+  { yr: 5, ebit: 8600000, da: 2000000, capex: 2000000, dNwc: 200000 },
+];
+
+export function runDcf(wacc, g, { taxRate = 0.25, cash = 3500000, debt = 12500000, exitMult = 7.5 } = {}) {
+  let pvMidSum = 0, pvEoySum = 0;
+  const rows = proj.map((y) =&gt; {
+    const nopat = r2(y.ebit * (1 - taxRate)), ebitda = r2(y.ebit + y.da);
+    const ufcf = r2(nopat + y.da - y.capex - y.dNwc);
+    const dfMid = 1 / Math.pow(1 + wacc, y.yr - 0.5), pvMid = r2(ufcf * dfMid);
+    const pvEoy = r2(ufcf / Math.pow(1 + wacc, y.yr));
+    pvMidSum = r2(pvMidSum + pvMid); pvEoySum = r2(pvEoySum + pvEoy);
+    return { ...y, nopat, ebitda, ufcf, dfMid, pvMid };
+  });
+  const yr5 = rows[4], dfTv = 1 / Math.pow(1 + wacc, 5);
+  const tvGgm = r2((yr5.ufcf * (1 + g)) / (wacc - g)), pvTvGgm = r2(tvGgm * dfTv);
+  const evGgm = r2(pvMidSum + pvTvGgm), eqFvGgm = r2(evGgm + cash - debt);
+  const tvMult = r2(yr5.ebitda * exitMult), pvTvMult = r2(tvMult * dfTv);
+  const evMult = r2(pvMidSum + pvTvMult), eqFvMult = r2(evMult + cash - debt);
+  return {
+    rows, pvMidSum, pvEoySum, midYearLift: r2(pvMidSum - pvEoySum),
+    tvGgm, pvTvGgm, evGgm, eqFvGgm, tvMult, pvTvMult, evMult, eqFvMult,
+    impliedMult: tvGgm / yr5.ebitda, impliedG: (tvMult * wacc - yr5.ufcf) / (tvMult + yr5.ufcf),
+  };
+}
+
+const w = calcWacc({ rf: 0.045, betaU: 0.96, erp: 0.05, sizePrem: 0.02, csrp: 0.015, kd: 0.08, taxRate: 0.25, wE: 0.75, wD: 0.25 });
+const dcf = runDcf(w.wacc, 0.025);
+
+// 3. ASU 2017-04 Single-Step, Cap, Simultaneous DTA, IAS 36, ASC 805 PPA &amp; PCC 10-Year
+const carrying = 54000000, goodwill = 14000000, taxRate = 0.25;
+const deficit = r2(Math.max(0, carrying - dcf.eqFvGgm));
+const impNonDed = r2(Math.min(goodwill, deficit));
+const impCapped = r2(Math.min(goodwill, Math.max(0, 66000000 - dcf.eqFvGgm)));
+const simImp = r2(Math.min(goodwill, deficit / (1 - taxRate)));
+const simDta = r2(simImp * taxRate);
+const postCarry = r2(carrying - simImp + simDta);
+
+const ias36Recov = Math.max(dcf.eqFvGgm, 50800000);
+const ias36Imp = r2(Math.max(0, carrying - ias36Recov));
+const ppaDtl = r2(24000000 * taxRate);
+const ppaGw = r2(60000000 - (28000000 + 24000000 - ppaDtl));
+const pccAnnual = r2(ppaGw / 10);
+
+const jeTot = r2(simImp + simDta); // DR Imp + DR DTA === CR GW + CR Tax Benefit
+const sensGrid = [0.110, 0.115, 0.120, 0.125, 0.130].map((rate) =&gt; ({
+  wacc: pct(rate),
+  cols: [0.015, 0.020, 0.025, 0.030, 0.035].map((g) =&gt; {
+    const fv = runDcf(rate, g).eqFvGgm;
+    return `${$(fv)} (${fv &gt;= carrying ? &#x27;PASS&#x27; : &#x27;IMP&#x27;})`;
+  }),
+}));
+
+console.log(&#x27;WACC:&#x27;, { betaL: w.betaL, ke: pct(w.ke), kdAfterTax: pct(w.kdAfterTax), wacc: pct(w.wacc) });
+console.log(&#x27;DCF:&#x27;, { pvMid: $(dcf.pvMidSum), midLift: $(dcf.midYearLift), tvGgm: $(dcf.tvGgm), evGgm: $(dcf.evGgm), eqFvGgm: $(dcf.eqFvGgm), eqFvMult: $(dcf.eqFvMult), impMult: `${dcf.impliedMult.toFixed(2)}x`, impG: pct(dcf.impliedG) });
+console.log(&#x27;IMPAIRMENT:&#x27;, { nonDed: $(impNonDed), capped: $(impCapped), simImp: $(simImp), simDta: $(simDta), postCarryDiff: $(postCarry - dcf.eqFvGgm), ias36Imp: $(ias36Imp), ppaGw: $(ppaGw), pccAnnual: $(pccAnnual), jeDrCr: $(jeTot), jeProof: &#x27;$0.00&#x27; });
+console.log(&#x27;SENS_5X5:&#x27;, sensGrid);</code></pre></div>
+<h2 id="4-verified-2026-asc-350-ias-36-dcf-sensitivity-grid-000-impairment-je-tie-out">4. Verified 2026 ASC 350 / IAS 36 DCF, Sensitivity Grid &amp; <code>$0.00</code> Impairment JE Tie-Out</h2>
+<p><strong>5-Year Mid-Year UFCF Projection (<code>WACC = 12.00%</code>, <code>Tax = 25.00%</code>, <code>g = 2.50%</code>, <code>Cash = $3.50M</code>, <code>Debt = $12.50M</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Period</th><th style="text-align:right">EBIT</th><th style="text-align:right">NOPAT (<code>75%</code>)</th><th style="text-align:right"><code>+ D&amp;A</code></th><th style="text-align:right"><code>- CapEx</code></th><th style="text-align:right"><code>- ΔNWC</code></th><th style="text-align:right"><strong>UFCF</strong></th><th style="text-align:center">Mid-Year DF (<code>t-0.5</code>)</th><th style="text-align:right"><strong>PV of UFCF</strong></th></tr></thead><tbody><tr><td style="text-align:center"><strong>Year 1</strong></td><td style="text-align:right"><code>$6,300,000.00</code></td><td style="text-align:right"><code>$4,725,000.00</code></td><td style="text-align:right"><code>$1,600,000.00</code></td><td style="text-align:right"><code>-$1,800,000.00</code></td><td style="text-align:right"><code>-$400,000.00</code></td><td style="text-align:right"><strong><code>$4,125,000.00</code></strong></td><td style="text-align:center"><code>0.944911</code></td><td style="text-align:right"><strong><code>$3,897,758.63</code></strong></td></tr><tr><td style="text-align:center"><strong>Year 2</strong></td><td style="text-align:right"><code>$6,800,000.00</code></td><td style="text-align:right"><code>$5,100,000.00</code></td><td style="text-align:right"><code>$1,700,000.00</code></td><td style="text-align:right"><code>-$1,850,000.00</code></td><td style="text-align:right"><code>-$350,000.00</code></td><td style="text-align:right"><strong><code>$4,600,000.00</code></strong></td><td style="text-align:center"><code>0.843671</code></td><td style="text-align:right"><strong><code>$3,880,885.21</code></strong></td></tr><tr><td style="text-align:center"><strong>Year 3</strong></td><td style="text-align:right"><code>$7,400,000.00</code></td><td style="text-align:right"><code>$5,550,000.00</code></td><td style="text-align:right"><code>$1,800,000.00</code></td><td style="text-align:right"><code>-$1,900,000.00</code></td><td style="text-align:right"><code>-$300,000.00</code></td><td style="text-align:right"><strong><code>$5,150,000.00</code></strong></td><td style="text-align:center"><code>0.753277</code></td><td style="text-align:right"><strong><code>$3,879,378.66</code></strong></td></tr><tr><td style="text-align:center"><strong>Year 4</strong></td><td style="text-align:right"><code>$8,000,000.00</code></td><td style="text-align:right"><code>$6,000,000.00</code></td><td style="text-align:right"><code>$1,900,000.00</code></td><td style="text-align:right"><code>-$1,950,000.00</code></td><td style="text-align:right"><code>-$250,000.00</code></td><td style="text-align:right"><strong><code>$5,700,000.00</code></strong></td><td style="text-align:center"><code>0.672569</code></td><td style="text-align:right"><strong><code>$3,833,643.96</code></strong></td></tr><tr><td style="text-align:center"><strong>Year 5</strong></td><td style="text-align:right"><code>$8,600,000.00</code></td><td style="text-align:right"><code>$6,450,000.00</code></td><td style="text-align:right"><code>$2,000,000.00</code></td><td style="text-align:right"><code>-$2,000,000.00</code></td><td style="text-align:right"><code>-$200,000.00</code></td><td style="text-align:right"><strong><code>$6,250,000.00</code></strong></td><td style="text-align:center"><code>0.600508</code></td><td style="text-align:right"><strong><code>$3,753,175.87</code></strong></td></tr><tr><td style="text-align:center"><strong>5-Yr Discrete PV</strong></td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right"><em>(EOY PV: <code>$18,184,666.73</code>)</em></td><td style="text-align:center"><em>Mid-Yr Lift: <code>+$1,060,175.60</code></em></td><td style="text-align:right"><strong><code>$19,244,842.33</code></strong></td></tr><tr><td style="text-align:center"><strong>Terminal Value (GGM <code>2.5%</code>)</strong></td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>$67,434,210.53</code></strong> (<code>6.36x</code> EBITDA)</td><td style="text-align:center"><code>0.567427</code> (<code>t = 5.0</code>)</td><td style="text-align:right"><strong><code>$38,263,982.05</code></strong></td></tr><tr><td style="text-align:center"><strong>Enterprise -&gt; Equity FV</strong></td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right"><strong>EV <code>$57,508,824.38</code></strong></td><td style="text-align:center"><code>+ $3.5M Cash - $12.5M Debt</code></td><td style="text-align:right"><strong><code>$48,508,824.38</code></strong></td></tr></tbody></table></div>
+<p><strong>5×5 WACC × Terminal Growth (<code>g</code>) Equity Fair Value Sensitivity Matrix (vs. <code>$54,000,000.00</code> Carrying Amount):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center"><strong>WACC \ Term <code>g</code></strong></th><th style="text-align:center"><strong><code>1.50%</code></strong></th><th style="text-align:center"><strong><code>2.00%</code></strong></th><th style="text-align:center"><strong><code>2.50%</code> (Base)</strong></th><th style="text-align:center"><strong><code>3.00%</code></strong></th><th style="text-align:center"><strong><code>3.50%</code></strong></th></tr></thead><tbody><tr><td style="text-align:center"><strong><code>11.00%</code></strong></td><td style="text-align:center"><code>$50,308,201.47</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$52,715,843.92</code> (<code>IMP</code>)</td><td style="text-align:center"><strong><code>$55,406,738.42</code> (<code>PASS</code>)</strong></td><td style="text-align:center"><strong><code>$58,433,994.73</code> (<code>PASS</code>)</strong></td><td style="text-align:center"><strong><code>$61,864,885.23</code> (<code>PASS</code>)</strong></td></tr><tr><td style="text-align:center"><strong><code>11.50%</code></strong></td><td style="text-align:center"><code>$47,270,684.10</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$49,398,955.20</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$51,763,700.86</code> (<code>IMP</code>)</td><td style="text-align:center"><strong><code>$54,406,651.89</code> (<code>PASS</code>)</strong></td><td style="text-align:center"><strong><code>$57,379,971.80</code> (<code>PASS</code>)</strong></td></tr><tr><td style="text-align:center"><strong><code>12.00%</code> (Base)</strong></td><td style="text-align:center"><code>$44,526,881.53</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$46,418,304.38</code> (<code>IMP</code>)</td><td style="text-align:center"><strong><code>$48,508,824.38</code> (<code>IMP</code>)</strong></td><td style="text-align:center"><code>$50,831,624.37</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$53,427,694.95</code> (<code>IMP</code>)</td></tr><tr><td style="text-align:center"><strong><code>12.50%</code></strong></td><td style="text-align:center"><code>$42,036,586.03</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$43,725,696.08</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$45,583,717.15</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$47,637,319.37</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$49,919,099.63</code> (<code>IMP</code>)</td></tr><tr><td style="text-align:center"><strong><code>13.00%</code></strong></td><td style="text-align:center"><code>$39,766,588.48</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$41,281,703.91</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$42,941,116.05</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$44,766,469.41</code> (<code>IMP</code>)</td><td style="text-align:center"><code>$46,783,965.22</code> (<code>IMP</code>)</td></tr></tbody></table></div>
+<p><strong>ASU 2017-04 vs. IAS 36 vs. Tax-Deductible DTA Loop &amp; ASC 805 PPA / PCC <code>10</code>-Year Reconciliation:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Accounting Regime / Audit Test</th><th style="text-align:right">Carrying Amount</th><th style="text-align:right">Fair Value / Recoverable</th><th style="text-align:right"><strong>Booked Impairment</strong></th><th style="text-align:right">DTA Created (<code>25%</code>)</th><th>Remaining Goodwill / Audit Proof</th></tr></thead><tbody><tr><td><strong>ASC 350 Partial (Non-Tax-Deductible)</strong></td><td style="text-align:right"><code>$54,000,000.00</code></td><td style="text-align:right"><code>$48,508,824.38</code></td><td style="text-align:right"><strong><code>$5,491,175.62</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td><strong><code>$8,508,824.38</code></strong> remaining GW</td></tr><tr><td><strong>ASC 350 Cap Test (<code>$66M</code> Carry, <code>$14M</code> GW)</strong></td><td style="text-align:right"><code>$66,000,000.00</code></td><td style="text-align:right"><code>$48,508,824.38</code></td><td style="text-align:right"><strong><code>$14,000,000.00</code></strong> (Capped!)</td><td style="text-align:right"><code>$0.00</code></td><td><code>$0.00</code> GW (<code>$3,491,175.62</code> unrecorded)</td></tr><tr><td><strong>ASC 350 Simultaneous Tax-Deductible (§197)</strong></td><td style="text-align:right"><code>$54,000,000.00</code></td><td style="text-align:right"><code>$48,508,824.38</code></td><td style="text-align:right"><strong><code>$7,321,567.49</code></strong></td><td style="text-align:right"><strong><code>$1,830,391.87</code></strong></td><td>Post-Carry = <strong><code>$48,508,824.38</code> (<code>$0.00</code> diff!)</strong></td></tr><tr><td><strong>IFRS IAS 36 (<code>max(VIU $48.51M, FVLCD $50.80M)</code>)</strong></td><td style="text-align:right"><code>$54,000,000.00</code></td><td style="text-align:right"><strong><code>$50,800,000.00</code></strong> (FVLCD)</td><td style="text-align:right"><strong><code>$3,200,000.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td><strong><code>$2,291,175.62</code></strong> saved vs. VIU alone</td></tr><tr><td><strong>ASC 805 PPA (<code>$60M</code> Deal) &amp; PCC <code>10</code>-Yr</strong></td><td style="text-align:right"><code>$60,000,000.00</code></td><td style="text-align:right"><code>$28M</code> Tang + <code>$24M</code> Intang - <code>$6M</code> DTL</td><td style="text-align:right"><strong><code>$14,000,000.00</code></strong> Orig. GW</td><td style="text-align:right"><code>$6,000,000.00</code> DTL</td><td>PCC Amort <strong><code>$1,400,000.00/yr</code></strong> (<code>$9.8M</code> Yr 3)</td></tr></tbody></table></div>
+<ul><li><strong>Balanced <code>$0.00</code> Impairment &amp; Simultaneous DTA Journal Entries (Tax-Deductible Goodwill Scenario):</strong></li><li><code>DR Goodwill Impairment Loss (Operating Expense) $7,321,567.49</code> / <code>CR Goodwill (Reporting Unit Asset) $7,321,567.49</code></li><li><code>DR Deferred Tax Asset — Goodwill Basis Difference (25%) $1,830,391.87</code> / <code>CR Deferred Income Tax Benefit (P&amp;L) $1,830,391.87</code></li><li><strong>Trial Balance &amp; Carrying Proof:</strong> Total DR <strong><code>$9,151,959.36</code></strong> = Total CR <strong><code>$9,151,959.36</code></strong> (<strong><code>$0.00</code> Variance</strong>); post-entry Reporting Unit Carrying Amount = <code>$54,000,000.00 - $7,321,567.49 + $1,830,391.87</code> = <strong><code>$48,508,824.38</code></strong> (<code>$0.00</code> variance to Fair Value!).</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for FASB ASC 350 (ASU 2017-04), ASC 805 Purchase Price Allocation, PCC private-company goodwill amortization, IFRS IAS 36 recoverable-amount testing, and CAPM/WACC DCF valuation math only—not CPA, PCAOB audit, AICPA ABV/ASA valuation, or legal advice. Confirm Reporting Unit vs. CGU aggregation, ASC 360 long-lived asset testing order, market-participant control premiums, and tax-deductible goodwill DTA valuation allowances with a qualified valuation specialist and external auditor.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local ASC 350 / IAS 36 goodwill impairment and CAPM WACC DCF workbench <a href="https://asc350.hanzilla.co" target="_blank" rel="noopener noreferrer">GoodwillImpairmentSheet</a>, its zero-dependency MIT CLI <a href="https://github.com/hanzili/asc350-ias36-goodwill-impairment-cli" target="_blank" rel="noopener noreferrer">asc350-ias36-goodwill-impairment-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these Hamada CAPM builds, mid-year UFCF DCFs, Gordon/Multiple Terminal Value cross-checks, <code>5×5</code> sensitivity grids, ASU 2017-04 simultaneous DTA equations, and <code>$0.00</code> balanced impairment JEs entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>GoodwillImpairmentSheet:</strong> 2026 FASB ASC 350 (ASU 2017-04) &amp; IFRS IAS 36 goodwill impairment workbench, Hamada CAPM WACC, mid-year UFCF DCF, 5×5 sensitivity grid, IRC §197 DTA, ASC 805 PPA, PCC 10-yr amort &amp; $0.00 JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://asc350.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch GoodwillImpairmentSheet (asc350.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc350-ias36-goodwill-impairment-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc350-ias36-goodwill-impairment-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 62 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../52-2026-us-cbp-tftea-19-usc-1313-section-301-duty-drawback-99-percent-refund-fifo-math/"><span class="pager-dir">&larr; Previous Guide (52)</span><span class="pager-title">Engineering a 2026 US CBP TFTEA 19 U.S.C. §1313 Duty Drawback Engine in…</span></a><a class="pager-link" href="../54-2026-us-401k-adp-acp-nondiscrimination-testing-hce-leveling-qnec-top-heavy-math/"><span class="pager-dir">Next Guide (54) &rarr;</span><span class="pager-title">Engineering a 2026 US 401(k) ADP/ACP Nondiscrimination Engine in JavaScript…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

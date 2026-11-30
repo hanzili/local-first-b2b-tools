@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="Engineering a 2026 Form 1040-ES &amp; Form 2210 Schedule AI Engine…" />
   <meta name="twitter:description" content="Deterministic 2026 Form 1040-ES and Form 2210 Schedule AI engine in JavaScript: IRC §6654 100%/110% vs 90% safe harbor, 4-period annualization multipliers…" />
   <link rel="stylesheet" href="../../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Form 1040-ES & Form 2210 Schedule AI Engine in JavaScript: §6654 Safe Harbor, Lumpy Q4 Annualization, Dec W-2 Catch-Up & CA FTB","description":"Deterministic 2026 Form 1040-ES and Form 2210 Schedule AI engine in JavaScript: IRC §6654 100%/110% vs 90% safe harbor, 4-period annualization multipliers…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/31-2026-form-1040-es-form-2210-schedule-ai-december-w2-catchup-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/31-2026-form-1040-es-form-2210-schedule-ai-december-w2-catchup-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, tax, accounting, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 58 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Form 1040-ES & Form 2210 Schedule AI Engine in JavaScript: §6654 Safe Harbor, Lumpy Q4 Annualization, Dec W-2 Catch-Up & CA FTB","description":"Deterministic 2026 Form 1040-ES and Form 2210 Schedule AI engine in JavaScript: IRC §6654 100%/110% vs 90% safe harbor, 4-period annualization multipliers…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/31-2026-form-1040-es-form-2210-schedule-ai-december-w2-catchup-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/31-2026-form-1040-es-form-2210-schedule-ai-december-w2-catchup-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, tax, accounting, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 62 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">58 Browser Tools</a>
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">50 Technical Guides</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">62 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">54 Technical Guides</a>
         <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -46,7 +46,7 @@
       <header>
         <h1>Engineering a 2026 Form 1040-ES &amp; Form 2210 Schedule AI Engine in JavaScript: §6654 Safe Harbor, Lumpy Q4 Annualization, Dec W-2 Catch-Up &amp; CA FTB</h1>
         <div class="article-meta">
-          <span>Guide 31 of 50</span>
+          <span>Guide 31 of 54</span>
           <span>&middot;</span>
           <span>6 min read</span>
           <span>&middot;</span>
@@ -55,7 +55,7 @@
         </div>
       </header>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>QuarterlyTaxSheet:</strong> 2026 Form 1040-ES &amp; Form 2210 Schedule AI annualized quarterly estimated tax, 100%/110% safe harbor, December W-2 withholding catch-up &amp; underpayment penalty engine.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://quarterlytax.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch QuarterlyTaxSheet (quarterlytax.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/form1040es-2210-quarterly-tax-cli" target="_blank" rel="noopener noreferrer">MIT CLI: form1040es-2210-quarterly-tax-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>QuarterlyTaxSheet:</strong> 2026 Form 1040-ES &amp; Form 2210 Schedule AI annualized quarterly estimated tax, 100%/110% safe harbor, December W-2 withholding catch-up &amp; underpayment penalty engine.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://quarterlytax.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch QuarterlyTaxSheet (quarterlytax.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/form1040es-2210-quarterly-tax-cli" target="_blank" rel="noopener noreferrer">MIT CLI: form1040es-2210-quarterly-tax-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 62 Tools (tools.hanzilla.co)</a></div></aside>
 
       <div class="article-body">
         <p>Quarterly tax sheets overcharge consultants and S-Corp owners with lumpy Q4 income across four bugs: flat <code>25%</code> <strong>Form 1040-ES</strong> vouchers instead of <strong>Form 2210 Schedule AI</strong> annualization (<code>×4.0 / ×2.4 / ×1.5 / ×1.0</code>); misapplying <strong>IRC §6654</strong> <code>100%</code> vs. <code>110%</code> safe harbor (<code>&gt;$150K</code> AGI); remitting a Jan 15 <code>1040-ES</code> lump sum instead of <strong>IRC §6654(g)(1)</strong> December W-2/IRA withholding; and missing <strong>California FTB</strong>&#x27;s <strong><code>30%/40%/0%/30%</code></strong> schedule and <strong><code>$1M</code> CA AGI</strong> cliff. Running locally keeps returns and W-4 schedules private.</p>
@@ -141,7 +141,7 @@ console.log(&#x27;CA_STD:&#x27;, caStd, &#x27;CA_TRAP:&#x27;, caTrap);</code></p
 <p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/form1040es-2210-quarterly-tax-cli" target="_blank" rel="noopener noreferrer">form1040es-2210-quarterly-tax-cli</a> and browser-local estimator <a href="https://quarterlytax.hanzilla.co" target="_blank" rel="noopener noreferrer">QuarterlyTaxSheet</a> running these 2026 IRC §6654, Schedule AI, December W-2 catch-up, and California FTB rules client-side.</em></p>
       </div>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>QuarterlyTaxSheet:</strong> 2026 Form 1040-ES &amp; Form 2210 Schedule AI annualized quarterly estimated tax, 100%/110% safe harbor, December W-2 withholding catch-up &amp; underpayment penalty engine.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://quarterlytax.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch QuarterlyTaxSheet (quarterlytax.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/form1040es-2210-quarterly-tax-cli" target="_blank" rel="noopener noreferrer">MIT CLI: form1040es-2210-quarterly-tax-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 58 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>QuarterlyTaxSheet:</strong> 2026 Form 1040-ES &amp; Form 2210 Schedule AI annualized quarterly estimated tax, 100%/110% safe harbor, December W-2 withholding catch-up &amp; underpayment penalty engine.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://quarterlytax.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch QuarterlyTaxSheet (quarterlytax.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/form1040es-2210-quarterly-tax-cli" target="_blank" rel="noopener noreferrer">MIT CLI: form1040es-2210-quarterly-tax-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 62 Tools (tools.hanzilla.co)</a></div></aside>
     </article>
 
     <nav class="pager" aria-label="Guide navigation">

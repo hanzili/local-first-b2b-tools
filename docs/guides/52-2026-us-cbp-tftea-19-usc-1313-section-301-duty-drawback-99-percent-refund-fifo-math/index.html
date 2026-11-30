@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 US CBP TFTEA 19 U.S.C. §1313 Duty Drawback…</title>
+  <meta name="description" content="Deterministic 2026 US CBP TFTEA (19 U.S.C. §1313 / 19 CFR Part 190) Duty Drawback engine in JavaScript: exact 99% refund math across Column 1 MFN + Section…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/52-2026-us-cbp-tftea-19-usc-1313-section-301-duty-drawback-99-percent-refund-fifo-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 US CBP TFTEA 19 U.S.C. §1313 Duty Drawback…" />
+  <meta property="og:description" content="Deterministic 2026 US CBP TFTEA (19 U.S.C. §1313 / 19 CFR Part 190) Duty Drawback engine in JavaScript: exact 99% refund math across Column 1 MFN + Section…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/52-2026-us-cbp-tftea-19-usc-1313-section-301-duty-drawback-99-percent-refund-fifo-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 US CBP TFTEA 19 U.S.C. §1313 Duty Drawback…" />
+  <meta name="twitter:description" content="Deterministic 2026 US CBP TFTEA (19 U.S.C. §1313 / 19 CFR Part 190) Duty Drawback engine in JavaScript: exact 99% refund math across Column 1 MFN + Section…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 US CBP TFTEA 19 U.S.C. §1313 Duty Drawback Engine in JavaScript: 99% Section 301 Refunds, MPF Rules, 8-Digit HTS Lesser-Of, USMCA 19 CFR §182.44 & FIFO Lot Matching","description":"Deterministic 2026 US CBP TFTEA (19 U.S.C. §1313 / 19 CFR Part 190) Duty Drawback engine in JavaScript: exact 99% refund math across Column 1 MFN + Section…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/52-2026-us-cbp-tftea-19-usc-1313-section-301-duty-drawback-99-percent-refund-fifo-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/52-2026-us-cbp-tftea-19-usc-1313-section-301-duty-drawback-99-percent-refund-fifo-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, customs, tariffs, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 62 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">62 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">54 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 52</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 US CBP TFTEA 19 U.S.C. §1313 Duty Drawback Engine in JavaScript: 99% Section 301 Refunds, MPF Rules, 8-Digit HTS Lesser-Of, USMCA 19 CFR §182.44 &amp; FIFO Lot Matching</h1>
+        <div class="article-meta">
+          <span>Guide 52 of 54</span>
+          <span>&middot;</span>
+          <span>11 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/52-2026-us-cbp-tftea-19-usc-1313-section-301-duty-drawback-99-percent-refund-fifo-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">customs</span><span class="tag">tariffs</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DutyDrawbackSheet:</strong> 2026 US CBP TFTEA 19 U.S.C. §1313 99% duty drawback engine (Col 1 MFN, Section 301 &amp; MPF), 8-digit HTS lesser-of cap, USMCA 19 CFR §182.44 check, 5-year statute FIFO lot matcher &amp; $0.00 JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://drawback.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DutyDrawbackSheet (drawback.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/cbp-1313-section301-duty-drawback-cli" target="_blank" rel="noopener noreferrer">MIT CLI: cbp-1313-section301-duty-drawback-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 62 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>U.S. importer tariff-recovery spreadsheets</strong> trigger CBP ACE rejections, clawback liquidated damages, and millions in unrecovered <strong>Section 301 China tariffs</strong> across five recurring compliance errors: lumping <strong>0% ineligible Section 232 steel/aluminum tariffs, Antidumping/Countervailing Duties (AD/CVD), and Harbor Maintenance Fees (HMF)</strong> into the <code>99%</code> refund pool—or leaving <strong><code>99%</code>-eligible Section 301 tariffs (<code>7.5%–25%</code>)</strong> on the table; claiming the <strong>Merchandise Processing Fee (MPF — <code>0.3464%</code>, FY 2026 min <code>$33.58</code> / max <code>$651.50</code>)</strong> on <strong>Manufacturing Drawback (<code>19 U.S.C. §1313(a)/(b)</code>)</strong> when MPF is <strong>only refundable under Unused Merchandise Drawback (<code>§1313(j)</code>)</strong>; ignoring the <strong>TFTEA 8-digit HTS substitution &quot;lesser-of&quot; unit-value cap (<code>19 CFR §190.32(b)</code>)</strong> when discounted or clearance exports ship below the original import unit value; overlooking the <strong>USMCA <code>19 CFR §182.44</code> Canada/Mexico lesser-of cap</strong> that slashes manufacturing drawback to <strong><code>$0.00</code></strong> on duty-free USMCA-originating shipments; and failing to enforce the <strong>5-year statutory filing window (<code>19 U.S.C. §1313(r)(1)</code>)</strong> measured from the <strong>import date</strong> (not the export date) during Entry-to-Export FIFO lot matching. Running CBP drawback engines locally keeps CF 7501 entry summaries, vendor unit costs, and AES export invoices private.</p>
+<h2 id="1-99-statutory-eligibility-matrix-mpf-split-tftea-8-digit-hts-lesser-of-cap">1. 99% Statutory Eligibility Matrix, MPF Split &amp; TFTEA 8-Digit HTS &quot;Lesser-Of&quot; Cap</h2>
+<p>Under the <strong>Trade Facilitation and Trade Enforcement Act (TFTEA, <code>19 U.S.C. §1313</code>, <code>19 CFR Part 190</code>)</strong>, CBP refunds up to <strong><code>99.00%</code></strong> of eligible customs duties, taxes, and fees paid on imported merchandise that is subsequently exported or destroyed. Not every line on a <strong>CBP Form 7501 Entry Summary</strong> qualifies:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 CBP TFTEA 19 U.S.C. §1313 Eligibility &amp; Lesser-Of Unit-Value Formulas
+  FY 2026 MPF (0.3464%)    = min($651.50, max($33.58, round2(CustomsValue * 0.003464)))
+  HMF (Ocean 0.125%)       = round2(CustomsValue * 0.00125)               // ALWAYS 0% Ineligible!
+
+  EligiblePool_1313(j)     = Col1_MFN + Sec301_China + MPF                // Unused Merchandise (99% eligible)
+  EligiblePool_1313(a)/(b) = Col1_MFN + Sec301_China                      // Manufacturing (MPF = 0% INELIGIBLE!)
+  Ineligible_0_Pct         = Sec232 + AD_CVD + HMF (+ IEEPA tariffs)      // Strictly 0% across all drawback types
+
+  TFTEA 8-Digit Substitution (§1313(j)(2)) Lesser-Of Cap (19 CFR §190.32(b)):
+    ImportDutyPerUnit      = EligiblePool_1313(j) / ImportedQty
+    LesserOfRatio          = min(1.0, ExportUnitValue / ImportUnitValue)
+    Refund_1313(j)(2)      = round2(MatchedQty * ImportDutyPerUnit * LesserOfRatio * 0.99)</code></pre></div>
+<ul><li><strong>Section 301 vs. Section 232 &amp; AD/CVD Segregation:</strong> On Entry <code>ABC-2000202-2</code> (<code>1,000</code> units @ <code>$100.00</code> = <code>$100,000.00</code> entered value), an importer pays <code>$2,000.00</code> Column 1 MFN (<code>2%</code>), <strong><code>$25,000.00</code> Section 301 (<code>25%</code>)</strong>, <code>$346.40</code> MPF (<code>0.3464%</code>), <code>$125.00</code> HMF (<code>0.125%</code>), and <strong><code>$25,000.00</code> Section 232 (<code>25%</code>)</strong>—totaling <code>$52,471.40</code> in port outlays. Only <strong><code>$27,346.40</code></strong> (<code>MFN + Sec 301 + MPF</code>) enters the <code>§1313(j)</code> unused drawback pool (<code>$27,000.00</code> for <code>§1313(a)</code> manufacturing because MPF drops out!), while the <code>$25,000.00</code> Section 232 tariff and <code>$125.00</code> HMF are strictly <strong><code>0%</code> non-refundable</strong>. Similarly, on Entry <code>ABC-3000303-3</code> (<code>$144,000.00</code> value carrying <code>$14,400.00</code> AD/CVD), the <code>$14,400.00</code> AD/CVD and <code>$180.00</code> HMF are stripped before multiplying by <code>99%</code>. <em>(Note: 2025/2026 IEEPA Executive Order tariffs similarly prohibit drawback and belong in the <code>0%</code> ineligible bucket.)</em></li><li><strong>Why TFTEA&#x27;s 8-Digit HTS Substitution &quot;Lesser-Of&quot; Rule Cuts Discounted Export Claims:</strong> Under <code>§1313(j)(2)</code> 8-digit HTSUS substitution (<code>19 CFR §190.32(b)</code>), CBP prevents importers from claiming high import duties via cheap liquidation exports by capping the per-unit refund at <strong><code>99%</code> of the duty attributable to the lesser of the imported unit value or exported unit value</strong>. When <code>EXP-DE-01</code> exports <code>700</code> units to Germany at <code>$125.00/unit</code> against Entry <code>ABC-2000202-2</code> (<code>$100.00/unit</code> import value), <code>LesserOfRatio = min(1.0, 125/100) = 1.00</code>, recovering the full <strong><code>$18,951.06</code></strong>. When <code>EXP-UK-02</code> clears <code>900</code> units to the UK at a discounted <strong><code>$90.00/unit</code></strong>, FIFO consumes the remaining <code>300</code> units of <code>ABC-2000202-2</code> (<code>$100.00</code> import -&gt; <code>0.90x</code> ratio, cutting <code>-$812.19</code>) plus <code>600</code> units of <code>ABC-3000303-3</code> (<code>$120.00</code> import -&gt; <code>0.75x</code> ratio, cutting <code>-$4,873.13</code>), trimming the claim by <strong><code>-$5,685.32</code></strong> from <code>$27,614.40</code> down to <strong><code>$21,929.08</code></strong>!</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 US CBP TFTEA 19 U.S.C. §1313 Duty Drawback FIFO Pipeline
+ ├─ 1. Statute Filter: Enforce ImportDate &gt;= (FilingDate - 5 Years) -&gt; Expire Stale Entries ($0.00)
+ ├─ 2. Duty Carve-Out: Isolate 99% Eligible (MFN + Sec 301 + §1313(j) MPF) vs 0% (Sec 232 / AD-CVD / HMF)
+ ├─ 3. FIFO &amp; Caps:    Consume Oldest Unexpired Lots -&gt; Apply TFTEA Lesser-Of &amp; USMCA 19 CFR §182.44
+ └─ 4. Audit &amp; GL:     Track Residual Entry Lot Balances -&gt; Book $0.00 Balanced Refund Receivable JEs</code></pre></div>
+<h2 id="2-usmca-19-cfr-18244-lesser-of-cap-5-year-fifo-window-000-receivable-jes">2. USMCA <code>19 CFR §182.44</code> Lesser-Of Cap, 5-Year FIFO Window &amp; <code>$0.00</code> Receivable JEs</h2>
+<ul><li><strong>USMCA <code>19 CFR §182.44</code> Canada/Mexico Cap (<code>$0.00</code> Duty-Free Cliff):</strong> Exports of <strong>manufactured goods (<code>§1313(a)/(b)</code>)</strong> to <strong>Canada or Mexico</strong> trigger the <strong>USMCA Lesser-Of Rule</strong>: CBP caps the U.S. refund at the <strong>lesser of</strong> (a) <code>99%</code> of eligible U.S. duties paid on the imported inputs (excluding MPF!), OR (b) the <strong>actual customs duties paid to CBSA (Canada) or SAT (Mexico)</strong> upon entry of the finished good. Furthermore, <strong><code>§1313(j)(2)</code> unused substitution is statutorily barred</strong> for Canada/Mexico exports (<code>19 U.S.C. §1313(j)(4)</code>), whereas <strong><code>§1313(j)(1)</code> direct-identification unused same-condition exports</strong> remain exempt from the USMCA cap (<code>19 CFR §182.45(b)</code>).</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">USMCA 19 CFR §182.44 Cap &amp; 5-Year Statute Cutoff Formulas
+  IsExpiredEntry         = ImportDate &lt; (FilingDate - 5 Years)            // 19 U.S.C. §1313(r)(1): Import date governs!
+  USMCA_182_44_Refund    = min(Uncapped_99Pct_Mfg_Refund, ForeignDutyPaid_CA_or_MX)
+  // If finished good enters Canada/Mexico USMCA duty-free ($0.00 paid to CBSA/SAT) -&gt; Refund = $0.00!</code></pre></div>
+<p>In our verified FIFO run (<code>FilingDate = 2026-06-15</code>, 5-year cutoff <strong><code>2021-06-15</code></strong>):</p>
+<ol><li>Entry <code>ABC-1000101-1</code> (imported <code>2021-05-10</code>, <code>400</code> units, <code>$10,938.56</code> eligible duties) missed the 5-year window by <code>36</code> days -&gt; <strong>EXPIRED (<code>$0.00</code> recoverable; skipped by FIFO!)</strong>.</li><li><code>EXP-MX-03</code> (<code>500</code> units manufactured under <code>§1313(a)</code> to Mexico, drawn from <code>ABC-3000303-3</code>, uncapped <code>99%</code> MFN+301 = <strong><code>$16,038.00</code></strong>, MPF excluded) paid <strong><code>$5,000.00</code></strong> in Mexican SAT duties -&gt; USMCA <code>19 CFR §182.44</code> caps the refund at <strong><code>$5,000.00</code></strong> (<code>-$11,038.00</code> reduction).</li><li><code>EXP-CA-04</code> (<code>200</code> units manufactured under <code>§1313(a)</code> to Canada, splitting <code>100</code> units from <code>ABC-3000303-3</code> + <code>100</code> units from <code>ABC-4000404-4</code>, uncapped <code>99%</code> = <strong><code>$6,147.90</code></strong>) entered Canada <strong>USMCA duty-free (<code>$0.00</code> CBSA duty)</strong> -&gt; capped at <strong><code>$0.00</code></strong> (<code>-$6,147.90</code> reduction), leaving exactly <strong><code>700</code> unused units</strong> on Entry <code>ABC-4000404-4</code> for future Rest-of-World claims!</li></ol>
+<ul><li><strong>Balanced <code>$0.00</code> Duty Refund Receivable &amp; Cash Settlement JEs:</strong> Upon ACE acceptance/Accelerated Payment approval for the verified <strong><code>$45,880.14</code></strong> total refund (with a standard <code>10.00%</code> customs drawback broker contingency fee of <strong><code>$4,588.01</code></strong>, netting <strong><code>$41,292.13</code></strong> cash to the importer), booking the receivable accrual (<code>$50,468.15</code> DR = <code>$50,468.15</code> CR) and subsequent CBP Treasury ACH settlement (<code>$50,468.15</code> DR = <code>$50,468.15</code> CR) maintains exact <strong><code>$0.00</code></strong> trial-balance parity.</li></ul>
+<h2 id="3-runnable-nodejs-2026-us-cbp-tftea-duty-drawback-fifo-engine">3. Runnable Node.js 2026 US CBP TFTEA Duty Drawback FIFO Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const $ = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// FY 2026 CBP MPF (0.3464%, min $33.58, max $651.50) &amp; HMF (0.125%, always 0% drawback)
+export const calcMpf = (val) =&gt; Math.min(651.50, Math.max(33.58, r2(val * 0.003464)));
+export const calcHmf = (val) =&gt; r2(val * 0.00125);
+
+export function runDrawbackFifo({ filingDateStr, rawEntries, exportsList, brokerFeePct = 0.10 }) {
+  const cutoff = new Date(`${filingDateStr}T00:00:00Z`);
+  cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 5); // 19 U.S.C. §1313(r)(1) 5-year import-date cutoff
+
+  const entries = rawEntries.map((e) =&gt; {
+    const val = r2(e.qty * e.unitVal);
+    const mfn = r2(val * e.mfnRate), sec301 = r2(val * e.sec301Rate);
+    const sec232 = r2(val * e.sec232Rate), adcvd = r2(val * e.adcvdRate);
+    const mpf = calcMpf(val), hmf = calcHmf(val);
+    const expired = new Date(`${e.importDate}T00:00:00Z`) &lt; cutoff;
+    const eligJ = r2(mfn + sec301 + mpf);     // §1313(j) Unused: MFN + Sec 301 + MPF
+    const eligMfg = r2(mfn + sec301);         // §1313(a)/(b) Mfg: MPF is 0% INELIGIBLE
+    const inelig = r2(sec232 + adcvd + hmf);  // Sec 232 + AD/CVD + HMF = 0%
+    return { ...e, val, mfn, sec301, sec232, adcvd, mpf, hmf, expired, eligJ, eligMfg, inelig, remQty: expired ? 0 : e.qty };
+  });
+
+  let totUncapped = 0, totTfteaCut = 0, totUsmcaCut = 0, totRefund = 0;
+  const claims = [];
+
+  for (const ex of exportsList) {
+    let need = ex.qty, expAfterTftea = 0;
+    const legs = [];
+    for (const lot of entries) {
+      if (need &lt;= 0) break;
+      if (lot.remQty &lt;= 0) continue;
+      const take = Math.min(need, lot.remQty);
+      lot.remQty -= take; need -= take;
+
+      const isSub = ex.statute === &#x27;1313(j)(2)&#x27;;
+      const dutyPerUnit = (isSub ? lot.eligJ : lot.eligMfg) / lot.qty;
+      const uncapped99 = r2(take * dutyPerUnit * 0.99);
+      const lesserRatio = isSub ? Math.min(1, ex.expUnitVal / lot.unitVal) : 1;
+      const afterTftea = r2(take * dutyPerUnit * lesserRatio * 0.99);
+      const tfteaCut = r2(uncapped99 - afterTftea);
+
+      expAfterTftea = r2(expAfterTftea + afterTftea);
+      totUncapped = r2(totUncapped + uncapped99);
+      totTfteaCut = r2(totTfteaCut + tfteaCut);
+      legs.push({ entryNo: lot.entryNo, take, impVal: lot.unitVal, expVal: ex.expUnitVal, lesserRatio, uncapped99, afterTftea, tfteaCut });
+    }
+    const finalRefund = ex.foreignDutyPaid !== null ? r2(Math.min(expAfterTftea, ex.foreignDutyPaid)) : expAfterTftea;
+    const usmcaCut = r2(expAfterTftea - finalRefund);
+    totUsmcaCut = r2(totUsmcaCut + usmcaCut);
+    totRefund = r2(totRefund + finalRefund);
+    claims.push({ ...ex, legs, expAfterTftea, usmcaCut, finalRefund });
+  }
+
+  const brokerFee = r2(totRefund * brokerFeePct), netCash = r2(totRefund - brokerFee);
+  const jeFiling = [
+    { acct: &#x27;DR Duty Drawback Receivable (CBP ACE)&#x27;, dr: totRefund, cr: 0 },
+    { acct: &#x27;CR Cost of Goods Sold — Duty Recovery&#x27;, dr: 0, cr: totRefund },
+    { acct: &#x27;DR Customs Broker Contingency Fee (10%)&#x27;, dr: brokerFee, cr: 0 },
+    { acct: &#x27;CR Accrued Customs Broker Fee Payable&#x27;, dr: 0, cr: brokerFee },
+  ];
+  const jeDr = r2(jeFiling.reduce((s, r) =&gt; s + r.dr, 0)), jeCr = r2(jeFiling.reduce((s, r) =&gt; s + r.cr, 0));
+  return { entries, claims, totUncapped, totTfteaCut, totUsmcaCut, totRefund, proof: r2(totUncapped - totTfteaCut - totUsmcaCut - totRefund), brokerFee, netCash, jeDr, jeCr, jeProof: r2(jeDr - jeCr) };
+}
+
+const res = runDrawbackFifo({
+  filingDateStr: &#x27;2026-06-15&#x27;,
+  rawEntries: [
+    { entryNo: &#x27;ABC-1000101-1&#x27;, importDate: &#x27;2021-05-10&#x27;, qty: 400, unitVal: 100, mfnRate: 0.02, sec301Rate: 0.25, sec232Rate: 0.00, adcvdRate: 0.00 },
+    { entryNo: &#x27;ABC-2000202-2&#x27;, importDate: &#x27;2024-03-15&#x27;, qty: 1000, unitVal: 100, mfnRate: 0.02, sec301Rate: 0.25, sec232Rate: 0.25, adcvdRate: 0.00 },
+    { entryNo: &#x27;ABC-3000303-3&#x27;, importDate: &#x27;2024-09-20&#x27;, qty: 1200, unitVal: 120, mfnRate: 0.02, sec301Rate: 0.25, sec232Rate: 0.00, adcvdRate: 0.10 },
+    { entryNo: &#x27;ABC-4000404-4&#x27;, importDate: &#x27;2025-02-10&#x27;, qty: 800, unitVal: 110, mfnRate: 0.02, sec301Rate: 0.25, sec232Rate: 0.00, adcvdRate: 0.00 },
+  ],
+  exportsList: [
+    { expId: &#x27;EXP-DE-01&#x27;, dest: &#x27;DE (ROW)&#x27;, statute: &#x27;1313(j)(2)&#x27;, qty: 700, expUnitVal: 125, foreignDutyPaid: null },
+    { expId: &#x27;EXP-UK-02&#x27;, dest: &#x27;UK (ROW)&#x27;, statute: &#x27;1313(j)(2)&#x27;, qty: 900, expUnitVal: 90, foreignDutyPaid: null },
+    { expId: &#x27;EXP-MX-03&#x27;, dest: &#x27;MX (USMCA)&#x27;, statute: &#x27;1313(a)&#x27;, qty: 500, expUnitVal: 150, foreignDutyPaid: 5000 },
+    { expId: &#x27;EXP-CA-04&#x27;, dest: &#x27;CA (USMCA $0)&#x27;, statute: &#x27;1313(a)&#x27;, qty: 200, expUnitVal: 150, foreignDutyPaid: 0 },
+  ],
+});
+
+console.log(&#x27;ENTRIES:&#x27;, res.entries.map((e) =&gt; ({ entryNo: e.entryNo, expired: e.expired, eligJ: $(e.eligJ), eligMfg: $(e.eligMfg), inelig: $(e.inelig), remQty: e.remQty })));
+console.log(&#x27;CLAIMS:&#x27;, res.claims.map((c) =&gt; ({ expId: c.expId, statute: c.statute, afterTftea: $(c.expAfterTftea), usmcaCut: $(c.usmcaCut), refund: $(c.finalRefund) })));
+console.log(&#x27;TOTALS:&#x27;, { uncapped: $(res.totUncapped), tfteaCut: $(res.totTfteaCut), usmcaCut: $(res.totUsmcaCut), finalRefund: $(res.totRefund), proof: $(res.proof), brokerFee: $(res.brokerFee), netCash: $(res.netCash), jeDr: $(res.jeDr), jeCr: $(res.jeCr), jeProof: $(res.jeProof) });</code></pre></div>
+<h2 id="4-verified-2026-cbp-tftea-entry-ledger-fifo-allocations-000-je-tie-out">4. Verified 2026 CBP TFTEA Entry Ledger, FIFO Allocations &amp; <code>$0.00</code> JE Tie-Out</h2>
+<p><strong>CBP Form 7501 Import Entry Pool (HTS <code>8481.80.90</code>, Filing Date <code>2026-06-15</code>, 5-Year Cutoff <code>2021-06-15</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>CF 7501 Entry No.</th><th style="text-align:center">Import Date (<code>Status</code>)</th><th style="text-align:right">Qty × Unit Val (<code>Entered</code>)</th><th style="text-align:right">Col 1 MFN (<code>2%</code>) + Sec 301 (<code>25%</code>)</th><th style="text-align:right">FY 2026 MPF (<code>0.3464%</code>)</th><th style="text-align:right"><code>0%</code> Ineligible (Sec 232 / AD-CVD / HMF)</th><th style="text-align:right"><strong>§1313(j) Pool</strong></th><th style="text-align:right"><strong>§1313(a) Pool</strong></th><th style="text-align:center">End FIFO Qty</th></tr></thead><tbody><tr><td><strong><code>ABC-1000101-1</code></strong></td><td style="text-align:center"><code>2021-05-10</code> (<strong>EXPIRED</strong>)</td><td style="text-align:right"><code>400 × $100</code> (<code>$40,000.00</code>)</td><td style="text-align:right"><code>$10,800.00</code></td><td style="text-align:right"><code>$138.56</code></td><td style="text-align:right"><code>$50.00</code> (HMF)</td><td style="text-align:right"><code>$0.00</code> <em>(Expired)</em></td><td style="text-align:right"><code>$0.00</code> <em>(Expired)</em></td><td style="text-align:center"><code>0</code> <em>(Forfeit)</em></td></tr><tr><td><strong><code>ABC-2000202-2</code></strong></td><td style="text-align:center"><code>2024-03-15</code> (<code>ACTIVE</code>)</td><td style="text-align:right"><code>1,000 × $100</code> (<code>$100,000.00</code>)</td><td style="text-align:right"><code>$27,000.00</code></td><td style="text-align:right"><code>$346.40</code></td><td style="text-align:right"><code>$25,125.00</code> (<code>$25k</code> S232 + <code>$125</code> HMF)</td><td style="text-align:right"><strong><code>$27,346.40</code></strong></td><td style="text-align:right"><strong><code>$27,000.00</code></strong></td><td style="text-align:center"><code>0</code></td></tr><tr><td><strong><code>ABC-3000303-3</code></strong></td><td style="text-align:center"><code>2024-09-20</code> (<code>ACTIVE</code>)</td><td style="text-align:right"><code>1,200 × $120</code> (<code>$144,000.00</code>)</td><td style="text-align:right"><code>$38,880.00</code></td><td style="text-align:right"><code>$498.82</code></td><td style="text-align:right"><code>$14,580.00</code> (<code>$14.4k</code> AD/CVD + <code>$180</code> HMF)</td><td style="text-align:right"><strong><code>$39,378.82</code></strong></td><td style="text-align:right"><strong><code>$38,880.00</code></strong></td><td style="text-align:center"><code>0</code></td></tr><tr><td><strong><code>ABC-4000404-4</code></strong></td><td style="text-align:center"><code>2025-02-10</code> (<code>ACTIVE</code>)</td><td style="text-align:right"><code>800 × $110</code> (<code>$88,000.00</code>)</td><td style="text-align:right"><code>$23,760.00</code></td><td style="text-align:right"><code>$304.83</code></td><td style="text-align:right"><code>$110.00</code> (HMF)</td><td style="text-align:right"><strong><code>$24,064.83</code></strong></td><td style="text-align:right"><strong><code>$23,760.00</code></strong></td><td style="text-align:center"><strong><code>700</code></strong></td></tr></tbody></table></div>
+<p><strong>Entry-to-Export FIFO Lot Matching, TFTEA 8-Digit Lesser-Of &amp; USMCA <code>19 CFR §182.44</code> Tie-Out:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Export Shipment (<code>Dest</code> / Statute)</th><th>FIFO Matched Lot (<code>Qty</code>)</th><th style="text-align:center">Imp vs. Exp Unit Val (<code>Ratio</code>)</th><th style="text-align:right">Uncapped <code>99%</code></th><th style="text-align:right">TFTEA Lesser-Of Cut</th><th style="text-align:right">USMCA <code>§182.44</code> Cut</th><th style="text-align:right"><strong>Verified CBP Refund</strong></th></tr></thead><tbody><tr><td><strong><code>EXP-DE-01</code></strong> (<code>DE</code> / <code>§1313(j)(2)</code>)</td><td><code>ABC-2000202-2</code> (<code>700</code>)</td><td style="text-align:center"><code>$100</code> vs. <code>$125</code> (<code>1.00x</code>)</td><td style="text-align:right"><code>$18,951.06</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$18,951.06</code></strong></td></tr><tr><td><strong><code>EXP-UK-02</code></strong> (<code>UK</code> / <code>§1313(j)(2)</code>)</td><td><code>ABC-2000202-2</code> (<code>300</code>)</td><td style="text-align:center"><code>$100</code> vs. <code>$90</code> (<strong><code>0.90x</code></strong>)</td><td style="text-align:right"><code>$8,121.88</code></td><td style="text-align:right"><code>-$812.19</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$7,309.69</code></strong></td></tr><tr><td><strong><code>EXP-UK-02</code></strong> (<code>UK</code> / <code>§1313(j)(2)</code>)</td><td><code>ABC-3000303-3</code> (<code>600</code>)</td><td style="text-align:center"><code>$120</code> vs. <code>$90</code> (<strong><code>0.75x</code></strong>)</td><td style="text-align:right"><code>$19,492.52</code></td><td style="text-align:right"><code>-$4,873.13</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$14,619.39</code></strong></td></tr><tr><td><strong><code>EXP-MX-03</code></strong> (<code>MX</code> / <code>§1313(a)</code> Mfg)</td><td><code>ABC-3000303-3</code> (<code>500</code>)</td><td style="text-align:center"><code>$120</code> vs. <code>$150</code> (<code>No MPF</code>)</td><td style="text-align:right"><code>$16,038.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>-$11,038.00</code></strong> (<code>SAT $5k</code>)</td><td style="text-align:right"><strong><code>$5,000.00</code></strong></td></tr><tr><td><strong><code>EXP-CA-04</code></strong> (<code>CA</code> / <code>§1313(a)</code> Mfg)</td><td><code>ABC-3000303-3</code> (<code>100</code>) + <code>ABC-4000404-4</code> (<code>100</code>)</td><td style="text-align:center"><code>$120/$110</code> vs. <code>$150</code> (<code>No MPF</code>)</td><td style="text-align:right"><code>$6,147.90</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>-$6,147.90</code></strong> (<code>CBSA $0</code>)</td><td style="text-align:right"><strong><code>$0.00</code></strong></td></tr><tr><td><strong>Total Claim Reconciliation</strong></td><td><strong><code>2,300</code> Exported (<code>700</code> Left)</strong></td><td style="text-align:center"><strong>Exact Waterfall Proof</strong></td><td style="text-align:right"><strong><code>$68,751.36</code></strong></td><td style="text-align:right"><strong><code>-$5,685.32</code></strong></td><td style="text-align:right"><strong><code>-$17,185.90</code></strong></td><td style="text-align:right"><strong><code>$45,880.14</code></strong> (<code>$0.00</code> Diff)</td></tr></tbody></table></div>
+<ul><li><strong>Balanced <code>$0.00</code> Duty Drawback Receivable &amp; Settlement Journal Entries (<code>10.00%</code> Broker Contingency Fee):</strong></li><li><strong>At ACE Filing / Accelerated Payment Approval:</strong></li><li><code>DR Duty Drawback Refund Receivable (CBP ACE) $45,880.14</code> / <code>CR Cost of Goods Sold — Customs Duty Recovery $45,880.14</code></li><li><code>DR Customs Broker Contingency Fee Expense (10%) $4,588.01</code> / <code>CR Accrued Customs Broker Fee Payable $4,588.01</code></li><li><strong>Trial Balance Proof:</strong> Total DR <strong><code>$50,468.15</code></strong> = Total CR <strong><code>$50,468.15</code></strong> (<strong><code>$0.00</code> Variance</strong>).</li><li><strong>At CBP Treasury ACH Collection &amp; Broker Settlement:</strong></li><li><code>DR Cash — Operating Bank (CBP ACH Refund) $45,880.14</code> / <code>CR Duty Drawback Refund Receivable $45,880.14</code></li><li><code>DR Accrued Customs Broker Fee Payable $4,588.01</code> / <code>CR Cash — Operating Bank (Broker Fee) $4,588.01</code></li><li><strong>Net Cash Retained by Importer:</strong> <strong><code>$41,292.13</code></strong> (<strong>Total DR <code>$50,468.15</code> = Total CR <code>$50,468.15</code> -&gt; <code>$0.00</code> Variance</strong>).</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for U.S. CBP TFTEA Duty Drawback (<code>19 U.S.C. §1313</code>, <code>19 CFR Part 190</code>, <code>19 CFR §182.44</code>), MPF/HMF/Section 301/Section 232/AD-CVD eligibility, and FIFO lot accounting only—not licensed customs broker, trade attorney, CPA, or CBP ACE filing advice. Verify 8-digit vs. 10-digit &quot;other&quot; HTS substitution descriptions, Accelerated Payment bond limits, destruction notices (CBP Form 7553), and active Executive Order tariff exclusions with a licensed U.S. customs broker before filing ACE drawback claims.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local U.S. CBP duty drawback calculator and FIFO lot matcher <a href="https://drawback.hanzilla.co" target="_blank" rel="noopener noreferrer">DutyDrawbackSheet</a>, its zero-dependency MIT Node.js CLI companion <a href="https://github.com/hanzili/cbp-1313-section301-duty-drawback-cli" target="_blank" rel="noopener noreferrer">cbp-1313-section301-duty-drawback-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these <code>99%</code> Section 301/MPF eligibility filters, TFTEA 8-digit lesser-of caps, USMCA <code>19 CFR §182.44</code> checks, 5-year statute cutoffs, and <code>$0.00</code> balanced receivable JEs entirely client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>DutyDrawbackSheet:</strong> 2026 US CBP TFTEA 19 U.S.C. §1313 99% duty drawback engine (Col 1 MFN, Section 301 &amp; MPF), 8-digit HTS lesser-of cap, USMCA 19 CFR §182.44 check, 5-year statute FIFO lot matcher &amp; $0.00 JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://drawback.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch DutyDrawbackSheet (drawback.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/cbp-1313-section301-duty-drawback-cli" target="_blank" rel="noopener noreferrer">MIT CLI: cbp-1313-section301-duty-drawback-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 62 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../51-2026-uk-hmrc-mtd-9-box-vat-domestic-reverse-charge-frs-16-5-partial-exemption-math/"><span class="pager-dir">&larr; Previous Guide (51)</span><span class="pager-title">Engineering a 2026 UK HMRC MTD 9-Box VAT Engine in JavaScript: Construction…</span></a><a class="pager-link" href="../53-2026-asc-350-ias-36-goodwill-impairment-wacc-capm-dcf-terminal-value-audit-math/"><span class="pager-dir">Next Guide (53) &rarr;</span><span class="pager-title">Engineering a 2026 ASC 350 &amp; IAS 36 Goodwill Impairment Engine in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
