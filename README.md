@@ -1,6 +1,6 @@
 # Local-First B2B Tools — Zero-Upload Browser Utilities & MIT CLIs
 
-> **21 browser-local B2B utilities** paired with **21 zero-dependency MIT open-source CLIs** — built on the principle that sensitive bank statements, HIPAA superbills, probate ledgers, startup cap tables, commercial leases, legal discovery exhibits, payroll ledgers, supplier tech packs, and shipping documents should **never be uploaded to a third-party cloud server**.
+> **26 browser-local B2B utilities** paired with **26 zero-dependency MIT open-source CLIs** — built on the principle that sensitive bank statements, HIPAA superbills, ASC X12 835 remittances, 1099-NEC/MISC vendor TINs, multi-state sales tax order ledgers, IFTA fleet logs, JSONL/PII exports, probate ledgers, startup cap tables, commercial leases, legal discovery exhibits, payroll ledgers, supplier tech packs, and shipping documents should **never be uploaded to a third-party cloud server**.
 
 Browse the interactive suite at **[tools.hanzilla.co](https://tools.hanzilla.co)**.
 
@@ -10,14 +10,14 @@ Browse the interactive suite at **[tools.hanzilla.co](https://tools.hanzilla.co)
 
 | Concern | Typical Cloud Converter | Hanzilla Local-First Suite |
 | :--- | :--- | :--- |
-| **File Privacy (HIPAA / NDA / PII / Legal)** | Uploads PDFs, `.msg` emails, CSVs, and HAR traces to remote servers | **100% client-side execution** in the browser or offline CLI |
+| **File Privacy (HIPAA / NDA / PII / Legal)** | Uploads PDFs, `.msg` emails, `.835` ERAs, CSVs, JSONL, and HAR traces to remote servers | **100% client-side execution** in the browser or offline CLI |
 | **Speed & Batch Size** | Upload/download bottlenecks & server timeouts | Instant local parsing with WebAssembly & pure JS/TS |
 | **Auditability** | Opaque server-side processing | Deterministic SHA-256 manifests + open-source MIT companion CLIs |
 | **Account Friction** | Mandatory signup wall before testing | Try live in browser with zero signup |
 
 ---
 
-## Complete 21-Tool Directory (Browser App + Open-Source MIT CLI)
+## Complete 26-Tool Directory (Browser App + Open-Source MIT CLI)
 
 ### Finance, Accounting, Tax & Startup Equity
 | # | Browser App | What It Solves | Open-Source MIT Companion CLI |
@@ -55,6 +55,15 @@ Browse the interactive suite at **[tools.hanzilla.co](https://tools.hanzilla.co)
 | 19 | **[FreightPack](https://pallet.hanzilla.co)** | Isometric 3D palletization (Ti×Hi), 20ft/40ft container loading, pallet weight distribution & NMFC freight class calculator | [`pallet-nmfc-calc`](https://github.com/hanzili/pallet-nmfc-calc) |
 | 20 | **[TechPackSheet](https://techpack.hanzilla.co)** | Interactive flat-sketch callout canvas, multi-level BOM, graded POM specs, ANSI AQL 2.5 QC & bilingual EN/CN factory Excel | [`bom-landed-cost-cli`](https://github.com/hanzili/bom-landed-cost-cli) |
 | 21 | **[LabelBatch](https://labelbatch.hanzilla.co)** | Bulk CSV Code128/FNSKU/GS1-128 Avery & 4×6 thermal PDFs, batch QR/vCard & pure-JS offline Zebra ZPL II viewer | [`zpl-barcode-cli`](https://github.com/hanzili/zpl-barcode-cli) |
+
+### Data Pipelines, Healthcare EDI, Fleet Tax & US Tax Compliance
+| # | Browser App | What It Solves | Open-Source MIT Companion CLI |
+|---:|---|---|---|
+| 22 | **[JSONSheet](https://jsonsheet.hanzilla.co)** | Flatten nested JSONL/NDJSON/JSON to RFC-4180 CSV & Excel locally with PII redaction/SHA-256 hashing and PostgreSQL/BigQuery/Snowflake DDL inference | [`jsonl-flatten-pii-cli`](https://github.com/hanzili/jsonl-flatten-pii-cli) |
+| 23 | **[EDISheet](https://edisheet.hanzilla.co)** | Zero-PHI ASC X12 835 Healthcare ERA remittance parser, `$0.00` BPR check reconciliation, CARC/RARC denial analytics & HIPAA Safe Harbor de-identification | [`x12-835-era-cli`](https://github.com/hanzili/x12-835-era-cli) |
+| 24 | **[IFTASheet](https://ifta.hanzilla.co)** | 4Q 2026 IFTA quarterly fuel tax calculator (58 US/Canada jurisdictions, KY/IN/VA surcharges, FX), ELD & fuel-card CSV auditor & net-of-tax fuel-stop optimizer | [`ifta-fuel-tax-cli`](https://github.com/hanzili/ifta-fuel-tax-cli) |
+| 25 | **[Form1099Sheet](https://form1099.hanzilla.co)** | Offline 2026 P.L. 119-21 (`$2,000` threshold) 1099-NEC/MISC vendor classifier, EIN/SSN/ITIN validation, TTIN masking & IRS IRIS Pub. 5717 Rev. 9-2026 CSV batches | [`irs-1099-iris-cli`](https://github.com/hanzili/irs-1099-iris-cli) |
+| 26 | **[NexusSheet](https://nexus.hanzilla.co)** | Late-2026 US 51-jurisdiction economic sales tax nexus scanner (Shopify/Stripe/WooCommerce/Amazon CSVs), IL HB 2755 & KY HB 757 deregistration checks & SaaS taxability matrix | [`us-sales-tax-nexus-cli`](https://github.com/hanzili/us-sales-tax-nexus-cli) |
 
 ---
 
