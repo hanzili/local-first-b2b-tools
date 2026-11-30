@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parsing Healthcare ANSI X12 835 ERA Remittances &amp; CARC/RARC…</title>
+  <meta name="description" content="How to parse ANSI X12 005010X221A1 835 Electronic Remittance Advice files, dynamic ISA delimiters, CAS adjustment triplets, and PLB recoupments purely in…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/04-zero-phi-x12-835-era-parser-browser/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Parsing Healthcare ANSI X12 835 ERA Remittances &amp; CARC/RARC…" />
+  <meta property="og:description" content="How to parse ANSI X12 005010X221A1 835 Electronic Remittance Advice files, dynamic ISA delimiters, CAS adjustment triplets, and PLB recoupments purely in…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/04-zero-phi-x12-835-era-parser-browser/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Parsing Healthcare ANSI X12 835 ERA Remittances &amp; CARC/RARC…" />
+  <meta name="twitter:description" content="How to parse ANSI X12 005010X221A1 835 Electronic Remittance Advice files, dynamic ISA delimiters, CAS adjustment triplets, and PLB recoupments purely in…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Parsing Healthcare ANSI X12 835 ERA Remittances & CARC/RARC Denial Codes in Browser RAM (Zero PHI, Zero HIPAA BAA)","description":"How to parse ANSI X12 005010X221A1 835 Electronic Remittance Advice files, dynamic ISA delimiters, CAS adjustment triplets, and PLB recoupments purely in…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/04-zero-phi-x12-835-era-parser-browser/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/04-zero-phi-x12-835-era-parser-browser/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"typescript, healthcare, security, parsing","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 04</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Parsing Healthcare ANSI X12 835 ERA Remittances &amp; CARC/RARC Denial Codes in Browser RAM (Zero PHI, Zero HIPAA BAA)</h1>
+        <div class="article-meta">
+          <span>Guide 04 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/04-zero-phi-x12-835-era-parser-browser.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">typescript</span><span class="tag">healthcare</span><span class="tag">security</span><span class="tag">parsing</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Medical billers, private-practice therapists, and healthcare ops engineers deal with one of the most unforgiving file formats still in production: the <strong>ANSI X12 835 Electronic Remittance Advice (ERA)</strong>. Every time Medicare, UnitedHealthcare, or BlueCross settles a batch of claims via EFT, they drop a raw <code>.835</code> or <code>.edi</code> text file filled with cryptic segments like <code>CLP*CLM001*1*450*285*45*12~</code> and <code>CAS*CO*45*120~</code>.</p>
+<p>Why don&#x27;t clinics just upload these files to a quick online converter? <strong>HIPAA.</strong> An 835 file embeds full Protected Health Information (PHI)—patient names (<code>NM1*QC</code>), member subscriber IDs (<code>NM1*IL</code>), dates of service (<code>DTM*472</code>), and CPT/HCPCS procedure codes (<code>SVC</code>). Uploading an 835 file to <em>any</em> cloud server without a signed <strong>Business Associate Agreement (BAA)</strong> is a reportable HIPAA violation.</p>
+<p>The cleanest architectural escape hatch is <strong>zero-PHI client-side parsing</strong>: read the <code>.835</code> file via <code>File.text()</code> inside browser RAM (or a local Node.js CLI), parse the X12 state machine in milliseconds, reconcile the EFT payment to the penny, and export clean Excel/CSV denial reports—with literally <strong>0 bytes leaving the machine</strong>.</p>
+<h2 id="x12-835-envelope-anatomy-dynamic-delimiter-sniffing">X12 835 Envelope Anatomy &amp; Dynamic Delimiter Sniffing</h2>
+<p>The first mistake developers make when parsing X12 files is hardcoding <code>split(&#x27;~&#x27;)</code> and <code>split(&#x27;*&#x27;)</code>. While <code>*</code> (element separator), <code>:</code> (sub-element/component separator), and <code>~</code> (segment terminator) are common, clearinghouses like Change Healthcare, Availity, and TriZetto routinely emit <code>|</code>, <code>^</code>, <code>\</code>, or <code>\n</code> as delimiters.</p>
+<p>The ANSI X12 specification solves this cleanly: the <strong><code>ISA</code> (Interchange Control Header) segment is always strictly 106 bytes long</strong>, and the three delimiters sit at fixed byte offsets inside <code>ISA</code>:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Index:  0..2   3    4..103                           104   105
+Bytes:  ISA    *    00*...*00501*000000905*0*P*      :     ~
+               ▲                                     ▲     ▲
+        Element Sep                            Component  Segment
+        (ISA[3])                               Sep (104)  Term (105)</code></pre></div>
+<p>Once you sniff those three characters dynamically, every downstream segment (<code>BPR</code>, <code>TRN</code>, <code>CLP</code>, <code>SVC</code>, <code>CAS</code>, <code>LQ</code>, <code>PLB</code>) tokenizes cleanly regardless of clearinghouse quirks.</p>
+<h2 id="navigating-the-835-loop-hierarchy">Navigating the 835 Loop Hierarchy</h2>
+<p>An 835 transaction (<code>ST*835</code> to <code>SE</code>) is a flat stream of segments representing a nested tree:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">ISA / GS / ST*835
+ ├── BPR   (Payment info: EFT total paid BPR02, payment date BPR16)
+ ├── TRN   (Reassociation Trace #: EFT/Check reference TRN02)
+ ├── N1*PR (Payer name) &amp; N1*PE (Payee/Provider name + NPI)
+ ├── Loop 2100: CLP (Claim Header: billed CLP03, paid CLP04, patient resp CLP05)
+ │    ├── NM1*QC (Patient name) &amp; NM1*IL (Subscriber ID)
+ │    ├── CAS    (Claim-level adjustments: up to 6 CARC triplets per segment!)
+ │    └── Loop 2110: SVC (Service line: composite HC:99213:25, billed SVC02, paid SVC03)
+ │         ├── DTM*472 (Service date)
+ │         ├── CAS     (Line-level adjustments: group + CARC + amount + qty)
+ │         └── LQ*HE   (RARC Remittance Advice Remark Codes, e.g., N362, M15)
+ └── PLB   (Provider-Level Adjustments: prior overpayments, recoupments, withholds)</code></pre></div>
+<h3 id="two-subtle-traps-that-break-naive-parsers">Two Subtle Traps That Break Naive Parsers</h3>
+<ol><li><strong>Repeating Triplets inside a Single <code>CAS</code> Segment</strong>: One <code>CAS</code> line carries up to <strong>six</strong> reason-code triplets after the group code (<code>CO</code>, <code>PR</code>, <code>OA</code>, <code>PI</code>). For example, <code>CAS*PR*1*50.00**2*35.00~</code> encodes <em>two</em> patient balances: <code>PR-1</code> (Deductible: <code>$50.00</code>) AND <code>PR-2</code> (Coinsurance: <code>$35.00</code>). Reading only <code>fields[2]</code> and <code>fields[3]</code> silently drops half your denials.</li><li><strong><code>PLB</code> Recoupments Break <code>sum(CLP04) === BPR02</code></strong>: When claim payments do not match the bank EFT deposit (<code>BPR02</code>), the delta almost always sits in <strong><code>PLB</code> (Provider Level Balance)</strong> segments—where payers claw back prior overpayments (<code>WO</code>) or add interest (<code>L6</code>). Because positive <code>PLB</code> amounts <em>reduce</em> the EFT check, the true accounting invariant is <code>sum(CLP04) - sum(PLB) === BPR02</code>.</li></ol>
+<h2 id="complete-typescript-x12-835-parser-reconciler">Complete TypeScript X12 835 Parser &amp; Reconciler</h2>
+<div class="code-wrap"><div class="code-lang">typescript</div><pre><code class="language-typescript">export interface CasAdjustment {
+  group: string; carc: string; amountCents: number; quantity?: number;
+}
+export interface ServiceLine {
+  procedureCode: string; modifiers: string[]; billedCents: number; paidCents: number;
+  serviceDate?: string; adjustments: CasAdjustment[]; rarcCodes: string[];
+}
+export interface EraClaim {
+  claimId: string; statusCode: string; billedCents: number; paidCents: number;
+  patientRespCents: number; patientName: string;
+  claimAdjustments: CasAdjustment[]; serviceLines: ServiceLine[];
+}
+export interface PlbAdjustment {
+  reasonCode: string; referenceId: string; amountCents: number;
+}
+export interface Parsed835 {
+  payerName: string; traceNumber: string; paymentDate: string;
+  eftTotalCents: number; claims: EraClaim[]; plbAdjustments: PlbAdjustment[];
+  reconciledDiffCents: number;
+}
+
+const toCents = (val?: string) =&gt; (val?.trim() ? Math.round(Number(val.trim()) * 100) : 0);
+
+function parseCasTriplets(fields: string[]): CasAdjustment[] {
+  const group = fields[1] ?? &#x27;&#x27;;
+  const out: CasAdjustment[] = [];
+  for (let i = 2; i &lt; fields.length; i += 3) {
+    const carc = (fields[i] ?? &#x27;&#x27;).trim();
+    if (!carc) continue;
+    const qtyRaw = (fields[i + 2] ?? &#x27;&#x27;).trim();
+    out.push({ group, carc, amountCents: toCents(fields[i + 1]), quantity: qtyRaw ? Number(qtyRaw) : undefined });
+  }
+  return out;
+}
+
+export function parseX12_835(rawText: string): Parsed835 {
+  const trimmed = rawText.trimStart();
+  if (!trimmed.startsWith(&#x27;ISA&#x27;) || trimmed.length &lt; 106) {
+    throw new Error(&#x27;Invalid ANSI X12 file: missing 106-byte ISA header.&#x27;);
+  }
+  const elemSep = trimmed[3], compSep = trimmed[104], segTerm = trimmed[105];
+  const segments = trimmed.split(segTerm).map((s) =&gt; s.replace(/^[\r\n]+|[\r\n]+$/g, &#x27;&#x27;)).filter(Boolean);
+
+  let payerName = &#x27;&#x27;, traceNumber = &#x27;&#x27;, paymentDate = &#x27;&#x27;, eftTotalCents = 0;
+  let currentClaim: EraClaim | null = null;
+  let currentSvc: ServiceLine | null = null;
+  const claims: EraClaim[] = [];
+  const plbAdjustments: PlbAdjustment[] = [];
+
+  for (const seg of segments) {
+    const f = seg.split(elemSep);
+    switch (f[0]) {
+      case &#x27;BPR&#x27;: eftTotalCents = toCents(f[2]); paymentDate = f[16] ?? &#x27;&#x27;; break;
+      case &#x27;TRN&#x27;: traceNumber = f[2] ?? &#x27;&#x27;; break;
+      case &#x27;N1&#x27;: if (f[1] === &#x27;PR&#x27;) payerName = f[2] ?? &#x27;&#x27;; break;
+      case &#x27;CLP&#x27;:
+        currentSvc = null;
+        currentClaim = {
+          claimId: f[1] ?? &#x27;&#x27;, statusCode: f[2] ?? &#x27;&#x27;,
+          billedCents: toCents(f[3]), paidCents: toCents(f[4]), patientRespCents: toCents(f[5]),
+          patientName: &#x27;&#x27;, claimAdjustments: [], serviceLines: [],
+        };
+        claims.push(currentClaim);
+        break;
+      case &#x27;NM1&#x27;:
+        if (currentClaim &amp;&amp; f[1] === &#x27;QC&#x27;) currentClaim.patientName = [f[4], f[3]].filter(Boolean).join(&#x27; &#x27;).trim();
+        break;
+      case &#x27;SVC&#x27;:
+        if (currentClaim) {
+          const comp = (f[1] ?? &#x27;&#x27;).split(compSep);
+          currentSvc = {
+            procedureCode: comp[1] ?? comp[0] ?? &#x27;&#x27;, modifiers: comp.slice(2).filter(Boolean),
+            billedCents: toCents(f[2]), paidCents: toCents(f[3]), adjustments: [], rarcCodes: [],
+          };
+          currentClaim.serviceLines.push(currentSvc);
+        }
+        break;
+      case &#x27;DTM&#x27;:
+        if (currentSvc &amp;&amp; (f[1] === &#x27;472&#x27; || f[1] === &#x27;150&#x27;)) currentSvc.serviceDate = f[2] ?? &#x27;&#x27;;
+        break;
+      case &#x27;CAS&#x27;: {
+        const parsed = parseCasTriplets(f);
+        if (currentSvc) currentSvc.adjustments.push(...parsed);
+        else if (currentClaim) currentClaim.claimAdjustments.push(...parsed);
+        break;
+      }
+      case &#x27;LQ&#x27;:
+        if (currentSvc &amp;&amp; f[1] === &#x27;HE&#x27; &amp;&amp; f[2]) currentSvc.rarcCodes.push(f[2].trim());
+        break;
+      case &#x27;PLB&#x27;:
+        for (let i = 3; i &lt; f.length; i += 2) {
+          if (!f[i]) continue;
+          const [reasonCode, referenceId = &#x27;&#x27;] = f[i].split(compSep);
+          plbAdjustments.push({ reasonCode, referenceId, amountCents: toCents(f[i + 1]) });
+        }
+        break;
+    }
+  }
+
+  const totalClaimPaid = claims.reduce((sum, c) =&gt; sum + c.paidCents, 0);
+  const totalPlb = plbAdjustments.reduce((sum, p) =&gt; sum + p.amountCents, 0);
+  return { payerName, traceNumber, paymentDate, eftTotalCents, claims, plbAdjustments, reconciledDiffCents: totalClaimPaid - totalPlb - eftTotalCents };
+}</code></pre></div>
+<h2 id="mapping-high-frequency-carc-denial-adjustment-codes">Mapping High-Frequency CARC Denial &amp; Adjustment Codes</h2>
+<p>Raw numbers like <code>CO-45</code> or <code>CO-97</code> mean nothing to a busy practice manager until you classify them into actionable billing buckets:</p>
+<div class="table-wrap"><table><thead><tr><th>Group + CARC</th><th>Plain-English Meaning</th><th>Actionable Next Step</th></tr></thead><tbody><tr><td><strong><code>CO-45</code></strong></td><td>Charge exceeds fee schedule / contracted rate</td><td>Expected contractual write-off (do <strong>not</strong> bill patient)</td></tr><tr><td><strong><code>PR-1</code> / <code>PR-2</code> / <code>PR-3</code></strong></td><td>Deductible / Coinsurance / Co-pay</td><td>Bill patient balance (or secondary insurance)</td></tr><tr><td><strong><code>CO-16</code></strong></td><td>Claim lacks information or has submission error</td><td>Inspect paired <code>LQ*HE</code> RARC remark code &amp; resubmit corrected claim</td></tr><tr><td><strong><code>CO-29</code></strong></td><td>Time limit for filing has expired</td><td>Check clearinghouse acceptance timestamp for timely-filing appeal</td></tr><tr><td><strong><code>CO-97</code></strong></td><td>Payment included in allowance for another service</td><td>Check NCCI bundling edits or missing modifier (<code>-25</code> / <code>-59</code>)</td></tr><tr><td><strong><code>OA-23</code></strong></td><td>Impact of prior payer(s) adjudication</td><td>Verify primary EOB coordination of benefits (COB)</td></tr></tbody></table></div>
+<p>Because everything runs inside client memory (<code>File.text()</code> + synchronous string splitting), a 5 MB 835 batch containing 1,500 claims parses in <strong>under 35 milliseconds</strong>, surfaces every denied CPT code with its CARC/RARC explanation, and verifies <code>reconciledDiffCents === 0</code>—without a single byte of patient PHI ever touching a network socket or requiring a HIPAA BAA.</p>
+<p><em>Author disclosure: I maintain the MIT-licensed CLI <a href="https://github.com/hanzili/superbill-npi-cli" target="_blank" rel="noopener noreferrer">superbill-npi-cli</a> for local NPI Luhn checks and superbill/ERA workflows, along with browser-local zero-PHI tools <a href="https://edisheet.hanzilla.co" target="_blank" rel="noopener noreferrer">EDISheet</a> (X12 835 ERA parser &amp; denial workqueue) and <a href="https://superbill.hanzilla.co" target="_blank" rel="noopener noreferrer">SuperbillMaker</a>.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../03-yc-post-money-safe-option-pool-shuffle/"><span class="pager-dir">&larr; Previous Guide (03)</span><span class="pager-title">Solving Stacked YC Post-Money SAFEs &amp; the Series A Option Pool Shuffle in…</span></a><a class="pager-link" href="../05-cre-cam-95-gross-up-aia-g702-math/"><span class="pager-dir">Next Guide (05) &rarr;</span><span class="pager-title">Implementing Commercial Lease 95% CAM Gross-Up Reconciliation &amp; AIA…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

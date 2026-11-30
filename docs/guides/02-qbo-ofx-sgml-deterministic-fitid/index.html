@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally</title>
+  <meta name="description" content="How to generate QuickBooks-accepted .QBO Web Connect files in TypeScript: INTU.BID institution codes, SGML syntax traps, deterministic SHA-256 FITID…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/02-qbo-ofx-sgml-deterministic-fitid/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally" />
+  <meta property="og:description" content="How to generate QuickBooks-accepted .QBO Web Connect files in TypeScript: INTU.BID institution codes, SGML syntax traps, deterministic SHA-256 FITID…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/02-qbo-ofx-sgml-deterministic-fitid/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally" />
+  <meta name="twitter:description" content="How to generate QuickBooks-accepted .QBO Web Connect files in TypeScript: INTU.BID institution codes, SGML syntax traps, deterministic SHA-256 FITID…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally: INTU.BID, Deterministic FITID Deduplication & Balance Checks","description":"How to generate QuickBooks-accepted .QBO Web Connect files in TypeScript: INTU.BID institution codes, SGML syntax traps, deterministic SHA-256 FITID…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/02-qbo-ofx-sgml-deterministic-fitid/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/02-qbo-ofx-sgml-deterministic-fitid/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"typescript, accounting, quickbooks, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 02</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally: INTU.BID, Deterministic FITID Deduplication &amp; Balance Checks</h1>
+        <div class="article-meta">
+          <span>Guide 02 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/02-qbo-ofx-sgml-deterministic-fitid.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">typescript</span><span class="tag">accounting</span><span class="tag">quickbooks</span><span class="tag">fintech</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>If you have ever tried to import a generic bank <code>.ofx</code> file into QuickBooks Online or QuickBooks Desktop, you have probably met the dreaded <strong>&quot;QuickBooks is currently unable to verify the financial institution information for this download&quot;</strong> error (<code>OLSU-1013</code> / <code>OL-221</code>).</p>
+<p>Although a <code>.qbo</code> (Web Connect) file looks almost identical to an OFX 1.02 SGML file, Intuit enforces several undocumented or poorly documented constraints: a recognized <code>&lt;INTU.BID&gt;</code> financial institution identifier, strict <code>&lt;FITID&gt;</code> deduplication semantics, tight field length caps, and exact message-set routing depending on whether the account is checking/savings or a credit card.</p>
+<p>In this article, we will walk through the exact wire format of a valid <code>.qbo</code> file and build a production-grade TypeScript generator and validator that runs 100% locally with zero third-party cloud parsers.</p>
+<h2 id="why-generic-ofx-files-get-rejected-by-quickbooks">Why Generic OFX Files Get Rejected by QuickBooks</h2>
+<p>Standard OFX 1.02 uses SGML (not XML), preceded by an RFC-822-style key-value header block separated by a blank line. QuickBooks adds Intuit-specific tags and strict parser expectations on top of the base spec:</p>
+<div class="table-wrap"><table><thead><tr><th>Requirement</th><th>Generic OFX 1.02</th><th>QuickBooks <code>.QBO</code> Web Connect</th><th>Failure Mode if Wrong</th></tr></thead><tbody><tr><td>Header Block</td><td><code>OFXHEADER:100</code>, <code>VERSION:102</code></td><td>Required verbatim (<code>ENCODING:USASCII</code>)</td><td>File unreadable / parse error</td></tr><tr><td>Bank Catalog Tag</td><td>Optional <code>&lt;FI&gt;</code></td><td><strong>Mandatory <code>&lt;INTU.BID&gt;</code></strong> inside <code>&lt;SONRS&gt;</code></td><td><code>OLSU-1013</code> institution rejected</td></tr><tr><td>Message Set</td><td><code>BANKMSGSRSV1</code></td><td><code>BANKMSGSRSV1</code> (bank) vs <code>CREDITCARDMSGSRSV1</code> (card)</td><td>Wrong account type dropdown</td></tr><tr><td>Leaf Closing Tags</td><td>Optional in SGML</td><td>Unclosed leaf tags (<code>&lt;NAME&gt;ACME</code>) are safest</td><td>Older QBD parsers choke on stray closing tags</td></tr><tr><td><code>&lt;NAME&gt;</code> Length</td><td>32 chars</td><td>Strictly <strong>&lt;= 32 chars</strong>, SGML-escaped</td><td>Truncation or parse abort on <code>&amp;</code></td></tr><tr><td><code>&lt;DTPOSTED&gt;</code></td><td><code>YYYYMMDD</code> or full ISO</td><td><code>YYYYMMDD120000</code> (noon avoids UTC day shift)</td><td>Transactions drift by ±1 day</td></tr></tbody></table></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">CSV / Bank Statement Rows
+   │
+   ▼  Normalize dates (YYYYMMDD120000) &amp; amounts (integer cents)
+   ▼  Generate deterministic FITID = YYYYMMDD + SHA256(key)[0..12] + seq
+   ▼  Verify OpeningCents + Sum(TrnAmtCents) === ClosingCents
+   ▼  Emit OFXHEADER:100 + &lt;SONRS&gt;&lt;INTU.BID&gt;...&lt;/SONRS&gt; + &lt;STMTTRN&gt; blocks
+   │
+   ▼  Re-validate output (header, INTU.BID, unique FITIDs, balance)
+Valid .QBO Web Connect File</code></pre></div>
+<h3 id="the-intubid-trap">The <code>&lt;INTU.BID&gt;</code> Trap</h3>
+<p>QuickBooks validates <code>&lt;INTU.BID&gt;</code> against Intuit&#x27;s internal <code>fidir.txt</code> financial institution directory. If <code>&lt;INTU.BID&gt;</code> is missing, QuickBooks rejects the import immediately. Common recognized US bank codes include <code>2430</code> (Wells Fargo), <code>10898</code> (Chase), and <code>3000</code> (a widely accepted generic checking fallback used when exporting from unsupported neo-banks or payment processors like Stripe and Wise).</p>
+<h3 id="the-timezone-date-shift-bug">The Timezone Date-Shift Bug</h3>
+<p>Many CSV-to-QBO scripts format <code>&lt;DTPOSTED&gt;</code> as <code>20260315000000</code> (midnight) or append <code>[0:GMT]</code>. When QuickBooks Online imports a midnight UTC timestamp into a US Pacific (<code>UTC-7</code>) company file, <strong>every single transaction shifts backward to March 14</strong>, wrecking month-end reconciliations. Formatting posting timestamps at midday (<code>YYYYMMDD120000</code>) eliminates cross-timezone date drift across North America and Europe.</p>
+<h2 id="deterministic-fitid-deduplication-without-collisions">Deterministic <code>&lt;FITID&gt;</code> Deduplication (Without Collisions)</h2>
+<p>QuickBooks uses <code>&lt;FITID&gt;</code> (Financial Institution Transaction ID) as a permanent idempotency key per account. Once QuickBooks imports <code>FITID=abc123</code>, any future <code>.qbo</code> file containing <code>abc123</code> will silently skip that row.</p>
+<p>Two naive approaches fail in real bookkeeping:</p>
+<ol><li><strong>Row-index IDs (<code>202603-ROW-001</code>)</strong>: If you re-export an overlapping date range (say March 15–April 15 after importing March 1–March 31), row indices shift and QuickBooks imports <strong>every overlapping transaction twice</strong>.</li><li><strong>Pure content hash (<code>SHA256(date|amount|payee)</code>)</strong>: If a founder buys two identical <code>$4.75</code> coffees at the same cafe on the same day, both rows hash to the exact same <code>FITID</code>—and QuickBooks silently drops the second charge!</li></ol>
+<p>The clean solution is a <strong>canonical content hash combined with an intra-day occurrence counter</strong>:</p>
+<div class="code-wrap"><div class="code-lang">typescript</div><pre><code class="language-typescript">import { createHash } from &#x27;node:crypto&#x27;;
+
+export interface NormalizedTxn {
+  postedDate: string;   // YYYYMMDD
+  amountCents: number;  // signed integer cents (+credit, -debit)
+  name: string;
+  memo?: string;
+  checkNum?: string;
+  sourceFitId?: string; // preserve native bank/Stripe ID if present
+}
+
+export function assignDeterministicFitIds(txns: NormalizedTxn[]): (NormalizedTxn &amp; { fitId: string })[] {
+  // Sort stably by date -&gt; amount -&gt; normalized name so re-exports in different CSV row order
+  // still yield identical sequence numbers for duplicate same-day transactions.
+  const indexed = txns.map((t, idx) =&gt; ({ t, idx }));
+  indexed.sort((a, b) =&gt;
+    a.t.postedDate.localeCompare(b.t.postedDate) ||
+    a.t.amountCents - b.t.amountCents ||
+    a.t.name.localeCompare(b.t.name) ||
+    a.idx - b.idx
+  );
+
+  const seenCounts = new Map&lt;string, number&gt;();
+  const usedFitIds = new Set&lt;string&gt;();
+
+  return indexed.map(({ t }) =&gt; {
+    if (t.sourceFitId) {
+      const cleaned = t.sourceFitId.replace(/[^A-Za-z0-9._-]/g, &#x27;&#x27;).slice(0, 32);
+      if (cleaned &amp;&amp; !usedFitIds.has(cleaned)) {
+        usedFitIds.add(cleaned);
+        return { ...t, fitId: cleaned };
+      }
+    }
+
+    const canonicalKey = [
+      t.postedDate,
+      String(t.amountCents),
+      t.name.trim().toUpperCase().replace(/\s+/g, &#x27; &#x27;),
+      (t.memo ?? &#x27;&#x27;).trim().toUpperCase().replace(/\s+/g, &#x27; &#x27;),
+    ].join(&#x27;|&#x27;);
+
+    const seq = (seenCounts.get(canonicalKey) ?? 0) + 1;
+    seenCounts.set(canonicalKey, seq);
+
+    const digest = createHash(&#x27;sha256&#x27;).update(canonicalKey).digest(&#x27;hex&#x27;).slice(0, 12);
+    const fitId = `${t.postedDate}-${digest}-${String(seq).padStart(2, &#x27;0&#x27;)}`;
+    usedFitIds.add(fitId);
+    return { ...t, fitId };
+  });
+}</code></pre></div>
+<p>Why does this work so well?</p>
+<ul><li>Re-exporting an overlapping 30-day window generates the <strong>exact same <code>FITID</code></strong> for every previously imported transaction, so QuickBooks deduplicates automatically.</li><li>Two identical <code>$4.75</code> charges on the same day receive <code>-01</code> and <code>-02</code> suffixes, so neither is silently dropped.</li><li>Every <code>FITID</code> stays well under QuickBooks&#x27;s 32-character limit and uses only safe ASCII characters.</li></ul>
+<h2 id="emitting-valid-ofx-sgml-integer-cent-reconciliation">Emitting Valid OFX SGML + Integer-Cent Reconciliation</h2>
+<p>Floating-point addition (<code>0.1 + 0.2 = 0.30000000000000004</code>) creates phantom penny mismatches on 500-line monthly bank statements. Keep every dollar amount in <strong>signed integer cents</strong> through generation and balance reconciliation, formatting to decimal strings only at serialization time:</p>
+<div class="code-wrap"><div class="code-lang">typescript</div><pre><code class="language-typescript">export interface QboAccountConfig {
+  intuBid: string;       // e.g., &quot;3000&quot; or &quot;2430&quot;
+  bankId: string;        // 9-digit routing number (ignored for CREDITCARD)
+  accountId: string;
+  accountType: &#x27;CHECKING&#x27; | &#x27;SAVINGS&#x27; | &#x27;CREDITCARD&#x27;;
+  currency?: string;     // default &quot;USD&quot;
+  openingCents?: number;
+  closingCents?: number;
+}
+
+function escapeSgml(input: string, maxLen: number): string {
+  return input
+    .replace(/[\r\n\t]+/g, &#x27; &#x27;)
+    .replace(/&amp;/g, &#x27;&amp;amp;&#x27;)
+    .replace(/&lt;/g, &#x27;&amp;lt;&#x27;)
+    .replace(/&gt;/g, &#x27;&amp;gt;&#x27;)
+    .trim()
+    .slice(0, maxLen);
+}
+
+function formatCents(cents: number): string {
+  const sign = cents &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;;
+  const abs = Math.abs(cents);
+  return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, &#x27;0&#x27;)}`;
+}
+
+export function buildQboDocument(
+  rawTxns: NormalizedTxn[],
+  cfg: QboAccountConfig
+): { qbo: string; netCents: number; reconciled: boolean | null } {
+  const txns = assignDeterministicFitIds(rawTxns);
+  const netCents = txns.reduce((sum, t) =&gt; sum + t.amountCents, 0);
+
+  let reconciled: boolean | null = null;
+  if (cfg.openingCents !== undefined &amp;&amp; cfg.closingCents !== undefined) {
+    reconciled = Math.abs(cfg.openingCents + netCents - cfg.closingCents) === 0;
+  }
+
+  const dates = txns.map((t) =&gt; t.postedDate).sort();
+  const dtStart = dates[0] ?? &#x27;20260101&#x27;;
+  const dtEnd = dates[dates.length - 1] ?? dtStart;
+  const ledgerCents = cfg.closingCents ?? ((cfg.openingCents ?? 0) + netCents);
+  const isCard = cfg.accountType === &#x27;CREDITCARD&#x27;;
+
+  const trnBlocks = txns
+    .map((t) =&gt; {
+      const trnType = t.checkNum ? &#x27;CHECK&#x27; : t.amountCents &gt;= 0 ? &#x27;CREDIT&#x27; : &#x27;DEBIT&#x27;;
+      const lines = [
+        &#x27;&lt;STMTTRN&gt;&#x27;,
+        `&lt;TRNTYPE&gt;${trnType}`,
+        `&lt;DTPOSTED&gt;${t.postedDate}120000`,
+        `&lt;TRNAMT&gt;${formatCents(t.amountCents)}`,
+        `&lt;FITID&gt;${t.fitId}`,
+        ...(t.checkNum ? [`&lt;CHECKNUM&gt;${escapeSgml(t.checkNum, 12)}`] : []),
+        `&lt;NAME&gt;${escapeSgml(t.name || &#x27;UNKNOWN&#x27;, 32)}`,
+        ...(t.memo ? [`&lt;MEMO&gt;${escapeSgml(t.memo, 255)}`] : []),
+        &#x27;&lt;/STMTTRN&gt;&#x27;,
+      ];
+      return lines.join(&#x27;\n&#x27;);
+    })
+    .join(&#x27;\n&#x27;);
+
+  const acctBlock = isCard
+    ? `&lt;CCACCTFROM&gt;\n&lt;ACCTID&gt;${escapeSgml(cfg.accountId, 22)}\n&lt;/CCACCTFROM&gt;`
+    : `&lt;BANKACCTFROM&gt;\n&lt;BANKID&gt;${escapeSgml(cfg.bankId, 9)}\n&lt;ACCTID&gt;${escapeSgml(cfg.accountId, 22)}\n&lt;ACCTTYPE&gt;${cfg.accountType}\n&lt;/BANKACCTFROM&gt;`;
+
+  const msgSetOpen = isCard ? &#x27;&lt;CREDITCARDMSGSRSV1&gt;\n&lt;CCSTMTTRNRS&gt;&#x27; : &#x27;&lt;BANKMSGSRSV1&gt;\n&lt;STMTTRNRS&gt;&#x27;;
+  const msgSetClose = isCard ? &#x27;&lt;/CCSTMTTRNRS&gt;\n&lt;/CREDITCARDMSGSRSV1&gt;&#x27; : &#x27;&lt;/STMTTRNRS&gt;\n&lt;/BANKMSGSRSV1&gt;&#x27;;
+  const rsOpen = isCard ? &#x27;&lt;CCSTMTRS&gt;&#x27; : &#x27;&lt;STMTRS&gt;&#x27;;
+  const rsClose = isCard ? &#x27;&lt;/CCSTMTRS&gt;&#x27; : &#x27;&lt;/STMTRS&gt;&#x27;;
+
+  const qbo = [
+    &#x27;OFXHEADER:100&#x27;,
+    &#x27;DATA:OFXSGML&#x27;,
+    &#x27;VERSION:102&#x27;,
+    &#x27;SECURITY:NONE&#x27;,
+    &#x27;ENCODING:USASCII&#x27;,
+    &#x27;CHARSET:1252&#x27;,
+    &#x27;COMPRESSION:NONE&#x27;,
+    &#x27;OLDFILEUID:NONE&#x27;,
+    &#x27;NEWFILEUID:NONE&#x27;,
+    &#x27;&#x27;,
+    &#x27;&lt;OFX&gt;&#x27;,
+    &#x27;&lt;SIGNONMSGSRSV1&gt;&#x27;,
+    &#x27;&lt;SONRS&gt;&#x27;,
+    &#x27;&lt;STATUS&gt;&lt;CODE&gt;0&lt;SEVERITY&gt;INFO&lt;/STATUS&gt;&#x27;,
+    `&lt;DTSERVER&gt;${dtEnd}120000`,
+    &#x27;&lt;LANGUAGE&gt;ENG&#x27;,
+    `&lt;INTU.BID&gt;${cfg.intuBid}`,
+    &#x27;&lt;/SONRS&gt;&#x27;,
+    &#x27;&lt;/SIGNONMSGSRSV1&gt;&#x27;,
+    msgSetOpen,
+    &#x27;&lt;TRNUID&gt;1001&#x27;,
+    &#x27;&lt;STATUS&gt;&lt;CODE&gt;0&lt;SEVERITY&gt;INFO&lt;/STATUS&gt;&#x27;,
+    rsOpen,
+    `&lt;CURDEF&gt;${cfg.currency ?? &#x27;USD&#x27;}`,
+    acctBlock,
+    &#x27;&lt;BANKTRANLIST&gt;&#x27;,
+    `&lt;DTSTART&gt;${dtStart}120000`,
+    `&lt;DTEND&gt;${dtEnd}120000`,
+    trnBlocks,
+    &#x27;&lt;/BANKTRANLIST&gt;&#x27;,
+    &#x27;&lt;LEDGERBAL&gt;&#x27;,
+    `&lt;BALAMT&gt;${formatCents(ledgerCents)}`,
+    `&lt;DTASOF&gt;${dtEnd}120000`,
+    &#x27;&lt;/LEDGERBAL&gt;&#x27;,
+    rsClose,
+    msgSetClose,
+    &#x27;&lt;/OFX&gt;&#x27;,
+    &#x27;&#x27;,
+  ].join(&#x27;\n&#x27;);
+
+  return { qbo, netCents, reconciled };
+}</code></pre></div>
+<h2 id="pre-import-validation-checklist">Pre-Import Validation Checklist</h2>
+<p>Before handing a <code>.qbo</code> file to an accountant, verify four invariants automatically:</p>
+<ol><li><strong>Header &amp; Bank ID</strong>: <code>OFXHEADER:100</code> and <code>&lt;INTU.BID&gt;</code> are present.</li><li><strong>Unique <code>FITID</code>s</strong>: <code>uniqueFitIds.size === stmtTrnCount</code> across every <code>&lt;STMTTRN&gt;</code> block.</li><li><strong>Date &amp; Amount Grammar</strong>: <code>&lt;DTPOSTED&gt;</code> starts with 8 digits (<code>YYYYMMDD</code>) and <code>&lt;TRNAMT&gt;</code> is a signed decimal with zero commas.</li><li><strong>Exact Cent Reconciliation</strong>: <code>openingCents + sum(trnamtCents) === closingCents</code>, immediately catching PDF/OCR misreads before they pollute the ledger.</li></ol>
+<p><em>Author disclosure: I maintain the MIT-licensed CLIs <a href="https://github.com/hanzili/csv-to-qbo-cli" target="_blank" rel="noopener noreferrer">csv-to-qbo-cli</a> and <a href="https://github.com/hanzili/qbo-ofx-validator" target="_blank" rel="noopener noreferrer">qbo-ofx-validator</a>, plus the browser-local converters <a href="https://qboconvert.hanzilla.co" target="_blank" rel="noopener noreferrer">QBOConvert</a> (CSV to QBO) and <a href="https://statements.hanzilla.co" target="_blank" rel="noopener noreferrer">StatementSheet</a> (bank statement PDF to reconciled QBO/Excel/Xero).</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../01-pdf-pixel-burn-redaction-browser/"><span class="pager-dir">&larr; Previous Guide (01)</span><span class="pager-title">Why &quot;Black Box&quot; PDF Redaction Fails Discovery Audits: Implementing 180-DPI…</span></a><a class="pager-link" href="../03-yc-post-money-safe-option-pool-shuffle/"><span class="pager-dir">Next Guide (03) &rarr;</span><span class="pager-title">Solving Stacked YC Post-Money SAFEs &amp; the Series A Option Pool Shuffle in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

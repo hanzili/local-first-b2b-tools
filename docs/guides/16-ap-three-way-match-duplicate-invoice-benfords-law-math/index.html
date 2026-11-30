@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Building a Zero-Upload AP 3-Way Match, Fuzzy Duplicate &amp;…</title>
+  <meta name="description" content="Engineering spec for local AP controls in Node.js: PO/GRN/Invoice 3-way match tolerance bands, 3-pass duplicate invoice normalization (-R, leading zeros…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/16-ap-three-way-match-duplicate-invoice-benfords-law-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Building a Zero-Upload AP 3-Way Match, Fuzzy Duplicate &amp;…" />
+  <meta property="og:description" content="Engineering spec for local AP controls in Node.js: PO/GRN/Invoice 3-way match tolerance bands, 3-pass duplicate invoice normalization (-R, leading zeros…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/16-ap-three-way-match-duplicate-invoice-benfords-law-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Building a Zero-Upload AP 3-Way Match, Fuzzy Duplicate &amp;…" />
+  <meta name="twitter:description" content="Engineering spec for local AP controls in Node.js: PO/GRN/Invoice 3-way match tolerance bands, 3-pass duplicate invoice normalization (-R, leading zeros…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Building a Zero-Upload AP 3-Way Match, Fuzzy Duplicate & Benford’s Law Audit Engine in Node.js","description":"Engineering spec for local AP controls in Node.js: PO/GRN/Invoice 3-way match tolerance bands, 3-pass duplicate invoice normalization (-R, leading zeros…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/16-ap-three-way-match-duplicate-invoice-benfords-law-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/16-ap-three-way-match-duplicate-invoice-benfords-law-math/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, accounting, security, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 16</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Building a Zero-Upload AP 3-Way Match, Fuzzy Duplicate &amp; Benford’s Law Audit Engine in Node.js</h1>
+        <div class="article-meta">
+          <span>Guide 16 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/16-ap-three-way-match-duplicate-invoice-benfords-law-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">accounting</span><span class="tag">security</span><span class="tag">fintech</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Accounts Payable (AP) leakage slips through gaps between Purchase Orders (PO), warehouse Goods Receipt Notes (GRN), and vendor invoices. ERP duplicate checks catch identical invoice strings, yet pay <strong><code>INV-004402-R</code></strong> three days after <strong><code>INV-4402</code></strong>, miss transposed digits (<strong><code>INV-7824</code></strong> vs. <strong><code>INV-7842</code></strong>), and ignore three <code>$9K</code> consulting bills spaced 48 hours apart to evade a <code>$10,000</code> VP approval cap. Running 3-way matching, fuzzy deduplication, split-PO clustering, and <strong>Benford&#x27;s Law</strong> digit forensics locally in Node.js keeps vendor banking files and unit pricing off third-party clouds.</p>
+<h2 id="1-3-way-match-precedence-3-pass-duplicates-split-po-clustering">1. 3-Way Match Precedence, 3-Pass Duplicates &amp; Split-PO Clustering</h2>
+<p>Evaluate incoming invoices in strict order—running <strong>duplicate blocking first</strong> so a re-billed invoice never enters partial-payment logic:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Incoming Invoice
+ ├─ 1. 3-Pass Duplicate Gate (vendor normalized: strip Inc/LLC/Corp/Co)
+ │    ├─ Pass 1 EXACT_DUPLICATE:     normId(a) === normId(b) [uppercase, strip punct &amp; leading 0s]
+ │    ├─ Pass 2 FUZZY_INVOICE_ID:    &lt;=1% amt diff AND (canonRoot match [strip INV/-R/O→0] OR Lev &lt;= 2)
+ │    └─ Pass 3 SAME_VENDOR_WINDOW:  exact amount (&lt;= $0.01) within ±14d under different invoice IDs
+ ├─ 2. PO &amp; Aggregated GRN Sum       ──► NO_PO_EXCEPTION / MISSING_RECEIPT_HOLD (block 100%)
+ ├─ 3. Quantity Gate: BilledQty &gt; Σ(GRN Qty) × (1 + qtyTol%) ──► QTY_OVERBILL_HOLD (block unreceived)
+ ├─ 4. Price Gate: Var$ &gt; 0 AND Var% &gt; priceTol% AND Var$ &gt; priceTol$ ──► PRICE_VARIANCE_HOLD
+ └─ 5. Within All Bands              ──► AUTO_APPROVE (100%)</code></pre></div>
+<p>Two controls cut false positives: (1) <strong>aggregate partial GRNs by <code>PO</code> (or <code>PO::SKU</code>)</strong> before comparing quantities (<code>60 + 40 = 100</code> received), and (2) enforce <strong>dual price tolerance (<code>&gt; 2.0%</code> AND <code>&gt; $50.00</code>)</strong> so small dollar drift auto-approves while material price hikes hold. For <strong>Split-PO approval-threshold evasion</strong>, filter per-vendor invoices inside the <strong>80%–99.99% band</strong> (<code>$8,000 &lt;= amt &lt; $10,000</code>) and sweep a <strong>7-day sliding window</strong>; any cluster of <code>&gt;= 2</code> invoices summing above <code>$10,000</code> flags deliberate cap evasion.</p>
+<h2 id="2-benfords-law-first-digit-forensics-nigrini-mad">2. Benford&#x27;s Law First-Digit Forensics (<code>χ²</code> &amp; Nigrini <code>MAD</code>)</h2>
+<p>Natural AP ledgers follow <strong>Newcomb–Benford&#x27;s Law</strong>, where leading digit <code>d ∈ {1..9}</code> occurs with probability:</p>
+<div class="math-block" role="math" aria-label="P(d) = log10(1 + (1) / (d))">P(d) = <span class="math-fn">log</span><sub>10</sub><span class="math-paren">(</span>1 + <span class="math-frac"><span class="math-num">1</span><span class="math-den">d</span></span><span class="math-paren">)</span></div>
+<p>Expected frequencies drop from <strong><code>30.10%</code></strong> (<code>d=1</code>) to <strong><code>4.58%</code></strong> (<code>d=9</code>). Threshold evasion below <code>$10,000</code> spikes digits <code>8</code> and <code>9</code>. Test conformity with:</p>
+<ul><li><strong>Per-digit <code>Z</code>-stat (continuity-corrected):</strong> <code>max(0, |obsP - expP| - 1/(2N)) / sqrt(expP(1 - expP) / N)</code> (<code>&gt;= 1.96</code> flags at <code>α = 0.05</code>).</li><li><strong>Pearson Chi-Square (<code>df = 8</code>):</strong> <code>χ² = Σ (Obs_d - Exp_d)² / Exp_d</code>, critical <strong><code>15.507</code></strong> (<code>α = 0.05</code>) / <strong><code>20.090</code></strong> (<code>α = 0.01</code>).</li><li><strong>Nigrini Mean Absolute Deviation (<code>MAD</code>):</strong> <code>MAD = (1/9) Σ |obsP_d - expP_d|</code> (sample-size-invariant): <strong><code>&lt;= 0.0060</code></strong> Close, <strong><code>&lt;= 0.0120</code></strong> Acceptable, <strong><code>&lt;= 0.0150</code></strong> Marginally Acceptable, <strong><code>&gt; 0.0150</code></strong> <strong>Nonconforming</strong>.</li></ul>
+<h2 id="3-runnable-nodejs-ap-control-benford-forensics-engine">3. Runnable Node.js AP Control &amp; Benford Forensics Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = n =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const nV = s =&gt; s.toLowerCase().replace(/\b(inc|llc|corp|ltd|co)\b\.?/g,&#x27;&#x27;).replace(/[^a-z0-9]/g,&#x27;&#x27;);
+const nId = s =&gt; s.toUpperCase().replace(/[^A-Z0-9]/g,&#x27;&#x27;).replace(/^0+/,&#x27;&#x27;);
+const canon = s =&gt; nId(s).replace(/^(INV|BILL)/,&#x27;&#x27;).replace(/(REV|DUP|R1|R|A)$/,&#x27;&#x27;).replace(/O/g,&#x27;0&#x27;).replace(/[IL]/g,&#x27;1&#x27;).replace(/^0+/,&#x27;&#x27;);
+const days = (a,b) =&gt; Math.round(Math.abs(Date.parse(b)-Date.parse(a))/864e5);
+const lev = (a,b) =&gt; {
+  const dp = Array.from({length:a.length+1},(_,i)=&gt;Array.from({length:b.length+1},(_,j)=&gt;!i?j:!j?i:0));
+  for (let i=1;i&lt;=a.length;i++) for (let j=1;j&lt;=b.length;j++)
+    dp[i][j] = a[i-1]===b[j-1] ? dp[i-1][j-1] : 1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
+  return dp[a.length][b.length];
+};
+
+export function auditAP(pos, grns, invs, c={pPct:2,pDol:50,qPct:0,dupD:14,levMax:2,cap:10000,flr:0.8,sD:7}) {
+  const srt = [...invs].sort((a,b)=&gt;Date.parse(a[4])-Date.parse(b[4])), dupM = new Map(), dups = [];
+  for (let i=0;i&lt;srt.length;i++) for (let j=i+1;j&lt;srt.length;j++) {
+    const a=srt[i], b=srt[j]; if (dupM.has(b[0])||nV(a[2])!==nV(b[2])) continue;
+    const n1=nId(a[1]), n2=nId(b[1]), gap=days(a[4],b[4]), diff=Math.abs(a[7]-b[7]), d=lev(n1,n2);
+    const kind = n1===n2 ? &#x27;EXACT_DUPLICATE&#x27;
+      : (((canon(a[1]).length&gt;=3&amp;&amp;canon(a[1])===canon(b[1]))||(d&gt;0&amp;&amp;d&lt;=c.levMax&amp;&amp;Math.min(n1.length,n2.length)&gt;=4))&amp;&amp;diff/a[7]&lt;=0.01) ? &#x27;FUZZY_INVOICE_ID&#x27;
+      : (diff&lt;=0.01&amp;&amp;gap&lt;=c.dupD) ? &#x27;SAME_VENDOR_AMOUNT_WINDOW&#x27; : null;
+    if (kind) { const f={kind,a:a[1],b:b[1],gap,d,blk:b[7]}; dups.push(f); dupM.set(b[0],f); }
+  }
+  const poM = new Map(pos.map(p=&gt;[p[0],p])), grnQ = new Map();
+  for (const [po,q] of grns) grnQ.set(po,(grnQ.get(po)||0)+q);
+  const match = invs.map(([id,n,,po,,q,p,a]) =&gt; {
+    const r=poM.get(po), rcv=grnQ.get(po)||0;
+    if (dupM.has(id)) return {n,st:&#x27;DUPLICATE_BLOCK&#x27;,app:0,blk:a};
+    if (!r) return {n,st:&#x27;NO_PO_EXCEPTION&#x27;,app:0,blk:a};
+    if (rcv&lt;=0) return {n,st:&#x27;MISSING_RECEIPT_HOLD&#x27;,app:0,blk:a};
+    if (q&gt;rcv*(1+c.qPct/100)+1e-6) { const blk=r2((q-rcv)*p); return {n,st:&#x27;QTY_OVERBILL_HOLD&#x27;,app:r2(a-blk),blk}; }
+    const pv=r2((p-r[2])*q), pp=r2(((p-r[2])/r[2])*100);
+    if (pv&gt;0&amp;&amp;pp&gt;c.pPct&amp;&amp;pv&gt;c.pDol) return {n,st:&#x27;PRICE_VARIANCE_HOLD&#x27;,app:r2(a-pv),blk:pv};
+    return {n,st:&#x27;AUTO_APPROVE&#x27;,app:a,blk:0};
+  });
+  const byV = new Map(), splits = [];
+  for (const x of srt) if (x[7]&gt;=c.cap*c.flr&amp;&amp;x[7]&lt;c.cap) { const k=nV(x[2]); byV.set(k,[...(byV.get(k)||[]),x]); }
+  for (const [,ls] of byV) for (let i=0;i&lt;ls.length;) {
+    const cl=[ls[i]]; let j=i+1; while (j&lt;ls.length&amp;&amp;days(ls[i][4],ls[j][4])&lt;=c.sD) cl.push(ls[j++]);
+    const sum=r2(cl.reduce((s,x)=&gt;s+x[7],0));
+    if (cl.length&gt;=2&amp;&amp;sum&gt;c.cap) { splits.push({v:cl[0][2],cnt:cl.length,span:days(cl[0][4],cl.at(-1)[4]),sum,over:r2(sum-c.cap)}); i=j; } else i++;
+  }
+  const tot = {billed:r2(invs.reduce((s,x)=&gt;s+x[7],0)),app:r2(match.reduce((s,x)=&gt;s+x.app,0)),blk:r2(match.reduce((s,x)=&gt;s+x.blk,0))};
+  return {tot,match,dups,splits};
+}
+
+export function benford(amts) {
+  const cnt=Array(10).fill(0); let n=0, chi2=0, madS=0;
+  for (const a of amts) { const d=Number(Math.abs(a).toFixed(2).replace(/^0+/,&#x27;&#x27;).replace(&#x27;.&#x27;,&#x27;&#x27;)[0]); if (d&gt;=1&amp;&amp;d&lt;=9){cnt[d]++;n++;} }
+  const rows = Array.from({length:9},(_,i)=&gt;{
+    const d=i+1, ep=Math.log10(1+1/d), ec=n*ep, oc=cnt[d], op=oc/n, cc=Math.pow(oc-ec,2)/ec;
+    const z=Math.max(0,Math.abs(op-ep)-1/(2*n))/Math.sqrt((ep*(1-ep))/n);
+    chi2+=cc; madS+=Math.abs(op-ep);
+    return {d,oc,opPct:r2(op*100),ec:r2(ec),epPct:r2(ep*100),dev:r2((op-ep)*100),z:r2(z),cc:r2(cc)};
+  });
+  const mad=Number((madS/9).toFixed(4));
+  return {n,chi2:r2(chi2),mad,status:mad&gt;0.015?&#x27;Nonconforming&#x27;:mad&gt;0.012?&#x27;Marginal&#x27;:mad&gt;0.006?&#x27;Acceptable&#x27;:&#x27;Close&#x27;,rows};
+}
+
+// [po,qty,price] / [id,num,vendor,po,date,qty,price,amt]
+const pos = [[&#x27;PO-101&#x27;,100,42],[&#x27;PO-102&#x27;,50,120],[&#x27;PO-103&#x27;,200,25],[&#x27;PO-104&#x27;,80,65],[&#x27;PO-105&#x27;,40,90]];
+const grns = [[&#x27;PO-101&#x27;,60],[&#x27;PO-101&#x27;,40],[&#x27;PO-102&#x27;,50],[&#x27;PO-103&#x27;,170],[&#x27;PO-104&#x27;,80]];
+const invs = [
+  [1,&#x27;INV-4402&#x27;,&#x27;Apex Industrial LLC&#x27;,&#x27;PO-101&#x27;,&#x27;2026-10-02&#x27;,100,42.6,4260],
+  [2,&#x27;INV-004402-R&#x27;,&#x27;Apex Industrial, Inc.&#x27;,&#x27;PO-101&#x27;,&#x27;2026-10-05&#x27;,100,42.6,4260],
+  [3,&#x27;INV-7824&#x27;,&#x27;Kestrel Precision Co&#x27;,&#x27;PO-102&#x27;,&#x27;2026-10-03&#x27;,50,128,6400],
+  [4,&#x27;INV-7842&#x27;,&#x27;Kestrel Precision&#x27;,&#x27;PO-102&#x27;,&#x27;2026-10-09&#x27;,50,128,6400],
+  [5,&#x27;BILL-910&#x27;,&#x27;Vanguard Packaging&#x27;,&#x27;PO-103&#x27;,&#x27;2026-10-04&#x27;,200,25,5000],
+  [6,&#x27;INV-5510&#x27;,&#x27;Northstar Logistics&#x27;,&#x27;PO-104&#x27;,&#x27;2026-10-06&#x27;,80,65,5200],
+  [7,&#x27;inv5510&#x27;,&#x27;Northstar Logistics LLC&#x27;,&#x27;PO-104&#x27;,&#x27;2026-10-10&#x27;,80,65,5200],
+  [8,&#x27;NS-OCT-99&#x27;,&#x27;Northstar Logistics&#x27;,&#x27;PO-104&#x27;,&#x27;2026-10-15&#x27;,80,65,5200],
+  [9,&#x27;INV-6200&#x27;,&#x27;Summit Fasteners&#x27;,&#x27;PO-105&#x27;,&#x27;2026-10-08&#x27;,40,90,3600],
+  [10,&#x27;CONS-881&#x27;,&#x27;Meridian Advisory&#x27;,&#x27;&#x27;,&#x27;2026-10-10&#x27;,1,9450,9450],
+  [11,&#x27;CONS-884&#x27;,&#x27;Meridian Advisory LLC&#x27;,&#x27;&#x27;,&#x27;2026-10-12&#x27;,1,9200,9200],
+  [12,&#x27;CONS-889&#x27;,&#x27;Meridian Advisory&#x27;,&#x27;&#x27;,&#x27;2026-10-15&#x27;,1,8850,8850],
+];
+console.log(&#x27;AP:&#x27;, auditAP(pos,grns,invs));
+console.log(&#x27;Benford:&#x27;, benford([1120,1245,1380,1410,1520,1640,1730,1850,1920,1180,1290,1475,1610,1890,1340,2150,2340,2480,2610,2790,2850,2210,2540,2910,3120,3350,3580,3790,3240,3610,4180,4390,4620,4850,4260,5140,5420,5780,5290,6150,6480,6820,7190,7540,8120,8450,8690,8850,8910,8940,9120,9200,9380,9450,9610,9720,9810,9880,9920,9950]));</code></pre></div>
+<h2 id="4-verified-worked-ap-batch-73020-billed-60-invoice-benford-audit">4. Verified Worked AP Batch (<code>$73,020</code> Billed) &amp; 60-Invoice Benford Audit</h2>
+<p>Running the 12-invoice batch (<code>$73,020.00</code> billed) blocks <strong><code>$53,310.00</code></strong> and approves <strong><code>$19,710.00</code></strong> (<code>$9,460.00</code> clean auto-approve + <code>$10,250.00</code> clean partial portion):</p>
+<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Status</th><th style="text-align:right">Approved</th><th style="text-align:right">Blocked</th><th>Root Cause</th></tr></thead><tbody><tr><td><code>INV-4402</code></td><td><code>AUTO_APPROVE</code></td><td style="text-align:right"><code>$4,260.00</code></td><td style="text-align:right"><code>$0.00</code></td><td><code>+1.43%</code> within <code>2%</code> tol.; 2 GRNs = <code>100u</code></td></tr><tr><td><code>INV-004402-R</code></td><td><code>DUPLICATE_BLOCK</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$4,260.00</code></strong></td><td>Pass 2 root <code>4402</code> (<code>3d</code> gap)</td></tr><tr><td><code>INV-7824</code></td><td><code>PRICE_VARIANCE_HOLD</code></td><td style="text-align:right"><code>$6,000.00</code></td><td style="text-align:right"><strong><code>$400.00</code></strong></td><td><code>$128</code> vs <code>$120</code> PO (<code>+6.67%</code>, <code>+$400 &gt; $50</code>)</td></tr><tr><td><code>INV-7842</code></td><td><code>DUPLICATE_BLOCK</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$6,400.00</code></strong></td><td>Pass 2 transposed (<code>Lev = 2</code>)</td></tr><tr><td><code>BILL-910</code></td><td><code>QTY_OVERBILL_HOLD</code></td><td style="text-align:right"><code>$4,250.00</code></td><td style="text-align:right"><strong><code>$750.00</code></strong></td><td><code>200u</code> billed vs <code>170u</code> received (<code>+30u × $25</code>)</td></tr><tr><td><code>INV-5510</code></td><td><code>AUTO_APPROVE</code></td><td style="text-align:right"><code>$5,200.00</code></td><td style="text-align:right"><code>$0.00</code></td><td>Exact PO/GRN/Invoice match</td></tr><tr><td><code>inv5510</code></td><td><code>DUPLICATE_BLOCK</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$5,200.00</code></strong></td><td>Pass 1 <code>EXACT_DUPLICATE</code> (<code>4d</code>)</td></tr><tr><td><code>NS-OCT-99</code></td><td><code>DUPLICATE_BLOCK</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$5,200.00</code></strong></td><td>Pass 3 same vendor + <code>$5,200</code> (<code>9d &lt;= 14d</code>)</td></tr><tr><td><code>INV-6200</code></td><td><code>MISSING_RECEIPT_HOLD</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$3,600.00</code></strong></td><td>Zero GRN received on <code>PO-105</code></td></tr><tr><td><code>CONS-881/884/889</code></td><td><code>NO_PO_EXCEPTION</code> + <strong>Split</strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$27,500.00</code></strong></td><td>3 bills in <code>5d</code> (<code>+$17,500</code> over <code>$10K</code>)</td></tr></tbody></table></div>
+<p><strong>60-Invoice Benford Audit (<code>χ² = 24.14 &gt; 20.090</code> at <code>α = 0.01</code>, Nigrini <code>MAD = 0.0377</code> — <code>Nonconforming</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Digit</th><th style="text-align:right">Obs.</th><th style="text-align:right">Obs. <code>%</code></th><th style="text-align:right">Exp.</th><th style="text-align:right">Exp. <code>%</code></th><th style="text-align:right">Var. <code>%</code></th><th style="text-align:right"><code>Z</code></th><th style="text-align:right"><code>χ²</code></th></tr></thead><tbody><tr><td style="text-align:center"><code>1</code></td><td style="text-align:right"><code>15</code></td><td style="text-align:right"><code>25.00%</code></td><td style="text-align:right"><code>18.06</code></td><td style="text-align:right"><code>30.10%</code></td><td style="text-align:right"><code>-5.10%</code></td><td style="text-align:right"><code>0.72</code></td><td style="text-align:right"><code>0.52</code></td></tr><tr><td style="text-align:center"><code>2</code></td><td style="text-align:right"><code>9</code></td><td style="text-align:right"><code>15.00%</code></td><td style="text-align:right"><code>10.57</code></td><td style="text-align:right"><code>17.61%</code></td><td style="text-align:right"><code>-2.61%</code></td><td style="text-align:right"><code>0.36</code></td><td style="text-align:right"><code>0.23</code></td></tr><tr><td style="text-align:center"><code>3</code></td><td style="text-align:right"><code>6</code></td><td style="text-align:right"><code>10.00%</code></td><td style="text-align:right"><code>7.50</code></td><td style="text-align:right"><code>12.49%</code></td><td style="text-align:right"><code>-2.49%</code></td><td style="text-align:right"><code>0.39</code></td><td style="text-align:right"><code>0.30</code></td></tr><tr><td style="text-align:center"><code>4</code></td><td style="text-align:right"><code>5</code></td><td style="text-align:right"><code>8.33%</code></td><td style="text-align:right"><code>5.81</code></td><td style="text-align:right"><code>9.69%</code></td><td style="text-align:right"><code>-1.36%</code></td><td style="text-align:right"><code>0.14</code></td><td style="text-align:right"><code>0.11</code></td></tr><tr><td style="text-align:center"><code>5</code></td><td style="text-align:right"><code>4</code></td><td style="text-align:right"><code>6.67%</code></td><td style="text-align:right"><code>4.75</code></td><td style="text-align:right"><code>7.92%</code></td><td style="text-align:right"><code>-1.25%</code></td><td style="text-align:right"><code>0.12</code></td><td style="text-align:right"><code>0.12</code></td></tr><tr><td style="text-align:center"><code>6</code></td><td style="text-align:right"><code>3</code></td><td style="text-align:right"><code>5.00%</code></td><td style="text-align:right"><code>4.02</code></td><td style="text-align:right"><code>6.69%</code></td><td style="text-align:right"><code>-1.69%</code></td><td style="text-align:right"><code>0.27</code></td><td style="text-align:right"><code>0.26</code></td></tr><tr><td style="text-align:center"><code>7</code></td><td style="text-align:right"><code>2</code></td><td style="text-align:right"><code>3.33%</code></td><td style="text-align:right"><code>3.48</code></td><td style="text-align:right"><code>5.80%</code></td><td style="text-align:right"><code>-2.47%</code></td><td style="text-align:right"><code>0.54</code></td><td style="text-align:right"><code>0.63</code></td></tr><tr><td style="text-align:center"><strong><code>8</code></strong></td><td style="text-align:right"><strong><code>6</code></strong></td><td style="text-align:right"><strong><code>10.00%</code></strong></td><td style="text-align:right"><code>3.07</code></td><td style="text-align:right"><code>5.12%</code></td><td style="text-align:right"><strong><code>+4.88%</code></strong></td><td style="text-align:right"><code>1.42</code></td><td style="text-align:right"><code>2.80</code></td></tr><tr><td style="text-align:center"><strong><code>9</code></strong></td><td style="text-align:right"><strong><code>10</code></strong></td><td style="text-align:right"><strong><code>16.67%</code></strong></td><td style="text-align:right"><code>2.75</code></td><td style="text-align:right"><code>4.58%</code></td><td style="text-align:right"><strong><code>+12.09%</code></strong></td><td style="text-align:right"><strong><code>4.17</code></strong></td><td style="text-align:right"><strong><code>19.17</code></strong></td></tr></tbody></table></div>
+<p>Digit <code>9</code> alone drives <strong><code>19.17</code></strong> of the <code>24.14</code> Chi-Square score (<code>Z = 4.17</code>), isolating the <code>$9,000–$9,999</code> threshold-evasion cluster immediately.</p>
+<blockquote><p><em>Disclaimer: Technical internal-control and forensic data-analysis reference only—not CPA, external audit, fraud-examination, or legal advice. Statistical Benford&#x27;s Law anomalies and fuzzy duplicate flags indicate items for human review, not proof of fraud; confirm all payment holds against vendor statements and internal audit procedures.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/ap-3way-match-benford-cli" target="_blank" rel="noopener noreferrer">ap-3way-match-benford-cli</a> and browser-local AP audit workspace <a href="https://apmatch.hanzilla.co" target="_blank" rel="noopener noreferrer">ThreeWayAP</a> running these 3-way match, 3-pass duplicate, split-PO, and Benford&#x27;s Law checks client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../15-asc842-ifrs16-lease-rou-amortization-schedule-math/"><span class="pager-dir">&larr; Previous Guide (15)</span><span class="pager-title">Implementing a Zero-Drift ASC 842 &amp; IFRS 16 Lease Liability &amp; ROU Asset…</span></a><a class="pager-link" href="../17-2026-form-1065-k1-item-l-tax-capital-705-basis-461l-math/"><span class="pager-dir">Next Guide (17) &rarr;</span><span class="pager-title">Modeling 2026 IRS Form 1065 Schedule K-1 Item L Tax Capital, IRC §705…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Late-2026 US Economic Nexus Engineering | Hanzilla</title>
+  <meta name="description" content="Late-2026 51-jurisdiction US economic sales tax nexus engine architecture: Illinois HB 2755 &amp; Kentucky HB 757 200-tx repeals, statutory marketplace inclusion…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/07-2026-us-sales-tax-nexus-il-ky-200-tx-repeal-engine/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Late-2026 US Economic Nexus Engineering | Hanzilla" />
+  <meta property="og:description" content="Late-2026 51-jurisdiction US economic sales tax nexus engine architecture: Illinois HB 2755 &amp; Kentucky HB 757 200-tx repeals, statutory marketplace inclusion…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/07-2026-us-sales-tax-nexus-il-ky-200-tx-repeal-engine/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Late-2026 US Economic Nexus Engineering | Hanzilla" />
+  <meta name="twitter:description" content="Late-2026 51-jurisdiction US economic sales tax nexus engine architecture: Illinois HB 2755 &amp; Kentucky HB 757 200-tx repeals, statutory marketplace inclusion…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Late-2026 US Economic Nexus Engineering: Illinois HB 2755 & Kentucky HB 757 200-Transaction Repeals, Marketplace Facilitators & NY/CT AND-Rules","description":"Late-2026 51-jurisdiction US economic sales tax nexus engine architecture: Illinois HB 2755 & Kentucky HB 757 200-tx repeals, statutory marketplace inclusion…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/07-2026-us-sales-tax-nexus-il-ky-200-tx-repeal-engine/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/07-2026-us-sales-tax-nexus-il-ky-200-tx-repeal-engine/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, ecommerce, taxtech, compliance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 07</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Late-2026 US Economic Nexus Engineering: Illinois HB 2755 &amp; Kentucky HB 757 200-Transaction Repeals, Marketplace Facilitators &amp; NY/CT AND-Rules</h1>
+        <div class="article-meta">
+          <span>Guide 07 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/07-2026-us-sales-tax-nexus-il-ky-200-tx-repeal-engine.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">ecommerce</span><span class="tag">taxtech</span><span class="tag">compliance</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Eight years after <em>South Dakota v. Wayfair</em>, U.S. economic sales tax nexus logic can no longer be modeled as a uniform &quot;$100K or 200 transactions&quot; rule. By <strong>late 2026</strong>, three statutory divergences break legacy tax monitors:</p>
+<ol><li><strong>2026 200-Transaction Repeals:</strong> <strong>Illinois HB 2755</strong> (effective <strong>January 1, 2026</strong>) and <strong>Kentucky HB 757</strong> (effective <strong>August 1, 2026</strong>) eliminated their 200-transaction prongs—joining Utah (<code>Jul 2025</code>), Alaska ARSSTC (<code>Jan 2025</code>), North Carolina (<code>Jul 2024</code>), Indiana (<code>Jan 2024</code>), Louisiana (<code>Aug 2023</code>), South Dakota (<code>Jul 2023</code>), and Maine (<code>Jan 2022</code>).</li><li><strong>Asymmetric Marketplace Facilitator Counting:</strong> Exactly <strong>21 jurisdictions include</strong> marketplace-facilitated sales (Amazon, Etsy, Walmart, TikTok Shop) toward a remote seller&#x27;s threshold (<code>AK</code>, <code>CA</code>, <code>CT</code>, <code>DC</code>, <code>IA</code>, <code>KS</code>, <code>ME</code>, <code>MD</code>, <code>MI</code>, <code>NE</code>, <code>NV</code>, <code>NJ</code>, <code>NC</code>, <code>OH</code>, <code>RI</code>, <code>SC</code>, <code>SD</code>, <code>VT</code>, <code>WA</code>, <code>WV</code>, <code>WI</code>), while <strong>26 exclude</strong> them (<code>AL</code>, <code>AZ</code>, <code>AR</code>, <code>CO</code>, <code>FL</code>, <code>GA</code>, <code>HI</code>, <code>ID</code>, <code>IL</code>, <code>IN</code>, <code>KY</code>, <code>LA</code>, <code>MA</code>, <code>MN</code>, <code>MS</code>, <code>MO</code>, <code>NM</code>, <code>NY</code>, <code>ND</code>, <code>OK</code>, <code>PA</code>, <code>TN</code>, <code>TX</code>, <code>UT</code>, <code>VA</code>, <code>WY</code>).</li><li><strong>Conjunctive <code>AND</code> Thresholds (<code>NY</code> &amp; <code>CT</code>):</strong> New York (<code>$500K</code> <strong>AND strictly <code>&gt; 100</code></strong> transactions) and Connecticut (<code>$100K</code> <strong>AND <code>&gt;= 200</code></strong> transactions) require <em>both</em> conditions simultaneously.</li></ol>
+<p>Because Shopify, Stripe, WooCommerce, and Amazon order CSVs contain customer PII and channel margins, running a deterministic <strong>51-jurisdiction</strong> scanner locally in Node.js or browser RAM avoids uploading raw order ledgers to cloud dashboards.</p>
+<h2 id="1-late-2026-51-jurisdiction-rule-topology">1. Late-2026 51-Jurisdiction Rule Topology</h2>
+<p>All 50 states + DC map to four mutually exclusive boolean operators:</p>
+<div class="table-wrap"><table><thead><tr><th>Operator</th><th style="text-align:center">Count</th><th>Jurisdictions</th><th>Trigger Formula</th></tr></thead><tbody><tr><td><strong><code>REVENUE_ONLY</code></strong></td><td style="text-align:center"><strong>30</strong></td><td><code>AL</code>/<code>MS</code> (<code>$250K</code>), <code>CA</code>/<code>TX</code> (<code>$500K</code>), plus 26 states at <code>$100K</code> (including <strong><code>IL</code></strong> &amp; <strong><code>KY</code></strong>)</td><td><code>countedRev &gt;= revThreshold</code></td></tr><tr><td><strong><code>OR</code></strong></td><td style="text-align:center"><strong>15</strong></td><td><code>AR</code>, <code>DC</code>, <code>GA</code>, <code>HI</code>, <code>MD</code>, <code>MI</code>, <code>MN</code>, <code>NE</code>, <code>NV</code>, <code>NJ</code>, <code>OH</code>, <code>RI</code>, <code>VT</code>, <code>VA</code>, <code>WV</code></td><td><code>countedRev &gt;= 100K \|\| countedTx &gt;= 200</code></td></tr><tr><td><strong><code>AND</code></strong></td><td style="text-align:center"><strong>2</strong></td><td><strong><code>CT</code></strong> (<code>$100K</code> AND <code>&gt;= 200</code>), <strong><code>NY</code></strong> (<code>$500K</code> AND <strong><code>&gt; 100</code></strong>)</td><td><code>revCrossed &amp;&amp; txCrossed</code></td></tr><tr><td><strong><code>NONE</code></strong></td><td style="text-align:center"><strong>4</strong></td><td><code>DE</code>, <code>MT</code>, <code>NH</code>, <code>OR</code> (no statewide sales tax)</td><td>Always <code>NO_SALES_TAX</code></td></tr></tbody></table></div>
+<p>Two subtle edge cases matter in production code:</p>
+<ul><li><strong>NY strict inequality (<code>&gt;</code>):</strong> NY Tax Law § 1101(b)(8)(iv) triggers at <code>countedTx &gt; 100</code> (not <code>&gt;= 100</code>) across the preceding 4 sales-tax quarters (<code>Mar–May</code>, <code>Jun–Aug</code>, <code>Sep–Nov</code>, <code>Dec–Feb</code>).</li><li><strong>Progress percentage (<code>effectivePct</code>):</strong> <code>OR</code> states use <code>max(revPct, txPct)</code> to raise <code>APPROACHING (&gt;= 80%)</code> warnings early; <code>AND</code> states use <code>min(revPct, txPct)</code> so <code>$520K</code> across <code>20</code> NY orders reports <code>20.0%</code> progress, not <code>104%</code>.</li></ul>
+<h2 id="2-il-hb-2755-ky-hb-757-deregistration-flags-exposure-math">2. IL HB 2755 &amp; KY HB 757 Deregistration Flags &amp; Exposure Math</h2>
+<p>A low-AOV seller with <code>205</code> Illinois orders (<code>$61,500</code>) crossed nexus in 2025 but falls below the <code>$100,000</code> revenue-only rule in 2026. Emitting <strong><code>DEREGISTRATION_CHECK_2026</code></strong> whenever <code>rule.repeal2026 &amp;&amp; !crossed &amp;&amp; countedTx &gt;= 200</code> surfaces immediate filing-cost savings for SALT CPA review (accounting for trailing nexus and physical inventory).</p>
+<p>Even in <code>INCLUDES</code> states (<code>NC</code>, <code>WA</code>, <code>CA</code>), estimated direct uncollected tax exposure applies <em>only</em> to net direct taxable sales (registered facilitators remit on marketplace orders):</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">netDirectTaxable  = max(0, directRevenue - exemptRevenue - refunds)
+estimatedExposure = crossed ? round(netDirectTaxable * avgCombinedRate) : 0</code></pre></div>
+<h2 id="3-runnable-nodejs-late-2026-nexus-evaluator">3. Runnable Node.js Late-2026 Nexus Evaluator</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const RULES = {
+  CA: { op: &#x27;REVENUE_ONLY&#x27;, rev: 500_000, tx: null, mkt: &#x27;INCLUDES&#x27;, rate: 0.0885 },
+  CT: { op: &#x27;AND&#x27;,          rev: 100_000, tx: 200,  mkt: &#x27;INCLUDES&#x27;, rate: 0.0635 },
+  FL: { op: &#x27;REVENUE_ONLY&#x27;, rev: 100_000, tx: null, mkt: &#x27;EXCLUDES&#x27;, rate: 0.0700 },
+  IL: { op: &#x27;REVENUE_ONLY&#x27;, rev: 100_000, tx: null, mkt: &#x27;EXCLUDES&#x27;, rate: 0.0886, repeal2026: { bill: &#x27;HB 2755&#x27;, priorTx: 200 } },
+  KY: { op: &#x27;REVENUE_ONLY&#x27;, rev: 100_000, tx: null, mkt: &#x27;EXCLUDES&#x27;, rate: 0.0600, repeal2026: { bill: &#x27;HB 757&#x27;, priorTx: 200 } },
+  NC: { op: &#x27;REVENUE_ONLY&#x27;, rev: 100_000, tx: null, mkt: &#x27;INCLUDES&#x27;, rate: 0.0700 },
+  NY: { op: &#x27;AND&#x27;,          rev: 500_000, tx: 100,  mkt: &#x27;EXCLUDES&#x27;, rate: 0.0853 },
+  PA: { op: &#x27;REVENUE_ONLY&#x27;, rev: 100_000, tx: null, mkt: &#x27;EXCLUDES&#x27;, rate: 0.0634 },
+  WA: { op: &#x27;REVENUE_ONLY&#x27;, rev: 100_000, tx: null, mkt: &#x27;INCLUDES&#x27;, rate: 0.0945 },
+};
+
+export function evaluateState(code, d, mode = &#x27;statutory&#x27;) {
+  const r = RULES[code];
+  const incl = mode === &#x27;include&#x27; ? true : mode === &#x27;exclude&#x27; ? false : r.mkt === &#x27;INCLUDES&#x27;;
+  const rev = +(d.dirRev + (incl ? d.mktRev : 0)).toFixed(2);
+  const tx = d.dirTx + (incl ? d.mktTx : 0);
+  const revPct = (rev / r.rev) * 100, txPct = r.tx ? (tx / r.tx) * 100 : 0;
+
+  let crossed = false, pct = revPct;
+  if (r.op === &#x27;REVENUE_ONLY&#x27;) crossed = rev &gt;= r.rev;
+  else if (r.op === &#x27;OR&#x27;) { crossed = rev &gt;= r.rev || tx &gt;= r.tx; pct = Math.max(revPct, txPct); }
+  else if (r.op === &#x27;AND&#x27;) {
+    const txOk = code === &#x27;NY&#x27; ? tx &gt; r.tx : tx &gt;= r.tx;
+    crossed = rev &gt;= r.rev &amp;&amp; txOk;
+    pct = Math.min(revPct, txPct);
+  }
+
+  const dereg = Boolean(r.repeal2026 &amp;&amp; !crossed &amp;&amp; tx &gt;= r.repeal2026.priorTx);
+  const status = crossed ? &#x27;CROSSED&#x27; : dereg ? &#x27;DEREGISTRATION_CHECK_2026&#x27; : pct &gt;= 80 ? &#x27;APPROACHING&#x27; : &#x27;SAFE&#x27;;
+  const netDir = Math.max(0, d.dirRev - (d.exempt || 0) - (d.refunds || 0));
+  return { code, status, incl, rev, tx, pct: +pct.toFixed(1), exp: crossed ? Math.round(netDir * r.rate) : 0 };
+}
+
+const sample = [
+  [&#x27;FL&#x27;, { dirRev: 112500, dirTx: 25,  mktRev: 15000, mktTx: 5,  exempt: 9000, refunds: 1000 }],
+  [&#x27;NC&#x27;, { dirRev: 62000,  dirTx: 20,  mktRev: 42000, mktTx: 14, exempt: 0,    refunds: 300 }],
+  [&#x27;WA&#x27;, { dirRev: 68000,  dirTx: 20,  mktRev: 45000, mktTx: 15, exempt: 0,    refunds: 1000 }],
+  [&#x27;IL&#x27;, { dirRev: 61500,  dirTx: 205, mktRev: 3600,  mktTx: 12 }],
+  [&#x27;KY&#x27;, { dirRev: 51000,  dirTx: 204, mktRev: 2500,  mktTx: 10 }],
+  [&#x27;NY&#x27;, { dirRev: 520000, dirTx: 20,  mktRev: 0,     mktTx: 0 }],
+];
+console.table(sample.map(([c, d]) =&gt; evaluateState(c, d, &#x27;statutory&#x27;)));</code></pre></div>
+<h2 id="4-verified-worked-ledger-793-orders-2165300-gross">4. Verified Worked Ledger: 793 Orders (<code>$2,165,300</code> Gross)</h2>
+<p>Scanning a 793-order trailing-12-month ledger (<code>$1,751,200</code> direct + <code>$414,100</code> marketplace across 18 active states) in <strong><code>statutory</code></strong> mode yields <strong>3 CROSSED</strong>, <strong>2 DEREGISTRATION_CHECK_2026</strong>, <strong>3 APPROACHING</strong>, <strong>39 SAFE</strong>, and <strong>4 NO_SALES_TAX</strong> (<code>$17,826</code> estimated direct exposure):</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">State</th><th>Rule (2026)</th><th style="text-align:center">Mkt</th><th style="text-align:right">Direct (Tx)</th><th style="text-align:right">Mkt (Tx)</th><th style="text-align:right">Counted (Tx)</th><th style="text-align:right">Prog.</th><th>Status</th><th style="text-align:right">Exposure</th></tr></thead><tbody><tr><td style="text-align:center"><code>FL</code></td><td><code>$100K</code></td><td style="text-align:center"><code>EXCL</code></td><td style="text-align:right"><code>$112.5K</code> (25)</td><td style="text-align:right"><code>$15K</code> (5)</td><td style="text-align:right"><code>$112.5K</code> (25)</td><td style="text-align:right"><code>112.5%</code></td><td><strong><code>CROSSED</code></strong></td><td style="text-align:right"><strong><code>$7,175</code></strong></td></tr><tr><td style="text-align:center"><code>WA</code></td><td><code>$100K</code></td><td style="text-align:center"><code>INCL</code></td><td style="text-align:right"><code>$68.0K</code> (20)</td><td style="text-align:right"><code>$45K</code> (15)</td><td style="text-align:right"><code>$113.0K</code> (35)</td><td style="text-align:right"><code>113.0%</code></td><td><strong><code>CROSSED</code></strong></td><td style="text-align:right"><strong><code>$6,332</code></strong></td></tr><tr><td style="text-align:center"><code>NC</code></td><td><code>$100K</code></td><td style="text-align:center"><code>INCL</code></td><td style="text-align:right"><code>$62.0K</code> (20)</td><td style="text-align:right"><code>$42K</code> (14)</td><td style="text-align:right"><code>$104.0K</code> (34)</td><td style="text-align:right"><code>104.0%</code></td><td><strong><code>CROSSED</code></strong></td><td style="text-align:right"><strong><code>$4,319</code></strong></td></tr><tr><td style="text-align:center"><code>IL</code></td><td><code>$100K</code> (HB 2755)</td><td style="text-align:center"><code>EXCL</code></td><td style="text-align:right"><code>$61.5K</code> (205)</td><td style="text-align:right"><code>$3.6K</code> (12)</td><td style="text-align:right"><code>$61.5K</code> (205)</td><td style="text-align:right"><code>61.5%</code></td><td><strong><code>DEREGISTRATION_CHECK_2026</code></strong></td><td style="text-align:right"><code>$0</code></td></tr><tr><td style="text-align:center"><code>KY</code></td><td><code>$100K</code> (HB 757)</td><td style="text-align:center"><code>EXCL</code></td><td style="text-align:right"><code>$51.0K</code> (204)</td><td style="text-align:right"><code>$2.5K</code> (10)</td><td style="text-align:right"><code>$51.0K</code> (204)</td><td style="text-align:right"><code>51.0%</code></td><td><strong><code>DEREGISTRATION_CHECK_2026</code></strong></td><td style="text-align:right"><code>$0</code></td></tr><tr><td style="text-align:center"><code>CA</code> / <code>PA</code> / <code>CO</code></td><td><code>$500K</code>/<code>$100K</code></td><td style="text-align:center">Mixed</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td style="text-align:right"><code>88%</code>/<code>88%</code>/<code>84.6%</code></td><td style="text-align:right"><code>&gt;=80%</code></td><td><strong><code>APPROACHING</code></strong> (3)</td><td style="text-align:right"><code>$0</code></td></tr><tr><td style="text-align:center"><code>NY</code></td><td><code>$500K</code> &amp; <code>&gt;100</code></td><td style="text-align:center"><code>EXCL</code></td><td style="text-align:right"><code>$520.0K</code> (20)</td><td style="text-align:right"><code>$0</code> (0)</td><td style="text-align:right"><code>$520.0K</code> (20)</td><td style="text-align:right"><code>20.0%</code></td><td><code>SAFE</code> (<code>AND</code> rule)</td><td style="text-align:right"><code>$0</code></td></tr><tr><td style="text-align:center"><code>CT</code></td><td><code>$100K</code> &amp; <code>200</code></td><td style="text-align:center"><code>INCL</code></td><td style="text-align:right"><code>$112.5K</code> (15)</td><td style="text-align:right"><code>$0</code> (0)</td><td style="text-align:right"><code>$112.5K</code> (15)</td><td style="text-align:right"><code>7.5%</code></td><td><code>SAFE</code> (<code>AND</code> rule)</td><td style="text-align:right"><code>$0</code></td></tr></tbody></table></div>
+<p>Marketplace mode changes the compliance footprint immediately: <strong><code>exclude</code></strong> misses <code>NC</code> and <code>WA</code> (<code>1</code> crossed: <code>FL</code>), <strong><code>statutory</code></strong> flags <code>FL</code>, <code>NC</code>, <code>WA</code> (<code>3</code>), and <strong><code>include</code></strong> falsely triggers <code>PA</code> (<code>4</code>: <code>$88K + $24K = $112K</code>). For SaaS/digital sellers, layer product taxability separately (<code>TX</code> taxes 80% of SaaS; <code>CT</code> taxes B2B SaaS at 1% vs. 6.35% B2C; Chicago levies an 11% PPLTT).</p>
+<blockquote><p><em>Disclaimer: Informational economic nexus screening only—not tax or legal advice. Verify physical nexus (FBA inventory, remote staff), local home-rule taxes (CO SUTS, Chicago PPLTT), and trailing nexus with a SALT CPA.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/us-sales-tax-nexus-cli" target="_blank" rel="noopener noreferrer">us-sales-tax-nexus-cli</a> and browser-local scanner <a href="https://nexus.hanzilla.co" target="_blank" rel="noopener noreferrer">NexusSheet</a> running these late-2026 51-jurisdiction rules client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../06-2026-irs-1099-2000-threshold-iris-csv-spec/"><span class="pager-dir">&larr; Previous Guide (06)</span><span class="pager-title">2026 IRS 1099-NEC/MISC $2,000 Threshold (P.L. 119-21), Box 1a–1d &amp; IRIS Pub.…</span></a><a class="pager-link" href="../08-4q-2026-ifta-fuel-tax-surcharges-diesel-math/"><span class="pager-dir">Next Guide (08) &rarr;</span><span class="pager-title">4Q 2026 IFTA Fuel Tax Math: Fleet MPG, KY/IN/VA Non-Offsettable Surcharges…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

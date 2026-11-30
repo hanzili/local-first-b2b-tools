@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FY 2027 US Import Duty &amp; Landed Cost Engineering | Hanzilla</title>
+  <meta name="description" content="Engineering spec for FY 2027 US CBP landed cost modeling: Decision 26-14 MPF ($34.58–$670.86 at 0.3464%), 0.125% Ocean HMF, additive Base MFN + Section…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/14-fy2027-cbp-mpf-hmf-section-301-landed-cost-tariff-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="FY 2027 US Import Duty &amp; Landed Cost Engineering | Hanzilla" />
+  <meta property="og:description" content="Engineering spec for FY 2027 US CBP landed cost modeling: Decision 26-14 MPF ($34.58–$670.86 at 0.3464%), 0.125% Ocean HMF, additive Base MFN + Section…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/14-fy2027-cbp-mpf-hmf-section-301-landed-cost-tariff-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="FY 2027 US Import Duty &amp; Landed Cost Engineering | Hanzilla" />
+  <meta name="twitter:description" content="Engineering spec for FY 2027 US CBP landed cost modeling: Decision 26-14 MPF ($34.58–$670.86 at 0.3464%), 0.125% Ocean HMF, additive Base MFN + Section…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"FY 2027 US Import Duty & Landed Cost Engineering: CBP MPF ($34.58–$670.86), 0.125% HMF, Section 301 Stacking & China-vs-USMCA Break-Even Math","description":"Engineering spec for FY 2027 US CBP landed cost modeling: Decision 26-14 MPF ($34.58–$670.86 at 0.3464%), 0.125% Ocean HMF, additive Base MFN + Section…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/14-fy2027-cbp-mpf-hmf-section-301-landed-cost-tariff-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/14-fy2027-cbp-mpf-hmf-section-301-landed-cost-tariff-math/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, supplychain, fintech, ecommerce","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 14</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>FY 2027 US Import Duty &amp; Landed Cost Engineering: CBP MPF ($34.58–$670.86), 0.125% HMF, Section 301 Stacking &amp; China-vs-USMCA Break-Even Math</h1>
+        <div class="article-meta">
+          <span>Guide 14 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/14-fy2027-cbp-mpf-hmf-section-301-landed-cost-tariff-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">supplychain</span><span class="tag">fintech</span><span class="tag">ecommerce</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Import margin spreadsheets routinely miss landed costs by <strong>3–8%</strong> by hardcoding FY 2026 CBP fees, compounding tariffs multiplicatively instead of additively, or wrongly exempting <strong>Ocean Harbor Maintenance Fee (HMF)</strong> on USMCA cargo. Effective <strong>October 1, 2026</strong> (<strong>CBP Decision 26-14, 91 FR 48398</strong>), <strong>FY 2027</strong> formal <strong>Merchandise Processing Fee (MPF)</strong> bounds increase to <strong><code>$34.58</code> min / <code>$670.86</code> max</strong> at <strong><code>0.3464%</code></strong>. Modeling multi-origin BOMs, <strong>Section 301 / 232 / Reciprocal</strong> duty stacking, and reshoring break-even quotes locally keeps sensitive factory FOB quotes and retail margins off third-party clouds.</p>
+<h2 id="1-fy-2027-cbp-fees-decision-26-14-additive-duty-stacking">1. FY 2027 CBP Fees (Decision 26-14) &amp; Additive Duty Stacking</h2>
+<p>Unlike the EU/UK (CIF), <strong>U.S. Customs (<code>19 U.S.C. § 1401a</code>)</strong> assesses duties, MPF, and HMF on <strong>FOB / Transaction Value</strong>—excluding international freight and insurance. Duties stack <strong>additively</strong>:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Entry Customs Value = Σ (Qty_i × FOB_i)    [US FOB Valuation — excludes freight &amp; marine insurance]
+ ├─ Stacked Duty_i  = CustomsValue_i × (BaseMFN% + Sec301% + Sec232% + Reciprocal% + AD_CVD%)
+ ├─ Entry MPF (19 CFR 24.23, formal &gt;$2,500): clamp(NonFTA_Value × 0.003464, $34.58, $670.86)
+ │    └─ Binds &lt;= $9,982.68; caps &gt;= $193,666.28; allocate pro-rata ONLY across non-FTA-exempt SKUs
+ └─ Ocean HMF (19 CFR 24.24, vessel ONLY): Total_Entered_Value × 0.00125  [NO cap; NO USMCA/FTA exemption!]</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>CBP Fee (<code>19 CFR 24.23 / 24.24</code>)</th><th style="text-align:right">FY 2026</th><th style="text-align:right"><strong>FY 2027 (Oct 1, 2026)</strong></th><th>Implementation Trap</th></tr></thead><tbody><tr><td>Formal MPF Min / Max (<code>0.3464%</code>)</td><td style="text-align:right"><code>$33.58</code> / <code>$651.50</code></td><td style="text-align:right"><strong><code>$34.58</code> / <code>$670.86</code></strong></td><td>Clamp per <strong>entry</strong>, never per SKU</td></tr><tr><td>Informal MPF (Auto / Manual / CBP)</td><td style="text-align:right"><code>$2.69 / $8.06 / $12.09</code></td><td style="text-align:right"><strong><code>$2.77 / $8.30 / $12.45</code></strong></td><td>Manual <code>+$4.15</code>; Express <code>$1.38</code>/wb</td></tr><tr><td>Ocean HMF Rate</td><td style="text-align:right"><code>0.125%</code></td><td style="text-align:right"><strong><code>0.125%</code></strong></td><td><strong>USMCA ocean still pays HMF</strong> (truck = <code>$0</code>)</td></tr></tbody></table></div>
+<h2 id="2-closed-form-china-vs-usmca-break-even-fob-equation">2. Closed-Form China-vs-USMCA Break-Even FOB Equation</h2>
+<p>Instead of Excel Goal Seek, solve directly for the maximum FOB (<code>F_be</code>) an alternative origin can quote while matching China&#x27;s landed unit cost (<code>L_CN</code>):</p>
+<div class="math-block" role="math" aria-label="Fbe = (LCN - Logisticsalt) / (1 + rduty,alt) + rHMF,alt + rMPF,alt">F<sub><span class="math-text">be</span></sub> = <span class="math-frac"><span class="math-num">L<sub><span class="math-text">CN</span></sub> - <span class="math-text">Logistics</span><sub><span class="math-text">alt</span></sub></span><span class="math-den">1 + r<sub><span class="math-text">duty,alt</span></sub> + r<sub><span class="math-text">HMF,alt</span></sub> + r<sub><span class="math-text">MPF,alt</span></sub></span></span></div>
+<p>Here <code>r_HMF,alt = 0.00125</code> for ocean (<code>0</code> for truck/air) and <code>r_MPF,alt = 0</code> for FTA-originating goods (<code>0.003464</code> otherwise). Any factory quote below <code>F_be</code> improves unit margin despite a higher sticker FOB.</p>
+<h2 id="3-runnable-nodejs-fy-2027-duty-stacker-reshoring-solver">3. Runnable Node.js FY 2027 Duty Stacker &amp; Reshoring Solver</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const CBP = { mpf: 0.003464, min: 34.58, max: 670.86, hmf: 0.00125 };
+const FTA = new Set([&#x27;MX&#x27;, &#x27;CA&#x27;, &#x27;KR&#x27;, &#x27;AU&#x27;, &#x27;CL&#x27;, &#x27;CO&#x27;, &#x27;SG&#x27;, &#x27;IL&#x27;, &#x27;PA&#x27;, &#x27;PE&#x27;, &#x27;OM&#x27;, &#x27;BH&#x27;, &#x27;CR&#x27;, &#x27;DO&#x27;, &#x27;GT&#x27;, &#x27;HN&#x27;, &#x27;NI&#x27;, &#x27;SV&#x27;]);
+
+export function fees2027(entered, eligible, mode = &#x27;ocean&#x27;) {
+  const raw = eligible * CBP.mpf;
+  const mpf = eligible &lt;= 0 ? 0 : raw &lt;= CBP.min ? CBP.min : raw &gt;= CBP.max ? CBP.max : r2(raw);
+  const hmf = mode === &#x27;ocean&#x27; ? r2(entered * CBP.hmf) : 0;
+  return { mpf, hmf, totalFees: r2(mpf + hmf) };
+}
+
+export function evalEntry(skus, freight = 6450, ins = 420, dray = 1380) {
+  const fob = r2(skus.reduce((a, [,, q, f]) =&gt; a + q * f, 0));
+  const elig = r2(skus.reduce((a, [o, fta, q, f]) =&gt; a + (fta &amp;&amp; FTA.has(o) ? 0 : q * f), 0));
+  const fees = fees2027(fob, elig, &#x27;ocean&#x27;);
+  let duty = 0, cifDuty = 0;
+  for (const [,, q, f, m, s301, s232, rec] of skus) {
+    const cv = r2(q * f), sh = cv / fob, rt = m + s301 + s232 + rec;
+    duty = r2(duty + r2(cv * m / 100) + r2(cv * s301 / 100) + r2(cv * s232 / 100) + r2(cv * rec / 100));
+    cifDuty = r2(cifDuty + r2((cv + r2(freight * sh) + r2(ins * sh)) * rt / 100));
+  }
+  const cbp = r2(duty + fees.totalFees);
+  return { fob, elig, ...fees, duty, cbp, landed: r2(fob + cbp + freight + ins + dray), fobSavedVsCif: r2(cifDuty - duty) };
+}
+
+export function breakEven(baseFob, qty, retail, scs) {
+  const rows = scs.map(([o, mode, fta, prem, log, rt]) =&gt; {
+    const uFob = r2(baseFob * (1 + prem / 100)), mf = fees2027(r2(uFob * qty), fta ? 0 : r2(uFob * qty), mode);
+    const uL = r2(uFob + r2(uFob * rt / 100) + r2(mf.mpf / qty) + r2(mf.hmf / qty) + log);
+    return { o, mode, fta, log, rt, uFob, uL, gm: r2(((retail - uL) / retail) * 100) };
+  });
+  const cnL = rows[0].uL;
+  return rows.map((r) =&gt; {
+    const be = r2((cnL - r.log) / (1 + r.rt / 100 + (r.mode === &#x27;ocean&#x27; ? CBP.hmf : 0) + (r.fta ? 0 : CBP.mpf)));
+    return { o: r.o, uFob: r.uFob, uL: r.uL, saveU: r2(cnL - r.uL), saveShip: r2((cnL - r.uL) * qty), be, bePrem: r2(((be - baseFob) / baseFob) * 100), gm: r.gm };
+  });
+}
+
+// [origin, fta, qty, fob, mfn%, sec301%, sec232%, recip%]
+const skus = [
+  [&#x27;CN&#x27;,0,800,18,0,25,0,10], [&#x27;CN&#x27;,0,200,72,3.4,25,0,10], [&#x27;CN&#x27;,0,1000,9.2,2.5,25,25,10], [&#x27;CN&#x27;,0,150,84,0,25,25,10],
+  [&#x27;VN&#x27;,0,600,14.5,16.5,0,0,10], [&#x27;VN&#x27;,0,400,21,20,0,0,10], [&#x27;VN&#x27;,0,180,45,0,0,0,10], [&#x27;MX&#x27;,1,300,32,0,0,0,0],
+  [&#x27;MX&#x27;,1,500,16,0,0,0,0], [&#x27;IN&#x27;,0,500,12.4,19.7,0,0,10], [&#x27;TW&#x27;,0,250,36,2.7,0,0,10], [&#x27;DE&#x27;,0,125,78.4,2,0,0,10],
+];
+console.log(&#x27;Entry:&#x27;, evalEntry(skus));
+console.log(&#x27;Reshoring:&#x27;, breakEven(18, 2000, 69, [
+  [&#x27;CN&#x27;,&#x27;ocean&#x27;,0,0,2.85,37.5], [&#x27;VN&#x27;,&#x27;ocean&#x27;,0,10,3.1,12.5], [&#x27;MX&#x27;,&#x27;truck&#x27;,1,18,1.95,0], [&#x27;IN&#x27;,&#x27;ocean&#x27;,0,12,3.45,12.5],
+]));</code></pre></div>
+<h2 id="4-verified-worked-shipment-118400-fob-4-country-break-even-table">4. Verified Worked Shipment (<code>$118,400</code> FOB) &amp; 4-Country Break-Even Table</h2>
+<p>Evaluating the 12-SKU ocean consolidation (<code>$118,400.00</code> FOB across 6 origins + <code>$8,250.00</code> freight/insurance/drayage) proves how USMCA MPF exemptions, ocean HMF, and FOB valuation interact:</p>
+<div class="table-wrap"><table><thead><tr><th>Origin (SKUs)</th><th style="text-align:right">FOB Value</th><th style="text-align:right">Stacked Duties</th><th style="text-align:right">Alloc. MPF</th><th style="text-align:right">Ocean HMF</th><th>Statutory Note</th></tr></thead><tbody><tr><td><strong><code>CN</code></strong> (4)</td><td style="text-align:right"><code>$50,600.00</code></td><td style="text-align:right"><code>$23,879.60</code></td><td style="text-align:right"><code>$175.28</code></td><td style="text-align:right"><code>$63.25</code></td><td>Sec. 301 + Sec. 232 + Reciprocal</td></tr><tr><td><strong><code>VN</code></strong> (3)</td><td style="text-align:right"><code>$25,200.00</code></td><td style="text-align:right"><code>$5,635.50</code></td><td style="text-align:right"><code>$87.30</code></td><td style="text-align:right"><code>$31.51</code></td><td>MFN + <code>10%</code> Recip (no Sec. 301)</td></tr><tr><td><strong><code>MX</code></strong> (2)</td><td style="text-align:right"><code>$17,600.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><strong><code>$0.00</code></strong></td><td style="text-align:right"><strong><code>$22.00</code></strong></td><td>Saves <code>$60.97</code> MPF; ocean still pays HMF</td></tr><tr><td><code>DE</code>/<code>TW</code>/<code>IN</code> (3)</td><td style="text-align:right"><code>$25,000.00</code></td><td style="text-align:right"><code>$4,160.40</code></td><td style="text-align:right"><code>$86.61</code></td><td style="text-align:right"><code>$31.25</code></td><td>MFN + <code>10%</code> Reciprocal</td></tr><tr><td><strong>Total (12)</strong></td><td style="text-align:right"><strong><code>$118,400.00</code></strong></td><td style="text-align:right"><strong><code>$33,675.50</code></strong></td><td style="text-align:right"><strong><code>$349.17</code></strong></td><td style="text-align:right"><strong><code>$148.00</code></strong></td><td><strong>CBP <code>$34,172.67</code> · Landed <code>$160,822.67</code></strong></td></tr></tbody></table></div>
+<p>US FOB valuation saves <strong><code>$1,953.98</code></strong> versus CIF (<code>$118,400 + $6,870</code> freight/insurance).</p>
+<div class="table-wrap"><table><thead><tr><th>Origin (<code>$18</code> CN Base, <code>2K</code> u, <code>$69</code> Retail)</th><th style="text-align:right">FOB</th><th style="text-align:right">Rate</th><th style="text-align:right">Unit Landed</th><th style="text-align:right">Savings (<code>2K</code> u)</th><th style="text-align:right">Break-Even FOB</th><th style="text-align:right">Gross Margin</th></tr></thead><tbody><tr><td><strong>China</strong> (Ocean)</td><td style="text-align:right"><code>$18.00</code></td><td style="text-align:right"><code>37.5%</code></td><td style="text-align:right"><strong><code>$27.68</code></strong></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$18.00</code> (<code>+0.0%</code>)</td><td style="text-align:right"><code>59.88%</code></td></tr><tr><td><strong>Vietnam</strong> (Ocean)</td><td style="text-align:right"><code>$19.80</code></td><td style="text-align:right"><code>12.5%</code></td><td style="text-align:right"><strong><code>$25.47</code></strong></td><td style="text-align:right"><code>$4,420</code></td><td style="text-align:right"><code>$21.76</code> (<code>+20.89%</code>)</td><td style="text-align:right"><code>63.09%</code></td></tr><tr><td><strong>Mexico</strong> (USMCA Truck)</td><td style="text-align:right"><code>$21.24</code></td><td style="text-align:right"><strong><code>0.0%</code></strong></td><td style="text-align:right"><strong><code>$23.19</code></strong></td><td style="text-align:right"><strong><code>$8,980</code></strong></td><td style="text-align:right"><strong><code>$25.73</code> (<code>+42.94%</code>)</strong></td><td style="text-align:right"><strong><code>66.39%</code></strong></td></tr><tr><td><strong>India</strong> (Ocean)</td><td style="text-align:right"><code>$20.16</code></td><td style="text-align:right"><code>12.5%</code></td><td style="text-align:right"><strong><code>$26.23</code></strong></td><td style="text-align:right"><code>$2,900</code></td><td style="text-align:right"><code>$21.45</code> (<code>+19.17%</code>)</td><td style="text-align:right"><code>61.99%</code></td></tr></tbody></table></div>
+<p>Even at an <strong><code>18%</code> factory premium</strong>, USMCA truck sourcing saves <strong><code>$4.49/unit</code> (<code>$8,980</code>/shipment)</strong> and beats China up to <strong><code>$25.73</code> FOB (<code>+42.94%</code>)</strong>.</p>
+<blockquote><p><em>Disclaimer: Technical landed-cost modeling reference only—not customs brokerage, legal, or trade-compliance advice. Tariff proclamations, HTSUS classifications, Section 301/232 exclusions, AD/CVD orders, and USMCA Rules of Origin certificates change frequently; verify final CBP Form 7501 entries with a licensed U.S. Customs Broker.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-upload FY 2027 duty &amp; reshoring simulator <a href="https://tariff.hanzilla.co" target="_blank" rel="noopener noreferrer">TariffSheet</a> and international trade document generator <a href="https://exportdocs.hanzilla.co" target="_blank" rel="noopener noreferrer">ExportDocs</a> running these CBP MPF, HMF, and landed-cost formulas client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../13-acord-25-coi-compliance-iso-endorsements-wc-audit-math/"><span class="pager-dir">&larr; Previous Guide (13)</span><span class="pager-title">Automating ACORD 25 Subcontractor COI Audits: ISO CG 20 10/20 37/24 04…</span></a><a class="pager-link" href="../15-asc842-ifrs16-lease-rou-amortization-schedule-math/"><span class="pager-dir">Next Guide (15) &rarr;</span><span class="pager-title">Implementing a Zero-Drift ASC 842 &amp; IFRS 16 Lease Liability &amp; ROU Asset…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

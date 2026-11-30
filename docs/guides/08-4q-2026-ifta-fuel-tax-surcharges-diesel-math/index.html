@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>4Q 2026 IFTA Fuel Tax Math | Hanzilla</title>
+  <meta name="description" content="Exact 4Q 2026 IFTA fuel tax architecture across 58 US/Canada jurisdictions: Rule R1200 Fleet MPG, KY/IN/VA non-offsettable surcharges, 1.4023/0.7131 CAD FX…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/08-4q-2026-ifta-fuel-tax-surcharges-diesel-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="4Q 2026 IFTA Fuel Tax Math | Hanzilla" />
+  <meta property="og:description" content="Exact 4Q 2026 IFTA fuel tax architecture across 58 US/Canada jurisdictions: Rule R1200 Fleet MPG, KY/IN/VA non-offsettable surcharges, 1.4023/0.7131 CAD FX…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/08-4q-2026-ifta-fuel-tax-surcharges-diesel-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="4Q 2026 IFTA Fuel Tax Math | Hanzilla" />
+  <meta name="twitter:description" content="Exact 4Q 2026 IFTA fuel tax architecture across 58 US/Canada jurisdictions: Rule R1200 Fleet MPG, KY/IN/VA non-offsettable surcharges, 1.4023/0.7131 CAD FX…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"4Q 2026 IFTA Fuel Tax Math: Fleet MPG, KY/IN/VA Non-Offsettable Surcharges, and Net-of-Tax Diesel Pump Optimization","description":"Exact 4Q 2026 IFTA fuel tax architecture across 58 US/Canada jurisdictions: Rule R1200 Fleet MPG, KY/IN/VA non-offsettable surcharges, 1.4023/0.7131 CAD FX…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/08-4q-2026-ifta-fuel-tax-surcharges-diesel-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/08-4q-2026-ifta-fuel-tax-surcharges-diesel-math/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, logistics, accounting, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 08</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>4Q 2026 IFTA Fuel Tax Math: Fleet MPG, KY/IN/VA Non-Offsettable Surcharges, and Net-of-Tax Diesel Pump Optimization</h1>
+        <div class="article-meta">
+          <span>Guide 08 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/08-4q-2026-ifta-fuel-tax-surcharges-diesel-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">logistics</span><span class="tag">accounting</span><span class="tag">fintech</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Interstate carriers operating qualified commercial trucks (<code>&gt; 26,000 lbs</code> GVW or <code>&gt;= 3</code> axles) across the <strong>48 contiguous U.S. states and 10 Canadian provinces</strong> (<code>58</code> member jurisdictions) reconcile quarterly diesel taxes under the <strong>International Fuel Tax Agreement (IFTA)</strong>. For <strong>4Q 2026</strong> (<code>Oct 1 – Dec 31, 2026</code>, due <strong>Monday, February 1, 2027</strong>), three math mistakes repeatedly drain fleet margins and trigger state audits:</p>
+<ol><li><strong>Offsetting <code>KY</code>, <code>IN</code>, or <code>VA</code> surcharges with pump tax credits</strong> (surcharges apply to <em>all</em> taxable gallons consumed in those three states).</li><li><strong>Picking truck stops by billboard pump price</strong> instead of <strong>net-of-base-IFTA-tax cost</strong> (ignoring that Pennsylvania&#x27;s <code>$0.7410/gal</code> tax is a refundable IFTA credit).</li><li><strong>Misapplying 4Q 2026 Canadian FX (<code>1 USD = 1.4023 CAD</code> / <code>1 CAD = 0.7131 USD</code>)</strong> or skipping ELD-vs-fuel-card pre-audit checks.</li></ol>
+<p>Running IFTA return math and CSV audits locally in Node.js or browser RAM keeps sensitive ELD lanes, VINs, and fuel-card statements off third-party clouds.</p>
+<h2 id="1-two-pass-ifta-rule-r1200-pipeline-surcharge-trap">1. Two-Pass IFTA Rule R1200 Pipeline &amp; Surcharge Trap</h2>
+<p>IFTA reconciles fuel in two strict passes: first a single <strong>fleet average MPG</strong> across <em>all</em> miles and <em>all</em> gallons (including non-IFTA miles), then per-jurisdiction tax allocation:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Pass 1 (Rule R1200):
+  fleetMpg = round2( (sum(IFTA_miles) + nonIftaMiles) / (sum(IFTA_gal) + nonIftaGal) )
+
+Pass 2 (Per Jurisdiction j):
+  taxableGal_j    = roundWholeOr2( max(0, totalMiles_j - exemptMiles_j) / fleetMpg )
+  netTaxableGal_j = taxableGal_j - taxPaidGal_j
+  baseTax_j       = round2( netTaxableGal_j * baseRate_j )
+  surchargeTax_j  = round2( taxableGal_j    * surchargeRate_j )   // NEVER offset!
+  netTaxDue_j     = round2( baseTax_j + surchargeTax_j )</code></pre></div>
+<p>Only three jurisdictions levy a <strong>non-offsettable surcharge</strong> (never collected at retail pumps):</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Jur</th><th style="text-align:right">4Q 2026 Base Diesel</th><th style="text-align:right">Non-Offsettable Surcharge</th><th style="text-align:right">Combined Rate</th><th>Engineering Rule</th></tr></thead><tbody><tr><td style="text-align:center"><strong><code>IN</code></strong></td><td style="text-align:right"><code>$0.3600/gal</code></td><td style="text-align:right"><strong><code>$0.2500/gal</code></strong></td><td style="text-align:right"><code>$0.6100/gal</code></td><td>Multiply <code>taxableGal</code>, never <code>netTaxableGal</code></td></tr><tr><td style="text-align:center"><strong><code>KY</code></strong></td><td style="text-align:right"><code>$0.2160/gal</code></td><td style="text-align:right"><strong><code>$0.1020/gal</code></strong></td><td style="text-align:right"><code>$0.3180/gal</code></td><td>Track separate KYU weight-distance tax</td></tr><tr><td style="text-align:center"><strong><code>VA</code></strong></td><td style="text-align:right"><code>$0.3180/gal</code></td><td style="text-align:right"><strong><code>$0.1300/gal</code></strong></td><td style="text-align:right"><code>$0.4480/gal</code></td><td>Extra VA pump gal only credits <code>$0.3180</code></td></tr></tbody></table></div>
+<p>Canadian provinces convert via <code>km / 1.60934</code>, <code>L / 3.78541</code>, and <code>caToUs = 0.7131</code> (e.g., Ontario: <code>0.3038 CAD/L × 3.78541 × 0.7131 = $0.8201/gal</code>). Late filings owe <code>max($50, 10% × max(0, netTaxDue))</code> plus <code>1%/month</code> interest computed <strong>only on positive-balance jurisdictions</strong> (credits never offset interest).</p>
+<h2 id="2-net-of-tax-diesel-pump-optimization">2. Net-of-Tax Diesel Pump Optimization</h2>
+<p>Because IFTA equalizes state base diesel taxes quarterly, pump tax is a refundable deposit. True fuel cost is <strong><code>Pump Price − State Base IFTA Rate</code></strong> (never subtracting <code>KY</code>/<code>IN</code>/<code>VA</code> surcharges):</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Rank</th><th style="text-align:center">State</th><th style="text-align:right">Retail Pump Price</th><th style="text-align:right">Base IFTA Tax</th><th style="text-align:right">True Base Cost</th><th style="text-align:right">Delta (150-gal Fill)</th></tr></thead><tbody><tr><td style="text-align:center"><strong>#1</strong></td><td style="text-align:center"><strong><code>OH</code></strong></td><td style="text-align:right"><code>$3.690/gal</code></td><td style="text-align:right"><code>-$0.4700</code></td><td style="text-align:right"><strong><code>$3.2200/gal</code></strong></td><td style="text-align:right"><strong><code>$0.00</code> (BEST)</strong></td></tr><tr><td style="text-align:center">#2</td><td style="text-align:center"><strong><code>KY</code></strong></td><td style="text-align:right"><code>$3.550/gal</code></td><td style="text-align:right"><code>-$0.2160</code></td><td style="text-align:right"><code>$3.3340/gal</code></td><td style="text-align:right"><code>+$17.10</code></td></tr><tr><td style="text-align:center">#3</td><td style="text-align:center"><strong><code>IN</code></strong></td><td style="text-align:right"><code>$3.790/gal</code></td><td style="text-align:right"><code>-$0.3600</code></td><td style="text-align:right"><code>$3.4300/gal</code></td><td style="text-align:right"><code>+$31.50</code></td></tr><tr><td style="text-align:center">#4</td><td style="text-align:center"><strong><code>PA</code></strong></td><td style="text-align:right"><code>$4.190/gal</code></td><td style="text-align:right"><code>-$0.7410</code></td><td style="text-align:right"><code>$3.4490/gal</code></td><td style="text-align:right"><code>+$34.35</code></td></tr><tr><td style="text-align:center">#5</td><td style="text-align:center"><strong><code>ON</code></strong></td><td style="text-align:right"><code>CA$1.72/L</code> (<code>$4.6429</code>)</td><td style="text-align:right"><code>-$0.8201</code></td><td style="text-align:right"><code>$3.8228/gal</code></td><td style="text-align:right"><code>+$90.42</code></td></tr></tbody></table></div>
+<p>Kentucky looks <strong><code>$0.140/gal</code> cheaper</strong> than Ohio on the highway sign (<code>$3.55</code> vs. <code>$3.69</code>), yet Ohio is <strong><code>$0.114/gal</code> cheaper net of tax</strong> (<code>$17.10</code> saved per 150-gal fill). Over <code>20,000 gal/year</code>, choosing <code>#1 OH</code> over <code>#5 ON</code> saves <strong><code>$12,056/year</code></strong> (<code>$0.6028/gal</code>).</p>
+<h2 id="3-runnable-nodejs-4q-2026-ifta-calculator">3. Runnable Node.js 4Q 2026 IFTA Calculator</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const FX = { usToCa: 1.4023, caToUs: 0.7131 };
+const RATES = {
+  OH: { b: 0.470, s: 0 },     IN: { b: 0.360, s: 0.250 }, KY: { b: 0.216, s: 0.102 },
+  IL: { b: 0.779, s: 0 },     MI: { b: 0.494, s: 0 },     PA: { b: 0.741, s: 0 },
+  TN: { b: 0.270, s: 0 },     GA: { b: 0.372, s: 0 },     NC: { b: 0.405, s: 0 },
+  VA: { b: 0.318, s: 0.130 }, MO: { b: 0.295, s: 0 },     ON: { b: 0.8201, s: 0 },
+};
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+
+export function calcIftaQ4(rows) {
+  const miles = rows.reduce((a, r) =&gt; a + r.mi, 0);
+  const gal = rows.reduce((a, r) =&gt; a + r.paid, 0);
+  const mpg = r2(miles / gal);
+  const sched = rows.map((r) =&gt; {
+    const rt = RATES[r.c];
+    const taxGal = Math.round(r.mi / mpg);
+    const netGal = Math.round(taxGal - r.paid);
+    const baseTax = r2(netGal * rt.b);
+    const surTax = rt.s &gt; 0 ? r2(taxGal * rt.s) : 0;
+    return { ...r, taxGal, netGal, baseTax, surTax, netTax: r2(baseTax + surTax) };
+  });
+  const base = r2(sched.reduce((a, r) =&gt; a + r.baseTax, 0));
+  const sur = r2(sched.reduce((a, r) =&gt; a + r.surTax, 0));
+  const net = r2(base + sur);
+  return { mpg, miles, gal, base, sur, net, netCad: r2(net * FX.usToCa), sched };
+}
+
+const out = calcIftaQ4([
+  { c: &#x27;OH&#x27;, mi: 4820, paid: 810 }, { c: &#x27;IN&#x27;, mi: 3460, paid: 420 }, { c: &#x27;KY&#x27;, mi: 2940, paid: 390 },
+  { c: &#x27;IL&#x27;, mi: 2680, paid: 485 }, { c: &#x27;MI&#x27;, mi: 2150, paid: 340 }, { c: &#x27;PA&#x27;, mi: 2490, paid: 455 },
+  { c: &#x27;TN&#x27;, mi: 2310, paid: 315 }, { c: &#x27;GA&#x27;, mi: 2190, paid: 280 }, { c: &#x27;NC&#x27;, mi: 1640, paid: 225 },
+  { c: &#x27;VA&#x27;, mi: 1420, paid: 150 }, { c: &#x27;MO&#x27;, mi: 1210, paid: 134 }, { c: &#x27;ON&#x27;, mi: 1140, paid: 155 },
+]);
+console.log({ mpg: out.mpg, base: out.base, sur: out.sur, net: out.net, netCad: out.netCad });</code></pre></div>
+<h2 id="4-verified-worked-4q-2026-return-pre-audit-red-flags">4. Verified Worked 4Q 2026 Return &amp; Pre-Audit Red Flags</h2>
+<p>Running <code>calcIftaQ4</code> on <code>28,450 mi</code> / <code>4,159.00 gal</code> produces <strong><code>6.84 MPG</code></strong> (<code>2.91 km/L</code>) and <strong><code>4,161</code> taxable gallons</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Jur</th><th style="text-align:right">Miles</th><th style="text-align:right">Paid Gal</th><th style="text-align:right">Tax Gal</th><th style="text-align:right">Net Gal</th><th style="text-align:right">Base Rate</th><th style="text-align:right">Base Tax</th><th style="text-align:right">Surcharge</th><th style="text-align:right">Net Tax Due</th></tr></thead><tbody><tr><td style="text-align:center"><code>OH</code></td><td style="text-align:right">4,820</td><td style="text-align:right">810</td><td style="text-align:right">705</td><td style="text-align:right">-105</td><td style="text-align:right"><code>$0.4700</code></td><td style="text-align:right"><code>-$49.35</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>-$49.35</code></strong></td></tr><tr><td style="text-align:center"><code>IN</code></td><td style="text-align:right">3,460</td><td style="text-align:right">420</td><td style="text-align:right">506</td><td style="text-align:right">+86</td><td style="text-align:right"><code>$0.3600</code></td><td style="text-align:right"><code>+$30.96</code></td><td style="text-align:right"><strong><code>+$126.50</code></strong></td><td style="text-align:right"><strong><code>+$157.46</code></strong></td></tr><tr><td style="text-align:center"><code>KY</code></td><td style="text-align:right">2,940</td><td style="text-align:right">390</td><td style="text-align:right">430</td><td style="text-align:right">+40</td><td style="text-align:right"><code>$0.2160</code></td><td style="text-align:right"><code>+$8.64</code></td><td style="text-align:right"><strong><code>+$43.86</code></strong></td><td style="text-align:right"><strong><code>+$52.50</code></strong></td></tr><tr><td style="text-align:center"><code>IL</code></td><td style="text-align:right">2,680</td><td style="text-align:right">485</td><td style="text-align:right">392</td><td style="text-align:right">-93</td><td style="text-align:right"><code>$0.7790</code></td><td style="text-align:right"><code>-$72.45</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>-$72.45</code></strong></td></tr><tr><td style="text-align:center"><code>MI</code></td><td style="text-align:right">2,150</td><td style="text-align:right">340</td><td style="text-align:right">314</td><td style="text-align:right">-26</td><td style="text-align:right"><code>$0.4940</code></td><td style="text-align:right"><code>-$12.84</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>-$12.84</code></strong></td></tr><tr><td style="text-align:center"><code>PA</code></td><td style="text-align:right">2,490</td><td style="text-align:right">455</td><td style="text-align:right">364</td><td style="text-align:right">-91</td><td style="text-align:right"><code>$0.7410</code></td><td style="text-align:right"><code>-$67.43</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>-$67.43</code></strong></td></tr><tr><td style="text-align:center"><code>TN</code> / <code>GA</code> / <code>NC</code> / <code>MO</code></td><td style="text-align:right">7,350</td><td style="text-align:right">954</td><td style="text-align:right">1,075</td><td style="text-align:right">+121</td><td style="text-align:right">various</td><td style="text-align:right"><code>+$39.85</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>+$39.85</code></strong></td></tr><tr><td style="text-align:center"><code>VA</code></td><td style="text-align:right">1,420</td><td style="text-align:right">150</td><td style="text-align:right">208</td><td style="text-align:right">+58</td><td style="text-align:right"><code>$0.3180</code></td><td style="text-align:right"><code>+$18.44</code></td><td style="text-align:right"><strong><code>+$27.04</code></strong></td><td style="text-align:right"><strong><code>+$45.48</code></strong></td></tr><tr><td style="text-align:center"><code>ON</code></td><td style="text-align:right">1,140</td><td style="text-align:right">155</td><td style="text-align:right">167</td><td style="text-align:right">+12</td><td style="text-align:right"><code>$0.8201</code></td><td style="text-align:right"><code>+$9.84</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>+$9.84</code></strong></td></tr><tr><td style="text-align:center"><strong>TOTAL</strong></td><td style="text-align:right"><strong>28,450</strong></td><td style="text-align:right"><strong>4,159</strong></td><td style="text-align:right"><strong>4,161</strong></td><td style="text-align:right"><strong>+2</strong></td><td style="text-align:right">—</td><td style="text-align:right"><strong><code>-$94.34</code></strong></td><td style="text-align:right"><strong><code>+$197.40</code></strong></td><td style="text-align:right"><strong><code>+$103.06</code></strong> (<code>CA$144.52</code>)</td></tr></tbody></table></div>
+<p>Over-buying in <code>OH</code>, <code>IL</code>, <code>MI</code>, and <code>PA</code> built a <strong><code>-$94.34</code></strong> base credit, yet <strong><code>+$197.40</code></strong> in non-offsettable <code>IN</code>/<code>KY</code>/<code>VA</code> surcharges flipped the quarter to <strong><code>+$103.06</code> payable</strong>. Before filing, cross-audit ELD vs. fuel-card CSVs for <code>FUEL_IN_ZERO_MILE_STATE</code> (<code>WV: 84.5 gal / 0 mi</code>), <code>ODOMETER_GAP</code> (<code>&gt;25 mi</code>, e.g., <code>Truck-104</code> 65-mi gap), <code>IMPOSSIBLE_MPG</code> (<code>&lt;3.5</code> reefer mix or <code>&gt;11.5</code> missing receipts—triggering punitive 4.00 MPG assessments), and <code>DUPLICATE_RECEIPT</code> (<code>INV-89001</code>).</p>
+<blockquote><p><em>Disclaimer: Technical reference for IFTA math and pre-audit checks—not tax, legal, or motor-carrier compliance advice. Confirm quarterly tax/FX rates, toll exemptions, and weight-distance taxes (KYU, NY HUT, OR/NM/CT) with IFTA, Inc. and your base jurisdiction.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/ifta-fuel-tax-cli" target="_blank" rel="noopener noreferrer">ifta-fuel-tax-cli</a> and browser-local calculator &amp; ELD auditor <a href="https://ifta.hanzilla.co" target="_blank" rel="noopener noreferrer">IFTASheet</a> running these 4Q 2026 IFTA rules client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../07-2026-us-sales-tax-nexus-il-ky-200-tx-repeal-engine/"><span class="pager-dir">&larr; Previous Guide (07)</span><span class="pager-title">Late-2026 US Economic Nexus Engineering: Illinois HB 2755 &amp; Kentucky HB 757…</span></a><a class="pager-link" href="../09-zero-phi-x12-835-era-parser-carc-rarc-hipaa/"><span class="pager-dir">Next Guide (09) &rarr;</span><span class="pager-title">Zero-PHI ANSI X12 835 ERA Remittance Parsing: BPR $0.00 Balance…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

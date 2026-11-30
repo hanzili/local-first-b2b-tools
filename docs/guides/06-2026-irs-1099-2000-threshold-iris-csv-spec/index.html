@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 IRS 1099-NEC/MISC $2,000 Threshold (P.L. 119-21), Box…</title>
+  <meta name="description" content="Engineering spec for 2026 Form 1099-NEC/MISC classification under P.L. 119-21 ($2,000 threshold, Boxes 1a–1d), offline EIN/SSN/ITIN validation, TTIN masking…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/06-2026-irs-1099-2000-threshold-iris-csv-spec/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="2026 IRS 1099-NEC/MISC $2,000 Threshold (P.L. 119-21), Box…" />
+  <meta property="og:description" content="Engineering spec for 2026 Form 1099-NEC/MISC classification under P.L. 119-21 ($2,000 threshold, Boxes 1a–1d), offline EIN/SSN/ITIN validation, TTIN masking…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/06-2026-irs-1099-2000-threshold-iris-csv-spec/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="2026 IRS 1099-NEC/MISC $2,000 Threshold (P.L. 119-21), Box…" />
+  <meta name="twitter:description" content="Engineering spec for 2026 Form 1099-NEC/MISC classification under P.L. 119-21 ($2,000 threshold, Boxes 1a–1d), offline EIN/SSN/ITIN validation, TTIN masking…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"2026 IRS 1099-NEC/MISC $2,000 Threshold (P.L. 119-21), Box 1a–1d & IRIS Pub. 5717 250-Record CSV Validation Spec","description":"Engineering spec for 2026 Form 1099-NEC/MISC classification under P.L. 119-21 ($2,000 threshold, Boxes 1a–1d), offline EIN/SSN/ITIN validation, TTIN masking…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/06-2026-irs-1099-2000-threshold-iris-csv-spec/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/06-2026-irs-1099-2000-threshold-iris-csv-spec/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, compliance, fintech, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 06</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>2026 IRS 1099-NEC/MISC $2,000 Threshold (P.L. 119-21), Box 1a–1d &amp; IRIS Pub. 5717 250-Record CSV Validation Spec</h1>
+        <div class="article-meta">
+          <span>Guide 06 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/06-2026-irs-1099-2000-threshold-iris-csv-spec.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">compliance</span><span class="tag">fintech</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>For seven decades, U.S. AP scripts hardcoded <code>THRESHOLD = 600</code>. In <strong>Tax Year 2026</strong> (due <strong>February 1, 2027</strong>), <strong>Public Law 119-21</strong> raises the Form 1099-NEC/MISC threshold to <strong><code>$2,000</code></strong>, splits Form 1099-NEC Box 1 into <strong>Boxes <code>1a</code>–<code>1d</code></strong>, and retires <strong>IRS FIRE</strong> for the <strong>IRS IRIS Taxpayer Portal</strong> (<strong>Pub. 5717, Rev. 9-2026</strong>), capping CSV uploads at <strong>250 records per file</strong>. Running classification, TIN validation, <strong>Treas. Reg. § 301.6109-4</strong> TTIN masking, and IRIS batching locally keeps raw SSNs and EINs off third-party clouds.</p>
+<h2 id="1-the-2026-pl-119-21-precedence-stack">1. The 2026 P.L. 119-21 Precedence Stack</h2>
+<p>Federal 1099 eligibility is a strict precedence chain, never a flat <code>amount &gt;= 2000</code> check:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Vendor Payment (Tax Year 2026)
+ ├─ 1. Box 4 Backup Withholding &gt; $0?        ──► FILE MANDATORY (IRC § 3406, any amount)
+ ├─ 2. Foreign W-8BEN (non-US services)?     ──► EXEMPT (IRC § 1441; check 1042-S if US-sourced)
+ ├─ 3. Card / PayPal / Stripe / Venmo Biz?   ──► EXCLUDE 1099-K (IRC § 6050W)
+ ├─ 4. Legal Fees / Gross Proceeds?          ──► NO CORP EXEMPTION (IRC § 6045(f)): &gt;= $2,000
+ ├─ 5. Medical / Healthcare Payments?        ──► NO CORP EXEMPTION (1099-MISC Box 6): &gt;= $2,000
+ ├─ 6. C-Corp / S-Corp / LLC-C / LLC-S?      ──► EXEMPT (Treas. Reg. § 1.6041-3(p)(1))
+ ├─ 7. Rent (Box 1), Royalties (Box 2 &gt;=$10) ──► 1099-MISC (Royalties stay at $10!)
+ └─ 8. Standard Services &gt;= $2,000?          ──► 1099-NEC (Box 1a + 1b Tips + 1d Overtime)</code></pre></div>
+<p>Three 2026 traps fail CPA review:</p>
+<ol><li><strong>Box 4 overrides <code>$2,000</code>:</strong> Withholding <code>$276.00</code> (24%) on a <code>$1,150.00</code> payment still triggers Form 1099-NEC.</li><li><strong>Boxes <code>1a</code>–<code>1d</code> aggregation:</strong> Form 1099-NEC tracks <strong>1a</strong> (Nonemployee Comp), <strong>1b</strong> (Cash Tips), <strong>1c</strong> (TTOC code, e.g., <code>35-3031</code>), and <strong>1d</strong> (Qualified Overtime). Eligibility sums <code>1a + 1b + 1d</code>; non-zero <code>1b</code> without <code>1c</code> warrants a preflight warning.</li><li><strong>Mandatory e-file stays at <code>10</code> returns:</strong> Under <strong>Treas. Reg. § 301.6011-2</strong>, <code>&gt;= 10</code> aggregate returns (W-2 + 1099s) must e-file via IRIS.</li></ol>
+<h2 id="2-offline-tin-validation-pub-5717-csv-constraints">2. Offline TIN Validation &amp; Pub. 5717 CSV Constraints</h2>
+<div class="table-wrap"><table><thead><tr><th>TIN</th><th>Offline Structural Rules</th><th>Copy B Masked TTIN</th></tr></thead><tbody><tr><td><strong>EIN</strong></td><td>9 digits; prefix in 84 assigned IRS Campus Prefixes (Pub. 1635—rejects <code>00</code>, <code>07</code>–<code>09</code>, <code>17</code>–<code>19</code>, <code>28</code>–<code>29</code>, <code>49</code>, <code>69</code>–<code>70</code>, <code>78</code>–<code>79</code>, <code>89</code>, <code>96</code>–<code>97</code>).</td><td><code>**-***1234</code></td></tr><tr><td><strong>SSN</strong></td><td>9 digits; area not <code>000</code>, <code>666</code>, or <code>900</code>–<code>999</code>; group <code>!= 00</code>; serial <code>!= 0000</code>; reject repeating/sequential dummies.</td><td><code>***-**-1234</code></td></tr><tr><td><strong>ITIN</strong></td><td>9 digits; area <code>900</code>–<code>999</code>; group in <code>50</code>–<code>65</code>, <code>70</code>–<code>88</code>, <code>90</code>–<code>92</code>, <code>94</code>–<code>99</code>; serial <code>!= 0000</code>.</td><td><code>***-**-1234</code></td></tr></tbody></table></div>
+<p>IRIS Pub. 5717 Rev. 9-2026 upload CSVs require: <strong>unmasked 9-digit TINs</strong>, <strong>max <code>250</code> records/file</strong> (repeated 26-column headers), <strong>UTF-8 without BOM + CRLF (<code>\r\n</code>)</strong>, plain decimals (<code>18450.00</code>), <strong>leading-zero ZIP repair</strong> (<code>2108</code> → <code>02108</code>), and <strong>CF/SF (<code>Y</code>/<code>N</code>)</strong> limited to the 33 participating states (flagging direct-file states such as <code>NY</code>, <code>IL</code>, <code>OR</code>, <code>VA</code>, <code>VT</code>, <code>IA</code>).</p>
+<h2 id="3-runnable-nodejs-classifier-tin-validator-iris-chunker">3. Runnable Node.js Classifier, TIN Validator &amp; IRIS Chunker</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const VALID_EIN = new Set(
+  &#x27;01,02,03,04,05,06,10,11,12,13,14,15,16,20,21,22,23,24,25,26,27,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,71,72,73,74,75,76,77,80,81,82,83,84,85,86,87,88,90,91,92,93,94,95,98,99&#x27;.split(&#x27;,&#x27;)
+);
+const K_METHODS = new Set([&#x27;Credit Card&#x27;, &#x27;Debit Card&#x27;, &#x27;PayPal&#x27;, &#x27;Stripe&#x27;, &#x27;Venmo Business&#x27;]);
+const CORPS = new Set([&#x27;C-Corp&#x27;, &#x27;S-Corp&#x27;, &#x27;LLC-C&#x27;, &#x27;LLC-S&#x27;]);
+
+export function normalizeZip(raw) {
+  const d = String(raw ?? &#x27;&#x27;).replace(/\D/g, &#x27;&#x27;);
+  if (d.length === 4) return { zip: `0${d}`, valid: true };
+  if (d.length === 5) return { zip: d, valid: true };
+  if (d.length === 8) return { zip: `0${d.slice(0, 4)}-${d.slice(4)}`, valid: true };
+  if (d.length === 9) return { zip: `${d.slice(0, 5)}-${d.slice(5)}`, valid: true };
+  return { zip: String(raw ?? &#x27;&#x27;).trim(), valid: false };
+}
+
+export function validateTin(raw, type = &#x27;EIN&#x27;) {
+  const d = String(raw ?? &#x27;&#x27;).replace(/\D/g, &#x27;&#x27;);
+  if (d.length !== 9 || /^(\d)\1{8}$/.test(d) || d === &#x27;123456789&#x27; || d === &#x27;987654321&#x27;) {
+    return { valid: false, digits: d };
+  }
+  if (type === &#x27;EIN&#x27;) {
+    return { valid: VALID_EIN.has(d.slice(0, 2)), digits: d, ttin: `**-***${d.slice(-4)}` };
+  }
+  const area = +d.slice(0, 3), grp = +d.slice(3, 5), ser = +d.slice(5);
+  if (type === &#x27;ITIN&#x27;) {
+    const okG = (grp &gt;= 50 &amp;&amp; grp &lt;= 65) || (grp &gt;= 70 &amp;&amp; grp &lt;= 88) || (grp &gt;= 90 &amp;&amp; grp &lt;= 92) || (grp &gt;= 94 &amp;&amp; grp &lt;= 99);
+    return { valid: area &gt;= 900 &amp;&amp; okG &amp;&amp; ser &gt; 0, digits: d, ttin: `***-**-${d.slice(-4)}` };
+  }
+  return { valid: area !== 0 &amp;&amp; area !== 666 &amp;&amp; area &lt; 900 &amp;&amp; grp &gt; 0 &amp;&amp; ser &gt; 0, digits: d, ttin: `***-**-${d.slice(-4)}` };
+}
+
+export function classify2026(v, yr = 2026) {
+  const th = yr === 2026 ? 2000 : 600;
+  const isNec = v.cat === &#x27;services&#x27; || v.cat === &#x27;legal&#x27;;
+  const total = +(v.box1a + (yr === 2026 &amp;&amp; isNec ? (v.box1b || 0) + (v.box1d || 0) : 0)).toFixed(2);
+  if ((v.box4 || 0) &gt; 0) return { reportable: true, form: isNec ? &#x27;1099-NEC&#x27; : &#x27;1099-MISC&#x27;, status: &#x27;FILE_BACKUP_WITHHOLDING&#x27;, total };
+  if (v.foreign) return { reportable: false, form: &#x27;NONE&#x27;, status: &#x27;EXEMPT_FOREIGN_W8BEN&#x27;, total };
+  if (K_METHODS.has(v.method)) return { reportable: false, form: &#x27;NONE&#x27;, status: &#x27;EXCLUDED_1099K&#x27;, total };
+  if (v.cat === &#x27;legal&#x27;) return { reportable: total &gt;= th, form: total &gt;= th ? &#x27;1099-NEC&#x27; : &#x27;NONE&#x27;, status: total &gt;= th ? &#x27;FILE_ATTORNEY_EXCEPTION&#x27; : &#x27;BELOW_THRESHOLD&#x27;, total };
+  if (v.cat === &#x27;medical&#x27;) return { reportable: total &gt;= th, form: total &gt;= th ? &#x27;1099-MISC&#x27; : &#x27;NONE&#x27;, status: total &gt;= th ? &#x27;FILE_MEDICAL_EXCEPTION&#x27; : &#x27;BELOW_THRESHOLD&#x27;, total };
+  if (CORPS.has(v.entity)) return { reportable: false, form: &#x27;NONE&#x27;, status: &#x27;EXEMPT_CORP&#x27;, total };
+  const lim = v.cat === &#x27;royalties&#x27; ? 10 : th;
+  const form = [&#x27;rent&#x27;, &#x27;royalties&#x27;, &#x27;other_misc&#x27;].includes(v.cat) ? &#x27;1099-MISC&#x27; : &#x27;1099-NEC&#x27;;
+  return { reportable: total &gt;= lim, form: total &gt;= lim ? form : &#x27;NONE&#x27;, status: total &gt;= lim ? `FILE_${form.replace(&#x27;-&#x27;, &#x27;_&#x27;)}` : &#x27;BELOW_THRESHOLD&#x27;, total };
+}
+
+export const chunkIris = (rows, max = 250) =&gt;
+  Array.from({ length: Math.ceil(rows.length / max) }, (_, i) =&gt; ({
+    batch: i + 1,
+    rows: rows.slice(i * max, (i + 1) * max),
+  }));
+
+console.log(
+  classify2026({ entity: &#x27;Partnership&#x27;, cat: &#x27;services&#x27;, method: &#x27;Check&#x27;, box1a: 6400, box1b: 1250, box1d: 480 }),
+  validateTin(&#x27;666-12-3456&#x27;, &#x27;SSN&#x27;),
+  normalizeZip(&#x27;2108&#x27;)
+);</code></pre></div>
+<h2 id="4-verified-worked-ledger-19-vendors-2026-vs-2025">4. Verified Worked Ledger: 19 Vendors (2026 vs. 2025)</h2>
+<p>Running <code>vendors_2026.csv</code> yields <strong>12 reportable returns</strong> (<strong><code>$88,765.00</code></strong> = <strong>9 NEC <code>$66,080.00</code></strong> + <strong>3 MISC <code>$22,685.00</code></strong>), triggering mandatory e-filing (<code>12 &gt;= 10</code>). Under 2025 <code>$600</code> rules, the same ledger yields <strong>13 filings</strong> (<code>$88,485.00</code>: Clara Chen&#x27;s <code>$1,450</code> is reportable while 2026 Box <code>1b</code>/<code>1d</code> add-ons of <code>$1,730</code> are excluded):</p>
+<div class="table-wrap"><table><thead><tr><th>Vendor (Synthetic)</th><th>Entity / Cat</th><th style="text-align:right">2026 Total</th><th>Decision &amp; Box</th><th>Preflight Note</th></tr></thead><tbody><tr><td>Beacon Hill Catering</td><td>Partnership / Svc</td><td style="text-align:right"><code>$8,130.00</code></td><td><code>FILE_1099_NEC</code> (1a+1b+1d)</td><td>ZIP <code>2108</code>→<code>02108</code>; TTOC <code>35-3031</code></td></tr><tr><td>Hargrove &amp; Sterling</td><td>C-Corp / Legal</td><td style="text-align:right"><code>$14,200.00</code></td><td><code>FILE_ATTORNEY_EXCEPTION</code></td><td>Corp exemption overridden</td></tr><tr><td>Harborview Clinic</td><td>S-Corp / Medical</td><td style="text-align:right"><code>$4,600.00</code></td><td><code>FILE_MEDICAL_EXCEPTION</code></td><td>1099-MISC Box 6</td></tr><tr><td>Devon Brooks</td><td>Sole Prop / Svc</td><td style="text-align:right"><code>$1,150.00</code></td><td><code>FILE_BACKUP_WITHHOLDING</code></td><td>Box 4 <code>$276</code> overrides <code>$2,000</code></td></tr><tr><td>Clara Chen</td><td>Indiv / Svc</td><td style="text-align:right"><code>$1,450.00</code></td><td><code>BELOW_THRESHOLD</code></td><td>Saved by 2026 <code>$2,000</code> rule</td></tr><tr><td>Maya Lin</td><td>Indiv / Royalties</td><td style="text-align:right"><code>$85.00</code></td><td><code>FILE_1099_MISC</code> (Box 2)</td><td>Royalties stay at <code>$10</code></td></tr><tr><td>Vance &amp; Gallagher</td><td>Sole Prop / Indiv</td><td style="text-align:right"><code>$12,750.00</code></td><td><code>FILE_1099_NEC</code> (2)</td><td><strong>BLOCKER:</strong> blank TIN &amp; SSN <code>666</code></td></tr><tr><td>Nadia Patel</td><td>Sole Prop / Svc</td><td style="text-align:right"><code>$3,250.00</code></td><td><code>FILE_1099_NEC</code> (1a)</td><td>Valid ITIN <code>912-74-3318</code></td></tr><tr><td>Apex / Riverbend</td><td>C-Corp / LLC-S</td><td style="text-align:right"><code>$55,500.00</code></td><td><code>EXEMPT_CORP</code> (2)</td><td>Retain signed Form W-9</td></tr><tr><td>Card / PayPal / Stripe</td><td>1099-K / Foreign</td><td style="text-align:right"><code>$29,100.00</code></td><td><code>EXCLUDED_1099K</code> (3) / <code>W-8BEN</code> (1)</td><td>IRC §§ 6050W &amp; 1441</td></tr></tbody></table></div>
+<p>Preflight catches <strong>2 hard TIN blockers</strong>, repairs <strong>8 Northeast leading-zero ZIPs</strong>, and packs all 9 NEC returns into <strong>1 Pub. 5717 CSV batch (<code>&lt;= 250</code>)</strong>.</p>
+<blockquote><p><em>Disclaimer: Technical data-preparation reference only—not legal, accounting, or tax advice. Retain signed Forms W-9/W-8BEN and verify final filings against IRS Pub. 5717 with a CPA.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/irs-1099-iris-cli" target="_blank" rel="noopener noreferrer">irs-1099-iris-cli</a> and browser-local reconciler <a href="https://form1099.hanzilla.co" target="_blank" rel="noopener noreferrer">Form1099Sheet</a> running these 2026 P.L. 119-21 and IRS IRIS rules client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../05-cre-cam-95-gross-up-aia-g702-math/"><span class="pager-dir">&larr; Previous Guide (05)</span><span class="pager-title">Implementing Commercial Lease 95% CAM Gross-Up Reconciliation &amp; AIA…</span></a><a class="pager-link" href="../07-2026-us-sales-tax-nexus-il-ky-200-tx-repeal-engine/"><span class="pager-dir">Next Guide (07) &rarr;</span><span class="pager-title">Late-2026 US Economic Nexus Engineering: Illinois HB 2755 &amp; Kentucky HB 757…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

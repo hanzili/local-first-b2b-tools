@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solving Stacked YC Post-Money SAFEs &amp; the Series A Option Pool…</title>
+  <meta name="description" content="Why stacked YC post-money SAFEs and a Series A post-money option pool top-up create a circular equation—and how to solve the exact cap table math in pure…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/03-yc-post-money-safe-option-pool-shuffle/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Solving Stacked YC Post-Money SAFEs &amp; the Series A Option Pool…" />
+  <meta property="og:description" content="Why stacked YC post-money SAFEs and a Series A post-money option pool top-up create a circular equation—and how to solve the exact cap table math in pure…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/03-yc-post-money-safe-option-pool-shuffle/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Solving Stacked YC Post-Money SAFEs &amp; the Series A Option Pool…" />
+  <meta name="twitter:description" content="Why stacked YC post-money SAFEs and a Series A post-money option pool top-up create a circular equation—and how to solve the exact cap table math in pure…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solving Stacked YC Post-Money SAFEs & the Series A Option Pool Shuffle in Pure TypeScript (With Fixed-Point Iteration)","description":"Why stacked YC post-money SAFEs and a Series A post-money option pool top-up create a circular equation—and how to solve the exact cap table math in pure…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/03-yc-post-money-safe-option-pool-shuffle/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/03-yc-post-money-safe-option-pool-shuffle/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"typescript, startups, finance, algorithms","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 03</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Solving Stacked YC Post-Money SAFEs &amp; the Series A Option Pool Shuffle in Pure TypeScript (With Fixed-Point Iteration)</h1>
+        <div class="article-meta">
+          <span>Guide 03 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/03-yc-post-money-safe-option-pool-shuffle.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">typescript</span><span class="tag">startups</span><span class="tag">finance</span><span class="tag">algorithms</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Founders love raising on Y Combinator&#x27;s post-money SAFE because the headline math sounds trivial: <em>&quot;Raise $1M on a $10M post-money cap, sell 10%.&quot;</em></p>
+<p>Then the company raises a second uncapped SAFE with a 20% discount, and signs a Series A term sheet for $4M on a $20M pre-money valuation <strong>including a 10% unallocated post-money option pool</strong>. Suddenly, nobody&#x27;s spreadsheet agrees on the Series A share price—and the founders lose six extra percentage points of ownership.</p>
+<p>Excel models break here because of <strong>algebraic coupling</strong>. In a priced round with stacked SAFEs and an option pool top-up (the &quot;Option Pool Shuffle&quot;), the Series A share price depends on SAFE conversion shares and the new option pool, while discount SAFEs and the pool top-up both depend on the Series A share price.</p>
+<p>Let&#x27;s unpack the exact YC Post-Money SAFE mechanics and build a zero-dependency TypeScript fixed-point solver that converges to machine precision in under 10 iterations.</p>
+<h2 id="how-post-money-safes-convert-yc-2018-standard">How Post-Money SAFEs Convert (YC 2018+ Standard)</h2>
+<p>The <strong>YC Post-Money SAFE</strong> defines <code>Company Capitalization</code> inside the contract as:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Company Capitalization (for SAFE Cap Price):
+  = Founder &amp; Common Shares
+  + Issued &amp; Unallocated Pre-Round Option Pool
+  + ALL Converting SAFEs &amp; Convertible Notes
+  (EXCLUDES Series A New Money Shares AND Series A Option Pool Top-Up)</code></pre></div>
+<p>Three consequences follow immediately:</p>
+<ol><li><strong>Cap SAFEs do not dilute each other&#x27;s pre-Series-A ownership.</strong> A $1M SAFE at a $10M post-money cap owns <code>10.00%</code> right before the Series A money and pool increase land.</li><li><strong>All SAFE dilution lands exclusively on existing common holders</strong> (founders and early employees).</li><li><strong>The Series A Option Pool Shuffle is carved out of the pre-money valuation</strong>, diluting pre-Series-A holders rather than the new lead investor.</li></ol>
+<h2 id="why-closed-form-math-breaks-on-mixed-stacks">Why Closed-Form Math Breaks on Mixed Stacks</h2>
+<p>If <em>every</em> SAFE converts strictly on its post-money cap, total pre-Series-A SAFE ownership is closed-form: <code>S = sum(investment_i / cap_i)</code> and <code>safeShares = existingShares * S / (1 - S)</code>.</p>
+<p>That breaks as soon as you add:</p>
+<ol><li><strong>A Discount SAFE (or Cap + Discount SAFE)</strong>: Conversion price is <code>min(capPrice, roundPrice * (1 - discount))</code>, coupling SAFE shares directly to <code>roundPrice</code>.</li><li><strong>A Target Post-Money Option Pool (<code>targetPostPoolPct</code>)</strong>: Increasing the pool lowers <code>roundPrice</code>, which increases Series A investor shares, which increases <code>totalPostMoneyShares</code>, requiring an even larger pool.</li></ol>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">   ┌────────────────────────────────────────────────────────┐
+   ▼                                                        │
+Guess roundPrice ──► Solve SAFE shares (min cap/discount)   │
+                           │                                │
+                           ▼                                │
+                  Solve Option Pool Top-Up (target post %)  │
+                           │                                │
+                           ▼                                │
+                  roundPrice = preMoney / (existing +       │
+                               safes + poolTopUp)           │
+                           └───────── Repeat until |Δp| &lt; 1e-10</code></pre></div>
+<p>For any economically valid round (<code>S + targetPostPoolPct + seriesAOwnership &lt; 1</code>), this mapping is a contraction and <strong>fixed-point iteration</strong> converges monotonically.</p>
+<h2 id="fixed-point-cap-table-solver-in-typescript">Fixed-Point Cap Table Solver in TypeScript</h2>
+<div class="code-wrap"><div class="code-lang">typescript</div><pre><code class="language-typescript">export interface PostMoneySafe {
+  id: string;
+  investment: number;
+  postMoneyCap?: number;
+  discountPct?: number; // e.g. 0.20 for 20% discount
+}
+
+export interface SeriesARoundInput {
+  founderShares: number;
+  existingPoolIssued: number;
+  existingPoolUnallocated: number;
+  safes: PostMoneySafe[];
+  preMoneyValuation: number;
+  newMoney: number;
+  targetPostPoolPct: number; // e.g. 0.10 for 10% unallocated post-closing
+}
+
+export interface SafeConversionResult {
+  id: string;
+  investment: number;
+  conversionPrice: number;
+  shares: number;
+  basis: &#x27;cap&#x27; | &#x27;discount&#x27;;
+  postRoundOwnershipPct: number;
+}
+
+export interface CapTableSolution {
+  roundPrice: number;
+  seriesAShares: number;
+  poolTopUpShares: number;
+  totalPostMoneyShares: number;
+  founderOwnershipPct: number;
+  seriesAOwnershipPct: number;
+  unallocatedPoolPct: number;
+  safeConversions: SafeConversionResult[];
+  iterations: number;
+}
+
+export function solvePricedRound(input: SeriesARoundInput): CapTableSolution {
+  const preSafeExisting =
+    input.founderShares + input.existingPoolIssued + input.existingPoolUnallocated;
+  const seriesAOwnership = input.newMoney / (input.preMoneyValuation + input.newMoney);
+
+  let roundPrice = input.preMoneyValuation / preSafeExisting;
+  let safeSharesList: { safe: PostMoneySafe; shares: number; price: number; basis: &#x27;cap&#x27; | &#x27;discount&#x27; }[] = [];
+  let poolTopUp = 0;
+  let iterations = 0;
+
+  for (let iter = 1; iter &lt;= 200; iter++) {
+    iterations = iter;
+
+    // 1. Inner fixed-point for coupled SAFE shares under YC Post-Money definition
+    let totalSafeShares = safeSharesList.reduce((s, r) =&gt; s + r.shares, 0);
+    for (let k = 0; k &lt; 50; k++) {
+      const companyCapShares = preSafeExisting + totalSafeShares;
+      let nextTotalSafe = 0;
+      safeSharesList = input.safes.map((safe) =&gt; {
+        const capPrice = safe.postMoneyCap ? safe.postMoneyCap / companyCapShares : Infinity;
+        const discPrice = safe.discountPct ? roundPrice * (1 - safe.discountPct) : Infinity;
+        const basis: &#x27;cap&#x27; | &#x27;discount&#x27; = capPrice &lt;= discPrice ? &#x27;cap&#x27; : &#x27;discount&#x27;;
+        const price = Math.min(capPrice, discPrice);
+        if (!Number.isFinite(price) || price &lt;= 0) throw new Error(`Invalid SAFE ${safe.id}`);
+        const shares = safe.investment / price;
+        nextTotalSafe += shares;
+        return { safe, shares, price, basis };
+      });
+      if (Math.abs(nextTotalSafe - totalSafeShares) &lt; 1e-6) {
+        totalSafeShares = nextTotalSafe;
+        break;
+      }
+      totalSafeShares = nextTotalSafe;
+    }
+
+    // 2. Option Pool Shuffle: solve pool top-up so unallocated / postTotal = targetPostPoolPct
+    const nonPoolPreShares = input.founderShares + input.existingPoolIssued + totalSafeShares;
+    const remainingPct = 1 - seriesAOwnership - input.targetPostPoolPct;
+    if (remainingPct &lt;= 0) throw new Error(&#x27;Series A % + target option pool % &gt;= 100%.&#x27;);
+
+    const desiredUnallocated = (nonPoolPreShares / remainingPct) * input.targetPostPoolPct;
+    poolTopUp = Math.max(0, desiredUnallocated - input.existingPoolUnallocated);
+
+    // 3. Recompute Series A share price from pre-money denominator
+    const nextRoundPrice = input.preMoneyValuation / (preSafeExisting + totalSafeShares + poolTopUp);
+    if (Math.abs(nextRoundPrice - roundPrice) &lt; 1e-10) {
+      roundPrice = nextRoundPrice;
+      break;
+    }
+    roundPrice = nextRoundPrice;
+  }
+
+  const seriesAShares = input.newMoney / roundPrice;
+  const totalPostShares =
+    preSafeExisting + safeSharesList.reduce((s, r) =&gt; s + r.shares, 0) + poolTopUp + seriesAShares;
+
+  return {
+    roundPrice,
+    seriesAShares: Math.round(seriesAShares),
+    poolTopUpShares: Math.round(poolTopUp),
+    totalPostMoneyShares: Math.round(totalPostShares),
+    founderOwnershipPct: (input.founderShares / totalPostShares) * 100,
+    seriesAOwnershipPct: (seriesAShares / totalPostShares) * 100,
+    unallocatedPoolPct: ((input.existingPoolUnallocated + poolTopUp) / totalPostShares) * 100,
+    safeConversions: safeSharesList.map((r) =&gt; ({
+      id: r.safe.id,
+      investment: r.safe.investment,
+      conversionPrice: r.price,
+      shares: Math.round(r.shares),
+      basis: r.basis,
+      postRoundOwnershipPct: (r.shares / totalPostShares) * 100,
+    })),
+    iterations,
+  };
+}</code></pre></div>
+<h2 id="verified-worked-example-the-dilution-shock-in-numbers">Verified Worked Example: The Dilution Shock in Numbers</h2>
+<p>Consider a realistic seed-to-Series A stack:</p>
+<ul><li><strong>Founders</strong>: <code>9,000,000</code> shares; <strong>Pre-Round Pool</strong>: <code>600,000</code> issued + <code>400,000</code> unallocated (<code>10,000,000</code> total)</li><li><strong>SAFE 1</strong>: <code>$1,000,000</code> at <code>$10,000,000</code> post-money cap</li><li><strong>SAFE 2</strong>: <code>$500,000</code> uncapped with <code>20%</code> discount</li><li><strong>Series A</strong>: <code>$4,000,000</code> on <code>$20,000,000</code> pre-money (<code>$24,000,000</code> post-money → <code>16.67%</code>), with a <strong>10.00% post-closing unallocated option pool</strong></li></ul>
+<p>Running <code>solvePricedRound()</code> converges in <strong>8 iterations</strong> to <strong><code>$1.5783/share</code></strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Stakeholder</th><th style="text-align:right">Shares</th><th style="text-align:right">Issue / Conversion Price</th><th style="text-align:right">Post-Series A Ownership</th></tr></thead><tbody><tr><td>Founders (Common)</td><td style="text-align:right">9,000,000</td><td style="text-align:right">—</td><td style="text-align:right"><strong>59.19%</strong></td></tr><tr><td>Early Employees (Issued Options)</td><td style="text-align:right">600,000</td><td style="text-align:right">—</td><td style="text-align:right">3.95%</td></tr><tr><td>SAFE 1 (<code>$1M @ $10M</code> Post Cap)</td><td style="text-align:right">1,155,110</td><td style="text-align:right"><code>$0.8657</code> (cap)</td><td style="text-align:right">7.60%</td></tr><tr><td>SAFE 2 (<code>$500K @ 20%</code> Discount)</td><td style="text-align:right">395,991</td><td style="text-align:right"><code>$1.2627</code> (discount)</td><td style="text-align:right">2.60%</td></tr><tr><td>Unallocated Option Pool (<code>400K</code> + <code>1,120,605</code> top-up)</td><td style="text-align:right">1,520,605</td><td style="text-align:right">—</td><td style="text-align:right"><strong>10.00%</strong></td></tr><tr><td>Series A Lead (<code>$4M</code>)</td><td style="text-align:right">2,534,341</td><td style="text-align:right"><code>$1.5783</code></td><td style="text-align:right"><strong>16.67%</strong></td></tr><tr><td><strong>Total Fully Diluted</strong></td><td style="text-align:right"><strong>15,206,047</strong></td><td style="text-align:right">—</td><td style="text-align:right"><strong>100.00%</strong></td></tr></tbody></table></div>
+<p>Compare that against the exact same round <strong>without</strong> the 10% pool top-up (<code>targetPostPoolPct = 0</code>): Series A would price at <strong><code>$1.7375/share</code></strong>, SAFE 1 would land cleanly at <strong><code>8.33%</code></strong>, and founders would keep <strong><code>65.16%</code></strong> instead of <strong><code>59.19%</code></strong>. That 10% post-money option pool top-up shifted nearly <strong>6 full percentage points</strong> straight off the pre-Series-A table.</p>
+<h2 id="closing-doc-rounding-note">Closing-Doc Rounding Note</h2>
+<p>In formal Delaware closing schedules, counsel rounds share prices to 4 or 5 decimal places and truncates share counts downward (<code>Math.floor</code>) so no investor receives fractional shares exceeding their wire. Run one final pass with <code>Math.floor(investment / round4(price))</code> before wiring funds.</p>
+<p><em>Author disclosure: I maintain the open-source MIT CLI <a href="https://github.com/hanzili/yc-safe-captable-cli" target="_blank" rel="noopener noreferrer">yc-safe-captable-cli</a> for scripted SAFE/Series A modeling and <a href="https://capsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">CapSheet</a>, a browser-local YC post-money SAFE and waterfall calculator running this solver client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../02-qbo-ofx-sgml-deterministic-fitid/"><span class="pager-dir">&larr; Previous Guide (02)</span><span class="pager-title">Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally: INTU.BID…</span></a><a class="pager-link" href="../04-zero-phi-x12-835-era-parser-browser/"><span class="pager-dir">Next Guide (04) &rarr;</span><span class="pager-title">Parsing Healthcare ANSI X12 835 ERA Remittances &amp; CARC/RARC Denial Codes in…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

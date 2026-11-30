@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zero-PHI ANSI X12 835 ERA Remittance Parsing | Hanzilla</title>
+  <meta name="description" content="Offline ANSI X12 005010X221A1 835 ERA specification: 7-point envelope &amp; BPR $0.00 reconciliation with signed PLB recoupments, multi-triplet CAS CARC/RARC…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Zero-PHI ANSI X12 835 ERA Remittance Parsing | Hanzilla" />
+  <meta property="og:description" content="Offline ANSI X12 005010X221A1 835 ERA specification: 7-point envelope &amp; BPR $0.00 reconciliation with signed PLB recoupments, multi-triplet CAS CARC/RARC…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Zero-PHI ANSI X12 835 ERA Remittance Parsing | Hanzilla" />
+  <meta name="twitter:description" content="Offline ANSI X12 005010X221A1 835 ERA specification: 7-point envelope &amp; BPR $0.00 reconciliation with signed PLB recoupments, multi-triplet CAS CARC/RARC…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Zero-PHI ANSI X12 835 ERA Remittance Parsing: BPR $0.00 Balance Reconciliation, CARC/RARC Denial Grouping & HIPAA Safe Harbor De-Identification","description":"Offline ANSI X12 005010X221A1 835 ERA specification: 7-point envelope & BPR $0.00 reconciliation with signed PLB recoupments, multi-triplet CAS CARC/RARC…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, healthcare, hipaa, parsing","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 09</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Zero-PHI ANSI X12 835 ERA Remittance Parsing: BPR $0.00 Balance Reconciliation, CARC/RARC Denial Grouping &amp; HIPAA Safe Harbor De-Identification</h1>
+        <div class="article-meta">
+          <span>Guide 09 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">healthcare</span><span class="tag">hipaa</span><span class="tag">parsing</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Every electronic healthcare insurance payment arrives paired with an <strong>ANSI X12 005010X221A1 835 Electronic Remittance Advice (ERA)</strong>. Building reliable revenue-cycle tooling on <code>.835</code> files requires solving two tightly coupled engineering constraints:</p>
+<ol><li><strong>Accounting Precision:</strong> Remittances combine claim/service loops (<code>CLP</code>/<code>SVC</code>), multi-triplet adjustment segments (<code>CAS</code>), remark codes (<code>LQ*HE</code>/<code>MOA</code>/<code>MIA</code>), and signed provider-level adjustments (<code>PLB</code>) that silently break bank reconciliation when parsed naively.</li><li><strong>HIPAA Privacy Liability:</strong> Raw <code>.835</code> files embed Protected Health Information (<strong>PHI</strong>) in <code>NM1*QC</code>, <code>NM1*IL</code>, <code>N3</code>/<code>N4</code>, <code>DMG</code>, and <code>REF*SY</code>. Uploading an <code>.835</code> file to an external web tool or LLM without a signed <strong>Business Associate Agreement (BAA)</strong> risks an unauthorized disclosure under <code>45 CFR § 164.502</code>.</li></ol>
+<p>Running parsing, integer-cent reconciliation, and <strong>HIPAA Safe Harbor de-identification (<code>45 CFR § 164.514(b)(2)</code>)</strong> locally in Node.js or browser RAM guarantees <strong>zero PHI egress</strong> while producing structurally valid sanitized <code>.835</code> files.</p>
+<h2 id="1-seven-point-envelope-integer-cent-bpr-reconciliation">1. Seven-Point Envelope &amp; Integer-Cent BPR Reconciliation</h2>
+<p>Before posting payments or building denial workqueues, verify <strong>six X12 envelope invariants</strong> plus the <strong>BPR bank-deposit identity</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">#</th><th>Invariant</th><th>Rule Verified</th><th>Failure Caught</th></tr></thead><tbody><tr><td style="text-align:center">1–2</td><td><code>ISA13 == IEA02</code>, <code>IEA01 == GS Count</code></td><td>Interchange control match &amp; group count</td><td>Truncated/spliced files</td></tr><tr><td style="text-align:center">3–4</td><td><code>GS06 == GE02</code>, <code>GE01 == ST Count</code></td><td>Functional group control &amp; tx count</td><td>Dropped 835 batches</td></tr><tr><td style="text-align:center">5–6</td><td><code>ST02 == SE02</code>, <code>SE01 == Seg Count</code></td><td>Transaction control &amp; <code>ST..SE</code> segment count</td><td><strong>Broken count after PHI stripping!</strong></td></tr><tr><td style="text-align:center">7</td><td><strong>BPR Check Balance</strong></td><td><code>Sum(CLP04 Paid) − Sum(PLB) === BPR02</code> (cents)</td><td>Bank EFT deposit mismatch</td></tr></tbody></table></div>
+<p><strong>The <code>PLB</code> Sign Trap:</strong> A <strong>positive</strong> <code>PLB</code> amount (e.g., <code>WO:CLM-2025-889*50.00</code> Overpayment Recovery) <strong>reduces</strong> the EFT deposit (<code>BPR02</code>), whereas a <strong>negative</strong> <code>PLB</code> amount (e.g., <code>L6:INT-2026-11*-5.00</code> Interest Owed) <strong>increases</strong> <code>BPR02</code>. Always compute in integer cents:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Expected BPR02 = Sum(CLP04_cents) − Sum(PLB_cents)
+Variance       = BPR02_cents − Expected BPR02   // MUST equal 0 ($0.00)</code></pre></div>
+<h2 id="2-dynamic-delimiters-multi-triplet-cas-safe-harbor-de-identification">2. Dynamic Delimiters, Multi-Triplet <code>CAS</code> &amp; Safe Harbor De-Identification</h2>
+<p>Never hardcode <code>*</code>, <code>:</code>, or <code>~</code>. Read delimiters directly from the 106-byte <code>ISA</code> header (<code>ISA[3]</code> element, <code>ISA[82]</code> repetition <code>^</code>, <code>ISA[104]</code> component <code>:</code>, <code>ISA[105]</code> segment terminator <code>~</code>). Inside <code>CLP</code> and <code>SVC</code>, each <strong><code>CAS</code></strong> segment carries up to <strong>6 repeating triplets</strong> <code>(CARC, amount, qty)</code> after the group code (<code>CO</code>, <code>PR</code>, <code>OA</code>, <code>PI</code>, <code>CR</code>):</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">CAS*PR*1*40.00**2*15.00**3*10.00~  →  PR-1 ($40) + PR-2 ($15) + PR-3 ($10)</code></pre></div>
+<p>For <strong>HIPAA Safe Harbor de-identification</strong> without corrupting X12 syntax:</p>
+<ol><li>Replace <code>NM1*QC</code> (patient) and <code>NM1*IL</code> (subscriber) names (<code>NM103</code>–<code>NM107</code>) and member ID (<code>NM109</code>) with deterministic pseudonyms (<code>PATIENT-001..N</code>).</li><li>Strip <code>N3</code>, <code>N4</code>, <code>DMG</code>, and <code>REF*SY</code> segments.</li><li>Preserve all <code>BPR</code>, <code>CLP</code>, <code>SVC</code>, <code>CAS</code>, <code>LQ*HE</code>, <code>AMT*B6</code>, and <code>PLB</code> financial/CPT analytics intact.</li><li><strong>Recompute <code>SE01</code></strong> from <code>ST</code> through <code>SE</code> inclusive so clearinghouse validators still pass <code>7/7</code> checks.</li></ol>
+<h2 id="3-runnable-nodejs-reconciler-safe-harbor-de-identifier">3. Runnable Node.js Reconciler &amp; Safe Harbor De-Identifier</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const toCents = (v) =&gt; (v &amp;&amp; v.trim() ? Math.round(Number(v.trim()) * 100) : 0);
+const fromCents = (c) =&gt; +(c / 100).toFixed(2);
+
+export function reconcile835(raw) {
+  const s = raw.replace(/^\uFEFF/, &#x27;&#x27;).trimStart();
+  const elem = s[3], term = s[105];
+  const segs = s.split(term).map((x) =&gt; x.replace(/^[\r\n\s]+|[\r\n]+$/g, &#x27;&#x27;)).filter(Boolean).map((x) =&gt; x.split(elem));
+  let bpr = 0, paid = 0, chg = 0, plb = 0, stIdx = -1, seOk = false;
+  const carc = new Map();
+
+  segs.forEach((el, i) =&gt; {
+    if (el[0] === &#x27;ST&#x27;) stIdx = i;
+    if (el[0] === &#x27;SE&#x27;) seOk = Number(el[1]) === i - stIdx + 1;
+    if (el[0] === &#x27;BPR&#x27;) bpr = toCents(el[2]);
+    if (el[0] === &#x27;CLP&#x27;) { chg += toCents(el[3]); paid += toCents(el[4]); }
+    if (el[0] === &#x27;CAS&#x27;) {
+      for (let j = 2; j &lt; el.length; j += 3) {
+        if (!el[j]) continue;
+        const k = `${el[1]}-${el[j].trim()}`;
+        carc.set(k, (carc.get(k) || 0) + toCents(el[j + 1]));
+      }
+    }
+    if (el[0] === &#x27;PLB&#x27;) for (let j = 3; j &lt; el.length; j += 2) if (el[j]) plb += toCents(el[j + 1]);
+  });
+
+  const expected = paid - plb;
+  return {
+    seOk, charged: fromCents(chg), sumPaid: fromCents(paid), sumPlb: fromCents(plb),
+    bpr: fromCents(bpr), variance: fromCents(bpr - expected), balanced: bpr === expected,
+    carc: Object.fromEntries([...carc.entries()].map(([k, v]) =&gt; [k, fromCents(v)])),
+  };
+}
+
+export function deidentify835(raw) {
+  const s = raw.replace(/^\uFEFF/, &#x27;&#x27;).trimStart();
+  const elem = s[3], term = s[105];
+  const segs = s.split(term).map((x) =&gt; x.replace(/^[\r\n\s]+|[\r\n]+$/g, &#x27;&#x27;)).filter(Boolean).map((x) =&gt; x.split(elem));
+  const ids = new Map(), out = [];
+  let seq = 0, inTx = false, n = 0, stripped = 0;
+
+  for (const r of segs) {
+    const el = [...r], id = el[0];
+    if (id === &#x27;N3&#x27; || id === &#x27;N4&#x27; || id === &#x27;DMG&#x27; || (id === &#x27;REF&#x27; &amp;&amp; el[1] === &#x27;SY&#x27;)) { stripped += 1; continue; }
+    if (id === &#x27;ST&#x27;) { inTx = true; n = 1; out.push(el.join(elem)); continue; }
+    if (id === &#x27;SE&#x27;) { n += 1; el[1] = String(n); inTx = false; out.push(el.join(elem)); continue; }
+    if (inTx) n += 1;
+    if (id === &#x27;NM1&#x27; &amp;&amp; (el[1] === &#x27;QC&#x27; || el[1] === &#x27;IL&#x27;)) {
+      const k = (el[9] || `${el[3]}|${el[4]}`).toUpperCase();
+      if (!ids.has(k)) ids.set(k, `PATIENT-${String(++seq).padStart(3, &#x27;0&#x27;)}`);
+      el[3] = ids.get(k);
+      for (let i = 4; i &lt;= 7; i += 1) if (el.length &gt; i) el[i] = &#x27;&#x27;;
+      if (el.length &gt; 9 &amp;&amp; el[9]) el[9] = ids.get(k);
+    }
+    out.push(el.join(elem));
+  }
+  return { edi: out.join(`${term}\n`) + `${term}\n`, stripped, patients: ids.size };
+}</code></pre></div>
+<h2 id="4-verified-worked-53-segment-era-audit-sample835eraedi">4. Verified Worked 53-Segment ERA Audit (<code>sample_835_era.edi</code>)</h2>
+<p>Parsing our 53-segment, 3-claim synthetic 5010A1 remittance (<code>BPR02 = $345.00</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Claim ID</th><th>Status</th><th>CPT / Mod</th><th style="text-align:right">Billed</th><th style="text-align:right">Paid</th><th style="text-align:right">Pat Resp</th><th>CARC Adjustments</th><th style="text-align:center">RARC</th></tr></thead><tbody><tr><td><code>CLM-2026-001</code></td><td><code>1</code> Primary</td><td><code>99213:25</code></td><td style="text-align:right"><code>$250.00</code></td><td style="text-align:right"><code>$150.00</code></td><td style="text-align:right"><code>$65.00</code></td><td><code>CO-45:$35</code>, <code>PR-1:$40</code>, <code>PR-2:$15</code>, <code>PR-3:$10</code></td><td style="text-align:center">—</td></tr><tr><td><code>CLM-2026-001</code></td><td><code>1</code> Primary</td><td><code>85025</code></td><td style="text-align:right"><code>$100.00</code></td><td style="text-align:right"><code>$70.00</code></td><td style="text-align:right"><code>$0.00</code></td><td><code>CO-45:$30</code></td><td style="text-align:center">—</td></tr><tr><td><code>CLM-2026-002</code></td><td><code>4</code> Denied</td><td><code>99214</code></td><td style="text-align:right"><code>$200.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td><code>CO-16:$200</code></td><td style="text-align:center"><code>N381</code></td></tr><tr><td><code>CLM-2026-002</code></td><td><code>4</code> Denied</td><td><code>93000</code></td><td style="text-align:right"><code>$120.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td><code>CO-97:$70</code>, <code>CO-50:$50</code></td><td style="text-align:center"><code>M15</code></td></tr><tr><td><code>CLM-2026-003</code></td><td><code>2</code> Secondary</td><td><code>99215</code></td><td style="text-align:right"><code>$400.00</code></td><td style="text-align:right"><code>$170.00</code></td><td style="text-align:right"><code>$20.00</code></td><td><code>OA-23:$160</code>, <code>CO-29:$50</code>, <code>PR-2:$20</code></td><td style="text-align:center">—</td></tr><tr><td><strong>Total</strong></td><td><strong>3 Claims</strong></td><td><strong>5 Lines</strong></td><td style="text-align:right"><strong><code>$1,070.00</code></strong></td><td style="text-align:right"><strong><code>$390.00</code></strong></td><td style="text-align:right"><strong><code>$85.00</code></strong></td><td><strong>9 CARC buckets = <code>$680.00</code></strong></td><td style="text-align:center"><strong>2 RARCs</strong></td></tr></tbody></table></div>
+<ul><li><strong>BPR Reconciliation:</strong> <code>Sum(CLP04) $390.00 − Sum(PLB) ($50.00 WO − $5.00 L6 = $45.00) = $345.00</code> vs. <code>BPR02 = $345.00</code> → <strong><code>$0.00</code> variance (PASS)</strong>; claim charges balance cleanly (<code>$390.00 + $680.00 = $1,070.00</code>).</li><li><strong>Top Denial Workqueue Buckets:</strong> <code>CO-16</code> (<code>$200</code>, submission error), <code>OA-23</code> (<code>$160</code>, COB), <code>CO-97</code> (<code>$70</code>, bundled per <code>M15</code>), <code>CO-45</code> (<code>$65</code>, contractual), <code>CO-29</code> (<code>$50</code>, timely filing), <code>CO-50</code> (<code>$50</code>, medical necessity), <code>PR-1/2/3</code> (<code>$85</code> patient balance).</li><li><strong>Safe Harbor Re-Validation:</strong> Scrubs <code>5</code> <code>NM1</code> segments (<code>4</code> IDs → <code>PATIENT-001</code>..<code>004</code>), strips <code>9</code> segments (<code>3 N3</code>, <code>3 N4</code>, <code>2 DMG</code>, <code>1 REF*SY</code>), updates <code>SE01</code> from <strong><code>53</code> → <code>44</code></strong>, and passes <strong><code>7/7</code> X12 checks</strong> on re-parse.</li></ul>
+<blockquote><p><em>Disclaimer: Technical reference for X12 835 parsing and de-identification—not legal or HIPAA advice. Covered entities must review all 18 Safe Harbor identifiers (<code>45 CFR § 164.514(b)(2)</code>), including service dates (<code>DTM*472</code>) and claim control numbers, with qualified privacy counsel.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/x12-835-era-cli" target="_blank" rel="noopener noreferrer">x12-835-era-cli</a> and browser-local zero-PHI ERA parser <a href="https://edisheet.hanzilla.co" target="_blank" rel="noopener noreferrer">EDISheet</a> running this reconciliation and Safe Harbor pipeline locally.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../08-4q-2026-ifta-fuel-tax-surcharges-diesel-math/"><span class="pager-dir">&larr; Previous Guide (08)</span><span class="pager-title">4Q 2026 IFTA Fuel Tax Math: Fleet MPG, KY/IN/VA Non-Offsettable Surcharges…</span></a><a class="pager-link" href="../10-yc-post-money-safe-iterative-option-pool-shuffle-math/"><span class="pager-dir">Next Guide (10) &rarr;</span><span class="pager-title">Post-Money YC SAFE Stacking &amp; Iterative Option Pool Shuffle Math: Exact…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

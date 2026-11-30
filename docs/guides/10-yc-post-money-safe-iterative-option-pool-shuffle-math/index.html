@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Post-Money YC SAFE Stacking &amp; Iterative Option Pool Shuffle Math</title>
+  <meta name="description" content="Exact fixed-point formulas and damped Node.js solver for stacked YC Post-Money SAFEs, accrued-interest convertible notes, pre-money vs. post-money Series A…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/10-yc-post-money-safe-iterative-option-pool-shuffle-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Post-Money YC SAFE Stacking &amp; Iterative Option Pool Shuffle Math" />
+  <meta property="og:description" content="Exact fixed-point formulas and damped Node.js solver for stacked YC Post-Money SAFEs, accrued-interest convertible notes, pre-money vs. post-money Series A…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/10-yc-post-money-safe-iterative-option-pool-shuffle-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Post-Money YC SAFE Stacking &amp; Iterative Option Pool Shuffle Math" />
+  <meta name="twitter:description" content="Exact fixed-point formulas and damped Node.js solver for stacked YC Post-Money SAFEs, accrued-interest convertible notes, pre-money vs. post-money Series A…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Post-Money YC SAFE Stacking & Iterative Option Pool Shuffle Math: Exact Fixed-Point Formulas & Worked Series A Cap Table","description":"Exact fixed-point formulas and damped Node.js solver for stacked YC Post-Money SAFEs, accrued-interest convertible notes, pre-money vs. post-money Series A…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/10-yc-post-money-safe-iterative-option-pool-shuffle-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/10-yc-post-money-safe-iterative-option-pool-shuffle-math/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, startups, finance, algorithms","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 10</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Post-Money YC SAFE Stacking &amp; Iterative Option Pool Shuffle Math: Exact Fixed-Point Formulas &amp; Worked Series A Cap Table</h1>
+        <div class="article-meta">
+          <span>Guide 10 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/10-yc-post-money-safe-iterative-option-pool-shuffle-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">startups</span><span class="tag">finance</span><span class="tag">algorithms</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Modeling a Series A with <strong>two stacked YC Post-Money SAFEs</strong>, an <strong>interest-bearing bridge convertible note</strong>, and a <strong>10% post-closing unallocated option pool</strong> triggers Excel circular-reference errors because of <strong>algebraic coupling</strong>. Three unknowns depend simultaneously on one another:</p>
+<ol><li>The <strong>Series A share price</strong> (<code>p</code>),</li><li><strong>Total converting SAFE/Note shares</strong> (<code>S</code>), and</li><li>The <strong>option pool top-up shares</strong> (<code>U</code>) needed to hit an exact post-closing unallocated ESOP fraction (<code>τ</code>).</li></ol>
+<p>Below is the exact coupled fixed-point system, damped relaxation convergence method, runnable Node.js solver, and a verified Series A cap table quantifying <strong>Pre-Money Option Pool Shuffle</strong> vs. <strong>Post-Money Pool</strong> dilution.</p>
+<h2 id="1-exact-coupled-fixed-point-equations-p-s-u">1. Exact Coupled Fixed-Point Equations <code>(p, S, U)</code></h2>
+<p>Let <code>E = F + O_issued + O_unalloc</code> denote pre-existing fully diluted shares, <code>V_pre</code> pre-money valuation, <code>I_new</code> new Series A cash, and <code>τ = targetPostPoolPct / 100</code>.</p>
+<h3 id="equation-1-conversion-denominators-accrued-balances">Equation 1: Conversion Denominators &amp; Accrued Balances</h3>
+<ul><li><strong>YC 2018+ Post-Money SAFE:</strong> <code>Company Capitalization</code> equals <code>safeCap = E + S</code> (includes all converting SAFEs/notes; excludes Series A new shares and pool top-up).</li><li><strong>Pre-Money SAFE / Convertible Note:</strong> Cap denominator equals <code>preCap = E + U_pre</code> (<code>U_pre = U</code> under pre-money shuffle, <code>0</code> under post-money pool). Accrued note balance is <code>A = P * (1 + r * m/12)</code> (simple) or <code>P * (1 + r)^(m/12)</code> (compound).</li></ul>
+<p>Each instrument converts at its lowest eligible price:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">c_i = min( p,  p * (1 - d_i),  cap_i / denom_i )
+S   = sum_i( A_i / c_i )</code></pre></div>
+<h3 id="equation-2-3-share-price-lead-shares-option-pool-top-up">Equation 2 &amp; 3: Share Price, Lead Shares &amp; Option Pool Top-Up</h3>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">p          = V_pre / (E + S + U_pre)        // U_pre = U (pre_money) or 0 (post_money)
+L          = I_new / p
+totalPost  = (E + S + L - O_unalloc) / (1 - τ)
+U          = max(0, τ * totalPost - O_unalloc)</code></pre></div>
+<p>Under <strong><code>pre_money</code></strong>, <code>U</code> lowers <code>p</code>, increasing <code>L</code> so the Series A lead locks in <code>I_new / (V_pre + I_new) = 20.00%</code> while <strong>pre-Series-A holders absorb 100% of the pool top-up</strong>.</p>
+<h3 id="damped-relaxation-055-yc-pro-rata-side-letters">Damped Relaxation (<code>α = 0.55</code>) &amp; YC Pro-Rata Side Letters</h3>
+<p>Plain fixed-point iteration can oscillate when discount notes sit atop large post-money SAFEs. Damped updates <strong><code>x_{k+1} = 0.45 * x_k + 0.55 * F(x_k)</code></strong> across <code>(p, S, U)</code> converge monotonically to relative error <code>&lt; 1e-10</code>. For SAFE holders with a <strong>YC Pro-Rata Side Letter</strong>, allocation sizes off pre-round ownership:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">proRataUsd_i = I_new * (shares_i / (E + S))</code></pre></div>
+<h2 id="2-runnable-nodejs-fixed-point-cap-table-solver">2. Runnable Node.js Fixed-Point Cap Table Solver</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+function accrued(i) {
+  if (i.type !== &#x27;convertible_note&#x27;) return i.investment;
+  const r = (i.rate || 0) / 100, y = (i.months || 0) / 12;
+  return i.compound ? i.investment * Math.pow(1 + r, y) : i.investment * (1 + r * y);
+}
+
+export function solveSeriesA(cfg) {
+  const E = cfg.founders + cfg.issued + cfg.unalloc;
+  const tau = cfg.targetPoolPct / 100, isPre = cfg.shuffle === &#x27;pre_money&#x27;;
+  let p = cfg.preMoney / E, S = 0, U = 0, iter = 0;
+
+  for (let k = 1; k &lt;= 300; k += 1) {
+    iter = k;
+    const safeCap = E + S, preCap = E + (isPre ? U : 0);
+    let nextS = 0;
+    for (const inst of cfg.instruments) {
+      const discP = inst.disc ? p * (1 - inst.disc / 100) : Infinity;
+      const capP = inst.cap ? inst.cap / (inst.type === &#x27;post_money_safe&#x27; ? safeCap : preCap) : Infinity;
+      nextS += accrued(inst) / Math.min(p, discP, capP);
+    }
+    const nextP = cfg.preMoney / (E + nextS + (isPre ? U : 0));
+    const L = cfg.newCash / nextP;
+    const nextU = Math.max(0, tau * ((E + nextS + L - cfg.unalloc) / (1 - tau)) - cfg.unalloc);
+    const err = Math.max(Math.abs(nextP - p) / p, Math.abs(nextS - S) / (nextS + E), Math.abs(nextU - U) / (nextU + E));
+    p = 0.45 * p + 0.55 * nextP;
+    S = 0.45 * S + 0.55 * nextS;
+    U = 0.45 * U + 0.55 * nextU;
+    if (err &lt; 1e-10) break;
+  }
+
+  const safeCap = E + S, L = cfg.newCash / p, totalPost = safeCap + U + L;
+  return {
+    shuffle: cfg.shuffle, iter, sharePrice: +p.toFixed(4), postVal: +(totalPost * p).toFixed(2),
+    poolTopUp: Math.round(U), leadShares: Math.round(L), totalPost: Math.round(totalPost),
+    founderPct: +((cfg.founders / totalPost) * 100).toFixed(2),
+    leadPct: +((L / totalPost) * 100).toFixed(2),
+    unallocPct: +(((cfg.unalloc + U) / totalPost) * 100).toFixed(2),
+  };
+}
+
+const deal = {
+  founders: 9_000_000, issued: 400_000, unalloc: 600_000,
+  preMoney: 24_000_000, newCash: 6_000_000, targetPoolPct: 10,
+  instruments: [
+    { type: &#x27;post_money_safe&#x27;, investment: 800_000, cap: 8_000_000, disc: 0 },
+    { type: &#x27;post_money_safe&#x27;, investment: 1_500_000, cap: 15_000_000, disc: 20 },
+    { type: &#x27;convertible_note&#x27;, investment: 500_000, cap: 30_000_000, disc: 20, rate: 6, months: 12 },
+  ],
+};
+console.log(solveSeriesA({ ...deal, shuffle: &#x27;pre_money&#x27; }));
+console.log(solveSeriesA({ ...deal, shuffle: &#x27;post_money&#x27; }));</code></pre></div>
+<h2 id="3-verified-worked-series-a-cap-table-24m-pre-6m-new-10-esop">3. Verified Worked Series A Cap Table (<code>$24M</code> Pre / <code>$6M</code> New / 10% ESOP)</h2>
+<p>Stack: Founders <code>9,000,000</code> (Maya <code>5M</code>, Devon <code>4M</code>) + Issued ESOP <code>400K</code> + Unallocated ESOP <code>600K</code> (<code>E = 10M</code>); Pre-Seed SAFE <code>$800K @ $8M</code> cap (pro-rata); Seed SAFE <code>$1.5M @ $15M</code> cap / 20% disc (pro-rata); Bridge Note <code>$500K @ 6%</code> simple for 12 mo (<strong><code>$530,000</code> accrued</strong>), <code>$30M</code> cap / 20% disc.</p>
+<p>Under <strong><code>pre_money</code></strong> shuffle, the solver converges in <strong><code>42</code> iterations</strong> to <strong><code>$1.6951/sh</code></strong> (<code>$1.695116</code>, <code>safeCapShares = 12,988,536</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Stakeholder</th><th style="text-align:right">Conv. / Issue Price</th><th style="text-align:right">Shares</th><th style="text-align:right">Pre-Round %</th><th style="text-align:right">Post-Money %</th><th style="text-align:right">Implied Value</th></tr></thead><tbody><tr><td>Maya Lin (CEO) + Devon Patel (CTO)</td><td style="text-align:right">—</td><td style="text-align:right">9,000,000</td><td style="text-align:right">90.00%</td><td style="text-align:right"><strong>50.85%</strong></td><td style="text-align:right"><code>$15,256,040</code></td></tr><tr><td>Issued Employee Options</td><td style="text-align:right">—</td><td style="text-align:right">400,000</td><td style="text-align:right">4.00%</td><td style="text-align:right"><strong>2.26%</strong></td><td style="text-align:right"><code>$678,046</code></td></tr><tr><td>Unallocated Pool (<code>600K</code> + <code>1,169,791</code> top-up)</td><td style="text-align:right">—</td><td style="text-align:right">1,769,791</td><td style="text-align:right">6.00%</td><td style="text-align:right"><strong>10.00%</strong></td><td style="text-align:right"><code>$3,000,000</code></td></tr><tr><td>Pre-Seed SAFE (<code>$800K @ $8M</code> Cap)</td><td style="text-align:right"><code>$0.6159</code> (Cap)</td><td style="text-align:right">1,298,854</td><td style="text-align:right">—</td><td style="text-align:right"><strong>7.34%</strong></td><td style="text-align:right"><code>$2,201,707</code></td></tr><tr><td>Seed SAFE (<code>$1.5M @ $15M</code> Cap)</td><td style="text-align:right"><code>$1.1549</code> (Cap)</td><td style="text-align:right">1,298,854</td><td style="text-align:right">—</td><td style="text-align:right"><strong>7.34%</strong></td><td style="text-align:right"><code>$2,201,707</code></td></tr><tr><td>Bridge Note (<code>$530K</code> accrued @ 20% Disc)</td><td style="text-align:right"><code>$1.3561</code> (Disc)</td><td style="text-align:right">390,829</td><td style="text-align:right">—</td><td style="text-align:right"><strong>2.21%</strong></td><td style="text-align:right"><code>$662,500</code></td></tr><tr><td>Series A Lead (<code>$6.0M</code>)</td><td style="text-align:right"><code>$1.6951</code> (Priced)</td><td style="text-align:right">3,539,582</td><td style="text-align:right">—</td><td style="text-align:right"><strong>20.00%</strong></td><td style="text-align:right"><code>$6,000,000</code></td></tr><tr><td><strong>Total Fully Diluted</strong></td><td style="text-align:right">—</td><td style="text-align:right"><strong>17,697,909</strong></td><td style="text-align:right"><strong>100.00%</strong></td><td style="text-align:right"><strong>100.00%</strong></td><td style="text-align:right"><strong><code>$30,000,000</code></strong></td></tr></tbody></table></div>
+<p>Key invariants verified: both post-money SAFEs lock exact <strong><code>10.00%</code> pre-Series-A</strong> (<code>1,298,854 / 12,988,536</code>) and receive <strong><code>$600,000</code></strong> each in pro-rata rights (<code>$1,200,000</code> combined); the Bridge Note switches to its 20% discount (<code>$530K / 0.80 = $662,500</code> exact).</p>
+<h2 id="4-pre-money-shuffle-vs-post-money-pool-impact">4. Pre-Money Shuffle vs. Post-Money Pool Impact</h2>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th style="text-align:right">Pre-Money Shuffle</th><th style="text-align:right">Post-Money Pool</th><th style="text-align:right">Delta</th></tr></thead><tbody><tr><td><strong>Series A Share Price</strong></td><td style="text-align:right"><code>$1.6951</code></td><td style="text-align:right"><strong><code>$1.8538</code></strong></td><td style="text-align:right"><strong><code>+$0.1586/sh</code> (<code>+9.36%</code>)</strong></td></tr><tr><td><strong>Pool Top-Up / Total Post Shares</strong></td><td style="text-align:right"><code>+1,169,791</code> / <code>17,697,909</code></td><td style="text-align:right"><code>+1,131,490</code> / <code>17,314,902</code></td><td style="text-align:right"><code>-383,007</code> shares</td></tr><tr><td><strong>Implied Post-Money Valuation</strong></td><td style="text-align:right"><code>$30,000,000</code></td><td style="text-align:right"><code>$32,097,500</code></td><td style="text-align:right"><code>+$2,097,500</code></td></tr><tr><td><strong>Founder Total Ownership</strong></td><td style="text-align:right"><strong><code>50.85%</code></strong></td><td style="text-align:right"><strong><code>51.98%</code></strong></td><td style="text-align:right"><strong><code>+1.12%</code> saved</strong></td></tr><tr><td><strong>Series A Lead Ownership</strong></td><td style="text-align:right"><strong><code>20.00%</code></strong></td><td style="text-align:right"><code>18.69%</code></td><td style="text-align:right"><code>-1.31%</code> shared dilution</td></tr></tbody></table></div>
+<p>Before wire closing, counsel rounds share price to 4–5 decimals and truncates shares downward (<code>Math.floor</code>) to avoid fractional issuance—and remember that <code>1x</code>/participating liquidation preferences compound this ownership delta at exit.</p>
+<blockquote><p><em>Disclaimer: Quantitative engineering reference for startup equity modeling—not legal, tax, or investment advice. Verify exact <code>Company Capitalization</code> definitions, shadow preferred terms, and closing schedules with startup corporate counsel.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/yc-safe-captable-cli" target="_blank" rel="noopener noreferrer">yc-safe-captable-cli</a> and browser-local cap table &amp; waterfall engine <a href="https://capsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">CapSheet</a> running this exact fixed-point solver client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../09-zero-phi-x12-835-era-parser-carc-rarc-hipaa/"><span class="pager-dir">&larr; Previous Guide (09)</span><span class="pager-title">Zero-PHI ANSI X12 835 ERA Remittance Parsing: BPR $0.00 Balance…</span></a><a class="pager-link" href="../11-2026-irs-form-941-w2-reconciliation-california-futa/"><span class="pager-dir">Next Guide (11) &rarr;</span><span class="pager-title">2026 IRS Form 941-to-W-2/W-3 Reconciliation &amp; California 1.5% FUTA Credit…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

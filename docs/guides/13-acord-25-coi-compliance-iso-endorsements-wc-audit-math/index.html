@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Automating ACORD 25 Subcontractor COI Audits | Hanzilla</title>
+  <meta name="description" content="Engineering spec for offline ACORD 25 subcontractor COI auditing: 4-policy expiration tracking, ISO CG 20 10/20 37/24 04/20 01 endorsement enforcement, draw…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/13-acord-25-coi-compliance-iso-endorsements-wc-audit-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Automating ACORD 25 Subcontractor COI Audits | Hanzilla" />
+  <meta property="og:description" content="Engineering spec for offline ACORD 25 subcontractor COI auditing: 4-policy expiration tracking, ISO CG 20 10/20 37/24 04/20 01 endorsement enforcement, draw…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/13-acord-25-coi-compliance-iso-endorsements-wc-audit-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Automating ACORD 25 Subcontractor COI Audits | Hanzilla" />
+  <meta name="twitter:description" content="Engineering spec for offline ACORD 25 subcontractor COI auditing: 4-policy expiration tracking, ISO CG 20 10/20 37/24 04/20 01 endorsement enforcement, draw…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Automating ACORD 25 Subcontractor COI Audits: ISO CG 20 10/20 37/24 04 Checks, Pay-Hold Gates & NCCI Workers' Comp Penalty Math","description":"Engineering spec for offline ACORD 25 subcontractor COI auditing: 4-policy expiration tracking, ISO CG 20 10/20 37/24 04/20 01 endorsement enforcement, draw…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/13-acord-25-coi-compliance-iso-endorsements-wc-audit-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/13-acord-25-coi-compliance-iso-endorsements-wc-audit-math/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, construction, compliance, automation","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 13</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Automating ACORD 25 Subcontractor COI Audits: ISO CG 20 10/20 37/24 04 Checks, Pay-Hold Gates &amp; NCCI Workers&#x27; Comp Penalty Math</h1>
+        <div class="article-meta">
+          <span>Guide 13 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/13-acord-25-coi-compliance-iso-endorsements-wc-audit-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">construction</span><span class="tag">compliance</span><span class="tag">automation</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>General contractors lose five figures at annual Workers&#x27; Compensation audits despite keeping a &quot;green&quot; COI spreadsheet. Two design bugs cause almost every failure: collapsing <strong>four separate policy expiration dates</strong> (GL, Auto, WC, Umbrella) into one column, and trusting <strong>ACORD 25 Description-of-Operations text</strong> instead of attached <strong>ISO endorsement forms</strong> (<code>CG 20 10</code>, <code>CG 20 37</code>, <code>CG 24 04</code>, <code>CG 20 01</code>). Because ACORD 25 explicitly <em>&quot;confers no rights upon the certificate holder,&quot;</em> AP draw gates must enforce deterministic policy, endorsement, and W-9/license checks locally before cutting progress checks—keeping subcontractor EINs and contract schedules off third-party clouds.</p>
+<h2 id="1-the-4-policy-state-machine-iso-endorsements-pay-hold-gates">1. The 4-Policy State Machine, ISO Endorsements &amp; Pay-Hold Gates</h2>
+<p>Subcontractors frequently carry staggered carrier renewals (e.g., active GL in April while Workers&#x27; Comp lapses in November). Every vendor row must clear four independent gates:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Draw Gate Audit (asOf = 2026-11-30, alertDays = 30)
+ ├─ 1. Four Policies: GL ($1M/$2M) | Auto ($1M) | WC EL ($1M or verified state exemption) | Umbrella ($2M)
+ ├─ 2. Attached ISO Forms: CG 20 10 (AI Ongoing) + CG 20 37 (AI Completed) + CG 24 04 (Waiver) + CG 20 01 (P&amp;NC)
+ ├─ 3. Draw Docs: Signed Form W-9 + Active State Trade License + Exact Certificate Holder Match
+ └─ 4. Verdict:
+       ├─ Any expired/missing/low limit, unverified WC exemption, missing ISO, or missing doc ─► PAY_HOLD (exit 1)
+       ├─ Zero blockers, &gt;= 1 policy expires within 30 days                                   ─► EXPIRING_30D
+       └─ All 4 policies &gt; 30d + all ISO forms + all draw gates verified                      ─► PASS</code></pre></div>
+<p>Watch the <strong>sole-proprietor WC trap</strong>: an <code>&quot;Exempt&quot;</code> checkbox without a <strong>verified state exemption certificate</strong> on file is billed identically to an uninsured subcontractor at WC audit and must hard-block as <code>PAY_HOLD</code>.</p>
+<h2 id="2-ncci-retroactive-wc-penalty-math-rfc-5545-ics-folding">2. NCCI Retroactive WC Penalty Math &amp; RFC 5545 <code>.ics</code> Folding</h2>
+<p>When a GC&#x27;s Workers&#x27; Comp insurer discovers an uninsured, expired, or unverified-exemption subcontractor during policy-year audit, it adds that vendor&#x27;s payments onto the GC&#x27;s payroll at the trade&#x27;s <strong>NCCI manual rate</strong>:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">EstimatedPenalty = (SubcontractAmount × CostBasisPct / 100) / 100 × NcciRatePer100 × EMR</code></pre></div>
+<p>Without itemized labor/material invoices, carriers routinely audit <strong><code>100%</code> of total subcontract value</strong>. Documented labor splits (e.g., <code>80%</code>) shrink the base, while an elevated <strong>EMR (<code>1.15</code>)</strong> scales every penalty dollar:</p>
+<div class="table-wrap"><table><thead><tr><th>Trade Class (NCCI)</th><th style="text-align:right">Rate / <code>$100</code></th><th style="text-align:right"><code>$50K</code> Sub @ <code>100%</code> / <code>1.00</code> EMR</th><th style="text-align:right"><code>$50K</code> Sub @ <code>80%</code> / <code>1.15</code> EMR</th></tr></thead><tbody><tr><td>Roofing (<code>5551</code>) / Demolition (<code>5701</code>)</td><td style="text-align:right"><code>$18.50</code> / <code>$16.40</code></td><td style="text-align:right"><strong><code>$9,250.00</code></strong> / <strong><code>$8,200.00</code></strong></td><td style="text-align:right"><code>$8,510.00</code> / <code>$7,544.00</code></td></tr><tr><td>Steel (<code>5040</code>) / Framing (<code>5645</code>)</td><td style="text-align:right"><code>$14.80</code> / <code>$11.20</code></td><td style="text-align:right"><strong><code>$7,400.00</code></strong> / <strong><code>$5,600.00</code></strong></td><td style="text-align:right"><code>$6,808.00</code> / <code>$5,152.00</code></td></tr><tr><td>Concrete (<code>5221</code>) / Electrical (<code>5190</code>)</td><td style="text-align:right"><code>$7.80</code> / <code>$3.40</code></td><td style="text-align:right"><code>$3,900.00</code> / <code>$1,700.00</code></td><td style="text-align:right"><code>$3,588.00</code> / <code>$1,564.00</code></td></tr></tbody></table></div>
+<p>To catch renewals before AP holds fire, export <strong>RFC 5545 <code>.ics</code></strong> calendars (CRLF <code>\r\n</code>, 75-octet folding) with <strong><code>-P30D</code></strong> and <strong><code>-P7D</code></strong> <code>VALARM</code> triggers on all four policy dates per subcontractor.</p>
+<h2 id="3-runnable-nodejs-acord-25-pay-hold-wc-exposure-engine">3. Runnable Node.js ACORD 25 Pay-Hold &amp; WC Exposure Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const NCCI = { Roofing: [&#x27;5551&#x27;, 18.5], Demolition: [&#x27;5701&#x27;, 16.4], Framing: [&#x27;5645&#x27;, 11.2], Concrete: [&#x27;5221&#x27;, 7.8] };
+const diffD = (exp, asOf) =&gt; Math.round((Date.parse(`${exp}T00:00:00Z`) - Date.parse(`${asOf}T00:00:00Z`)) / 86400000);
+
+export function auditSub(v, asOf = &#x27;2026-11-30&#x27;, win = 30) {
+  const holds = [], warns = [];
+  let wcExpd = false;
+  for (const [k, exp, lim, min] of [[&#x27;GL&#x27;, v.glExp, v.glOcc, 1e6], [&#x27;Auto&#x27;, v.autoExp, v.autoLim, 1e6], [&#x27;Umb&#x27;, v.umbExp, v.umbLim, 2e6]]) {
+    const d = exp ? diffD(exp, asOf) : null;
+    if (d === null) holds.push(`${k} MISSING`);
+    else if (d &lt; 0) holds.push(`${k} EXP ${-d}d`);
+    else if (d &lt;= win) warns.push(`${k} ${d}d`);
+    if (lim &lt; min) holds.push(`${k} &lt; $${min / 1e6}M`);
+  }
+  if (v.wcExempt) { if (!v.wcVerified) { holds.push(&#x27;WC EXEMPT_UNVERIFIED&#x27;); wcExpd = true; } }
+  else if (!v.wcExp) { holds.push(&#x27;WC MISSING&#x27;); wcExpd = true; }
+  else { const d = diffD(v.wcExp, asOf); if (d &lt; 0) { holds.push(`WC EXP ${-d}d`); wcExpd = true; } else if (d &lt;= win) warns.push(`WC ${d}d`); }
+  for (const f of [&#x27;cg2010&#x27;, &#x27;cg2037&#x27;, &#x27;cg2404&#x27;, &#x27;cg2001&#x27;, &#x27;w9&#x27;, &#x27;lic&#x27;, &#x27;holder&#x27;]) if (!v[f]) holds.push(`No ${f}`);
+  return { name: v.name, trade: v.trade, amt: v.amt, status: holds.length ? &#x27;PAY_HOLD&#x27; : warns.length ? &#x27;EXPIRING_30D&#x27; : &#x27;PASS&#x27;, wcExpd, notes: holds.length ? holds : warns };
+}
+
+export function wcCalc(list, emr = 1, basisPct = 100) {
+  const rows = list.filter((s) =&gt; s.wcExpd).map((s) =&gt; {
+    const [code, rate] = NCCI[s.trade] || [&#x27;5606&#x27;, 5.5];
+    const basis = r2(s.amt * basisPct / 100);
+    return { name: s.name, code, basis, penalty: r2((basis / 100) * rate * emr) };
+  });
+  return { rows, total: r2(rows.reduce((a, r) =&gt; a + r.penalty, 0)) };
+}
+
+const ok = { glExp: &#x27;2027-04-24&#x27;, glOcc: 1e6, autoExp: &#x27;2027-03-20&#x27;, autoLim: 1e6, umbExp: &#x27;2027-04-24&#x27;, umbLim: 2e6, cg2010: 1, cg2037: 1, cg2404: 1, cg2001: 1, w9: 1, lic: 1, holder: 1 };
+const res = [
+  { ...ok, name: &#x27;BlueLine Framing&#x27;, trade: &#x27;Framing&#x27;, amt: 76000, wcExempt: 1, wcVerified: 0 },
+  { ...ok, name: &#x27;Summit Roofing&#x27;, trade: &#x27;Roofing&#x27;, amt: 42500, wcExp: &#x27;2026-11-16&#x27;, cg2037: 0 },
+  { ...ok, name: &#x27;Titan Demo&#x27;, trade: &#x27;Demolition&#x27;, amt: 38000, wcExp: &#x27;&#x27;, umbLim: 1e6 },
+  { ...ok, name: &#x27;Ironclad Concrete&#x27;, trade: &#x27;Concrete&#x27;, amt: 62000, glExp: &#x27;2026-12-11&#x27;, wcExp: &#x27;2027-04-15&#x27; },
+  { ...ok, name: &#x27;SoloCraft Millwork&#x27;, trade: &#x27;General&#x27;, amt: 24000, wcExempt: 1, wcVerified: 1 },
+].map((v) =&gt; auditSub(v));
+console.log(res.map(({ name, status, notes }) =&gt; ({ name, status, notes })));
+console.log(&#x27;1.00/100%:&#x27;, wcCalc(res, 1.0, 100), &#x27;\n1.15/80%:&#x27;, wcCalc(res, 1.15, 80));</code></pre></div>
+<h2 id="4-verified-worked-audit-16-subcontractor-gc-register-895000">4. Verified Worked Audit: 16-Subcontractor GC Register (<code>$895,000</code>)</h2>
+<p>Running <code>acord25-coi-tracker-cli</code> as of <strong><code>2026-11-30</code></strong> yields <strong><code>6 PASS</code></strong>, <strong><code>3 EXPIRING_30D</code></strong>, and <strong><code>7 PAY_HOLD</code></strong>—blocking <strong><code>$401,500</code></strong> of <code>$895,000</code> draw volume (3 missing ISO forms, 3 missing draw gates, 3 exposed WC subs):</p>
+<div class="table-wrap"><table><thead><tr><th>Subcontractor</th><th style="text-align:center">Status</th><th>Blocking / Warning Findings (<code>2026-11-30</code>)</th></tr></thead><tbody><tr><td>Summit Ridge Roofing LLC</td><td style="text-align:center"><strong><code>PAY_HOLD</code></strong></td><td>WC expired 14d (<code>2026-11-16</code>); missing <code>CG 20 37</code></td></tr><tr><td>Apex Structural Steel</td><td style="text-align:center"><strong><code>PAY_HOLD</code></strong></td><td>All 4 policies active (<code>2027-05-01</code>); missing <code>CG 20 37</code> &amp; <code>CG 20 01</code></td></tr><tr><td>BlueLine Commercial Framing</td><td style="text-align:center"><strong><code>PAY_HOLD</code></strong></td><td>Unverified WC exemption (<code>EXEMPT_UNVERIFIED</code>)</td></tr><tr><td>Titan Demolition &amp; Wrecking</td><td style="text-align:center"><strong><code>PAY_HOLD</code></strong></td><td>Missing WC policy/exp; Umbrella <code>$1M</code> vs. <code>$2M</code> req</td></tr><tr><td>ClearView Glazing</td><td style="text-align:center"><strong><code>PAY_HOLD</code></strong></td><td>Missing <code>CG 24 04</code> Waiver; Cert Holder mismatch</td></tr><tr><td>Metro Drywall / GreenScape</td><td style="text-align:center"><strong><code>PAY_HOLD</code></strong> (2)</td><td>GL <code>$500K/$1M</code> + no W-9; Auto exp 5d + no Trade License</td></tr><tr><td>Ironclad / Copperhead / Keystone</td><td style="text-align:center"><code>EXPIRING_30D</code> (3)</td><td>GL in <code>11d</code>, Auto in <code>22d</code>, WC in <code>6d</code> (<code>2026-12-06</code>)</td></tr><tr><td>SoloCraft Millwork + 5 Trades</td><td style="text-align:center"><code>PASS</code> (6)</td><td>Verified WC exemption (<code>EXEMPT OK</code>) &amp; all 4 ISO forms</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Exposed WC Sub (3 of 16)</th><th style="text-align:center">NCCI / Rate</th><th style="text-align:right">Subcontract</th><th style="text-align:right">Penalty (<code>1.00 / 100%</code>)</th><th style="text-align:right">Penalty (<code>1.15 / 80%</code>)</th></tr></thead><tbody><tr><td>BlueLine Commercial Framing</td><td style="text-align:center"><code>5645</code> / <code>$11.20</code></td><td style="text-align:right"><code>$76,000.00</code></td><td style="text-align:right"><strong><code>$8,512.00</code></strong></td><td style="text-align:right"><code>$7,831.04</code></td></tr><tr><td>Summit Ridge Roofing LLC</td><td style="text-align:center"><code>5551</code> / <code>$18.50</code></td><td style="text-align:right"><code>$42,500.00</code></td><td style="text-align:right"><strong><code>$7,862.50</code></strong></td><td style="text-align:right"><code>$7,233.50</code></td></tr><tr><td>Titan Demolition &amp; Wrecking</td><td style="text-align:center"><code>5701</code> / <code>$16.40</code></td><td style="text-align:right"><code>$38,000.00</code></td><td style="text-align:right"><strong><code>$6,232.00</code></strong></td><td style="text-align:right"><code>$5,733.44</code></td></tr><tr><td><strong>Total WC Audit Exposure</strong></td><td style="text-align:center">—</td><td style="text-align:right"><strong><code>$156,500.00</code></strong></td><td style="text-align:right"><strong><code>$22,606.50</code></strong></td><td style="text-align:right"><strong><code>$20,797.98</code></strong></td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Informational screening and math reference only—not legal, insurance brokerage, coverage determination, or underwriting advice. An ACORD 25 confers no rights; confirm actual policy wording, ISO endorsements, independent state rating bureau rates (CA WCIRB, NY CIRB, PA PCRB), and exemption validity with a licensed broker or construction attorney.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/acord25-coi-tracker-cli" target="_blank" rel="noopener noreferrer">acord25-coi-tracker-cli</a> and browser-local COI tracker <a href="https://coicheck.hanzilla.co" target="_blank" rel="noopener noreferrer">COICheck</a> running these ACORD 25, ISO endorsement, and NCCI WC audit checks client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../12-2026-schedule-e-macrs-100-bonus-depreciation-split-mileage/"><span class="pager-dir">&larr; Previous Guide (12)</span><span class="pager-title">2026 IRS Schedule E Landlord Tax Math: 27.5-Yr MACRS, P.L. 119-21 100% Bonus…</span></a><a class="pager-link" href="../14-fy2027-cbp-mpf-hmf-section-301-landed-cost-tariff-math/"><span class="pager-dir">Next Guide (14) &rarr;</span><span class="pager-title">FY 2027 US Import Duty &amp; Landed Cost Engineering: CBP MPF ($34.58–$670.86)…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

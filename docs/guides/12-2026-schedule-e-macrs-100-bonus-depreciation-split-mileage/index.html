@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 IRS Schedule E Landlord Tax Math | Hanzilla</title>
+  <meta name="description" content="Engineering spec for 2026 IRS Schedule E rental workpapers: 27.5-yr Pub. 946 Table A-6 MACRS, P.L. 119-21 100% vs. 20% bonus depreciation (Jan 19, 2025…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/12-2026-schedule-e-macrs-100-bonus-depreciation-split-mileage/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="2026 IRS Schedule E Landlord Tax Math | Hanzilla" />
+  <meta property="og:description" content="Engineering spec for 2026 IRS Schedule E rental workpapers: 27.5-yr Pub. 946 Table A-6 MACRS, P.L. 119-21 100% vs. 20% bonus depreciation (Jan 19, 2025…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/12-2026-schedule-e-macrs-100-bonus-depreciation-split-mileage/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="2026 IRS Schedule E Landlord Tax Math | Hanzilla" />
+  <meta name="twitter:description" content="Engineering spec for 2026 IRS Schedule E rental workpapers: 27.5-yr Pub. 946 Table A-6 MACRS, P.L. 119-21 100% vs. 20% bonus depreciation (Jan 19, 2025…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"2026 IRS Schedule E Landlord Tax Math: 27.5-Yr MACRS, P.L. 119-21 100% Bonus Depreciation & 72.5¢/76.0¢ Split-Year Mileage","description":"Engineering spec for 2026 IRS Schedule E rental workpapers: 27.5-yr Pub. 946 Table A-6 MACRS, P.L. 119-21 100% vs. 20% bonus depreciation (Jan 19, 2025…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/12-2026-schedule-e-macrs-100-bonus-depreciation-split-mileage/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/12-2026-schedule-e-macrs-100-bonus-depreciation-split-mileage/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, realestate, accounting, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 12</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>2026 IRS Schedule E Landlord Tax Math: 27.5-Yr MACRS, P.L. 119-21 100% Bonus Depreciation &amp; 72.5¢/76.0¢ Split-Year Mileage</h1>
+        <div class="article-meta">
+          <span>Guide 12 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/12-2026-schedule-e-macrs-100-bonus-depreciation-split-mileage.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">realestate</span><span class="tag">accounting</span><span class="tag">fintech</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Generic landlord spreadsheets break in <strong>Tax Year 2026</strong> for three statutory reasons: <strong>P.L. 119-21</strong> (<code>IRC § 168(k)</code> / <strong>IRS Notice 2026-11</strong>) restores <strong>100% Bonus Depreciation</strong> for short-life cost-segregation property acquired <strong>after January 19, 2025</strong> (pre-cutoff acquisitions remain at <strong>20%</strong> TCJA phase-down); the IRS split 2026 standard mileage at <strong>July 1, 2026</strong> between <strong><code>72.5¢/mi</code></strong> (<strong>Notice 2026-10</strong>) and <strong><code>76.0¢/mi</code></strong> (<strong>Announcement 2026-11</strong>); and <strong>Rev. Proc. 2025-32 § 4.26</strong> raised <strong>§ 199A QBI</strong> thresholds to <strong><code>$201,750</code></strong> Single / <strong><code>$403,500</code></strong> MFJ. Running Schedule E rollups, MACRS schedules, and mileage logs locally keeps bank CSVs and property addresses off third-party clouds.</p>
+<h2 id="1-275-yr-mid-month-macrs-pl-119-21-100-vs-20-bonus-cutoff">1. 27.5-Yr Mid-Month MACRS &amp; P.L. 119-21 <code>100%</code> vs. <code>20%</code> Bonus Cutoff</h2>
+<p>Residential rentals depreciate over <strong>27.5 years</strong> using the <strong>Mid-Month Convention</strong> (<strong>IRS Pub. 946 Table A-6</strong>; commercial uses 39-year <strong>Table A-7a</strong>). Non-depreciable land must be carved out first:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Acquisition Basis ($500,000) ─► Land (20% = $100,000, non-depreciable) + Depreciable ($400,000)
+ ├─ 27.5-Yr Building (75% = $300,000) ──► Pub. 946 Table A-6 (Month 3 Yr 1 = 2.879% = $8,637)
+ └─ 5-Yr Cost Segregation (25% = $100,000):
+     ├─ Acquired &gt; Jan 19, 2025 (P.L. 119-21) ──► 100% Bonus ($100,000) + $0 Reg  = $108,637 Yr 1
+     └─ Acquired &lt;= Jan 19, 2025 (TCJA)       ──► 20% Bonus ($20,000) + 20% A-1 ($16,000) = $44,637 Yr 1</code></pre></div>
+<p>For <strong><code>$500,000</code></strong> residential property (<code>20%</code> land, <code>25%</code> 5-yr cost seg, placed in service <strong>March 2026 — Month 3</strong>), that single acquisition-date bit shifts <strong><code>+$64,000.00</code></strong> in Year 1 deductions:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">Yr</th><th style="text-align:right">Cal. Yr</th><th style="text-align:right">Bldg A-6</th><th style="text-align:right">Bldg MACRS</th><th style="text-align:right"><code>100%</code> Bonus (<code>&gt;Jan 19, 2025</code>)</th><th style="text-align:right"><code>20%</code> Bonus (<code>&lt;=Jan 19, 2025</code>)</th><th style="text-align:right">Delta</th></tr></thead><tbody><tr><td style="text-align:right"><strong>1</strong></td><td style="text-align:right"><strong>2026</strong></td><td style="text-align:right"><code>2.879%</code></td><td style="text-align:right"><code>$8,637.00</code></td><td style="text-align:right"><strong><code>$108,637.00</code></strong></td><td style="text-align:right"><strong><code>$44,637.00</code></strong></td><td style="text-align:right"><strong><code>+$64,000.00</code></strong></td></tr><tr><td style="text-align:right">2</td><td style="text-align:right">2027</td><td style="text-align:right"><code>3.636%</code></td><td style="text-align:right"><code>$10,908.00</code></td><td style="text-align:right"><code>$10,908.00</code></td><td style="text-align:right"><code>$36,508.00</code> (<code>+$25,600</code>)</td><td style="text-align:right"><code>-$25,600.00</code></td></tr><tr><td style="text-align:right">3</td><td style="text-align:right">2028</td><td style="text-align:right"><code>3.636%</code></td><td style="text-align:right"><code>$10,908.00</code></td><td style="text-align:right"><code>$10,908.00</code></td><td style="text-align:right"><code>$26,268.00</code> (<code>+$15,360</code>)</td><td style="text-align:right"><code>-$15,360.00</code></td></tr><tr><td style="text-align:right">4–5</td><td style="text-align:right">2029–30</td><td style="text-align:right"><code>3.636%</code></td><td style="text-align:right"><code>$10,908/yr</code></td><td style="text-align:right"><code>$10,908/yr</code></td><td style="text-align:right"><code>$20,124/yr</code> (<code>+$9,216/yr</code>)</td><td style="text-align:right"><code>-$9,216/yr</code></td></tr><tr><td style="text-align:right">6</td><td style="text-align:right">2031</td><td style="text-align:right"><code>3.636%</code></td><td style="text-align:right"><code>$10,908.00</code></td><td style="text-align:right"><code>$10,908.00</code></td><td style="text-align:right"><code>$15,516.00</code> (<code>+$4,608</code>)</td><td style="text-align:right"><code>-$4,608.00</code></td></tr><tr><td style="text-align:right">7–27</td><td style="text-align:right">2032–52</td><td style="text-align:right"><code>3.636/3.637%</code></td><td style="text-align:right"><code>$10,908/$10,911</code></td><td style="text-align:right"><code>$10,908/$10,911</code></td><td style="text-align:right"><code>$10,908/$10,911</code></td><td style="text-align:right"><code>$0.00</code></td></tr><tr><td style="text-align:right">28</td><td style="text-align:right">2053</td><td style="text-align:right"><code>2.576%</code></td><td style="text-align:right"><code>$7,728.00</code></td><td style="text-align:right"><code>$7,728.00</code></td><td style="text-align:right"><code>$7,728.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr></tbody></table></div>
+<p>Table A-6 alternates <code>3.636%</code>/<code>3.637%</code> from Year 10 onward so accumulated depreciation reaches exact <strong><code>$400,000.00</code></strong> (<code>$0.00</code> ending basis) in Year 28.</p>
+<h2 id="2-split-year-mileage-2500-de-minimis-199a-469-guardrails">2. Split-Year Mileage, <code>$2,500</code> De Minimis &amp; § 199A / § 469 Guardrails</h2>
+<ol><li><strong>Split-Year Mileage (<code>2026-07-01</code>):</strong> Trips <code>&lt; &#x27;2026-07-01&#x27;</code> multiply by <strong><code>$0.725/mi</code></strong>; trips <code>&gt;= &#x27;2026-07-01&#x27;</code> multiply by <strong><code>$0.760/mi</code></strong>. Always output <strong>Form 4562 Part V</strong> Lines 30–32 (<code>business</code>, <code>commuting</code>, <code>other personal</code> miles).</li><li><strong><code>$2,500</code> De Minimis Safe Harbor (<code>Treas. Reg. § 1.263(a)-1(f)</code>):</strong> Flag every single <strong>Line 14 Repair</strong> invoice <code>&gt; $2,500</code> (<code>$5,000</code> with AFS) for Form 4562 capitalization review.</li><li><strong>2026 § 199A QBI &amp; § 469(i) PAL:</strong> Full 20% QBI applies below <strong><code>$201,750</code></strong> Single (<code>+$75K</code> phase-in) or <strong><code>$403,500</code></strong> MFJ (<code>+$150K</code>) with <strong><code>&gt;= 250</code></strong> rental-service hours (<strong>Rev. Proc. 2019-38</strong>; NNN leases excluded). Active-participation <strong>§ 469(i)</strong> <code>$25,000</code> rental loss allowance phases out at <code>50%</code> of MAGI over <code>$100,000</code> (zero at <code>$150,000</code>); excess losses carry forward on <strong>Form 8582</strong>.</li></ol>
+<h2 id="3-runnable-nodejs-2026-macrs-split-mileage-qbipal-engine">3. Runnable Node.js 2026 MACRS, Split-Mileage &amp; QBI/PAL Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const A6_YR1 = [3.485, 3.182, 2.879, 2.576, 2.273, 1.970, 1.667, 1.364, 1.061, 0.758, 0.455, 0.152];
+
+export function macrsYr1({ basis, landPct, month, costSegPct, afterJan19 }) {
+  const dep = r2(basis * (1 - landPct / 100)), cs = r2(dep * (costSegPct / 100)), bldg = r2(dep - cs);
+  const bldgYr1 = r2(bldg * (A6_YR1[month - 1] / 100));
+  const bonus = r2(cs * (afterJan19 ? 1.0 : 0.2));
+  const csReg = r2((cs - bonus) * 0.2);
+  return { bldgYr1, bonus, csReg, totalYr1: r2(bldgYr1 + bonus + csReg) };
+}
+
+export function splitMileage2026(trips, personal = 6000) {
+  let h1 = 0, h2 = 0;
+  for (const t of trips) (t.date &lt; &#x27;2026-07-01&#x27; ? (h1 += t.mi) : (h2 += t.mi));
+  const h1Ded = r2(h1 * 0.725), h2Ded = r2(h2 * 0.76), tot = r2(h1 + h2);
+  return { h1: r2(h1), h1Ded, h2: r2(h2), h2Ded, tot, line6: r2(h1Ded + h2Ded), bizPct: r2((tot / (tot + personal)) * 100) };
+}
+
+export function qbiPal2026({ net, ti, filing, hrs, nnn, magi }) {
+  const cap = filing === &#x27;mfj&#x27; ? 403500 : filing === &#x27;mfs&#x27; ? 201775 : 201750;
+  const qbi = net &gt; 0 &amp;&amp; !nnn &amp;&amp; hrs &gt;= 250 &amp;&amp; ti &lt;= cap ? r2(net * 0.2) : 0;
+  const palCap = r2(Math.max(0, 25000 - Math.min(25000, Math.max(0, (magi - 100000) * 0.5))));
+  const loss = net &lt; 0 ? Math.abs(net) : 0, allowed = r2(Math.min(loss, palCap));
+  return { qbi, allowed, suspendedForm8582: r2(loss - allowed) };
+}
+
+console.log(&#x27;100% Bonus:&#x27;, macrsYr1({ basis: 500000, landPct: 20, month: 3, costSegPct: 25, afterJan19: true }));
+console.log(&#x27;20% Bonus:&#x27;, macrsYr1({ basis: 500000, landPct: 20, month: 3, costSegPct: 25, afterJan19: false }));
+console.log(&#x27;Mileage:&#x27;, splitMileage2026([
+  { date: &#x27;2026-02-10&#x27;, mi: 115.2 }, { date: &#x27;2026-05-18&#x27;, mi: 224.0 }, { date: &#x27;2026-06-22&#x27;, mi: 26.8 },
+  { date: &#x27;2026-07-04&#x27;, mi: 76.8 }, { date: &#x27;2026-09-12&#x27;, mi: 224.0 }, { date: &#x27;2026-11-08&#x27;, mi: 84.8 },
+]));
+console.log(&#x27;QBI:&#x27;, qbiPal2026({ net: 28000, ti: 185000, filing: &#x27;single&#x27;, hrs: 265, nnn: false, magi: 195000 }));
+console.log(&#x27;PAL:&#x27;, qbiPal2026({ net: -18000, ti: 115000, filing: &#x27;mfj&#x27;, hrs: 180, nnn: false, magi: 125000 }));</code></pre></div>
+<h2 id="4-verified-worked-3-property-portfolio-55110-rent-13-trips">4. Verified Worked 3-Property Portfolio (<code>$55,110</code> Rent &amp; 13 Trips)</h2>
+<p>Running <code>schedule-e-macrs-cli</code> across 37 synthetic 2026 transactions and 13 mileage trips reconciles Schedule E Lines 3–21, De Minimis alerts, and Form 4562 Part V:</p>
+<div class="table-wrap"><table><thead><tr><th>Property</th><th style="text-align:right">Line 3 Rent</th><th style="text-align:right">Line 14 Repairs</th><th style="text-align:right">Line 20 Exp.</th><th style="text-align:right">Line 21 Net</th><th>De Minimis Alert (<code>&gt;$2,500</code>)</th></tr></thead><tbody><tr><td>Maple St SFR</td><td style="text-align:right"><code>$17,100.00</code></td><td style="text-align:right"><code>$6,350.00</code></td><td style="text-align:right"><code>$14,778.00</code></td><td style="text-align:right"><strong><code>$2,322.00</code></strong></td><td><code>$3,850.00</code> HVAC Compressor (<code>+$1,350</code>)</td></tr><tr><td>Harbor View STR</td><td style="text-align:right"><code>$20,410.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$7,786.10</code></td><td style="text-align:right"><strong><code>$12,623.90</code></strong></td><td>None</td></tr><tr><td>Oak Ave Duplex</td><td style="text-align:right"><code>$17,600.00</code></td><td style="text-align:right"><code>$2,920.00</code></td><td style="text-align:right"><code>$7,455.00</code></td><td style="text-align:right"><strong><code>$10,145.00</code></strong></td><td><code>$2,920.00</code> Sewer Line (<code>+$420</code>)</td></tr><tr><td><strong>Total</strong></td><td style="text-align:right"><strong><code>$55,110.00</code></strong></td><td style="text-align:right"><strong><code>$9,270.00</code></strong></td><td style="text-align:right"><strong><code>$30,019.10</code></strong></td><td style="text-align:right"><strong><code>$25,090.90</code></strong></td><td><strong>2 Line 14 invoices flagged</strong></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Split Mileage / Tax Check</th><th style="text-align:right">H1 (<code>$0.725/mi</code>)</th><th style="text-align:right">H2 (<code>$0.760/mi</code>)</th><th>Total / Outcome</th></tr></thead><tbody><tr><td>Maple St SFR / Harbor STR / Oak Duplex</td><td style="text-align:right"><code>115.2</code> / <code>224.0</code> / <code>26.8 mi</code></td><td style="text-align:right"><code>76.8</code> / <code>224.0</code> / <code>84.8 mi</code></td><td><code>$141.89</code> / <code>$332.64</code> / <code>$83.88</code></td></tr><tr><td><strong>Portfolio Mileage (13 trips)</strong></td><td style="text-align:right"><strong><code>366.0 mi</code> (<code>$265.35</code>)</strong></td><td style="text-align:right"><strong><code>385.6 mi</code> (<code>$293.06</code>)</strong></td><td><strong><code>751.6 mi</code> = <code>$558.41</code></strong> (<code>11.13%</code> biz / <code>6,000</code> personal)</td></tr><tr><td>§ 199A QBI (<code>$28K</code>, Single <code>$185K</code>, <code>265h</code>)</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td><strong><code>$5,600.00</code></strong> full 20% deduction</td></tr><tr><td>§ 469(i) PAL (<code>-$18K</code>, MFJ <code>$125K</code> MAGI)</td><td style="text-align:right">—</td><td style="text-align:right">—</td><td><strong><code>$12,500.00</code></strong> allowed / <strong><code>$5,500.00</code></strong> Form 8582</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical tax-preparation math reference only—not legal, accounting, or tax advice. Confirm Schedule E, Form 4562, Form 8582, Form 8995, cost segregation studies, De Minimis elections, and state bonus-depreciation nonconformity with a qualified CPA or Enrolled Agent before filing.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/schedule-e-macrs-cli" target="_blank" rel="noopener noreferrer">schedule-e-macrs-cli</a> and browser-local landlord workbook <a href="https://schedulee.hanzilla.co" target="_blank" rel="noopener noreferrer">ScheduleESheet</a> running these 2026 Schedule E, MACRS, and split-year mileage rules client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../11-2026-irs-form-941-w2-reconciliation-california-futa/"><span class="pager-dir">&larr; Previous Guide (11)</span><span class="pager-title">2026 IRS Form 941-to-W-2/W-3 Reconciliation &amp; California 1.5% FUTA Credit…</span></a><a class="pager-link" href="../13-acord-25-coi-compliance-iso-endorsements-wc-audit-math/"><span class="pager-dir">Next Guide (13) &rarr;</span><span class="pager-title">Automating ACORD 25 Subcontractor COI Audits: ISO CG 20 10/20 37/24 04…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

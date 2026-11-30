@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hanzili.github.io/local-first-b2b-tools/sitemap.xml

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Modeling 2026 IRS Form 1065 Schedule K-1 Item L Tax Capital…</title>
+  <meta name="description" content="Engineering spec for 2026 Form 1065 Schedule K-1 Item L tax-basis capital accounts, IRC §705 outside basis ordering, §752 debt shifts, §731(a) excess…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/17-2026-form-1065-k1-item-l-tax-capital-705-basis-461l-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Modeling 2026 IRS Form 1065 Schedule K-1 Item L Tax Capital…" />
+  <meta property="og:description" content="Engineering spec for 2026 Form 1065 Schedule K-1 Item L tax-basis capital accounts, IRC §705 outside basis ordering, §752 debt shifts, §731(a) excess…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/17-2026-form-1065-k1-item-l-tax-capital-705-basis-461l-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Modeling 2026 IRS Form 1065 Schedule K-1 Item L Tax Capital…" />
+  <meta name="twitter:description" content="Engineering spec for 2026 Form 1065 Schedule K-1 Item L tax-basis capital accounts, IRC §705 outside basis ordering, §752 debt shifts, §731(a) excess…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Modeling 2026 IRS Form 1065 Schedule K-1 Item L Tax Capital, IRC §705 Outside Basis & 4-Tier Loss Limitation Ordering","description":"Engineering spec for 2026 Form 1065 Schedule K-1 Item L tax-basis capital accounts, IRC §705 outside basis ordering, §752 debt shifts, §731(a) excess…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/17-2026-form-1065-k1-item-l-tax-capital-705-basis-461l-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/17-2026-form-1065-k1-item-l-tax-capital-705-basis-461l-math/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, tax, accounting, fintech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 17</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Modeling 2026 IRS Form 1065 Schedule K-1 Item L Tax Capital, IRC §705 Outside Basis &amp; 4-Tier Loss Limitation Ordering</h1>
+        <div class="article-meta">
+          <span>Guide 17 of 18</span>
+          <span>&middot;</span>
+          <span>7 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/17-2026-form-1065-k1-item-l-tax-capital-705-basis-461l-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">tax</span><span class="tag">accounting</span><span class="tag">fintech</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Partnership tax close breaks in the same place every March: preparers equate <strong>Schedule K-1 Item L (Tax Basis Capital)</strong> with <strong>IRC §705 Outside Basis</strong>, deduct losses before testing cash distributions, or leave stale 2025 <strong>§461(l)</strong> Excess Business Loss (EBL) caps in spreadsheets. For <strong>Tax Year 2026</strong> (Form 1065 due <strong>March 15, 2027</strong>; Form 7004 extension <strong>September 15, 2027</strong>; <strong>IRC §6698</strong> late penalty <strong><code>$255</code>/partner/month</strong>), <strong>P.L. 119-21 §70601</strong> and <strong>Rev. Proc. 2025-32 §4.31</strong> lower the §461(l) EBL cap to <strong><code>$256,000</code> (Single) / <code>$512,000</code> (MFJ)</strong>—down from <code>$313,000</code> / <code>$626,000</code> in 2025—and require <strong>re-testing prior-year §461(l) carryforwards</strong> inside the current EBL cap. Modeling basis and loss carryforwards locally keeps partner SSNs and debt schedules off third-party clouds.</p>
+<h2 id="1-item-l-tax-capital-vs-irc-705-outside-basis-752-debt-shifts">1. Item L Tax Capital vs. IRC §705 Outside Basis &amp; §752 Debt Shifts</h2>
+<p>Two partner ledgers run in parallel: <strong>Item L</strong> tracks inside tax equity (<code>Beg Cap + Contributions + Net Income/(Loss) - Distributions</code>), <strong>can go negative</strong>, and excludes both partnership debt and guaranteed payments (<code>Box 4a/4b</code>). <strong>IRC §705 Outside Basis</strong> starts at <code>Item L + §752 Liabilities</code> (Recourse + Qualified Nonrecourse + General Nonrecourse), <strong>floors at <code>$0</code></strong>, and obeys strict IRS ordering (<strong>Rev. Rul. 94-4 / Rev. Rul. 96-11</strong>):</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">IRC §705 Mandatory Ordering (Floors at $0.00)
+ 1. (+) Beg Basis + Contributions + Positive Income (incl. Box 18a Tax-Exempt) + §752(a) Debt Increase
+    ──► Tentative Basis Before Distributions
+ 2. (-) Cash Distributions (Box 19a) + §752(b) Deemed Cash Distribution (if EndDebt &lt; BegDebt)
+    ──► Excess triggers immediate IRC §731(a) Capital Gain; basis floors at $0
+ 3. (-) Property Distributions (Box 19c, capped at remaining basis)
+ 4. (-) Nondeductible Expenses (Box 18c — applied BEFORE deductible losses)
+    ──► Basis Available for Losses
+ 5. (-) Tier 1 (§704(d)) Allowed Losses ──► Ending Outside Basis (&gt;= $0)</code></pre></div>
+<h2 id="2-strict-4-tier-partner-loss-limitation-waterfall-2026">2. Strict 4-Tier Partner Loss Limitation Waterfall (<code>2026</code>)</h2>
+<p>Distributive losses clear four sequential gates; suspended amounts remain locked at their binding tier until that constraint lifts:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Gross Loss + Prior §704(d)
+ └─► TIER 1: §704(d) Basis   — Allowed_1 = min(Pool_1, AvailForLoss)
+     └─► TIER 2: §465 At-Risk — AtRisk = max(0, AvailForLoss - EndGeneralNonrecourse) [keeps Recourse + QNR]
+         └─► TIER 3: §469 Passive — Active: 100%; Passive LP: min(Pool_3, PassiveIncomeOffset)
+             └─► TIER 4: 2026 §461(l) EBL — Tested = max(0, Allowed_3 + Prior_461l - OtherBizInc)
+                   Disallowed = max(0, Tested - ($256K Single | $512K MFJ)) ──► §172 NOL (80% TI cap)</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>2026 Statutory Lever</th><th style="text-align:right">2025 Reference</th><th style="text-align:right"><strong>2026 Rule</strong></th><th>Filing Impact</th></tr></thead><tbody><tr><td>§461(l) EBL Cap (Single / MFJ)</td><td style="text-align:right"><code>$313,000</code> / <code>$626,000</code></td><td style="text-align:right"><strong><code>$256,000</code> / <code>$512,000</code></strong></td><td>Cuts active-partner deduction cap by <code>$57K</code>/<code>$114K</code></td></tr><tr><td>Prior §461(l) Carryforward</td><td style="text-align:right">Excluded (pure NOL)</td><td style="text-align:right"><strong>Re-tested in Tier 4</strong></td><td><strong>P.L. 119-21 §70601</strong> adds prior EBL back to Form 461</td></tr><tr><td>Box 20 Code AJ Alert / §6698</td><td style="text-align:right"><code>&gt;$156.5K</code> / <code>$245</code></td><td style="text-align:right"><strong><code>&gt;$128,000</code> / <code>$255</code></strong></td><td>50% Single EBL trigger; <code>$255</code>/partner/mo late penalty</td></tr></tbody></table></div>
+<h2 id="3-runnable-nodejs-2026-k-1-tax-capital-705-4-tier-loss-engine">3. Runnable Node.js 2026 K-1 Tax Capital, §705 &amp; 4-Tier Loss Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const EBL = { single: 256000, mfj: 512000 };
+
+export function evalPartner2026(p) {
+  const netInc = r2((p.b1 || 0) + (p.b2 || 0) + (p.b5 || 0) - (p.s179 || 0) + (p.ex || 0) - (p.nd || 0));
+  const endCap = r2(p.begCap + (p.con || 0) + netInc - (p.cash || 0) - (p.prop || 0));
+  const begD = r2((p.bRec || 0) + (p.bQnr || 0) + (p.bNr || 0)), endD = r2((p.eRec || 0) + (p.eQnr || 0) + (p.eNr || 0));
+  const dDebt = r2(endD - begD), begBas = p.begBas ?? Math.max(0, p.begCap + begD);
+  const pos = r2(Math.max(0, p.b1 || 0) + Math.max(0, p.b2 || 0) + Math.max(0, p.b5 || 0) + Math.max(0, p.ex || 0));
+  const tent = r2(begBas + (p.con || 0) + pos + Math.max(0, dDebt));
+  const cDist = r2((p.cash || 0) + Math.max(0, -dDebt));
+  const gain731a = cDist &gt; tent ? r2(cDist - tent) : 0;
+  const afterC = r2(Math.max(0, tent - cDist)), afterD = r2(Math.max(0, afterC - Math.min(afterC, p.prop || 0)));
+  const avail = r2(Math.max(0, afterD - Math.min(afterD, p.nd || 0)));
+
+  const loss = r2(Math.abs(Math.min(0, p.b1 || 0)) + Math.abs(Math.min(0, p.b2 || 0)) + (p.s179 || 0));
+  const t1Pool = r2(loss + (p.c704 || 0)), t1 = r2(Math.min(t1Pool, avail)), t1S = r2(t1Pool - t1), endBas = r2(avail - t1);
+  const atRisk = r2(Math.max(0, avail - (p.eNr || 0))), t2Pool = r2(t1 + (p.c465 || 0)), t2 = r2(Math.min(t2Pool, atRisk)), t2S = r2(t2Pool - t2);
+  const t3Pool = r2(t2 + (p.c469 || 0)), passOff = p.act ? t3Pool : r2((p.oPass || 0) + Math.max(0, p.b2 || 0));
+  const t3 = r2(Math.min(t3Pool, passOff)), t3S = r2(t3Pool - t3);
+  const tested = r2(Math.max(0, t3 + (p.p461 || 0) - (p.oBiz || 0)));
+  const t4Dis = r2(Math.max(0, tested - EBL[p.st])), netDed = r2(Math.max(0, t3 - Math.min(t3, t4Dis)));
+  return { id: p.id, endCap, dDebt, tent, gain731a, avail, endBas, t1S, t2S, t3S, t4Dis, netDed, aj: t3 &gt; 128000 || t4Dis &gt; 0 };
+}
+
+console.log([
+  { id: &#x27;P1-GP-Single&#x27;, st: &#x27;single&#x27;, act: true, begCap: 420000, bRec: 180000, eRec: 200000, b1: -340000, nd: 4000, p461: 45000, oBiz: 20000 },
+  { id: &#x27;P2-LP-Passive&#x27;, st: &#x27;mfj&#x27;, act: false, begCap: 90000, bNr: 160000, eNr: 160000, b2: -180000, oPass: 35000 },
+  { id: &#x27;P3-LP-731a&#x27;, st: &#x27;mfj&#x27;, act: true, begCap: 50000, bRec: 100000, eRec: 40000, cash: 120000, b1: -45000 },
+  { id: &#x27;P4-GP-QNR&#x27;, st: &#x27;mfj&#x27;, act: true, begCap: 150000, bQnr: 300000, eQnr: 350000, b2: -220000, b4a: 95000, cash: 60000 },
+].map(evalPartner2026));</code></pre></div>
+<h2 id="4-verified-worked-4-partner-2026-ledger">4. Verified Worked 4-Partner 2026 Ledger</h2>
+<div class="table-wrap"><table><thead><tr><th>Partner (Status)</th><th style="text-align:right">Item L End Cap</th><th style="text-align:right">§752 <code>Δ</code></th><th style="text-align:right">Tentative Basis</th><th style="text-align:right">§731(a) Gain</th><th style="text-align:right">Avail. for Loss</th><th style="text-align:right">End §705 Basis</th></tr></thead><tbody><tr><td><code>P1-GP-Single</code> (Active, Single)</td><td style="text-align:right"><code>$76,000</code></td><td style="text-align:right"><code>+$20,000</code></td><td style="text-align:right"><code>$620,000</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$616,000</code></td><td style="text-align:right"><code>$276,000</code></td></tr><tr><td><code>P2-LP-Passive</code> (Passive, MFJ)</td><td style="text-align:right"><strong><code>-$90,000</code></strong></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$250,000</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$250,000</code></td><td style="text-align:right"><code>$70,000</code></td></tr><tr><td><code>P3-LP-731a</code> (Active, MFJ)</td><td style="text-align:right"><strong><code>-$115,000</code></strong></td><td style="text-align:right"><strong><code>-$60,000</code></strong></td><td style="text-align:right"><code>$150,000</code></td><td style="text-align:right"><strong><code>$30,000</code></strong></td><td style="text-align:right"><strong><code>$0</code></strong></td><td style="text-align:right"><strong><code>$0</code></strong></td></tr><tr><td><code>P4-GP-QNR</code> (Active, MFJ)</td><td style="text-align:right"><strong><code>-$130,000</code></strong></td><td style="text-align:right"><code>+$50,000</code></td><td style="text-align:right"><code>$500,000</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$440,000</code></td><td style="text-align:right"><code>$220,000</code></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Partner</th><th style="text-align:right">Gross Loss</th><th style="text-align:right"><code>§704(d)</code> Susp.</th><th style="text-align:right"><code>§465</code> Susp.</th><th style="text-align:right"><code>§469</code> Susp.</th><th style="text-align:right"><code>§461(l)</code> EBL</th><th style="text-align:right"><strong>Net Deductible</strong></th><th style="text-align:center">Box 20 AJ</th></tr></thead><tbody><tr><td><code>P1-GP-Single</code></td><td style="text-align:right"><code>$340,000</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><strong><code>$109,000</code></strong></td><td style="text-align:right"><strong><code>$231,000</code></strong></td><td style="text-align:center"><code>true</code></td></tr><tr><td><code>P2-LP-Passive</code></td><td style="text-align:right"><code>$180,000</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><strong><code>$90,000</code></strong></td><td style="text-align:right"><strong><code>$55,000</code></strong></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><strong><code>$35,000</code></strong></td><td style="text-align:center"><code>false</code></td></tr><tr><td><code>P3-LP-731a</code></td><td style="text-align:right"><code>$45,000</code></td><td style="text-align:right"><strong><code>$45,000</code></strong></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><strong><code>$0</code></strong></td><td style="text-align:center"><code>false</code></td></tr><tr><td><code>P4-GP-QNR</code></td><td style="text-align:right"><code>$220,000</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><code>$0</code></td><td style="text-align:right"><strong><code>$220,000</code></strong></td><td style="text-align:center"><code>true</code></td></tr></tbody></table></div>
+<p><strong>Four statutory traps verified:</strong></p>
+<ol><li><strong><code>P1-GP-Single</code> (P.L. 119-21 §70601):</strong> Re-testing <code>$45K</code> prior §461(l) carryforward yields <code>$340K+$45K-$20K=$365K</code> vs. <code>$256K</code> Single—disallowing <strong><code>$109,000</code></strong> into a §172 NOL (vs. <code>$7,000</code> in 2025, a <code>$102,000</code> swing).</li><li><strong><code>P2-LP-Passive</code> (General Nonrecourse):</strong> <code>$160K</code> nonrecourse debt passes §705 Tier 1 (<code>$250K</code>), yet is excluded from §465 At-Risk (<code>$90K</code>) → suspends <strong><code>$90K</code></strong> in Tier 2 and <strong><code>$55K</code></strong> above <code>$35K</code> passive income in Tier 3.</li><li><strong><code>P3-LP-731a</code> (§752(b) gain):</strong> <code>-$60K</code> recourse paydown + <code>$120K</code> cash = <code>$180K</code> deemed cash vs. <code>$150K</code> tentative basis → <strong><code>$30,000</code> §731(a) capital gain</strong> and full <strong><code>$45,000</code></strong> Tier 1 suspension.</li><li><strong><code>P4-GP-QNR</code> (QNR &amp; Guaranteed Payments):</strong> Real-estate QNR (<code>$350K</code>) counts for <strong>both</strong> §705 and §465 (<code>§465(b)(6)</code>), clearing <strong><code>$220,000</code></strong> despite <code>-$130K</code> tax capital; <code>$95K</code> <code>Box 4a</code> guaranteed payment stays outside Item L and flows to <code>Box 4a/4c</code> and <code>Box 14A</code> SE earnings.</li></ol>
+<blockquote><p><em>Disclaimer: Technical partnership-basis and loss-limitation modeling reference only—not tax preparation, CPA, legal, or investment advice. Actual Form 1065, K-1, Form 6198, Form 8582, and Form 461 filings depend on partnership special allocations (§704(b)), §754/§743(b) adjustments, real-estate professional elections (§469(c)(7)), and state conformity; verify all returns with a qualified CPA or tax attorney.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/partnership-k1-basis-cli" target="_blank" rel="noopener noreferrer">partnership-k1-basis-cli</a> and browser-local partnership K-1 basis tool <a href="https://k1sheet.hanzilla.co" target="_blank" rel="noopener noreferrer">K1PartnerSheet</a> running these 2026 Item L, §705, and 4-tier loss limitation calculations client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../16-ap-three-way-match-duplicate-invoice-benfords-law-math/"><span class="pager-dir">&larr; Previous Guide (16)</span><span class="pager-title">Building a Zero-Upload AP 3-Way Match, Fuzzy Duplicate &amp; Benford’s Law Audit…</span></a><a class="pager-link" href="../18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening/"><span class="pager-dir">Next Guide (18) &rarr;</span><span class="pager-title">Parsing Gzipped DMARC RUA XML Reports &amp; Fixing RFC 7208 SPF 10-DNS-Lookup…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

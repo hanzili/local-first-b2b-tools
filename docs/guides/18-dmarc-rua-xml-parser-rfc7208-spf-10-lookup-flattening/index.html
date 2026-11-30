@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parsing Gzipped DMARC RUA XML Reports &amp; Fixing RFC 7208 SPF…</title>
+  <meta name="description" content="Engineering spec for local DMARC RUA (.xml.gz) parsing and RFC 7208 SPF auditing in Node.js/browser: relaxed vs. strict DKIM/SPF identifier alignment…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Parsing Gzipped DMARC RUA XML Reports &amp; Fixing RFC 7208 SPF…" />
+  <meta property="og:description" content="Engineering spec for local DMARC RUA (.xml.gz) parsing and RFC 7208 SPF auditing in Node.js/browser: relaxed vs. strict DKIM/SPF identifier alignment…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Parsing Gzipped DMARC RUA XML Reports &amp; Fixing RFC 7208 SPF…" />
+  <meta name="twitter:description" content="Engineering spec for local DMARC RUA (.xml.gz) parsing and RFC 7208 SPF auditing in Node.js/browser: relaxed vs. strict DKIM/SPF identifier alignment…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Parsing Gzipped DMARC RUA XML Reports & Fixing RFC 7208 SPF 10-DNS-Lookup PermError Limits Locally","description":"Engineering spec for local DMARC RUA (.xml.gz) parsing and RFC 7208 SPF auditing in Node.js/browser: relaxed vs. strict DKIM/SPF identifier alignment…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, security, devops, email","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 18</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Parsing Gzipped DMARC RUA XML Reports &amp; Fixing RFC 7208 SPF 10-DNS-Lookup PermError Limits Locally</h1>
+        <div class="article-meta">
+          <span>Guide 18 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/18-dmarc-rua-xml-parser-rfc7208-spf-10-lookup-flattening.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">security</span><span class="tag">devops</span><span class="tag">email</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Flipping a domain from <code>p=none</code> to <code>p=reject</code> without auditing <strong>DMARC RUA (RFC 7489)</strong> aggregate XML reports routinely drops invoices and ERP alerts into spam—or silently breaks SPF for <strong>every</strong> sender when an extra <code>include:</code> pushes the root <strong>SPF (RFC 7208)</strong> record past <strong>10 DNS lookups</strong> (<code>PermError</code>). Because RUA attachments expose internal mail IPs, SaaS vendors, and daily send volumes, decompressing <code>.xml.gz</code> reports and auditing SPF trees locally in Node.js or the browser keeps mail-topology telemetry off third-party clouds.</p>
+<h2 id="1-identifier-alignment-r-vs-s-overrides-shadow-it-triage">1. Identifier Alignment (<code>r</code> vs. <code>s</code>), Overrides &amp; Shadow-IT Triage</h2>
+<p>Passing raw SPF or DKIM does not pass DMARC. Under <strong>RFC 7489 §3.1</strong>, DMARC passes only when SPF or DKIM both <strong>passes</strong> AND <strong>aligns</strong> with <code>&lt;header_from&gt;</code>:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">DMARC Pass = SPF_Aligned OR DKIM_Aligned
+ ├─ SPF_Aligned  = (spf.result === &#x27;pass&#x27;)  AND Align(header_from, spf.domain, aspf)
+ ├─ DKIM_Aligned = ∃ dkim: (result === &#x27;pass&#x27;) AND Align(header_from, dkim.domain, adkim)
+ └─ Align(H, A, mode):
+      ├─ Relaxed (&#x27;r&#x27;, default): OrgDomain(H) === OrgDomain(A)   [mail.acme.example ≡ acme.example]
+      └─ Strict  (&#x27;s&#x27;):          H === A                         [exact FQDN match required]</code></pre></div>
+<p>Three signals inside <code>&lt;record&gt;</code> govern <code>p=reject</code> readiness:</p>
+<ol><li><strong>Relaxed vs. Strict cliff:</strong> Transactional ESPs (SendGrid, SES) sign DKIM or bounce <code>Return-Path</code> on subdomains (<code>mail.acme.example</code>). Flipping <code>adkim=s; aspf=s</code> blindly drops those streams immediately.</li><li><strong>Disposition Overrides (<code>&lt;policy_evaluated&gt;&lt;reason&gt;&lt;type&gt;</code>):</strong> Receivers log <code>forwarded</code>, <code>mailing_list</code>, or <code>local_policy</code> when forwarding rewrites the envelope (breaking SPF) or alters body hashes (breaking DKIM) and overrides policy.</li><li><strong>Shadow-IT vs. Spoofing:</strong> Unaligned traffic from internal subnets or legacy ERP relays (<code>203.0.113.42</code> / <code>legacy-erp.local</code>) is <strong>Shadow-IT</strong> to onboard via DKIM before enforcement; unauthenticated traffic from Tor/bulletproof ASNs (<code>185.220.101.47</code>) is <strong>spoofing</strong> to block via <code>p=reject</code>.</li></ol>
+<h2 id="2-rfc-7208-spf-10-dns-lookup-tree-cidr-flattening-strategy">2. RFC 7208 SPF 10-DNS-Lookup Tree &amp; CIDR Flattening Strategy</h2>
+<p><strong>RFC 7208 §4.6.4</strong> caps recursive evaluation at <strong>10 DNS-querying mechanisms</strong> (<code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code>, <code>redirect</code>) and <strong>2 void lookups</strong> (<code>NXDOMAIN</code>/empty)—exceeding either triggers <strong><code>PermError</code></strong>. Static <code>ip4:</code>, <code>ip6:</code>, and <code>all</code> cost <strong><code>0</code> lookups</strong>; <code>ptr</code> is <strong>deprecated (§5.5)</strong>. Known transitive costs add up fast: Salesforce = <code>4</code>, Google Workspace = <code>3</code>, Microsoft 365 / HubSpot / Mailchimp = <code>2</code>, SendGrid / SES = <code>1</code>.</p>
+<ul><li><strong>Strategy A — DKIM / Subdomain Offload (Preferred First):</strong> ESPs like Mailchimp (<code>mcsv.net</code> Return-Path never aligns SPF), HubSpot, and SendGrid pass DMARC via aligned DKIM CNAMEs. Dropping their root <code>include:</code>s cuts lookups from <code>14</code> to <code>7/10</code> with zero IP-drift risk.</li><li><strong>Strategy B — Automated CIDR Flattening:</strong> Recursively expand mechanisms into deduplicated <code>ip4:</code>/<code>ip6:</code> CIDRs (<code>0/10</code> runtime lookups), split TXT strings at <strong><code>&lt;= 255</code> octets</strong> per quoted segment (<strong>RFC 7208 §3.3</strong>), and re-resolve on a TTL-aware cron (15–60 min) to track ESP netblock rotation.</li></ul>
+<h2 id="3-runnable-nodejs-xmlgz-rua-parser-recursive-spf-flattener">3. Runnable Node.js <code>.xml.gz</code> RUA Parser &amp; Recursive SPF Flattener</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+import zlib from &#x27;node:zlib&#x27;;
+
+const all = (x, t) =&gt; [...x.matchAll(new RegExp(`&lt;${t}\\b[^&gt;]*&gt;([\\s\\S]*?)&lt;/${t}&gt;`, &#x27;gi&#x27;))].map((m) =&gt; m[1].trim());
+const one = (x, t) =&gt; all(x, t)[0] ?? &#x27;&#x27;;
+// Simplified 2-label OrgDomain; production code should apply the Mozilla Public Suffix List (PSL)
+const org = (d) =&gt; d.toLowerCase().replace(/\.$/, &#x27;&#x27;).split(&#x27;.&#x27;).slice(-2).join(&#x27;.&#x27;);
+const aln = (h, a, m = &#x27;r&#x27;) =&gt; (m === &#x27;s&#x27; ? h.toLowerCase() === a.toLowerCase() : org(h) === org(a));
+
+export function parseRuaGz(buf) {
+  const xml = zlib.gunzipSync(buf).toString(&#x27;utf8&#x27;), pub = one(xml, &#x27;policy_published&#x27;);
+  const ad = one(pub, &#x27;adkim&#x27;) || &#x27;r&#x27;, as = one(pub, &#x27;aspf&#x27;) || &#x27;r&#x27;;
+  const rows = all(xml, &#x27;record&#x27;).map((r) =&gt; {
+    const ip = one(r, &#x27;source_ip&#x27;), cnt = Number(one(r, &#x27;count&#x27;) || 0), hf = one(r, &#x27;header_from&#x27;);
+    const ovr = one(one(one(r, &#x27;policy_evaluated&#x27;), &#x27;reason&#x27;), &#x27;type&#x27;) || &#x27;none&#x27;;
+    const auth = one(r, &#x27;auth_results&#x27;), spf = one(auth, &#x27;spf&#x27;), dkims = all(auth, &#x27;dkim&#x27;);
+    const spfOk = one(spf, &#x27;result&#x27;) === &#x27;pass&#x27;, spfD = one(spf, &#x27;domain&#x27;);
+    const spfA = spfOk &amp;&amp; aln(hf, spfD, as);
+    const dkimA = dkims.some((b) =&gt; one(b, &#x27;result&#x27;) === &#x27;pass&#x27; &amp;&amp; aln(hf, one(b, &#x27;domain&#x27;), ad));
+    const strict = (spfOk &amp;&amp; aln(hf, spfD, &#x27;s&#x27;)) || dkims.some((b) =&gt; one(b, &#x27;result&#x27;) === &#x27;pass&#x27; &amp;&amp; aln(hf, one(b, &#x27;domain&#x27;), &#x27;s&#x27;));
+    return { ip, cnt, ovr, spfA, dkimA, pass: spfA || dkimA, strict };
+  });
+  const tot = rows.reduce((s, r) =&gt; s + r.cnt, 0);
+  const pct = (fn) =&gt; Number(((rows.filter(fn).reduce((s, r) =&gt; s + r.cnt, 0) / tot) * 100).toFixed(2));
+  return { tot, passPct: pct((r) =&gt; r.pass), strictPct: pct((r) =&gt; r.strict), spfPct: pct((r) =&gt; r.spfA), dkimPct: pct((r) =&gt; r.dkimA), rows };
+}
+
+export function auditSpf(dom, zone) {
+  let lookups = 0, voids = 0;
+  const cidrs = new Set(), notes = [], seen = new Set();
+  (function walk(d, depth = 0) {
+    if (seen.has(d) || depth &gt; 10) return; seen.add(d);
+    if (!zone[d]) { voids++; return; }
+    for (const tok of zone[d].split(/\s+/).slice(1)) {
+      const c = tok.replace(/^[+\-~?]/, &#x27;&#x27;);
+      if (c.startsWith(&#x27;ip4:&#x27;) || c.startsWith(&#x27;ip6:&#x27;)) cidrs.add(c);
+      else if (/^(include|redirect)[:=]/.test(c)) { lookups++; walk(c.split(/[:=]/)[1], depth + 1); }
+      else if (/^(a|mx|ptr|exists)(:|\/|$)/.test(c)) {
+        lookups++; if (c.startsWith(&#x27;ptr&#x27;)) notes.push(&#x27;DEPRECATED_PTR&#x27;);
+        if (c === &#x27;mx&#x27; &amp;&amp; zone[`MX:${d}`]) zone[`MX:${d}`].forEach((ip) =&gt; cidrs.add(ip));
+      }
+    }
+  })(dom);
+  const flat = `v=spf1 ${[...cidrs].join(&#x27; &#x27;)} ~all`;
+  return { lookups, voids, status: lookups &gt; 10 || voids &gt; 2 ? &#x27;PERMERROR&#x27; : &#x27;PASS&#x27;, notes, cidrs: cidrs.size, chars: flat.length, chunks: Math.ceil(flat.length / 255) };
+}
+
+const xml = `&lt;feedback&gt;
+  &lt;policy_published&gt;&lt;domain&gt;acme.example&lt;/domain&gt;&lt;adkim&gt;r&lt;/adkim&gt;&lt;aspf&gt;r&lt;/aspf&gt;&lt;p&gt;none&lt;/p&gt;&lt;/policy_published&gt;
+  &lt;record&gt;&lt;row&gt;&lt;source_ip&gt;209.85.220.41&lt;/source_ip&gt;&lt;count&gt;4280&lt;/count&gt;&lt;policy_evaluated&gt;&lt;disposition&gt;none&lt;/disposition&gt;&lt;/policy_evaluated&gt;&lt;/row&gt;&lt;identifiers&gt;&lt;header_from&gt;acme.example&lt;/header_from&gt;&lt;/identifiers&gt;&lt;auth_results&gt;&lt;dkim&gt;&lt;domain&gt;acme.example&lt;/domain&gt;&lt;result&gt;pass&lt;/result&gt;&lt;/dkim&gt;&lt;spf&gt;&lt;domain&gt;acme.example&lt;/domain&gt;&lt;result&gt;pass&lt;/result&gt;&lt;/spf&gt;&lt;/auth_results&gt;&lt;/record&gt;
+  &lt;record&gt;&lt;row&gt;&lt;source_ip&gt;167.89.104.22&lt;/source_ip&gt;&lt;count&gt;3150&lt;/count&gt;&lt;policy_evaluated&gt;&lt;disposition&gt;none&lt;/disposition&gt;&lt;/policy_evaluated&gt;&lt;/row&gt;&lt;identifiers&gt;&lt;header_from&gt;acme.example&lt;/header_from&gt;&lt;/identifiers&gt;&lt;auth_results&gt;&lt;dkim&gt;&lt;domain&gt;mail.acme.example&lt;/domain&gt;&lt;result&gt;pass&lt;/result&gt;&lt;/dkim&gt;&lt;spf&gt;&lt;domain&gt;em412.acme.example&lt;/domain&gt;&lt;result&gt;pass&lt;/result&gt;&lt;/spf&gt;&lt;/auth_results&gt;&lt;/record&gt;
+  &lt;record&gt;&lt;row&gt;&lt;source_ip&gt;198.2.132.19&lt;/source_ip&gt;&lt;count&gt;680&lt;/count&gt;&lt;policy_evaluated&gt;&lt;disposition&gt;none&lt;/disposition&gt;&lt;/policy_evaluated&gt;&lt;/row&gt;&lt;identifiers&gt;&lt;header_from&gt;acme.example&lt;/header_from&gt;&lt;/identifiers&gt;&lt;auth_results&gt;&lt;dkim&gt;&lt;domain&gt;acme.example&lt;/domain&gt;&lt;result&gt;pass&lt;/result&gt;&lt;/dkim&gt;&lt;spf&gt;&lt;domain&gt;mcsv.net&lt;/domain&gt;&lt;result&gt;pass&lt;/result&gt;&lt;/spf&gt;&lt;/auth_results&gt;&lt;/record&gt;
+  &lt;record&gt;&lt;row&gt;&lt;source_ip&gt;54.174.60.88&lt;/source_ip&gt;&lt;count&gt;210&lt;/count&gt;&lt;policy_evaluated&gt;&lt;disposition&gt;none&lt;/disposition&gt;&lt;reason&gt;&lt;type&gt;forwarded&lt;/type&gt;&lt;/reason&gt;&lt;/policy_evaluated&gt;&lt;/row&gt;&lt;identifiers&gt;&lt;header_from&gt;acme.example&lt;/header_from&gt;&lt;/identifiers&gt;&lt;auth_results&gt;&lt;dkim&gt;&lt;domain&gt;acme.example&lt;/domain&gt;&lt;result&gt;fail&lt;/result&gt;&lt;/dkim&gt;&lt;spf&gt;&lt;domain&gt;bf01.hubspotemail.net&lt;/domain&gt;&lt;result&gt;pass&lt;/result&gt;&lt;/spf&gt;&lt;/auth_results&gt;&lt;/record&gt;
+  &lt;record&gt;&lt;row&gt;&lt;source_ip&gt;203.0.113.42&lt;/source_ip&gt;&lt;count&gt;120&lt;/count&gt;&lt;policy_evaluated&gt;&lt;disposition&gt;none&lt;/disposition&gt;&lt;/policy_evaluated&gt;&lt;/row&gt;&lt;identifiers&gt;&lt;header_from&gt;acme.example&lt;/header_from&gt;&lt;/identifiers&gt;&lt;auth_results&gt;&lt;dkim&gt;&lt;domain&gt;legacy-erp.local&lt;/domain&gt;&lt;result&gt;none&lt;/result&gt;&lt;/dkim&gt;&lt;spf&gt;&lt;domain&gt;legacy-erp.local&lt;/domain&gt;&lt;result&gt;softfail&lt;/result&gt;&lt;/spf&gt;&lt;/auth_results&gt;&lt;/record&gt;
+  &lt;record&gt;&lt;row&gt;&lt;source_ip&gt;185.220.101.47&lt;/source_ip&gt;&lt;count&gt;230&lt;/count&gt;&lt;policy_evaluated&gt;&lt;disposition&gt;none&lt;/disposition&gt;&lt;/policy_evaluated&gt;&lt;/row&gt;&lt;identifiers&gt;&lt;header_from&gt;acme.example&lt;/header_from&gt;&lt;/identifiers&gt;&lt;auth_results&gt;&lt;spf&gt;&lt;domain&gt;acme.example&lt;/domain&gt;&lt;result&gt;fail&lt;/result&gt;&lt;/spf&gt;&lt;/auth_results&gt;&lt;/record&gt;
+&lt;/feedback&gt;`;
+
+const gz = zlib.gzipSync(Buffer.from(xml));
+console.log(&#x27;RUA bytes:&#x27;, gz.length, parseRuaGz(gz));
+const zone = {
+  &#x27;acme.example&#x27;: &#x27;v=spf1 mx include:_spf.google.com include:_spf.salesforce.com include:spf.hubspotemail.net include:servers.mcsv.net include:sendgrid.net ptr ~all&#x27;,
+  &#x27;MX:acme.example&#x27;: [&#x27;ip4:209.85.220.0/24&#x27;],
+  &#x27;_spf.google.com&#x27;: &#x27;v=spf1 include:_netblocks.google.com include:_netblocks2.google.com ~all&#x27;,
+  &#x27;_netblocks.google.com&#x27;: &#x27;v=spf1 ip4:35.190.247.0/24 ip4:64.233.160.0/19 ~all&#x27;,
+  &#x27;_netblocks2.google.com&#x27;: &#x27;v=spf1 ip6:2001:4860:4000::/36 ip6:2404:6800:4000::/36 ~all&#x27;,
+  &#x27;_spf.salesforce.com&#x27;: &#x27;v=spf1 include:_spf1.sf.example include:_spf2.sf.example include:_spf3.sf.example ~all&#x27;,
+  &#x27;_spf1.sf.example&#x27;: &#x27;v=spf1 ip4:13.108.0.0/14 ~all&#x27;, &#x27;_spf2.sf.example&#x27;: &#x27;v=spf1 ip4:136.146.0.0/15 ~all&#x27;, &#x27;_spf3.sf.example&#x27;: &#x27;v=spf1 ip4:182.50.76.0/22 ~all&#x27;,
+  &#x27;spf.hubspotemail.net&#x27;: &#x27;v=spf1 include:spf1.hubspotemail.net ~all&#x27;, &#x27;spf1.hubspotemail.net&#x27;: &#x27;v=spf1 ip4:54.174.52.0/24 ip4:54.174.60.0/23 ~all&#x27;,
+  &#x27;servers.mcsv.net&#x27;: &#x27;v=spf1 include:spf1.mcsv.net ~all&#x27;, &#x27;spf1.mcsv.net&#x27;: &#x27;v=spf1 ip4:198.2.128.0/18 ip4:205.201.128.0/20 ~all&#x27;,
+  &#x27;sendgrid.net&#x27;: &#x27;v=spf1 ip4:167.89.0.0/17 ip4:149.72.0.0/16 ~all&#x27;,
+};
+console.log(&#x27;Root SPF:&#x27;, auditSpf(&#x27;acme.example&#x27;, zone));
+console.log(&#x27;Offloaded:&#x27;, auditSpf(&#x27;acme.example&#x27;, { ...zone, &#x27;acme.example&#x27;: &#x27;v=spf1 include:_spf.google.com include:_spf.salesforce.com ~all&#x27; }));</code></pre></div>
+<h2 id="4-verified-worked-rua-report-8670-messages-spf-remediation-table">4. Verified Worked RUA Report (<code>8,670</code> Messages) &amp; SPF Remediation Table</h2>
+<p>Decompressing the <strong><code>429</code>-byte</strong> <code>.xml.gz</code> payload evaluates <strong><code>8,670</code></strong> messages (<code>93.54%</code> Relaxed DMARC Pass, <code>85.70%</code> SPF Aligned, <code>93.54%</code> DKIM Aligned; Strict mode drops pass rate to <strong><code>57.21%</code></strong> because SendGrid signs on a subdomain):</p>
+<div class="table-wrap"><table><thead><tr><th>Source IP</th><th>Attribution</th><th style="text-align:right">Vol.</th><th style="text-align:center">SPF (<code>r</code>)</th><th style="text-align:center">DKIM (<code>r</code>)</th><th style="text-align:center">DMARC (<code>r</code>/<code>s</code>)</th><th>Action / Override</th></tr></thead><tbody><tr><td><code>209.85.220.41</code></td><td>Google Workspace</td><td style="text-align:right"><code>4,280</code></td><td style="text-align:center">Pass</td><td style="text-align:center">Pass</td><td style="text-align:center"><strong>Pass / Pass</strong></td><td>Compliant corporate mail</td></tr><tr><td><code>167.89.104.22</code></td><td>SendGrid (Subdomain)</td><td style="text-align:right"><code>3,150</code></td><td style="text-align:center">Pass</td><td style="text-align:center">Pass</td><td style="text-align:center"><strong>Pass / FAIL</strong></td><td>Subdomain <code>mail.acme.example</code> fails <code>s</code></td></tr><tr><td><code>198.2.132.19</code></td><td>Mailchimp</td><td style="text-align:right"><code>680</code></td><td style="text-align:center">Fail</td><td style="text-align:center">Pass</td><td style="text-align:center"><strong>Pass / Pass</strong></td><td><code>mcsv.net</code> fails SPF; DKIM passes</td></tr><tr><td><code>54.174.60.88</code></td><td>HubSpot (Forwarded)</td><td style="text-align:right"><code>210</code></td><td style="text-align:center">Fail</td><td style="text-align:center">Fail</td><td style="text-align:center"><strong>Fail / Fail</strong></td><td><code>&lt;reason&gt;forwarded&lt;/reason&gt;</code> override</td></tr><tr><td><code>203.0.113.42</code></td><td><strong>Shadow-IT ERP</strong></td><td style="text-align:right"><code>120</code></td><td style="text-align:center">Fail</td><td style="text-align:center">Fail</td><td style="text-align:center"><strong>Fail / Fail</strong></td><td>Onboard DKIM before <code>p=reject</code></td></tr><tr><td><code>185.220.101.47</code></td><td><strong>Spoof Risk</strong></td><td style="text-align:right"><code>230</code></td><td style="text-align:center">Fail</td><td style="text-align:center">Fail</td><td style="text-align:center"><strong>Fail / Fail</strong></td><td>Unauthenticated spoof; block via <code>p=reject</code></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>SPF Configuration (<code>acme.example</code>)</th><th style="text-align:center">DNS Lookups</th><th style="text-align:center">Status</th><th>Hygiene / Ops Note</th><th style="text-align:center">Flattened CIDRs</th><th style="text-align:center">TXT Length / Chunks</th></tr></thead><tbody><tr><td><strong>Original Root SPF</strong></td><td style="text-align:center"><strong><code>14 / 10</code></strong></td><td style="text-align:center"><strong><code>PERMERROR</code></strong></td><td>Flags <code>DEPRECATED_PTR</code></td><td style="text-align:center"><code>14</code> (<code>12</code> IPv4 + <code>2</code> IPv6)</td><td style="text-align:center"><code>289</code> chars (<strong><code>2</code> chunks</strong>)</td></tr><tr><td><strong>Offloaded (DKIM/Subdomain)</strong></td><td style="text-align:center"><strong><code>7 / 10</code></strong></td><td style="text-align:center"><strong><code>PASS</code></strong></td><td>Zero IP-drift maintenance</td><td style="text-align:center"><code>7</code> (<code>5</code> IPv4 + <code>2</code> IPv6)</td><td style="text-align:center"><code>155</code> chars (<code>1</code> chunk)</td></tr><tr><td><strong>Fully Flattened (Automated)</strong></td><td style="text-align:center"><strong><code>0 / 10</code></strong></td><td style="text-align:center"><strong><code>PASS</code></strong></td><td>Requires TTL refresh cron</td><td style="text-align:center"><code>14</code> (<code>12</code> IPv4 + <code>2</code> IPv6)</td><td style="text-align:center"><code>289</code> chars (<code>2</code> chunks)</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical email-authentication and DNS engineering reference only—not information-security, compliance, or legal advice. Always phase DMARC enforcement (<code>p=quarantine; pct=10</code> → <code>100</code> → <code>p=reject</code>), validate Public Suffix List boundaries, and monitor automated SPF flattening TTLs before modifying production DNS zones.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/dmarc-rua-spf-cli" target="_blank" rel="noopener noreferrer">dmarc-rua-spf-cli</a> and browser-local DMARC RUA &amp; SPF analyzer <a href="https://dmarc.hanzilla.co" target="_blank" rel="noopener noreferrer">DMARCLens</a> running these <code>.xml.gz</code> alignment audits, <code>p=reject</code> readiness scores, and RFC 7208 SPF lookup checks client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../17-2026-form-1065-k1-item-l-tax-capital-705-basis-461l-math/"><span class="pager-dir">&larr; Previous Guide (17)</span><span class="pager-title">Modeling 2026 IRS Form 1065 Schedule K-1 Item L Tax Capital, IRC §705…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

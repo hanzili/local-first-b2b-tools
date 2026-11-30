@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Why &quot;Black Box&quot; PDF Redaction Fails Discovery Audits | Hanzilla</title>
+  <meta name="description" content="Drawing black rectangles over a PDF leaves underlying text, XMP metadata, and incremental revisions intact. Here is how to build true 180-DPI pixel-burn…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/01-pdf-pixel-burn-redaction-browser/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Why &quot;Black Box&quot; PDF Redaction Fails Discovery Audits | Hanzilla" />
+  <meta property="og:description" content="Drawing black rectangles over a PDF leaves underlying text, XMP metadata, and incremental revisions intact. Here is how to build true 180-DPI pixel-burn…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/01-pdf-pixel-burn-redaction-browser/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Why &quot;Black Box&quot; PDF Redaction Fails Discovery Audits | Hanzilla" />
+  <meta name="twitter:description" content="Drawing black rectangles over a PDF leaves underlying text, XMP metadata, and incremental revisions intact. Here is how to build true 180-DPI pixel-burn…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Why \"Black Box\" PDF Redaction Fails Discovery Audits: Implementing 180-DPI Canvas Rasterization & Metadata Inspection in TypeScript","description":"Drawing black rectangles over a PDF leaves underlying text, XMP metadata, and incremental revisions intact. Here is how to build true 180-DPI pixel-burn…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/01-pdf-pixel-burn-redaction-browser/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/01-pdf-pixel-burn-redaction-browser/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"typescript, pdf, security, legaltech","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 01</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Why &quot;Black Box&quot; PDF Redaction Fails Discovery Audits: Implementing 180-DPI Canvas Rasterization &amp; Metadata Inspection in TypeScript</h1>
+        <div class="article-meta">
+          <span>Guide 01 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/01-pdf-pixel-burn-redaction-browser.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">typescript</span><span class="tag">pdf</span><span class="tag">security</span><span class="tag">legaltech</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Every few months, a high-profile court filing makes the news because someone &quot;redacted&quot; a PDF by drawing opaque black rectangles over sensitive paragraphs. Within minutes, a journalist presses <code>Ctrl+A</code>, <code>Ctrl+C</code>, and pastes the secret text straight into Notepad.</p>
+<p>This is not a freak edge case. In legal e-discovery, HIPAA medical record disclosures, and M&amp;A data rooms, <strong>overlay redaction is the default failure mode</strong> of preview tools, basic PDF editors, and naive <code>pdf-lib</code> scripts. Calling <code>page.drawRectangle({ color: rgb(0, 0, 0) })</code> simply appends a vector fill instruction to the page&#x27;s content stream. It never deletes a single byte of the underlying text glyphs, accessibility tags, or document metadata.</p>
+<p>In this deep dive, we will look at why PDF overlays leak data at the binary level, how to validate PII candidates beyond noisy regexes, and how to implement <strong>true 180-DPI canvas pixel-burn redaction</strong> and post-redaction auditing in pure TypeScript—entirely inside browser RAM or local Node.js with zero server uploads.</p>
+<h2 id="anatomy-of-a-failed-black-box-pdf-redaction">Anatomy of a Failed &quot;Black Box&quot; PDF Redaction</h2>
+<p>A PDF is not a flat image. It is an object graph composed of cross-referenced streams, dictionaries, and incremental append logs. When you draw a black box on top of an SSN using an annotation or a vector rectangle, at least five hidden leak vectors survive intact:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">[ Unredacted PDF Object Graph ]
+ ├── Page Content Stream: BT /F1 11 Tf (SSN: 123-45-6789) Tj ET
+ │                        0 0 0 rg 72 640 110 14 re f   &lt;-- Black box painted AFTER text!
+ ├── /Annots Array:       FreeText / Highlight / Square annotations with /Contents strings
+ ├── /StructTreeRoot:     Tagged PDF accessibility tree holding /ActualText copies
+ ├── /Info &amp; /Metadata:   Author, Creator, Title, XMP edit history, original filename
+ └── Incremental Saves:   Prior revision before %%EOF still recoverable in raw bytes</code></pre></div>
+<p>Even tools attempting <em>content-stream rewriting</em> (excising specific <code>Tj</code>/<code>TJ</code> operators inside a rectangle) routinely break on kerning arrays (<code>[(123) -15 (-45-) 10 (6789)] TJ</code>), custom <code>ToUnicode</code> CMaps, nested Form XObjects (<code>/XObject /Form</code>), and scanned JPEG pages.</p>
+<p>That is why discovery standards rely on <strong>destructive rasterization (&quot;pixel burn&quot;)</strong>: render each page to a bitmap, burn solid black pixels directly over sensitive coordinates, and construct a brand-new PDF container from the flattened image bytes. Original text operators, annotations, accessibility trees, and incremental revisions cease to exist.</p>
+<h2 id="step-1-high-precision-pii-detection-beyond-naive-regex">Step 1: High-Precision PII Detection (Beyond Naive Regex)</h2>
+<p>Before burning pixels, combine structural regexes with deterministic checksums so reviewers aren&#x27;t buried in false positives like 9-digit invoice numbers:</p>
+<div class="code-wrap"><div class="code-lang">typescript</div><pre><code class="language-typescript">const VALID_EIN_PREFIXES = new Set([
+  &#x27;01&#x27;,&#x27;02&#x27;,&#x27;03&#x27;,&#x27;04&#x27;,&#x27;05&#x27;,&#x27;06&#x27;,&#x27;10&#x27;,&#x27;11&#x27;,&#x27;12&#x27;,&#x27;13&#x27;,&#x27;14&#x27;,&#x27;15&#x27;,&#x27;16&#x27;,
+  &#x27;20&#x27;,&#x27;21&#x27;,&#x27;22&#x27;,&#x27;23&#x27;,&#x27;24&#x27;,&#x27;25&#x27;,&#x27;26&#x27;,&#x27;27&#x27;,&#x27;30&#x27;,&#x27;31&#x27;,&#x27;32&#x27;,&#x27;33&#x27;,&#x27;34&#x27;,
+  &#x27;35&#x27;,&#x27;36&#x27;,&#x27;37&#x27;,&#x27;38&#x27;,&#x27;39&#x27;,&#x27;40&#x27;,&#x27;41&#x27;,&#x27;42&#x27;,&#x27;43&#x27;,&#x27;44&#x27;,&#x27;45&#x27;,&#x27;46&#x27;,&#x27;47&#x27;,
+  &#x27;48&#x27;,&#x27;50&#x27;,&#x27;51&#x27;,&#x27;52&#x27;,&#x27;53&#x27;,&#x27;54&#x27;,&#x27;55&#x27;,&#x27;56&#x27;,&#x27;57&#x27;,&#x27;58&#x27;,&#x27;59&#x27;,&#x27;60&#x27;,&#x27;61&#x27;,
+  &#x27;62&#x27;,&#x27;63&#x27;,&#x27;64&#x27;,&#x27;65&#x27;,&#x27;66&#x27;,&#x27;67&#x27;,&#x27;68&#x27;,&#x27;71&#x27;,&#x27;72&#x27;,&#x27;73&#x27;,&#x27;74&#x27;,&#x27;75&#x27;,&#x27;76&#x27;,
+  &#x27;77&#x27;,&#x27;80&#x27;,&#x27;81&#x27;,&#x27;82&#x27;,&#x27;83&#x27;,&#x27;84&#x27;,&#x27;85&#x27;,&#x27;86&#x27;,&#x27;87&#x27;,&#x27;88&#x27;,&#x27;90&#x27;,&#x27;91&#x27;,&#x27;92&#x27;,
+  &#x27;93&#x27;,&#x27;94&#x27;,&#x27;95&#x27;,&#x27;98&#x27;,&#x27;99&#x27;,
+]);
+
+export function isValidSSN(raw: string): boolean {
+  const d = raw.replace(/\D/g, &#x27;&#x27;);
+  if (d.length !== 9) return false;
+  const area = Number(d.slice(0, 3)), group = Number(d.slice(3, 5)), serial = Number(d.slice(5, 9));
+  if (area === 0 || area === 666 || area &gt;= 900 || group === 0 || serial === 0) return false;
+  return d !== &#x27;123456789&#x27; &amp;&amp; d !== &#x27;987654321&#x27;;
+}
+
+export function passesLuhn(raw: string): boolean {
+  const d = raw.replace(/\D/g, &#x27;&#x27;);
+  if (d.length &lt; 13 || d.length &gt; 19 || /^(\d)\1+$/.test(d)) return false;
+  let sum = 0, dbl = false;
+  for (let i = d.length - 1; i &gt;= 0; i--) {
+    let n = d.charCodeAt(i) - 48;
+    if (dbl &amp;&amp; (n *= 2) &gt; 9) n -= 9;
+    sum += n;
+    dbl = !dbl;
+  }
+  return sum % 10 === 0;
+}
+
+export function isValidEIN(raw: string): boolean {
+  const m = raw.trim().match(/^(\d{2})-(\d{7})$/);
+  return Boolean(m &amp;&amp; VALID_EIN_PREFIXES.has(m[1]));
+}</code></pre></div>
+<p>When extracting text from <code>pdfjs-dist</code> (<code>page.getTextContent()</code>), merge adjacent <code>TextItem</code> chunks on the same baseline (<code>|y1 - y2| &lt; 2pt</code>) so split tokens like <code>123</code> + <code>-45-6789</code> resolve to a single bounding box.</p>
+<h2 id="step-2-180-dpi-canvas-pixel-burn-rasterization">Step 2: 180-DPI Canvas Pixel-Burn Rasterization</h2>
+<p>PDF coordinates use <strong>points</strong> (72 DPI, origin bottom-left); HTML Canvas uses <strong>pixels</strong> (origin top-left). Why <strong>180 DPI</strong> (<code>scale = 2.5</code>)? Compare trade-offs on US Letter (<code>612 × 792 pt</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Raster DPI</th><th>Scale</th><th>Canvas Pixels</th><th>Visual Quality</th><th>Typical JPEG / Page</th></tr></thead><tbody><tr><td>96 DPI</td><td><code>1.33x</code></td><td><code>816 × 1056</code></td><td>Blurry 8pt footnotes</td><td>~90 KB</td></tr><tr><td><strong>180 DPI</strong></td><td><strong><code>2.50x</code></strong></td><td><strong><code>1530 × 1980</code></strong></td><td><strong>Crisp legal print &amp; OCR-ready</strong></td><td><strong>~220 KB</strong></td></tr><tr><td>300 DPI</td><td><code>4.17x</code></td><td><code>2550 × 3300</code></td><td>4x browser RAM pressure</td><td>~680 KB</td></tr></tbody></table></div>
+<div class="code-wrap"><div class="code-lang">typescript</div><pre><code class="language-typescript">import { PDFDocument, rgb, StandardFonts } from &#x27;pdf-lib&#x27;;
+import type { PDFDocumentProxy } from &#x27;pdfjs-dist&#x27;;
+
+export interface RedactionBox {
+  pageIndex: number;
+  x: number; y: number; width: number; height: number; // PDF points (bottom-left)
+  label?: string;
+}
+
+export async function burnRedactionsToCleanPdf(
+  pdfJsDoc: PDFDocumentProxy,
+  boxes: RedactionBox[],
+  options: { dpi?: number; batesPrefix?: string; batesStart?: number } = {}
+): Promise&lt;Uint8Array&gt; {
+  const scale = (options.dpi ?? 180) / 72;
+  const cleanPdf = await PDFDocument.create();
+  const helvetica = await cleanPdf.embedFont(StandardFonts.HelveticaBold);
+
+  // Wipe standard Info metadata fields
+  cleanPdf.setTitle(&#x27;&#x27;); cleanPdf.setAuthor(&#x27;&#x27;); cleanPdf.setSubject(&#x27;&#x27;);
+  cleanPdf.setKeywords([]); cleanPdf.setProducer(&#x27;&#x27;); cleanPdf.setCreator(&#x27;&#x27;);
+
+  for (let i = 0; i &lt; pdfJsDoc.numPages; i++) {
+    const page = await pdfJsDoc.getPage(i + 1);
+    const baseVp = page.getViewport({ scale: 1.0 });
+    const renderVp = page.getViewport({ scale });
+
+    const canvas = document.createElement(&#x27;canvas&#x27;);
+    canvas.width = Math.round(renderVp.width);
+    canvas.height = Math.round(renderVp.height);
+    const ctx = canvas.getContext(&#x27;2d&#x27;, { alpha: false })!;
+
+    ctx.fillStyle = &#x27;#ffffff&#x27;;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
+
+    const pad = 2 * scale;
+    for (const box of boxes.filter((b) =&gt; b.pageIndex === i)) {
+      const pxX = box.x * scale - pad;
+      const pxY = (baseVp.height - (box.y + box.height)) * scale - pad;
+      const pxW = box.width * scale + pad * 2;
+      const pxH = box.height * scale + pad * 2;
+      ctx.fillStyle = &#x27;#000000&#x27;;
+      ctx.fillRect(pxX, pxY, pxW, pxH);
+      if (box.label) {
+        ctx.fillStyle = &#x27;#ffffff&#x27;;
+        ctx.font = `bold ${Math.max(10, Math.min(18, pxH * 0.45))}px sans-serif`;
+        ctx.textAlign = &#x27;center&#x27;; ctx.textBaseline = &#x27;middle&#x27;;
+        ctx.fillText(box.label, pxX + pxW / 2, pxY + pxH / 2, pxW - 6);
+      }
+    }
+
+    const blob = await new Promise&lt;Blob&gt;((res, rej) =&gt;
+      canvas.toBlob((b) =&gt; (b ? res(b) : rej(new Error(&#x27;Encode failed&#x27;))), &#x27;image/jpeg&#x27;, 0.9)
+    );
+    const img = await cleanPdf.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+    const outPage = cleanPdf.addPage([baseVp.width, baseVp.height]);
+    outPage.drawImage(img, { x: 0, y: 0, width: baseVp.width, height: baseVp.height });
+
+    if (options.batesPrefix) {
+      const stamp = `${options.batesPrefix}${String((options.batesStart ?? 1) + i).padStart(6, &#x27;0&#x27;)}`;
+      outPage.drawText(stamp, { x: baseVp.width - 135, y: 18, size: 9, font: helvetica, color: rgb(0.1, 0.1, 0.1) });
+    }
+    canvas.width = 0; canvas.height = 0; // Release GPU backing store immediately
+  }
+  return cleanPdf.save({ useObjectStreams: false });
+}</code></pre></div>
+<p>Notice the <code>canvas.width = 0; canvas.height = 0;</code> cleanup at the end of each loop iteration. Without explicitly releasing the backing store, Chromium and WebKit retain multi-megabyte GPU textures across pages, causing out-of-memory crashes on 150-page exhibits.</p>
+<h2 id="step-3-post-redaction-binary-metadata-verification">Step 3: Post-Redaction Binary &amp; Metadata Verification</h2>
+<p>Never ship a redacted PDF without an automated verification pass. Even on a freshly generated PDF, run a lightweight binary audit before releasing the file:</p>
+<div class="code-wrap"><div class="code-lang">typescript</div><pre><code class="language-typescript">export interface PdfAuditReport {
+  hasExtractablePii: boolean;
+  hasXmpMetadata: boolean;
+  hasAnnotations: boolean;
+  eofRevisionCount: number;
+  passed: boolean;
+}
+
+export function auditRedactedPdfBytes(
+  pdfBytes: Uint8Array,
+  forbiddenTokens: string[]
+): PdfAuditReport {
+  const latin1 = new TextDecoder(&#x27;latin1&#x27;).decode(pdfBytes);
+  const eofRevisionCount = (latin1.match(/%%EOF/g) ?? []).length;
+  const hasXmpMetadata = /\/Type\s*\/Metadata|x:xmpmeta/i.test(latin1);
+  const hasAnnotations = /\/Annots\s*\[/.test(latin1);
+  const hasExtractablePii = forbiddenTokens.some(
+    (tok) =&gt; tok.length &gt;= 4 &amp;&amp; latin1.includes(tok)
+  );
+
+  return {
+    hasExtractablePii,
+    hasXmpMetadata,
+    hasAnnotations,
+    eofRevisionCount,
+    passed: !hasExtractablePii &amp;&amp; !hasXmpMetadata &amp;&amp; !hasAnnotations &amp;&amp; eofRevisionCount === 1,
+  };
+}</code></pre></div>
+<p>A clean pixel-burned output yields <code>eofRevisionCount === 1</code>, <code>hasXmpMetadata === false</code>, <code>hasAnnotations === false</code>, and zero matches for redacted strings in raw bytes or <code>pdfjs-dist</code> text extraction.</p>
+<h2 id="key-takeaways">Key Takeaways</h2>
+<ol><li><strong>Skip vector overlays</strong>: black boxes over text streams fail <code>Ctrl+A</code> and discovery audits.</li><li><strong>Validate candidates</strong>: SSA rules, Luhn mod-10, and IRS EIN prefixes cut false positives.</li><li><strong>Burn at 180 DPI &amp; rebuild</strong>: flattening eliminates <code>TJ</code> splits, annotations, XMP history, and prior <code>%%EOF</code> revisions.</li><li><strong>Audit raw bytes</strong>: assert zero leaked tokens, zero metadata streams, and one <code>%%EOF</code> trailer.</li></ol>
+<p><em>Author disclosure: I maintain the open-source MIT CLI <a href="https://github.com/hanzili/pdf-pii-bates-cli" target="_blank" rel="noopener noreferrer">pdf-pii-bates-cli</a> for local PII scanning, PDF metadata inspection, and Bates manifests, along with <a href="https://redact.hanzilla.co" target="_blank" rel="noopener noreferrer">RedactSheet</a>, a browser-local 180-DPI pixel-burn PDF redaction tool.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../02-qbo-ofx-sgml-deterministic-fitid/"><span class="pager-dir">Next Guide (02) &rarr;</span><span class="pager-title">Generating Valid QuickBooks .QBO (Web Connect OFX) Files Locally: INTU.BID…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

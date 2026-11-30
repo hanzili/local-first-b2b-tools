@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 IRS Form 941-to-W-2/W-3 Reconciliation &amp; California 1.5%…</title>
+  <meta name="description" content="Engineering spec for 2026 IRS Form 941-to-W-2/W-3 $0.00 tie-outs ($184,500 OASDI cap, S-Corp &gt;2% health, P.L. 119-21 $7,500 Dep Care), Pub. 15 deposit…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/11-2026-irs-form-941-w2-reconciliation-california-futa/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="2026 IRS Form 941-to-W-2/W-3 Reconciliation &amp; California 1.5%…" />
+  <meta property="og:description" content="Engineering spec for 2026 IRS Form 941-to-W-2/W-3 $0.00 tie-outs ($184,500 OASDI cap, S-Corp &gt;2% health, P.L. 119-21 $7,500 Dep Care), Pub. 15 deposit…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/11-2026-irs-form-941-w2-reconciliation-california-futa/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="2026 IRS Form 941-to-W-2/W-3 Reconciliation &amp; California 1.5%…" />
+  <meta name="twitter:description" content="Engineering spec for 2026 IRS Form 941-to-W-2/W-3 $0.00 tie-outs ($184,500 OASDI cap, S-Corp &gt;2% health, P.L. 119-21 $7,500 Dep Care), Pub. 15 deposit…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"2026 IRS Form 941-to-W-2/W-3 Reconciliation & California 1.5% FUTA Credit Reduction ($184,500 OASDI, $147/CA Employee)","description":"Engineering spec for 2026 IRS Form 941-to-W-2/W-3 $0.00 tie-outs ($184,500 OASDI cap, S-Corp >2% health, P.L. 119-21 $7,500 Dep Care), Pub. 15 deposit…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/11-2026-irs-form-941-w2-reconciliation-california-futa/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/11-2026-irs-form-941-w2-reconciliation-california-futa/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"nodejs, payroll, compliance, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 11</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>2026 IRS Form 941-to-W-2/W-3 Reconciliation &amp; California 1.5% FUTA Credit Reduction ($184,500 OASDI, $147/CA Employee)</h1>
+        <div class="article-meta">
+          <span>Guide 11 of 18</span>
+          <span>&middot;</span>
+          <span>6 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/11-2026-irs-form-941-w2-reconciliation-california-futa.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">payroll</span><span class="tag">compliance</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Year-end payroll close breaks in the same place every January: Q1–Q4 <strong>Form 941</strong> totals do not tie to <strong>Form W-2 / W-3</strong> (due <strong>February 1, 2027</strong>), or <strong>Form 940 Schedule A</strong> underpays the <strong>California FUTA credit reduction</strong>. In <strong>Tax Year 2026</strong>, four statutory levers move at once: OASDI rises to <strong><code>$184,500</code></strong> (<code>$11,439.00</code> max employee tax), <strong>P.L. 119-21</strong> lifts <strong>IRC § 129</strong> Dependent Care FSA exclusions to <strong><code>$7,500</code></strong> (<code>$3,750</code> MFS), <strong>Treas. Reg. § 301.6011-2</strong> enforces SSA BSO e-filing at <strong><code>&gt;= 10</code></strong> returns, and the <strong>DOL Nov 2026 Final Determination</strong> sets California&#x27;s FUTA credit reduction to <strong><code>1.5%</code></strong> (<strong><code>2.1%</code> effective = <code>$147.00</code>/CA employee</strong>, <code>+$105.00</code> Q4 extra) while <strong>USVI drops to <code>0.0%</code></strong>. Reconciling locally keeps raw SSNs and wages off third-party clouds.</p>
+<h2 id="1-the-2026-wage-mapping-matrix-w-2-boxes-1-3-5-futa">1. The 2026 Wage-Mapping Matrix (W-2 Boxes 1, 3, 5 &amp; FUTA)</h2>
+<p>Every pre-tax deduction and owner benefit follows a distinct statutory path across Boxes 1, 3, 5, and FUTA:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Gross Wages (G)
+ ├─ (-) Sec. 125 Health / Dep Care (&lt;= $7,500) ──► Exempt: Box 1, Box 3, Box 5, FUTA
+ ├─ (-) Traditional 401(k)                     ──► Exempt: Box 1 ONLY (taxable Box 3, 5, FUTA)
+ ├─ (+) S-Corp &gt;2% Health (IRS Notice 2008-1)  ──► Included: Box 1 ONLY (exempt Box 3, 5, FUTA)
+ ├─ Box 1 = G - Sec125 - 401k - DepExcl + SCorp   ──► Ties to Σ 941 Line 2
+ ├─ Box 3 = min(184500, G - Sec125 - DepExcl)     ──► Ties to Σ 941 Line 5a Col 1 (Box 4 = 6.2%)
+ └─ Box 5 = G - Sec125 - DepExcl [uncapped]       ──► Ties to Σ 941 Line 5c (Addl 0.9% &gt;$200k = Line 5d, EE-only)</code></pre></div>
+<p>Three close bugs trigger IRS <strong>CAWR</strong> notices:</p>
+<ol><li><strong>Omitted S-Corp &gt;2% health on Q4 Form 941 Line 2:</strong> Adding premiums to W-2 Box 1 without Q4 Line 2 creates an immediate variance.</li><li><strong>Stale <code>$176,100</code> (2025) OASDI cap:</strong> Leaving 2025 limits in scripts under-withholds <code>$520.80</code> per high earner (<code>$8,400 × 6.2%</code>; 2027 rises to <code>$192,300</code>).</li><li><strong>Splitting Line 5d (<code>0.9%</code> Additional Medicare) in half:</strong> Unlike Line 5a (<code>12.4%</code>) and Line 5c (<code>2.9%</code>), Line 5d (<code>&gt;$200K</code>) is <strong>employee-only</strong>—never divide it by <code>2</code> when tying out Box 6. Reconcile paycheck rounding on Line 7.</li></ol>
+<h2 id="2-form-940-schedule-a-ca-15-futa-pub-15-deposit-rules">2. Form 940 Schedule A (CA <code>1.5%</code> FUTA) &amp; Pub. 15 Deposit Rules</h2>
+<p>Standard FUTA taxes the first <strong><code>$7,000</code></strong> per employee at <strong><code>0.6%</code> net (<code>$42.00</code> max)</strong> assuming timely SUTA payments. Under the <strong>DOL Nov 2026 Final Determination</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">Jurisdiction</th><th style="text-align:right">2025 Credit Red.</th><th style="text-align:right">2026 Credit Red.</th><th style="text-align:right">Effective Rate</th><th style="text-align:right">Max / Employee</th><th style="text-align:right">Extra Q4 (Due Feb 1, 2027)</th></tr></thead><tbody><tr><td style="text-align:center"><strong><code>CA</code></strong></td><td style="text-align:right"><code>1.20%</code> (<code>$126</code>)</td><td style="text-align:right"><strong><code>1.50%</code></strong></td><td style="text-align:right"><strong><code>2.10%</code></strong></td><td style="text-align:right"><strong><code>$147.00</code></strong></td><td style="text-align:right"><strong><code>+$105.00</code></strong></td></tr><tr><td style="text-align:center"><strong><code>VI</code> (USVI)</strong></td><td style="text-align:right"><code>4.50%</code> (<code>$357</code>)</td><td style="text-align:right"><strong><code>0.00%</code></strong></td><td style="text-align:right"><code>0.60%</code></td><td style="text-align:right"><code>$42.00</code></td><td style="text-align:right"><code>$0.00</code> (Title XII repaid)</td></tr><tr><td style="text-align:center"><strong><code>NY</code> &amp; All Others</strong></td><td style="text-align:right"><code>NY 1.20%</code></td><td style="text-align:right"><code>0.00%</code></td><td style="text-align:right"><code>0.60%</code></td><td style="text-align:right"><code>$42.00</code></td><td style="text-align:right"><code>$0.00</code></td></tr></tbody></table></div>
+<p><strong>IRS Pub. 15 deposit guardrails:</strong> The 2026 4-quarter lookback (<code>Jul 1, 2024 – Jun 30, 2025</code>) sets <strong>Monthly</strong> (<code>&lt;= $50,000</code>) vs. <strong>Semiweekly</strong> (<code>&gt; $50,000</code>, <strong>Schedule B</strong>). Accumulating <strong><code>&gt;= $100,000</code></strong> on any single day forces a <strong>next-business-day EFTPS deposit</strong> and <strong>immediately converts a Monthly depositor to Semiweekly for the rest of 2026 AND all of 2027</strong>. Quarterly Form 941 <code>&lt; $2,500</code> qualifies for de minimis payment with the return; Form 940 requires EFTPS once cumulative FUTA exceeds <strong><code>$500</code></strong>.</p>
+<h2 id="3-runnable-nodejs-2026-w-2941-reconciler-california-futa-engine">3. Runnable Node.js 2026 W-2/941 Reconciler &amp; California FUTA Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const CFG = { oasdi: 184500, ss: 0.062, med: 0.0145, addlFloor: 200000, addl: 0.009, depCap: 7500, futaCap: 7000, futaStd: 0.006, cr: { CA: 0.015, VI: 0 } };
+
+export function emp2026(e) {
+  const dep = Math.min(e.dep || 0, CFG.depCap);
+  const fica = r2(e.gross - (e.s125 || 0) - dep);
+  const box1 = r2(e.gross - (e.s125 || 0) - (e.k401 || 0) - dep + (e.scorp || 0));
+  const box3 = r2(Math.min(CFG.oasdi, fica));
+  const box4 = r2(box3 * CFG.ss);
+  const addlW = r2(Math.max(0, fica - CFG.addlFloor));
+  const box6 = r2(r2(fica * CFG.med) + r2(addlW * CFG.addl));
+  const futaW = r2(Math.min(CFG.futaCap, fica));
+  const futa = r2(r2(futaW * CFG.futaStd) + r2(futaW * (CFG.cr[e.st] || 0)));
+  return { id: e.id, st: e.st, box1, box3, box4, box5: fica, addlW, box6, futa };
+}
+
+export const depositRule = ({ lookback, maxDay }) =&gt; ({
+  base: lookback &lt;= 50000 ? &#x27;MONTHLY&#x27; : &#x27;SEMIWEEKLY&#x27;,
+  effective: maxDay &gt;= 100000 || lookback &gt; 50000 ? &#x27;SEMIWEEKLY&#x27; : &#x27;MONTHLY&#x27;,
+  nextDay: maxDay &gt;= 100000,
+  scheduleB: maxDay &gt;= 100000 || lookback &gt; 50000,
+});
+
+const out = [
+  { id: &#x27;E001&#x27;, st: &#x27;CA&#x27;, gross: 242000, s125: 4800, k401: 23500 },
+  { id: &#x27;E003&#x27;, st: &#x27;TX&#x27;, gross: 165000, k401: 23500, scorp: 18600 },
+  { id: &#x27;E004&#x27;, st: &#x27;TX&#x27;, gross: 132000, s125: 4200, k401: 13200, dep: 7500 },
+  { id: &#x27;E017&#x27;, st: &#x27;CO&#x27;, gross: 5400 },
+  { id: &#x27;E018&#x27;, st: &#x27;VI&#x27;, gross: 92000, s125: 2400, k401: 4600 },
+].map(emp2026);
+console.log(out);
+console.log(&#x27;Deposit:&#x27;, depositRule({ lookback: 42000, maxDay: 105000 }));</code></pre></div>
+<h2 id="4-verified-worked-ledger-18-employee-2026-close-1956400-gross">4. Verified Worked Ledger: 18-Employee 2026 Close (<code>$1,956,400</code> Gross)</h2>
+<p>Cross-checking the 18-employee multi-state register (<code>9</code> states: <code>$1,956,400.00</code> gross, <code>-$49,800</code> Sec. 125, <code>-$165,580</code> 401(k), <code>-$7,500</code> Dep Care, <code>+$18,600</code> S-Corp health) against Q1–Q4 Form 941 (<code>$578,412.30</code> reported taxes, <code>$0.00</code> Line 7) verifies exact <strong><code>$0.00</code> tie-out</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th>Edge-Case Employee</th><th style="text-align:right">Gross</th><th style="text-align:right">Box 1 (FIT)</th><th style="text-align:right">Box 3 (SS)</th><th style="text-align:right">Box 4 / Box 6 (EE)</th><th style="text-align:right">2026 FUTA</th></tr></thead><tbody><tr><td><code>E001</code> Elena Rostova (<code>CA</code>)</td><td style="text-align:right"><code>$242,000</code></td><td style="text-align:right"><code>$213,700.00</code></td><td style="text-align:right"><strong><code>$184,500.00</code></strong></td><td style="text-align:right"><code>$11,439.00</code> / <strong><code>$3,774.20</code></strong></td><td style="text-align:right"><strong><code>$147.00</code></strong></td></tr><tr><td><code>E003</code> Daniel Mercer (<code>TX</code>, S-Corp)</td><td style="text-align:right"><code>$165,000</code></td><td style="text-align:right"><strong><code>$160,100.00</code></strong></td><td style="text-align:right"><code>$165,000.00</code></td><td style="text-align:right"><code>$10,230.00</code> / <code>$2,392.50</code></td><td style="text-align:right"><code>$42.00</code></td></tr><tr><td><code>E004</code> Priya Nair (<code>TX</code>, Dep Care)</td><td style="text-align:right"><code>$132,000</code></td><td style="text-align:right"><code>$107,100.00</code></td><td style="text-align:right"><code>$120,300.00</code></td><td style="text-align:right"><code>$7,458.60</code> / <code>$1,744.35</code></td><td style="text-align:right"><code>$42.00</code></td></tr><tr><td><code>E017</code> Chloe Tremblay (<code>CO</code>, <code>&lt;$7K</code>)</td><td style="text-align:right"><code>$5,400</code></td><td style="text-align:right"><code>$5,400.00</code></td><td style="text-align:right"><code>$5,400.00</code></td><td style="text-align:right"><code>$334.80</code> / <code>$78.30</code></td><td style="text-align:right"><strong><code>$32.40</code></strong></td></tr><tr><td><code>E018</code> Devon Baptiste (<code>VI</code>, <code>0.0%</code>)</td><td style="text-align:right"><code>$92,000</code></td><td style="text-align:right"><code>$85,000.00</code></td><td style="text-align:right"><code>$89,600.00</code></td><td style="text-align:right"><code>$5,555.20</code> / <code>$1,299.20</code></td><td style="text-align:right"><strong><code>$42.00</code></strong></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>18-Employee Tie-Out Check</th><th style="text-align:right">W-3 / Register</th><th style="text-align:right">Q1–Q4 941 / 940</th><th style="text-align:right">Variance</th><th>Note</th></tr></thead><tbody><tr><td>Box 1 vs. 941 Line 2</td><td style="text-align:right"><code>$1,752,120.00</code></td><td style="text-align:right"><code>$1,752,120.00</code></td><td style="text-align:right"><code>$0.00</code></td><td>Includes <code>+$18,600</code> S-Corp health</td></tr><tr><td>Box 2 vs. 941 Line 3</td><td style="text-align:right"><code>$294,050.00</code></td><td style="text-align:right"><code>$294,050.00</code></td><td style="text-align:right"><code>$0.00</code></td><td>FIT withheld</td></tr><tr><td>Box 3 vs. 941 Line 5a Col 1</td><td style="text-align:right"><code>$1,846,400.00</code></td><td style="text-align:right"><code>$1,846,400.00</code></td><td style="text-align:right"><code>$0.00</code></td><td><code>$52,700</code> above <code>$184,500</code> cap</td></tr><tr><td>Box 4 vs. ½ Line 5a Col 2</td><td style="text-align:right"><code>$114,476.80</code></td><td style="text-align:right"><code>$114,476.80</code></td><td style="text-align:right"><code>$0.00</code></td><td>Combined 941 = <code>$228,953.60</code></td></tr><tr><td>Box 5 vs. 941 Line 5c Col 1</td><td style="text-align:right"><code>$1,899,100.00</code></td><td style="text-align:right"><code>$1,899,100.00</code></td><td style="text-align:right"><code>$0.00</code></td><td>Uncapped Medicare</td></tr><tr><td>Addl Med vs. 941 Line 5d</td><td style="text-align:right"><code>$37,200.00</code></td><td style="text-align:right"><code>$37,200.00</code></td><td style="text-align:right"><code>$0.00</code></td><td><code>0.9%</code> EE-only = <code>$334.80</code></td></tr><tr><td>Box 6 vs. ½ 5c + 5d</td><td style="text-align:right"><code>$27,871.75</code></td><td style="text-align:right"><code>$27,871.75</code></td><td style="text-align:right"><code>$0.00</code></td><td><code>$27,536.95</code> + <code>$334.80</code></td></tr><tr><td>Form 940 Line 7 / Line 8 (<code>0.6%</code>)</td><td style="text-align:right"><code>$124,400.00</code></td><td style="text-align:right"><code>$746.40</code></td><td style="text-align:right"><code>$0.00</code></td><td>17 × <code>$7K</code> + 1 × <code>$5.4K</code></td></tr><tr><td>Form 940 Line 11 / Line 12</td><td style="text-align:right"><code>CA $14,000</code></td><td style="text-align:right"><strong><code>$210.00</code> / <code>$956.40</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td>2 CA staff × <code>+$105</code>; EFTPS <code>&gt;$500</code></td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical payroll reconciliation reference only—not tax, accounting, payroll, or legal advice. Verify final Forms 941, 941-X, Schedule B, W-2/W-3, Form 940/Schedule A, timely SUTA credits, and third-party sick pay with a qualified CPA or Enrolled Agent before filing.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/irs-941-w2-futa-cli" target="_blank" rel="noopener noreferrer">irs-941-w2-futa-cli</a> and browser-local payroll reconciler <a href="https://form941.hanzilla.co" target="_blank" rel="noopener noreferrer">Form941Sheet</a> running these 2026 Form 941, W-2/W-3, and California FUTA Schedule A checks client-side.</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../10-yc-post-money-safe-iterative-option-pool-shuffle-math/"><span class="pager-dir">&larr; Previous Guide (10)</span><span class="pager-title">Post-Money YC SAFE Stacking &amp; Iterative Option Pool Shuffle Math: Exact…</span></a><a class="pager-link" href="../12-2026-schedule-e-macrs-100-bonus-depreciation-split-mileage/"><span class="pager-dir">Next Guide (12) &rarr;</span><span class="pager-title">2026 IRS Schedule E Landlord Tax Math: 27.5-Yr MACRS, P.L. 119-21 100% Bonus…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

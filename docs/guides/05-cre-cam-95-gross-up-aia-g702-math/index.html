@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Implementing Commercial Lease 95% CAM Gross-Up Reconciliation &amp;…</title>
+  <meta name="description" content="How to implement bug-free Commercial Real Estate 95% CAM Gross-Up reconciliations (fixed vs variable pools, controllable caps, base years) and AIA G702/G703…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/05-cre-cam-95-gross-up-aia-g702-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Implementing Commercial Lease 95% CAM Gross-Up Reconciliation &amp;…" />
+  <meta property="og:description" content="How to implement bug-free Commercial Real Estate 95% CAM Gross-Up reconciliations (fixed vs variable pools, controllable caps, base years) and AIA G702/G703…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/05-cre-cam-95-gross-up-aia-g702-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Implementing Commercial Lease 95% CAM Gross-Up Reconciliation &amp;…" />
+  <meta name="twitter:description" content="How to implement bug-free Commercial Real Estate 95% CAM Gross-Up reconciliations (fixed vs variable pools, controllable caps, base years) and AIA G702/G703…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implementing Commercial Lease 95% CAM Gross-Up Reconciliation & AIA G702/G703 Retainage Math Without Fragile Excel Macros","description":"How to implement bug-free Commercial Real Estate 95% CAM Gross-Up reconciliations (fixed vs variable pools, controllable caps, base years) and AIA G702/G703…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/05-cre-cam-95-gross-up-aia-g702-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/05-cre-cam-95-gross-up-aia-g702-math/"},"datePublished":"2026-11-30","dateModified":"2026-11-30","keywords":"typescript, realestate, construction, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 35 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">35 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">18 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 05</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Implementing Commercial Lease 95% CAM Gross-Up Reconciliation &amp; AIA G702/G703 Retainage Math Without Fragile Excel Macros</h1>
+        <div class="article-meta">
+          <span>Guide 05 of 18</span>
+          <span>&middot;</span>
+          <span>5 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/05-cre-cam-95-gross-up-aia-g702-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">typescript</span><span class="tag">realestate</span><span class="tag">construction</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <div class="article-body">
+        <p>Commercial property managers and general contractors share the same quiet operational risk: <strong>multi-million-dollar annual reconciliations and monthly construction pay apps running on decade-old Excel workbooks.</strong></p>
+<p>Two deterministic calculations drive an outsized share of disputes:</p>
+<ol><li><strong>Commercial Real Estate (CRE) 95% CAM Gross-Up Reconciliations</strong>, where accidentally grossing up fixed property taxes or misapplying a controllable expense cap triggers tenant audit clawbacks.</li><li><strong>AIA G702/G703 Progress Billing &amp; Dual Retainage Rollovers</strong>, where an off-by-one <code>Previous Certificates</code> formula stalls a <code>$400,000</code> draw for weeks.</li></ol>
+<p>Both workflows belong in pure, unit-tested TypeScript using integer-cent math.</p>
+<hr />
+<h2 id="part-1-commercial-lease-95-cam-gross-up-reconciliation">Part 1: Commercial Lease 95% CAM Gross-Up Reconciliation</h2>
+<p>In multi-tenant office and retail leases, <strong>Common Area Maintenance (CAM)</strong> expenses are allocated by <strong>Pro-Rata Share (<code>Tenant RSF / Building RSF</code>)</strong>. When a 100,000 RSF building is only <strong>70% occupied</strong>, leases apply a <strong>95% Gross-Up Clause</strong>:</p>
+<ul><li><strong>Fixed expenses</strong> (property tax, master insurance, exterior landscaping) do not change with occupancy—<strong>never</strong> gross them up.</li><li><strong>Variable expenses</strong> (janitorial, trash, metered utilities, percentage management fees) scale with occupied space. Grossing variable expenses up to 95% prevents landlords from subsidizing active tenants&#x27; usage while preventing landlords from ever <strong>grossing down</strong> when occupancy exceeds 95%.</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Raw Ledger Expense
+  ├── VARIABLE and actualOccupancy &lt; grossUpTarget (95%)?
+  │     YES ──► adjusted = raw * (grossUpTarget / actualOccupancy)
+  │     NO  ──► adjusted = raw (never gross up fixed; never gross down!)
+  ├── Apply annual cap ONLY to Controllable pool (taxes/insurance exempt)
+  ├── Subtract Lease Stop (Base Year or Expense Stop)
+  └── Multiply by Pro-Rata Share * Day Proration - Monthly Escrows Paid
+        └── True-Up Balance Due (or Tenant Credit)</code></pre></div>
+<div class="code-wrap"><div class="code-lang">typescript</div><pre><code class="language-typescript">export interface CamExpenseLine {
+  category: string;
+  amountCents: number;
+  isVariable: boolean;     // janitorial/utilities/trash = true; taxes/insurance = false
+  isControllable: boolean; // taxes/insurance/utilities = false (exempt from annual cap)
+}
+
+export interface CamLeaseTerms {
+  tenantRsf: number;
+  buildingRsf: number;
+  actualOccupancyPct: number;    // e.g., 0.70
+  grossUpThresholdPct: number;   // e.g., 0.95
+  baseYearPoolCents?: number;
+  priorYearControllableCents?: number;
+  controllableCapPct?: number;   // e.g., 0.05 (5% YoY cap)
+  daysOccupied: number;
+  daysInYear: number;
+  estimatedCamPaidCents: number;
+}
+
+export function reconcileCamLease(expenses: CamExpenseLine[], lease: CamLeaseTerms) {
+  const grossUpFactor =
+    lease.actualOccupancyPct &gt; 0 &amp;&amp; lease.actualOccupancyPct &lt; lease.grossUpThresholdPct
+      ? lease.grossUpThresholdPct / lease.actualOccupancyPct
+      : 1.0;
+
+  let rawTotalCents = 0, controllableRaw = 0, nonControllableCents = 0;
+  for (const line of expenses) {
+    rawTotalCents += line.amountCents;
+    const adjusted = line.isVariable ? Math.round(line.amountCents * grossUpFactor) : line.amountCents;
+    if (line.isControllable) controllableRaw += adjusted;
+    else nonControllableCents += adjusted;
+  }
+
+  let controllableAfterCapCents = controllableRaw;
+  if (lease.priorYearControllableCents !== undefined &amp;&amp; lease.controllableCapPct !== undefined) {
+    const capCeiling = Math.round(lease.priorYearControllableCents * (1 + lease.controllableCapPct));
+    controllableAfterCapCents = Math.min(controllableRaw, capCeiling);
+  }
+
+  const recoverablePoolCents = Math.max(
+    0,
+    controllableAfterCapCents + nonControllableCents - (lease.baseYearPoolCents ?? 0)
+  );
+  const proRataShare = lease.tenantRsf / lease.buildingRsf;
+  const tenantAnnualShareCents = Math.round(
+    recoverablePoolCents * proRataShare * (lease.daysOccupied / lease.daysInYear)
+  );
+
+  return {
+    rawTotalCents,
+    grossedUpTotalCents: controllableRaw + nonControllableCents,
+    controllableAfterCapCents,
+    nonControllableCents,
+    recoverablePoolCents,
+    tenantAnnualShareCents,
+    trueUpDueCents: tenantAnnualShareCents - lease.estimatedCamPaidCents,
+  };
+}</code></pre></div>
+<h3 id="worked-cam-example-70-occupied-95-clause-5-cap">Worked CAM Example (70% Occupied, 95% Clause, 5% Cap)</h3>
+<p>For a 10,000 RSF tenant in a 100,000 RSF building (<code>10%</code> share) at <code>70%</code> occupancy (<code>factor = 0.95 / 0.70 = 1.357143</code>), <code>$420,000</code> prior-year controllable base (<code>5%</code> cap → <code>$441,000</code> ceiling), and <code>$105,000</code> paid in monthly escrows:</p>
+<div class="table-wrap"><table><thead><tr><th>Expense Category</th><th style="text-align:center">Variable?</th><th style="text-align:center">Controllable?</th><th style="text-align:right">Raw Actual</th><th style="text-align:right">After 95% Gross-Up</th></tr></thead><tbody><tr><td>Property Taxes &amp; Insurance</td><td style="text-align:center">No</td><td style="text-align:center">No</td><td style="text-align:right"><code>$480,000</code></td><td style="text-align:right"><code>$480,000</code> <em>(unchanged)</em></td></tr><tr><td>Common Area Utilities</td><td style="text-align:center">Yes</td><td style="text-align:center">No</td><td style="text-align:right"><code>$140,000</code></td><td style="text-align:right"><code>$190,000</code></td></tr><tr><td>Janitorial &amp; Trash Removal</td><td style="text-align:center">Yes</td><td style="text-align:center">Yes</td><td style="text-align:right"><code>$210,000</code></td><td style="text-align:right"><code>$285,000</code></td></tr><tr><td>Landscaping &amp; Security</td><td style="text-align:center">No</td><td style="text-align:center">Yes</td><td style="text-align:right"><code>$180,000</code></td><td style="text-align:right"><code>$180,000</code> <em>(unchanged)</em></td></tr><tr><td><strong>Total Operating Expenses</strong></td><td style="text-align:center">—</td><td style="text-align:center">—</td><td style="text-align:right"><strong><code>$1,010,000</code></strong></td><td style="text-align:right"><strong><code>$1,135,000</code></strong></td></tr></tbody></table></div>
+<p>Controllable expenses (<code>$465,000</code>) cap at <code>$441,000</code> (saving <code>$24,000</code>), leaving a <code>$1,111,000</code> recoverable pool. Tenant&#x27;s <code>10%</code> share (<code>$111,100</code>) minus <code>$105,000</code> paid escrows yields <strong><code>$6,100.00</code> true-up due</strong>.</p>
+<hr />
+<h2 id="part-2-aia-g702-g703-progress-billing-dual-retainage-rollover">Part 2: AIA G702 / G703 Progress Billing &amp; Dual Retainage Rollover</h2>
+<p>Monthly commercial construction draws pair <strong>AIA G702 (Application for Payment)</strong> with <strong>AIA G703 (Schedule of Values)</strong>. Two spreadsheet bugs consistently stall architect sign-off:</p>
+<ol><li><strong>Conflating Work Retainage (<code>Line 5a</code>) and Stored Materials Retainage (<code>Line 5b</code>)</strong>: Owners frequently hold separate rates on completed work (<code>Col D + Col E</code>) versus presently stored materials (<code>Col F</code>), or step retainage down from <code>10%</code> to <code>5%</code> at 50% completion.</li><li><strong>Broken Draw <code>#N → #N+1</code> Rollover</strong>: In Draw #4, G703 <code>Col D</code> rolls forward from Draw #3&#x27;s <code>Col D + Col E</code>, while G702 <code>Line 7</code> (<strong>Less Previous Certificates for Payment</strong>) MUST equal Draw #3&#x27;s <code>Line 6</code> (<strong>Total Earned Less Retainage</strong>)—never <code>Line 8</code> (Current Payment Due).</li></ol>
+<div class="code-wrap"><div class="code-lang">typescript</div><pre><code class="language-typescript">export interface G703LineInput {
+  itemNo: string;
+  description: string;
+  scheduledValueCents: number;  // Col C
+  prevCompletedCents: number;   // Col D
+  thisPeriodCents: number;      // Col E
+  materialsStoredCents: number; // Col F
+  workRetainagePct?: number;
+}
+
+export function computeG702PayApp(params: {
+  lines: G703LineInput[];
+  approvedChangeOrdersCents: number;
+  defaultWorkRetainagePct: number;
+  defaultStoredRetainagePct: number;
+  previousCertificatesCents: number; // Prior draw&#x27;s Line 6
+}) {
+  let scheduledTotal = 0, totalCompletedAndStored = 0, workRet = 0, storedRet = 0;
+  const overbilledItems: string[] = [];
+  const nextDrawLines: G703LineInput[] = [];
+
+  for (const line of params.lines) {
+    const workToDate = line.prevCompletedCents + line.thisPeriodCents;
+    const colG = workToDate + line.materialsStoredCents;
+    if (colG &gt; line.scheduledValueCents) overbilledItems.push(line.itemNo);
+
+    scheduledTotal += line.scheduledValueCents;
+    totalCompletedAndStored += colG;
+    workRet += Math.round(workToDate * (line.workRetainagePct ?? params.defaultWorkRetainagePct));
+    storedRet += Math.round(line.materialsStoredCents * params.defaultStoredRetainagePct);
+
+    nextDrawLines.push({
+      ...line,
+      prevCompletedCents: workToDate,
+      thisPeriodCents: 0,
+    });
+  }
+
+  const line3 = scheduledTotal;
+  const line1 = line3 - params.approvedChangeOrdersCents;
+  const line5 = workRet + storedRet;
+  const line6 = totalCompletedAndStored - line5;
+  const line8 = line6 - params.previousCertificatesCents;
+  const line9 = line3 - line6;
+
+  return {
+    summary: {
+      line1OriginalContractCents: line1,
+      line2NetChangeOrdersCents: params.approvedChangeOrdersCents,
+      line3ContractSumToDateCents: line3,
+      line4TotalCompletedAndStoredCents: totalCompletedAndStored,
+      line5aWorkRetainageCents: workRet,
+      line5bStoredRetainageCents: storedRet,
+      line5TotalRetainageCents: line5,
+      line6TotalEarnedLessRetainageCents: line6,
+      line7LessPreviousCertificatesCents: params.previousCertificatesCents,
+      line8CurrentPaymentDueCents: line8,
+      line9BalanceToFinishInclRetainageCents: line9,
+      overbilledItems,
+    },
+    nextDrawLines,
+    nextPreviousCertificatesCents: line6,
+  };
+}</code></pre></div>
+<p>Emitting <code>nextDrawLines</code>, <code>overbilledItems</code>, and <code>nextPreviousCertificatesCents</code> directly from the same pure function turns Draw <code>#N → #N+1</code> into an auditable state transition—eliminating shifted <code>SUM()</code> ranges and penny drift across 18-month builds.</p>
+<p><em>Author disclosure: I maintain the MIT-licensed CLIs <a href="https://github.com/hanzili/cre-cam-reconciler-cli" target="_blank" rel="noopener noreferrer">cre-cam-reconciler-cli</a> and <a href="https://github.com/hanzili/aia-g702-calc" target="_blank" rel="noopener noreferrer">aia-g702-calc</a>, along with browser-local tools <a href="https://camlease.hanzilla.co" target="_blank" rel="noopener noreferrer">CAMLease</a> (95% CAM gross-up reconciliation) and <a href="https://payapp.hanzilla.co" target="_blank" rel="noopener noreferrer">BuildPay</a> (AIA G702/G703 progress pay apps &amp; draw rollovers).</em></p>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../04-zero-phi-x12-835-era-parser-browser/"><span class="pager-dir">&larr; Previous Guide (04)</span><span class="pager-title">Parsing Healthcare ANSI X12 835 ERA Remittances &amp; CARC/RARC Denial Codes in…</span></a><a class="pager-link" href="../06-2026-irs-1099-2000-threshold-iris-csv-spec/"><span class="pager-dir">Next Guide (06) &rarr;</span><span class="pager-title">2026 IRS 1099-NEC/MISC $2,000 Threshold (P.L. 119-21), Box 1a–1d &amp; IRIS Pub.…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
