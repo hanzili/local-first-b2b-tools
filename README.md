@@ -71,10 +71,15 @@ Browse the interactive suite at **[tools.hanzilla.co](https://tools.hanzilla.co)
 
 All companion CLIs in this index are released under the **MIT License**. Contributions, bug reports, and edge-case test fixtures are welcome in each individual repository.
 
-## Technical Engineering Guides (Browser-Local Architecture)
+## Technical Engineering & Compliance Guides (10 Browser-Local Specs)
 
-- [Why "Black Box" PDF Redaction Fails Discovery Audits: 180-DPI Canvas Pixel-Burn & Metadata Inspection](./guides/01-pdf-pixel-burn-redaction-browser.md)
-- [Generating Valid QuickBooks `.QBO` (Web Connect OFX) Files Locally: `INTU.BID`, Deterministic `FITID` & Balance Checks](./guides/02-qbo-ofx-sgml-deterministic-fitid.md)
-- [Solving Stacked YC Post-Money SAFEs & the Series A Option Pool Shuffle in Pure TypeScript](./guides/03-yc-post-money-safe-option-pool-shuffle.md)
-- [Parsing Healthcare ANSI X12 835 ERA Remittances & CARC/RARC Denial Codes in Browser RAM (Zero PHI)](./guides/04-zero-phi-x12-835-era-parser-browser.md)
-- [Implementing Commercial Lease 95% CAM Gross-Up Reconciliation & AIA G702/G703 Retainage Math](./guides/05-cre-cam-95-gross-up-aia-g702-math.md)
+- [01 — Why "Black Box" PDF Redaction Fails Discovery Audits: 180-DPI Canvas Pixel-Burn & Metadata Inspection](./guides/01-pdf-pixel-burn-redaction-browser.md)
+- [02 — Generating Valid QuickBooks `.QBO` (Web Connect OFX) Files Locally: `INTU.BID`, Deterministic `FITID` & Balance Checks](./guides/02-qbo-ofx-sgml-deterministic-fitid.md)
+- [03 — Solving Stacked YC Post-Money SAFEs & the Series A Option Pool Shuffle in Pure TypeScript](./guides/03-yc-post-money-safe-option-pool-shuffle.md)
+- [04 — Parsing Healthcare ANSI X12 835 ERA Remittances & CARC/RARC Denial Codes in Browser RAM (Zero PHI)](./guides/04-zero-phi-x12-835-era-parser-browser.md)
+- [05 — Implementing Commercial Lease 95% CAM Gross-Up Reconciliation & AIA G702/G703 Retainage Math](./guides/05-cre-cam-95-gross-up-aia-g702-math.md)
+- [06 — 2026 IRS 1099-NEC/MISC `$2,000` Threshold (P.L. 119-21), Box 1a–1d & IRIS Pub. 5717 250-Record CSV Validation Spec](./guides/06-2026-irs-1099-2000-threshold-iris-csv-spec.md)
+- [07 — Late-2026 US Economic Nexus Engineering: Illinois HB 2755 & Kentucky HB 757 200-Transaction Repeals, Marketplace Facilitators & NY/CT AND-Rules](./guides/07-2026-us-sales-tax-nexus-il-ky-200-tx-repeal-engine.md)
+- [08 — 4Q 2026 IFTA Fuel Tax Math: Fleet MPG, KY/IN/VA Non-Offsettable Surcharges, and Net-of-Tax Diesel Pump Optimization](./guides/08-4q-2026-ifta-fuel-tax-surcharges-diesel-math.md)
+- [09 — Zero-PHI ANSI X12 835 ERA Remittance Parsing: BPR `$0.00` Balance Reconciliation, CARC/RARC Denial Grouping & HIPAA Safe Harbor De-Identification](./guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa.md)
+- [10 — Post-Money YC SAFE Stacking & Iterative Option Pool Shuffle Math: Exact Fixed-Point Formulas & Worked Series A Cap Table](./guides/10-yc-post-money-safe-iterative-option-pool-shuffle-math.md)
