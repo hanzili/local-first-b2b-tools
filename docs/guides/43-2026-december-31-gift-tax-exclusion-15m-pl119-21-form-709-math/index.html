@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 Dec 31 Gift Tax, P.L. 119-21 $15M Exemption…</title>
+  <meta name="description" content="Deterministic 2026 gift and estate tax engine in JavaScript: Dec 31 $19,000 single / $38,000 gift-splitting annual exclusion, P.L. 119-21 $15,000,000 lifetime…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/43-2026-december-31-gift-tax-exclusion-15m-pl119-21-form-709-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 Dec 31 Gift Tax, P.L. 119-21 $15M Exemption…" />
+  <meta property="og:description" content="Deterministic 2026 gift and estate tax engine in JavaScript: Dec 31 $19,000 single / $38,000 gift-splitting annual exclusion, P.L. 119-21 $15,000,000 lifetime…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/43-2026-december-31-gift-tax-exclusion-15m-pl119-21-form-709-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 Dec 31 Gift Tax, P.L. 119-21 $15M Exemption…" />
+  <meta name="twitter:description" content="Deterministic 2026 gift and estate tax engine in JavaScript: Dec 31 $19,000 single / $38,000 gift-splitting annual exclusion, P.L. 119-21 $15,000,000 lifetime…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Dec 31 Gift Tax, P.L. 119-21 $15M Exemption & Form 709 Engine in JavaScript: Gift Splitting, DSUE Portability, 529 Superfunding & §1014 vs §1015 Math","description":"Deterministic 2026 gift and estate tax engine in JavaScript: Dec 31 $19,000 single / $38,000 gift-splitting annual exclusion, P.L. 119-21 $15,000,000 lifetime…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/43-2026-december-31-gift-tax-exclusion-15m-pl119-21-form-709-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/43-2026-december-31-gift-tax-exclusion-15m-pl119-21-form-709-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, tax, finance, estate","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 54 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">54 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">46 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 43</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 Dec 31 Gift Tax, P.L. 119-21 $15M Exemption &amp; Form 709 Engine in JavaScript: Gift Splitting, DSUE Portability, 529 Superfunding &amp; §1014 vs §1015 Math</h1>
+        <div class="article-meta">
+          <span>Guide 43 of 46</span>
+          <span>&middot;</span>
+          <span>10 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/43-2026-december-31-gift-tax-exclusion-15m-pl119-21-form-709-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">tax</span><span class="tag">finance</span><span class="tag">estate</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>EstateGiftSheet:</strong> 2026 Form 709 $19K/$38K gift exclusion, $15M P.L. 119-21 BEA, DSUE portability ordering, 5-yr §529 superfunding, §1014 vs §1015 basis, NY 105% cliff &amp; Crummey notices.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://estategift.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch EstateGiftSheet (estategift.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/form709-estate-gift-dsue-cli" target="_blank" rel="noopener noreferrer">MIT CLI: form709-estate-gift-dsue-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Year-end gift and estate tax spreadsheets</strong> silently miscalculate 2026 transfer taxes across five recurring bugs: forgetting that <strong>IRC §2513 gift splitting</strong> (<code>$38,000</code> per donee) forces <em>both</em> spouses to file <strong>Form 709</strong> even when net taxable gifts equal <code>$0.00</code>; applying the <strong>Form 706 DSUE portability</strong> allowance in the wrong order—missing <strong>Treas. Reg. §25.2505-2(b)</strong>, which consumes ported DSUE <em>before</em> the surviving spouse&#x27;s own <strong>P.L. 119-21 <code>$15,000,000</code> Basic Exclusion Amount</strong>; miscalculating <strong>5-year §529 superfunding</strong> (<code>$95,000</code> single / <code>$190,000</code> split) when contributions exceed the cap or the donor dies mid-window; gifting low-basis stock without testing the <strong>§1014 Step-Up at Death vs. §1015 Carryover Basis</strong> breakeven multiple; and overlooking <strong>Crummey withdrawal notice</strong> timing and the <strong>§2514(e) 5-and-5 lapse cap</strong>. Running gift-tax models locally keeps trust instruments, family net worth, and cost-basis lots private.</p>
+<h2 id="1-2026-19k38k-annual-exclusion-pl-119-21-15m-unified-exemption-form-709-math">1. 2026 <code>$19K/$38K</code> Annual Exclusion, P.L. 119-21 <code>$15M</code> Unified Exemption &amp; Form 709 Math</h2>
+<p>Under <strong>Rev. Proc. 2025-32</strong> and <strong>P.L. 119-21</strong> (effective January 1, 2026), each U.S. donor receives a <strong><code>$19,000</code></strong> present-interest annual gift tax exclusion per donee (completed on or before <strong>December 31, 2026</strong>) and a permanent <strong><code>$15,000,000</code></strong> lifetime unified Basic Exclusion Amount (<strong>BEA</strong>) for estate, gift, and Generation-Skipping Transfer (<strong>GST</strong>) taxes (<code>$30,000,000</code> combined for married couples), with excess transfers taxed at <strong><code>40%</code></strong>.</p>
+<p>On <strong>Form 709 Schedule A</strong>, transfers split strictly by skip status before applying the per-donee annual exclusion:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Form 709 Schedule A &amp; Unified Credit Equations (2026)
+  SpouseShare(d)     = Split ? Gift(d) / 2 : Gift(d)
+  Reportable529(d)   = min(SpouseShare(d), $95,000) / 5 + max(0, SpouseShare(d) - $95,000)
+  Schedule A Part 1  = Non-Skip gifts (children, Crummey non-skip trusts)
+  Schedule A Part 2  = Direct Skips (grandchildren -&gt; also triggers Schedule D GST allocation)
+  TaxableGift(d)     = max(0, Reportable(d) - $19,000)
+
+DSUE Ordering Rule (Treas. Reg. §25.2505-2(b))
+  DSUE_Ported        = max(0, $15,000,000 - (Spouse1_TaxableEstate + Spouse1_PriorTaxableGifts))
+  DSUE_ConsumedFirst = min(DSUE_Ported, Spouse2_CurrentTaxableGifts)
+  BEA_ConsumedNext   = min(Spouse2_AvailBEA, Spouse2_CurrentTaxableGifts - DSUE_ConsumedFirst)</code></pre></div>
+<p>For <strong>5-year §529 superfunding</strong> (<strong>IRC §529(c)(2)(B)</strong>), a lump sum up to <code>5 × $19,000 = $95,000</code> (<code>$190,000</code> split) elects 5-year ratable reporting on Form 709. Two traps apply: (1) any contribution above <code>$95,000</code> per spouse cannot be spread and hits Year 1 immediately as a taxable gift; and (2) if the donor dies during Year <code>k</code> (<code>1 &lt;= k &lt;= 5</code>), the unallocated fraction <code>(5 - k) / 5</code> of original principal is pulled back into the donor&#x27;s gross estate under <strong>§529(c)(4)(C)</strong>, while all post-contribution market growth remains <em>outside</em> the estate.</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Year-End Gift Tax, Form 709, DSUE &amp; Basis Breakeven Pipeline
+ ├─ 1. Form 709 Sch A:  Part 1 (Non-Skip) + Part 2 (Direct Skip/GST) | $19K Single vs $38K Split
+ ├─ 2. 529 Superfund:   5-Yr Election ($95K/$190K) | Year-1 Excess Trap | Mid-Window Death Recapture
+ ├─ 3. Form 706 DSUE:   Timely Portability Election | DSUE-First Consumption | Second-Death 40% Tax
+ └─ 4. Basis &amp; Crummey: §1014 Step-Up vs §1015 Carryover Breakeven | 30-Day Notice &amp; 5-and-5 Lapse</code></pre></div>
+<h2 id="2-1014-step-up-vs-1015-carryover-breakeven-crummey-notice-timing">2. §1014 Step-Up vs. §1015 Carryover Breakeven &amp; Crummey Notice Timing</h2>
+<ul><li><strong>§1014 vs. §1015 Exact Breakeven Multiple:</strong> Gifting an appreciated asset with current fair market value <code>V0</code> and basis <code>B</code> freezes its estate-tax inclusion at <code>V0</code> (saving <code>40%</code> estate tax on post-gift growth <code>FV - V0</code> for estates above <code>$15M/$30M</code>), but forfeits the <strong>§1014 Step-Up in Basis</strong> at death, forcing heirs to pay combined capital gains tax <code>r_cg</code> (federal LTCG + <code>3.8%</code> NIIT + state) on the <em>entire</em> cumulative gain <code>FV - B</code> under <strong>§1015</strong>:</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Net-to-Heirs Comparison (Taxable Estate at Marginal Rate r_est = 40%)
+  Net_Hold  = FV * (1 - r_est)                            // Estate pays 40% on FV; heir gets §1014 step-up ($0 CG)
+  Net_Gift  = FV - r_est * V0 - r_cg * (FV - B)           // Exemption usage costs r_est * V0; heir pays §1015 CG
+  GiftAdv   = Net_Gift - Net_Hold = r_est * (FV - V0) - r_cg * (FV - B)
+
+Exact Breakeven Future Multiple M* = FV* / V0 (where GiftAdv === $0.00, for r_est &gt; r_cg)
+  M*        = (r_est - r_cg * (B / V0)) / (r_est - r_cg)</code></pre></div>
+<p>If the donor&#x27;s estate is below the <strong><code>$15M/$30M</code> P.L. 119-21 exemption</strong> (<code>r_est = 0%</code>), <code>GiftAdv = -r_cg * (FV - B)</code> is <em>strictly negative</em>—gifting low-basis assets destroys wealth purely through lost step-up. Even for a <code>40%</code> taxable estate, a <code>$2,000,000</code> position with <code>$200,000</code> basis (<code>10%</code> basis ratio) must grow <strong><code>2.3222x</code></strong> (<code>$4,644,444.44</code>) at <code>23.8%</code> federal cap gains, <strong><code>3.3143x</code></strong> (<code>$6,628,571.43</code>) with a <code>5.0%</code> state tax (<code>28.8%</code>), or <strong><code>12.5138x</code></strong> (<code>$25,027,586.21</code>) in California (<code>37.1%</code>) before gifting beats holding to death!</p>
+<ul><li><strong>Crummey Notice Timing &amp; §2514(e) 5-and-5 Hanging Power:</strong> Transfers to an irrevocable trust (such as an ILIT) qualify for the <code>$19,000</code> present-interest exclusion only if beneficiaries hold a genuine, non-illusory withdrawal right (typically <code>30</code> days with written notice; per <strong>Rev. Rul. 83-108</strong>, a December gift with a 30-day window crossing into January still counts for the current tax year if notice is promptly delivered). When that withdrawal right lapses, <strong>IRC §2514(e)</strong> shelters only <code>LapseLimit = max($5,000, 5% × TrustCorpus)</code> per year—any excess over the 5-and-5 limit becomes a taxable lapse by the beneficiary unless the trust includes a <strong>hanging power</strong> that carries the excess forward until future 5-and-5 room absorbs it.</li></ul>
+<h2 id="3-runnable-nodejs-2026-gift-tax-form-709-dsue-basis-engine">3. Runnable Node.js 2026 Gift Tax, Form 709, DSUE &amp; Basis Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const $ = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const EXC_2026 = 19000, BEA_2026 = 15000000, RATE_EST = 0.40;
+
+export function computeForm709(gifts, split = false, priorTaxable = 0, dsue = 0) {
+  const byDonee = new Map();
+  for (const g of gifts) {
+    const share = split ? r2(g.amt / 2) : g.amt;
+    const max529 = EXC_2026 * 5;
+    const spreadBase = g.super529 ? Math.min(share, max529) : 0;
+    const reportable = g.super529 ? r2(spreadBase / 5 + Math.max(0, share - max529)) : share;
+    const prev = byDonee.get(g.donee) || { donee: g.donee, skip: g.skip, raw: 0, share: 0, reportable: 0, deferred529: 0 };
+    prev.raw = r2(prev.raw + g.amt);
+    prev.share = r2(prev.share + share);
+    prev.reportable = r2(prev.reportable + reportable);
+    prev.deferred529 = r2(prev.deferred529 + (g.super529 ? r2(spreadBase * 4 / 5) : 0));
+    byDonee.set(g.donee, prev);
+  }
+  let part1 = 0, part2 = 0, totExcl = 0, totTaxable = 0, gstAlloc = 0;
+  const rows = [];
+  for (const d of byDonee.values()) {
+    const excl = Math.min(d.reportable, EXC_2026);
+    const taxable = r2(d.reportable - excl);
+    if (d.skip) { part2 = r2(part2 + d.reportable); gstAlloc = r2(gstAlloc + taxable); }
+    else part1 = r2(part1 + d.reportable);
+    totExcl = r2(totExcl + excl);
+    totTaxable = r2(totTaxable + taxable);
+    rows.push({ ...d, excl, taxable });
+  }
+  const dsueUsed = Math.min(dsue, totTaxable);
+  const availBea = Math.max(0, r2(BEA_2026 - priorTaxable));
+  const beaUsed = Math.min(availBea, r2(totTaxable - dsueUsed));
+  return { rows, part1, part2, totRep: r2(part1 + part2), totExcl, totTaxable, gstAlloc, beaRem: r2(availBea - beaUsed) };
+}
+
+export function computeDsue(s1Est, s1Prior, s2EstAfterGift, s2Gift) {
+  const dsue = Math.max(0, r2(BEA_2026 - (s1Est + s1Prior)));
+  const dsueUsed = Math.min(dsue, s2Gift);
+  const beaUsed = Math.min(BEA_2026, r2(s2Gift - dsueUsed));
+  const remShelterPort = r2((dsue - dsueUsed) + (BEA_2026 - beaUsed));
+  const taxWithPort = r2(Math.max(0, s2EstAfterGift - remShelterPort) * RATE_EST);
+  const remShelterNoPort = Math.max(0, r2(BEA_2026 - s2Gift));
+  const taxNoPort = r2(Math.max(0, s2EstAfterGift - remShelterNoPort) * RATE_EST);
+  return { dsue, s2TotalExemp: r2(BEA_2026 + dsue), dsueUsed, beaUsed, remShelterPort, taxWithPort, taxNoPort, savings: r2(taxNoPort - taxWithPort) };
+}
+
+export function basisBreakeven(v0, basis, rCg, rEst = RATE_EST) {
+  const mult = rEst &gt; rCg ? (rEst - rCg * (basis / v0)) / (rEst - rCg) : Infinity;
+  const evalAt = (m) =&gt; {
+    const fv = r2(v0 * m), netHold = r2(fv * (1 - rEst));
+    const cgGift = r2(Math.max(0, fv - basis) * rCg), netGift = r2(fv - v0 * rEst - cgGift);
+    return { m, fv: $(fv), netHold: $(netHold), cgGift: $(cgGift), netGift: $(netGift), adv: $(netGift - netHold) };
+  };
+  return { mult: Number.isFinite(mult) ? `${mult.toFixed(4)}x` : &#x27;NEVER&#x27;, fvStar: Number.isFinite(mult) ? $(v0 * mult) : &#x27;N/A&#x27;, at2x: evalAt(2), at4x: evalAt(4) };
+}
+
+const gifts = [
+  { donee: &#x27;Child A (Cash)&#x27;, amt: 38000, skip: false },
+  { donee: &#x27;Child B (ILIT Crummey)&#x27;, amt: 38000, skip: false },
+  { donee: &#x27;Child C (LLC Units)&#x27;, amt: 250000, skip: false },
+  { donee: &#x27;Grandchild 1 (§529)&#x27;, amt: 190000, skip: true, super529: true },
+  { donee: &#x27;Grandchild 2 (Brokerage)&#x27;, amt: 120000, skip: true },
+];
+const single = computeForm709(gifts, false), split = computeForm709(gifts, true);
+const port = computeDsue(4200000, 800000, 19500000, 12000000);
+const rec529 = (c, yr, gf) =&gt; ({ c: $(c), incl: $(c * (5 - yr) / 5), exclPrin: $(c * yr / 5), exclGrowth: $(c * (gf - 1)) });
+const crummey = (g, corpus) =&gt; { const lim = Math.max(5000, r2(corpus * 0.05)); return { corpus: $(corpus), lim: $(lim), hang: $(Math.max(0, g - lim)) }; };
+
+console.log(&#x27;FORM709_SINGLE:&#x27;, { part1: $(single.part1), part2: $(single.part2), totRep: $(single.totRep), totExcl: $(single.totExcl), totTaxable: $(single.totTaxable), gstAlloc: $(single.gstAlloc), beaRem: $(single.beaRem) });
+console.log(&#x27;FORM709_SPLIT_PER_SPOUSE:&#x27;, { part1: $(split.part1), part2: $(split.part2), totRep: $(split.totRep), totExcl: $(split.totExcl), totTaxable: $(split.totTaxable), gstAlloc: $(split.gstAlloc), beaRem: $(split.beaRem) });
+console.log(&#x27;DSUE_PORTABILITY:&#x27;, Object.fromEntries(Object.entries(port).map(([k, v]) =&gt; [k, $(v)])));
+console.log(&#x27;REC529_YR3:&#x27;, { single95k: rec529(95000, 3, 1.35), split190k: rec529(190000, 3, 1.35) });
+console.log(&#x27;BASIS_BREAKEVEN:&#x27;, { fed238: basisBreakeven(2e6, 2e5, 0.238, 0.4), state288: basisBreakeven(2e6, 2e5, 0.288, 0.4), ca371: basisBreakeven(2e6, 2e5, 0.371, 0.4), nonTaxable: basisBreakeven(2e6, 2e5, 0.288, 0) });
+console.log(&#x27;CRUMMEY_5AND5:&#x27;, [crummey(19000, 180000), crummey(19000, 400000)]);</code></pre></div>
+<h2 id="4-verified-2026-form-709-dsue-529-basis-breakeven-tie-out">4. Verified 2026 Form 709, DSUE, §529 &amp; Basis Breakeven Tie-Out</h2>
+<p><strong>2026 Form 709 Schedule A Comparison (<code>$636,000.00</code> Gross Gifts across 5 Donees; Zero Reconciliation Drift):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Donee &amp; Schedule A Part</th><th style="text-align:right">Gross Gift</th><th style="text-align:right">Single Reportable</th><th style="text-align:right">Single Taxable</th><th style="text-align:right">Split Share (Per Spouse)</th><th style="text-align:right">Split Taxable (Per Spouse)</th></tr></thead><tbody><tr><td><strong>Child A — Cash (<code>Part 1</code>)</strong></td><td style="text-align:right"><code>$38,000.00</code></td><td style="text-align:right"><code>$38,000.00</code></td><td style="text-align:right"><code>$19,000.00</code></td><td style="text-align:right"><code>$19,000.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td></tr><tr><td><strong>Child B — ILIT Crummey (<code>Part 1</code>)</strong></td><td style="text-align:right"><code>$38,000.00</code></td><td style="text-align:right"><code>$38,000.00</code></td><td style="text-align:right"><code>$19,000.00</code></td><td style="text-align:right"><code>$19,000.00</code></td><td style="text-align:right"><strong><code>$0.00</code></strong></td></tr><tr><td><strong>Child C — LLC Units (<code>Part 1</code>)</strong></td><td style="text-align:right"><code>$250,000.00</code></td><td style="text-align:right"><code>$250,000.00</code></td><td style="text-align:right"><code>$231,000.00</code></td><td style="text-align:right"><code>$125,000.00</code></td><td style="text-align:right"><code>$106,000.00</code></td></tr><tr><td><strong>Grandchild 1 — §529 Superfund (<code>Part 2</code>)</strong></td><td style="text-align:right"><code>$190,000.00</code></td><td style="text-align:right"><code>$114,000.00</code></td><td style="text-align:right"><strong><code>$95,000.00</code></strong></td><td style="text-align:right"><code>$95,000.00</code> (<code>$19K/yr</code>)</td><td style="text-align:right"><strong><code>$0.00</code></strong> (<code>$76K</code> def.)</td></tr><tr><td><strong>Grandchild 2 — Brokerage (<code>Part 2</code>)</strong></td><td style="text-align:right"><code>$120,000.00</code></td><td style="text-align:right"><code>$120,000.00</code></td><td style="text-align:right"><code>$101,000.00</code></td><td style="text-align:right"><code>$60,000.00</code></td><td style="text-align:right"><code>$41,000.00</code></td></tr><tr><td><strong>Total (<code>Part 1</code> / <code>Part 2</code> / Taxable)</strong></td><td style="text-align:right"><strong><code>$636,000.00</code></strong></td><td style="text-align:right"><code>$560,000.00</code> (<code>$326K</code>/<code>$234K</code>)</td><td style="text-align:right"><strong><code>$465,000.00</code></strong></td><td style="text-align:right"><code>$242,000.00</code> (<code>$163K</code>/<code>$79K</code>)</td><td style="text-align:right"><strong><code>$147,000.00</code></strong> (<code>$294K</code> couple)</td></tr></tbody></table></div>
+<ul><li><strong>Exemption &amp; GST Impact:</strong> Gift splitting cuts combined taxable gifts from <code>$465,000.00</code> to <code>$294,000.00</code> (preserving <strong><code>$171,000.00</code></strong> of lifetime BEA, leaving <code>$14,853,000.00</code> per spouse vs. <code>$14,535,000.00</code> single) and cuts GST exemption consumed from <code>$196,000.00</code> to <code>$82,000.00</code> (<code>$41,000.00</code> per spouse).</li><li><strong>Form 706 DSUE Portability (<code>$4.2M</code> Spouse 1 Estate + <code>$800K</code> Prior Gifts = <code>$5M</code> Used):</strong> Timely Form 706 ports <strong><code>$10,000,000.00</code> DSUE</strong>, giving Spouse 2 a <code>$25,000,000.00</code> total exemption. A subsequent <code>$12,000,000.00</code> lifetime taxable gift consumes <strong><code>$10,000,000.00</code> DSUE first</strong> and only <code>$2,000,000.00</code> of Spouse 2&#x27;s BEA, leaving <code>$13,000,000.00</code> BEA remaining. Against a <code>$19,500,000.00</code> remaining estate at second death, federal estate tax is <strong><code>$2,600,000.00</code></strong> with portability vs. <strong><code>$6,600,000.00</code></strong> without—a <strong><code>$4,000,000.00</code></strong> savings.</li><li><strong>§529 Death-in-Year-3 Recapture (<code>+35%</code> Growth):</strong> On a <code>$95,000.00</code> single superfund (<code>$190,000.00</code> split), <code>2/5</code> (<code>$38,000.00</code> single / <code>$76,000.00</code> split) re-enters the gross estate, while <code>3/5</code> principal (<code>$57,000.00</code> / <code>$114,000.00</code>) and <code>100%</code> of investment growth (<code>$33,250.00</code> / <code>$66,500.00</code>) remain estate-tax free.</li><li><strong>Crummey §2514(e) 5-and-5 Hanging Power (<code>$19,000.00</code> Gift):</strong> On a <code>$180,000.00</code> trust corpus, the <code>5%</code> lapse cap is <strong><code>$9,000.00</code></strong>, creating a <strong><code>$10,000.00</code> hanging balance</strong>; once corpus reaches <code>$400,000.00</code> (<code>$20,000.00</code> cap), the full <code>$19,000.00</code> lapses cleanly (<code>$0.00</code> hanging).</li></ul>
+<p><strong>§1014 Step-Up at Death vs. §1015 Carryover Basis (<code>$2,000,000.00</code> FMV, <code>$200,000.00</code> Basis):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Tax Regime (<code>r_cg</code> / <code>r_est</code>)</th><th style="text-align:center">Breakeven Multiple <code>M*</code></th><th style="text-align:right">Breakeven <code>FV*</code></th><th style="text-align:right">Gift Adv. at <code>2x</code> (<code>$4M</code>)</th><th style="text-align:right">Gift Adv. at <code>4x</code> (<code>$8M</code>)</th></tr></thead><tbody><tr><td><strong>Federal Only (<code>23.8%</code> CG / <code>40%</code> Est.)</strong></td><td style="text-align:center"><strong><code>2.3222x</code></strong></td><td style="text-align:right"><code>$4,644,444.44</code></td><td style="text-align:right"><code>-$104,400.00</code> (Hold)</td><td style="text-align:right"><strong><code>+$543,600.00</code></strong> (Gift)</td></tr><tr><td><strong>Fed + 5% State (<code>28.8%</code> CG / <code>40%</code> Est.)</strong></td><td style="text-align:center"><strong><code>3.3143x</code></strong></td><td style="text-align:right"><code>$6,628,571.43</code></td><td style="text-align:right"><code>-$294,400.00</code> (Hold)</td><td style="text-align:right"><strong><code>+$153,600.00</code></strong> (Gift)</td></tr><tr><td><strong>Fed + CA (<code>37.1%</code> CG / <code>40%</code> Est.)</strong></td><td style="text-align:center"><strong><code>12.5138x</code></strong></td><td style="text-align:right"><code>$25,027,586.21</code></td><td style="text-align:right"><code>-$609,800.00</code> (Hold)</td><td style="text-align:right"><code>-$493,800.00</code> (Hold)</td></tr><tr><td><strong>Non-Taxable Estate (<code>28.8%</code> CG / <code>0%</code> Est.)</strong></td><td style="text-align:center"><strong>NEVER</strong></td><td style="text-align:right"><code>N/A</code></td><td style="text-align:right"><code>-$1,094,400.00</code> (Hold)</td><td style="text-align:right"><code>-$2,246,400.00</code> (Hold)</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for 2026 Form 709, Form 706 DSUE portability, IRC §529, §1014/§1015 basis rules, and Crummey trusts only—not CPA, tax, legal, or estate-planning advice. Verify final IRS 2026 forms, state estate/inheritance taxes, community-property step-up rules, and trust drafting with a qualified tax attorney or CPA.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local 2026 gift and estate planning workbench <a href="https://estategift.hanzilla.co" target="_blank" rel="noopener noreferrer">EstateGiftSheet</a>, its zero-dependency MIT CLI companion <a href="https://github.com/hanzili/form709-estate-gift-dsue-cli" target="_blank" rel="noopener noreferrer">form709-estate-gift-dsue-cli</a>, and the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these Form 709 gift-splitting, DSUE portability, §529 superfunding, NY 105% cliff, and §1014/§1015 breakeven calculations locally.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>EstateGiftSheet:</strong> 2026 Form 709 $19K/$38K gift exclusion, $15M P.L. 119-21 BEA, DSUE portability ordering, 5-yr §529 superfunding, §1014 vs §1015 basis, NY 105% cliff &amp; Crummey notices.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://estategift.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch EstateGiftSheet (estategift.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/form709-estate-gift-dsue-cli" target="_blank" rel="noopener noreferrer">MIT CLI: form709-estate-gift-dsue-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../42-2026-13-week-direct-cash-flow-abl-borrowing-base-cross-aging-math/"><span class="pager-dir">&larr; Previous Guide (42)</span><span class="pager-title">Engineering a 2026 13-Week Direct Cash Flow &amp; ABL Borrowing Base Engine in…</span></a><a class="pager-link" href="../44-2026-form-990-part-ix-functional-expense-schedule-a-public-support-math/"><span class="pager-dir">Next Guide (44) &rarr;</span><span class="pager-title">Engineering a 2026 IRS Form 990, Part IX Functional Expense, Schedule A…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

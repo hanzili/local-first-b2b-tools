@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="Zero-PHI ANSI X12 835 ERA Remittance Parsing | Hanzilla" />
   <meta name="twitter:description" content="Offline ANSI X12 005010X221A1 835 ERA specification: 7-point envelope &amp; BPR $0.00 reconciliation with signed PLB recoupments, multi-triplet CAS CARC/RARC…" />
   <link rel="stylesheet" href="../../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Zero-PHI ANSI X12 835 ERA Remittance Parsing: BPR $0.00 Balance Reconciliation, CARC/RARC Denial Grouping & HIPAA Safe Harbor De-Identification","description":"Offline ANSI X12 005010X221A1 835 ERA specification: 7-point envelope & BPR $0.00 reconciliation with signed PLB recoupments, multi-triplet CAS CARC/RARC…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, healthcare, hipaa, parsing","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Zero-PHI ANSI X12 835 ERA Remittance Parsing: BPR $0.00 Balance Reconciliation, CARC/RARC Denial Grouping & HIPAA Safe Harbor De-Identification","description":"Offline ANSI X12 005010X221A1 835 ERA specification: 7-point envelope & BPR $0.00 reconciliation with signed PLB recoupments, multi-triplet CAS CARC/RARC…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/09-zero-phi-x12-835-era-parser-carc-rarc-hipaa/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, healthcare, hipaa, parsing","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 54 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">54 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">46 Technical Guides</a>
         <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -46,7 +46,7 @@
       <header>
         <h1>Zero-PHI ANSI X12 835 ERA Remittance Parsing: BPR $0.00 Balance Reconciliation, CARC/RARC Denial Grouping &amp; HIPAA Safe Harbor De-Identification</h1>
         <div class="article-meta">
-          <span>Guide 09 of 42</span>
+          <span>Guide 09 of 46</span>
           <span>&middot;</span>
           <span>6 min read</span>
           <span>&middot;</span>
@@ -55,7 +55,7 @@
         </div>
       </header>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>EDISheet:</strong> Zero-PHI ASC X12 835 Healthcare ERA remittance parser, $0.00 BPR check reconciliation, CARC/RARC denial analytics &amp; HIPAA Safe Harbor de-identification.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://edisheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch EDISheet (edisheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/x12-835-era-cli" target="_blank" rel="noopener noreferrer">MIT CLI: x12-835-era-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>EDISheet:</strong> Zero-PHI ASC X12 835 Healthcare ERA remittance parser, $0.00 BPR check reconciliation, CARC/RARC denial analytics &amp; HIPAA Safe Harbor de-identification.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://edisheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch EDISheet (edisheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/x12-835-era-cli" target="_blank" rel="noopener noreferrer">MIT CLI: x12-835-era-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
 
       <div class="article-body">
         <p>Every electronic healthcare insurance payment arrives paired with an <strong>ANSI X12 005010X221A1 835 Electronic Remittance Advice (ERA)</strong>. Building reliable revenue-cycle tooling on <code>.835</code> files requires solving two tightly coupled engineering constraints:</p>
@@ -139,7 +139,7 @@ export function deidentify835(raw) {
 <p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/x12-835-era-cli" target="_blank" rel="noopener noreferrer">x12-835-era-cli</a> and browser-local zero-PHI ERA parser <a href="https://edisheet.hanzilla.co" target="_blank" rel="noopener noreferrer">EDISheet</a> running this reconciliation and Safe Harbor pipeline locally.</em></p>
       </div>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>EDISheet:</strong> Zero-PHI ASC X12 835 Healthcare ERA remittance parser, $0.00 BPR check reconciliation, CARC/RARC denial analytics &amp; HIPAA Safe Harbor de-identification.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://edisheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch EDISheet (edisheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/x12-835-era-cli" target="_blank" rel="noopener noreferrer">MIT CLI: x12-835-era-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>EDISheet:</strong> Zero-PHI ASC X12 835 Healthcare ERA remittance parser, $0.00 BPR check reconciliation, CARC/RARC denial analytics &amp; HIPAA Safe Harbor de-identification.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://edisheet.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch EDISheet (edisheet.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/x12-835-era-cli" target="_blank" rel="noopener noreferrer">MIT CLI: x12-835-era-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
     </article>
 
     <nav class="pager" aria-label="Guide navigation">

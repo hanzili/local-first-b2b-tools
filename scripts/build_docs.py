@@ -3,15 +3,15 @@
 Deterministic, zero-dependency static-site generator for local-first-b2b-tools.
 
 Reads:
-  - data/catalog.json (50 zero-upload browser utilities + 50 MIT CLIs across 6 domains)
-  - guides/01-*.md .. guides/42-*.md (42 math-verified technical guides)
+  - data/catalog.json (54 zero-upload browser utilities + 54 MIT CLIs across 6 domains)
+  - guides/01-*.md .. guides/46-*.md (46 math-verified technical guides)
 
 Writes:
   - docs/.nojekyll
   - docs/assets/style.css
   - docs/index.html
-  - docs/guides/<slug>/index.html (42 pages)
-  - docs/sitemap.xml (43 unique URLs)
+  - docs/guides/<slug>/index.html (46 pages)
+  - docs/sitemap.xml (47 unique URLs)
   - docs/robots.txt
 """
 
@@ -1443,13 +1443,13 @@ def render_shell(
 """
 
 
-def build_cta_box(related_tools: list[dict]) -> str:
+def build_cta_box(related_tools: list[dict], tool_count: int = 54) -> str:
     """Render a prominent live browser utility + MIT CLI CTA card on guide pages."""
     if not related_tools:
         return (
             '<aside class="tool-cta" aria-label="Interactive Suite">'
             '<div class="tool-cta-label">Zero-Upload Browser Suite</div>'
-            '<p class="tool-cta-desc">Run all 50 browser-local B2B utilities offline with zero file uploads.</p>'
+            f'<p class="tool-cta-desc">Run all {tool_count} browser-local B2B utilities offline with zero file uploads.</p>'
             f'<div class="tool-cta-actions"><a class="btn btn-primary" href="{HUB_URL}" target="_blank" rel="noopener noreferrer">Launch Hanzilla Suite (tools.hanzilla.co) &rarr;</a></div>'
             "</aside>"
         )
@@ -1465,7 +1465,7 @@ def build_cta_box(related_tools: list[dict]) -> str:
             f'MIT CLI: {html.escape(t["cli_name"])}</a>'
         )
     btns.append(
-        f'<a class="btn btn-secondary" href="{HUB_URL}" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a>'
+        f'<a class="btn btn-secondary" href="{HUB_URL}" target="_blank" rel="noopener noreferrer">All {tool_count} Tools (tools.hanzilla.co)</a>'
     )
     return (
         '<aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI">'
@@ -1483,16 +1483,16 @@ def build_site() -> None:
     tool_by_url = {t["url"].rstrip("/"): t for t in all_tools}
 
     guide_files = sorted(GUIDES_DIR.glob("[0-9][0-9]-*.md"))
-    if len(all_tools) != 50:
-        raise RuntimeError(f"Expected 50 tools in {CATALOG_PATH}, found {len(all_tools)}")
-    if len(tool_by_url) != 50:
-        raise RuntimeError(f"Expected 50 unique tool URLs, found {len(tool_by_url)}")
-    if len(set(t["cli_url"] for t in all_tools)) != 50:
-        raise RuntimeError("Expected 50 unique MIT CLI URLs")
-    if len(guide_files) != 42:
-        raise RuntimeError(f"Expected 42 guides in {GUIDES_DIR}, found {len(guide_files)}")
+    if len(all_tools) != 54:
+        raise RuntimeError(f"Expected 54 tools in {CATALOG_PATH}, found {len(all_tools)}")
+    if len(tool_by_url) != 54:
+        raise RuntimeError(f"Expected 54 unique tool URLs, found {len(tool_by_url)}")
+    if len(set(t["cli_url"] for t in all_tools)) != 54:
+        raise RuntimeError("Expected 54 unique MIT CLI URLs")
+    if len(guide_files) != 46:
+        raise RuntimeError(f"Expected 46 guides in {GUIDES_DIR}, found {len(guide_files)}")
 
-    # Parse all 42 guides
+    # Parse all 46 guides
     guides: list[dict] = []
     for gf in guide_files:
         slug = gf.stem
@@ -1627,8 +1627,8 @@ def build_site() -> None:
     </section>
   </main>"""
 
-    index_title = "Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs"
-    index_desc = "50 zero-upload browser-local B2B utilities, 50 MIT open-source CLIs, and 42 math-verified technical guides for tax, treasury, audit, trade, CRE, legal & DevOps."
+    index_title = "Local-First B2B Tools — 54 Zero-Upload Web Apps & MIT CLIs"
+    index_desc = "54 zero-upload browser-local B2B utilities, 54 MIT open-source CLIs, and 46 math-verified technical guides for tax, treasury, audit, trade, CRE, legal & DevOps."
     index_json_ld = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
@@ -1673,7 +1673,7 @@ def build_site() -> None:
     )
     (DOCS_DIR / "index.html").write_text(index_html, encoding="utf-8")
 
-    # Build 42 guide pages
+    # Build 46 guide pages
     for idx, g in enumerate(guides):
         prev_g = guides[idx - 1] if idx > 0 else None
         next_g = guides[idx + 1] if idx + 1 < len(guides) else None
@@ -1695,7 +1695,7 @@ def build_site() -> None:
             )
 
         tags_html = "".join(f'<span class="tag">{html.escape(tag)}</span>' for tag in g["tags"])
-        cta_html = build_cta_box(g["related_tools"])
+        cta_html = build_cta_box(g["related_tools"], len(all_tools))
 
         article_body = f"""  <main class="article-wrap">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -1765,9 +1765,9 @@ def build_site() -> None:
         g_dir.mkdir(parents=True, exist_ok=True)
         (g_dir / "index.html").write_text(page_html, encoding="utf-8")
 
-    # Build sitemap.xml (43 unique URLs)
+    # Build sitemap.xml (47 unique URLs)
     sitemap_urls = [(SITE_URL, "1.0")] + [(g["url"], "0.8") for g in guides]
-    assert len(set(u for u, _ in sitemap_urls)) == 43, f"Expected 43 unique sitemap URLs, got {len(set(u for u, _ in sitemap_urls))}"
+    assert len(set(u for u, _ in sitemap_urls)) == 47, f"Expected 47 unique sitemap URLs, got {len(set(u for u, _ in sitemap_urls))}"
     url_entries = "\n".join(
         f"  <url>\n    <loc>{html.escape(u)}</loc>\n    <lastmod>{BUILD_DATE}</lastmod>\n    <priority>{prio}</priority>\n  </url>"
         for u, prio in sitemap_urls

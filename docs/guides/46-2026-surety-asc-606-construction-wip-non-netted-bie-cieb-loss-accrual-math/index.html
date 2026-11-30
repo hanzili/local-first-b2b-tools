@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 Surety-Ready ASC 606 Construction WIP…</title>
+  <meta name="description" content="Deterministic 2026 construction WIP schedule &amp; surety underwriting engine in JavaScript: ASC 606 Cost-to-Cost % Complete, strict non-netted BIE (overbilling)…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/46-2026-surety-asc-606-construction-wip-non-netted-bie-cieb-loss-accrual-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 Surety-Ready ASC 606 Construction WIP…" />
+  <meta property="og:description" content="Deterministic 2026 construction WIP schedule &amp; surety underwriting engine in JavaScript: ASC 606 Cost-to-Cost % Complete, strict non-netted BIE (overbilling)…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/46-2026-surety-asc-606-construction-wip-non-netted-bie-cieb-loss-accrual-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 Surety-Ready ASC 606 Construction WIP…" />
+  <meta name="twitter:description" content="Deterministic 2026 construction WIP schedule &amp; surety underwriting engine in JavaScript: ASC 606 Cost-to-Cost % Complete, strict non-netted BIE (overbilling)…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 Surety-Ready ASC 606 Construction WIP Schedule in JavaScript: Non-Netted BIE/CIEB, Uninstalled Materials, Loss Accrual & Job-Borrow Math","description":"Deterministic 2026 construction WIP schedule & surety underwriting engine in JavaScript: ASC 606 Cost-to-Cost % Complete, strict non-netted BIE (overbilling)…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/46-2026-surety-asc-606-construction-wip-non-netted-bie-cieb-loss-accrual-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/46-2026-surety-asc-606-construction-wip-non-netted-bie-cieb-loss-accrual-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, construction, accounting, finance","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 54 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">54 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">46 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 46</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 Surety-Ready ASC 606 Construction WIP Schedule in JavaScript: Non-Netted BIE/CIEB, Uninstalled Materials, Loss Accrual &amp; Job-Borrow Math</h1>
+        <div class="article-meta">
+          <span>Guide 46 of 46</span>
+          <span>&middot;</span>
+          <span>8 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/46-2026-surety-asc-606-construction-wip-non-netted-bie-cieb-loss-accrual-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">construction</span><span class="tag">accounting</span><span class="tag">finance</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>ConstructionWIPSheet:</strong> Surety-ready ASC 606 contractor WIP schedule, uninstalled stored materials carve-out, non-netted BIE/CIEB, ASC 605-35 loss accrual, Job-Borrow scorecard &amp; $0.00 balanced JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://wipschedule.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ConstructionWIPSheet (wipschedule.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc606-construction-wip-surety-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc606-construction-wip-surety-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Contractor Work-in-Progress (WIP) spreadsheets</strong> get rejected by surety underwriters and construction CPAs across four GAAP errors: <strong>illegally netting</strong> <strong>Billings in Excess of Costs (<code>BIE</code> / Overbilling)</strong> against <strong>Costs in Excess of Billings (<code>CIEB</code> / Underbilling)</strong> across different contracts—hiding hundreds of thousands in liabilities while inflating the Current Ratio; leaving <strong>uninstalled stored materials</strong> inside the Cost-to-Cost <code>% Complete</code> numerator and booking phantom gross profit on equipment sitting in a laydown yard; amortizing a losing contract&#x27;s deficit over <code>% Complete</code> instead of booking <strong>ASC 605-35-25-45&#x27;s immediate <code>100%</code> loss accrual</strong>; and missing <strong>Job-Borrow</strong> (<code>BIE &gt; Cash</code>) and <strong>Profit Fade</strong> red flags that freeze a contractor&#x27;s surety bonding program. Running WIP schedules locally keeps job-cost ledgers, owner billings, and bank/surety covenants private.</p>
+<h2 id="1-asc-606-cost-to-cost-complete-stored-materials-carve-out-non-netted-biecieb">1. ASC 606 Cost-to-Cost <code>% Complete</code>, Stored Materials Carve-Out &amp; Non-Netted BIE/CIEB</h2>
+<p>Under <strong>ASC 606-10-25</strong> and <strong>ASC 606-10-55-21(b)</strong>, percentage-of-completion revenue is measured contract-by-contract using only <strong>approved</strong> change orders and excluding <strong>uninstalled stored materials (<code>U</code>)</strong> from progress-toward-completion so stored equipment carries <strong><code>0%</code> margin</strong> (<code>Revenue = Cost = U</code>) until installed:</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">ASC 606 Contract-Level WIP &amp; Stored Materials Carve-Out Equations
+  RevisedContract_j  = OriginalContract_j + ApprovedChangeOrders_j   // Exclude unapproved COs
+  TotalEstCost_j     = CostsIncurred_j + EstCostToComplete_j
+  PctComplete_j      = min(1, (CostsIncurred_j - U_j) / (TotalEstCost_j - U_j))
+  EarnedRevenue_j    = round((RevisedContract_j - U_j) * PctComplete_j + U_j)
+
+Strict Non-Netted Contract Asset / Liability Split (ASC 606-10-45-1 to 45-4)
+  CIEB_j (Underbill) = max(0, EarnedRevenue_j - BilledToDate_j)      // Current Asset
+  BIE_j  (Overbill)  = max(0, BilledToDate_j  - EarnedRevenue_j)     // Current Liability
+  Balance Sheet Rule : Report sum(CIEB_j) and sum(BIE_j) SEPARATELY; NEVER net across contracts!</code></pre></div>
+<p>On <code>Job 102</code> (<code>$2.5M</code> Hospital HVAC contract with <code>$300,000</code> of uninstalled rooftop chillers on site), naive Cost-to-Cost computes <code>$1,100,000 / $2,000,000 = 55.00%</code> (<code>$1,375,000.00</code> earned, <code>$275,000.00</code> GP). Applying <strong>ASC 606-10-55-21(b)</strong> excludes <code>$300,000</code> from numerator, denominator, and contract price: <code>$800,000 / $1,700,000 = 47.06%</code>, yielding <strong><code>$1,335,294.12</code></strong> earned revenue and <strong><code>$235,294.12</code></strong> GP—stripping <strong><code>$39,705.88</code></strong> of phantom profit immediately!</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Surety-Ready Construction WIP &amp; Underwriting Pipeline
+ ├─ 1. ASC 606 PoC:    Approved COs Only -&gt; Carve Out Stored Materials (0% Margin) -&gt; Earned Rev
+ ├─ 2. Non-Netted BS:  Per-Contract CIEB (Asset) vs BIE (Liability) -&gt; Zero Cross-Job Netting
+ ├─ 3. ASC 605-35:     Detect TotalEstCost &gt; RevisedContract -&gt; Immediate 100% Loss Provision
+ └─ 4. Surety Flags:   Job-Borrow (BIE &gt; Cash) | Profit Fade (bps) | 10x Adjusted WC Bonding Cap</code></pre></div>
+<h2 id="2-asc-605-35-immediate-100-loss-accrual-job-borrow-profit-fade-red-flags">2. ASC 605-35 Immediate 100% Loss Accrual, Job-Borrow &amp; Profit Fade Red Flags</h2>
+<ul><li><strong>ASC 605-35-25-45 Immediate 100% Loss Contract Accrual:</strong> Whenever <code>ProjectedGP_j = RevisedContract_j - TotalEstCost_j &lt; 0</code>, GAAP mandates recognizing <strong><code>100%</code></strong> of the full projected loss in the current period, regardless of <code>% Complete</code>:</li></ul>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">ASC 605-35 Loss Provision &amp; Surety Underwriting Formulas
+  LossProvision_j  = ProjectedGP_j &lt; 0 ? max(0, (EarnedRevenue_j - CostsIncurred_j) - ProjectedGP_j) : 0
+  JobBorrow        = max(0, sum(BIE_j) - UnrestrictedCash)           // Cash / BIE &lt; 1.00x = RED FLAG
+  ProfitFade_j     = OrigBidGP_j - CurrentProjectedGP_j              // &gt; 200 bps erosion = RED FLAG
+  AdjustedWC       = (CurrentAssets - CurrentLiabilities) - AR_Over90Days
+  BondingCap_10x   = 10 * AdjustedWC                                 // Compare vs Remaining Backlog</code></pre></div>
+<p>On <code>Job 103</code> (<code>$1.5M</code> contract, <code>$1.68M</code> revised est. cost -&gt; <code>-$180,000.00</code> total loss at <code>40.00%</code> complete), standard PoC captures only <code>-$72,000.00</code> to date (<code>$600K - $672K</code>), forcing an immediate <strong><code>$108,000.00</code></strong> Current Liability loss provision so booked GP drops straight to <strong><code>-$180,000.00</code></strong>.</p>
+<ul><li><strong>Why Netting BIE/CIEB Distorts Surety Underwriting:</strong> Across the 4-job portfolio below, gross <code>CIEB</code> is <strong><code>$455,294.12</code></strong> and gross <code>BIE</code> is <strong><code>$450,000.00</code></strong> (net difference only <code>$5,294.12</code>). Even with the <code>$108,000</code> loss accrual booked, illegally netting <code>BIE</code> against <code>CIEB</code> removes <code>$450,000.00</code> from both sides of the balance sheet, artificially inflating the <strong>Current Ratio</strong> from <strong><code>1.22x</code></strong> to <strong><code>1.31x</code></strong> (and to <strong><code>1.44x</code></strong> if the <code>$108K</code> loss provision is also missed!). Worse, netting conceals <strong><code>$140,000.00</code> of Job Borrow</strong> (<code>$450K</code> BIE vs. <code>$310K</code> Cash -&gt; <code>0.69x</code> coverage) and <strong><code>123.96%</code> Underbilling-to-Working-Capital concentration</strong>.</li></ul>
+<h2 id="3-runnable-nodejs-2026-surety-asc-606-construction-wip-engine">3. Runnable Node.js 2026 Surety ASC 606 Construction WIP Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const $ = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (n) =&gt; `${(n * 100).toFixed(2)}%`;
+
+export function computeWip(jobs, cash, otherCA, otherCL, arOver90 = 0) {
+  let totC = 0, totE = 0, totInc = 0, totEarn = 0, totBill = 0, totCieb = 0, totBie = 0;
+  let totLoss = 0, totGp = 0, totBacklog = 0, totOrigGp = 0, totCurrGp = 0, totNaiveGp = 0;
+
+  const rows = jobs.map((j) =&gt; {
+    const revC = r2(j.orig + j.co), totCost = r2(j.inc + j.ctc), u = j.stored || 0;
+    const naivePct = Math.min(1, j.inc / totCost), naiveEarn = r2(revC * naivePct), naiveGp = r2(naiveEarn - j.inc);
+    const p = Math.min(1, (j.inc - u) / (totCost - u));
+    const earned = r2((revC - u) * p + u);
+    const cieb = earned &gt; j.billed ? r2(earned - j.billed) : 0;
+    const bie = j.billed &gt; earned ? r2(j.billed - earned) : 0;
+    const projGp = r2(revC - totCost), gpPre = r2(earned - j.inc);
+    const lossAccr = projGp &lt; 0 ? Math.max(0, r2(gpPre - projGp)) : 0;
+    const gpBooked = r2(gpPre - lossAccr), backlog = r2(revC - earned);
+    const origGp = r2(j.orig - j.origCost), fade = r2(origGp - projGp);
+    const fadeBps = Math.round(((origGp / j.orig) - (projGp / revC)) * 10000);
+
+    totC = r2(totC + revC); totE = r2(totE + totCost); totInc = r2(totInc + j.inc);
+    totEarn = r2(totEarn + earned); totBill = r2(totBill + j.billed); totCieb = r2(totCieb + cieb);
+    totBie = r2(totBie + bie); totLoss = r2(totLoss + lossAccr); totGp = r2(totGp + gpBooked);
+    totBacklog = r2(totBacklog + backlog); totOrigGp = r2(totOrigGp + origGp);
+    totCurrGp = r2(totCurrGp + projGp); totNaiveGp = r2(totNaiveGp + naiveGp);
+    return { job: j.job, revC, totCost, p, earned, billed: j.billed, cieb, bie, lossAccr, gpBooked, backlog, fade, fadeBps, naivePct, naiveEarn, naiveGp };
+  });
+
+  const caProp = r2(cash + otherCA + totCieb), clProp = r2(otherCL + totBie + totLoss);
+  const wcProp = r2(caProp - clProp), crProp = caProp / clProp;
+  const netUnder = Math.max(0, r2(totEarn - totBill)), netOver = Math.max(0, r2(totBill - totEarn));
+  const caNet = r2(cash + otherCA + netUnder), clNetOnly = r2(otherCL + netOver + totLoss), clNetNoLoss = r2(otherCL + netOver);
+  const adjWc = r2(wcProp - arOver90), bondCap = r2(adjWc * 10);
+  return {
+    rows,
+    tot: { totC, totE, totInc, totEarn, totBill, totCieb, totBie, totLoss, totGp, totBacklog, totFade: r2(totOrigGp - totCurrGp), totNaiveGp },
+    bs: {
+      caProp, clProp, wcProp, crProp, crNetOnly: caNet / clNetOnly, crNetNoLoss: caNet / clNetNoLoss, wcNetNoLoss: r2(caNet - clNetNoLoss),
+      adjWc, bondCap, backlogExcess: r2(totBacklog - bondCap), jobBorrow: Math.max(0, r2(totBie - cash)), cashToBie: cash / totBie, ciebToWc: totCieb / wcProp,
+    },
+  };
+}
+
+const jobs = [
+  { job: &#x27;101 Civic MEP&#x27;, orig: 3000000, co: 200000, origCost: 2460000, inc: 1560000, ctc: 1040000, billed: 2340000, stored: 0 },
+  { job: &#x27;102 Hospital HVAC&#x27;, orig: 2500000, co: 0, origCost: 2000000, inc: 1100000, ctc: 900000, billed: 1120000, stored: 300000 },
+  { job: &#x27;103 Bridge Deck&#x27;, orig: 1500000, co: 0, origCost: 1320000, inc: 672000, ctc: 1008000, billed: 630000, stored: 0 },
+  { job: &#x27;104 Data Conduit&#x27;, orig: 2000000, co: 0, origCost: 1640000, inc: 1230000, ctc: 410000, billed: 1260000, stored: 0 },
+];
+const w = computeWip(jobs, 310000, 1240000, 1080000, 140000);
+const j2 = w.rows[1];
+
+console.log(&#x27;JOBS:&#x27;, w.rows.map((r) =&gt; ({ job: r.job, pct: pct(r.p), earned: $(r.earned), cieb: $(r.cieb), bie: $(r.bie), loss: $(r.lossAccr), gp: $(r.gpBooked), backlog: $(r.backlog), fade: $(r.fade), bps: r.fadeBps })));
+console.log(&#x27;JOB102_STORED:&#x27;, { naivePct: pct(j2.naivePct), naiveEarn: $(j2.naiveEarn), naiveGp: $(j2.naiveGp), ascPct: pct(j2.p), ascEarn: $(j2.earned), ascGp: $(j2.gpBooked), removed: $(j2.naiveGp - j2.gpBooked) });
+console.log(&#x27;TOTALS:&#x27;, Object.fromEntries(Object.entries(w.tot).map(([k, v]) =&gt; [k, $(v)])));
+console.log(&#x27;SURETY_BS:&#x27;, { caProp: $(w.bs.caProp), clProp: $(w.bs.clProp), wcProp: $(w.bs.wcProp), crProp: `${w.bs.crProp.toFixed(2)}x`, crNetOnly: `${w.bs.crNetOnly.toFixed(2)}x`, crNetNoLoss: `${w.bs.crNetNoLoss.toFixed(2)}x`, wcNetNoLoss: $(w.bs.wcNetNoLoss), adjWc: $(w.bs.adjWc), bondCap: $(w.bs.bondCap), excess: $(w.bs.backlogExcess), jobBorrow: $(w.bs.jobBorrow), cashToBie: `${w.bs.cashToBie.toFixed(2)}x`, ciebToWc: pct(w.bs.ciebToWc) });</code></pre></div>
+<h2 id="4-verified-2026-surety-asc-606-construction-wip-red-flag-tie-out">4. Verified 2026 Surety ASC 606 Construction WIP &amp; Red-Flag Tie-Out</h2>
+<p><strong>4-Job Active Contractor WIP Schedule (<code>$9,200,000.00</code> Revised Contracts, <code>$7,920,000.00</code> Total Est. Cost):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Job</th><th style="text-align:center"><code>% Comp.</code></th><th style="text-align:right">Earned Rev.</th><th style="text-align:right">Billed</th><th style="text-align:right"><strong>CIEB (Asset)</strong></th><th style="text-align:right"><strong>BIE (Liab.)</strong></th><th style="text-align:right">Loss Accrual</th><th style="text-align:right"><strong>Booked GP</strong></th><th style="text-align:center">Profit Fade (<code>bps</code>)</th></tr></thead><tbody><tr><td><strong>101 Civic MEP</strong></td><td style="text-align:center"><code>60.00%</code></td><td style="text-align:right"><code>$1,920,000.00</code></td><td style="text-align:right"><code>$2,340,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$420,000.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$360,000.00</code></td><td style="text-align:center"><code>-$60,000.00</code> (<code>-75</code>)</td></tr><tr><td><strong>102 Hospital HVAC (<code>$300K</code> Stored)</strong></td><td style="text-align:center"><strong><code>47.06%</code></strong></td><td style="text-align:right"><code>$1,335,294.12</code></td><td style="text-align:right"><code>$1,120,000.00</code></td><td style="text-align:right"><strong><code>$215,294.12</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$235,294.12</code></td><td style="text-align:center"><code>$0.00</code> (<code>0</code>)</td></tr><tr><td><strong>103 Bridge Deck (Loss Job)</strong></td><td style="text-align:center"><code>40.00%</code></td><td style="text-align:right"><code>$600,000.00</code></td><td style="text-align:right"><code>$630,000.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><strong><code>$30,000.00</code></strong></td><td style="text-align:right"><strong><code>$108,000.00</code></strong></td><td style="text-align:right"><strong><code>-$180,000.00</code></strong></td><td style="text-align:center"><strong><code>+$360,000.00</code> (<code>+2,400</code>)</strong></td></tr><tr><td><strong>104 Data Conduit</strong></td><td style="text-align:center"><code>75.00%</code></td><td style="text-align:right"><code>$1,500,000.00</code></td><td style="text-align:right"><code>$1,260,000.00</code></td><td style="text-align:right"><strong><code>$240,000.00</code></strong></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$0.00</code></td><td style="text-align:right"><code>$270,000.00</code></td><td style="text-align:center"><code>$0.00</code> (<code>0</code>)</td></tr><tr><td><strong>Portfolio Total (Backlog <code>$3,844,705.88</code>)</strong></td><td style="text-align:center">—</td><td style="text-align:right"><strong><code>$5,355,294.12</code></strong></td><td style="text-align:right"><code>$5,350,000.00</code></td><td style="text-align:right"><strong><code>$455,294.12</code></strong></td><td style="text-align:right"><strong><code>$450,000.00</code></strong></td><td style="text-align:right"><strong><code>$108,000.00</code></strong></td><td style="text-align:right"><strong><code>$685,294.12</code></strong></td><td style="text-align:center"><strong><code>+$300,000.00</code></strong></td></tr></tbody></table></div>
+<ul><li><strong>GAAP Gross Profit Haircut:</strong> Naive PoC books <code>$833,000.00</code> GP across the portfolio; carving out <code>Job 102</code> stored materials (<code>-$39,705.88</code>) plus booking <code>Job 103</code>&#x27;s immediate ASC 605-35 loss accrual (<code>-$108,000.00</code>) cuts booked GP by <strong><code>-$147,705.88</code></strong> to <strong><code>$685,294.12</code></strong>.</li></ul>
+<p><strong>Balance Sheet Distortion &amp; Surety Underwriting Diagnostics (<code>$310K</code> Cash, <code>$1.24M</code> Other CA incl. <code>$140K &gt;90d</code> AR, <code>$1.08M</code> Other CL):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Reporting Presentation / Surety Metric</th><th style="text-align:right">Value</th><th>Benchmark / Status</th></tr></thead><tbody><tr><td><strong>Proper Non-Netted ASC 606 + ASC 605-35</strong></td><td style="text-align:right">CA <code>$2,005,294.12</code> / CL <code>$1,638,000.00</code> / WC <strong><code>$367,294.12</code></strong></td><td>Current Ratio <strong><code>1.22x</code></strong> (GAAP compliant)</td></tr><tr><td><strong>Buggy Netted BIE/CIEB (With vs. Without Loss Accrual)</strong></td><td style="text-align:right">CR <strong><code>1.31x</code></strong> (Pure Net) / CR <strong><code>1.44x</code></strong> &amp; WC <code>$475,294.12</code> (No Loss)</td><td><strong>ILLEGAL NETTING</strong> (Hides <code>$450K</code> BIE &amp; <code>$450K</code> CIEB)</td></tr><tr><td><strong>Job-Borrow Exposure (<code>BIE - Unrestricted Cash</code>)</strong></td><td style="text-align:right"><strong><code>$140,000.00</code></strong> (<code>Cash / BIE = 0.69x</code>)</td><td><strong>RED FLAG (<code>&lt; 1.00x</code>)</strong> — spent customer prepayments</td></tr><tr><td><strong>Underbilling Concentration (<code>CIEB / Working Capital</code>)</strong></td><td style="text-align:right"><strong><code>123.96%</code></strong> (<code>$455,294.12 / $367,294.12</code>)</td><td><strong>RED FLAG (<code>&gt; 25%</code>)</strong> — verify unapproved COs</td></tr><tr><td><strong>Surety Adjusted WC (<code>-$140K &gt;90d</code> AR) &amp; <code>10x</code> Bonding Cap</strong></td><td style="text-align:right">Adj. WC <strong><code>$227,294.12</code></strong> -&gt; Cap <strong><code>$2,272,941.20</code></strong></td><td><strong>OVER-EXTENDED (<code>+$1,571,764.68</code> over cap)</strong> vs. <code>$3,844,705.88</code> Backlog</td></tr></tbody></table></div>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for ASC 606 percentage-of-completion WIP schedules, ASC 605-35 loss accruals, and surety financial ratio analysis only—not CPA, audit, legal, or surety underwriting advice. Confirm unapproved change-order probability, retainage classification, and bonding-program multipliers with your construction CPA and surety broker.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the browser-local construction WIP and surety workbench <a href="https://wipschedule.hanzilla.co" target="_blank" rel="noopener noreferrer">ConstructionWIPSheet</a> and its zero-dependency MIT Node.js CLI <a href="https://github.com/hanzili/asc606-construction-wip-surety-cli" target="_blank" rel="noopener noreferrer">asc606-construction-wip-surety-cli</a> alongside the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these non-netted BIE/CIEB schedules, stored-material carve-outs, ASC 605-35 loss accruals, and Job-Borrow checks client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>ConstructionWIPSheet:</strong> Surety-ready ASC 606 contractor WIP schedule, uninstalled stored materials carve-out, non-netted BIE/CIEB, ASC 605-35 loss accrual, Job-Borrow scorecard &amp; $0.00 balanced JEs.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://wipschedule.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch ConstructionWIPSheet (wipschedule.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/asc606-construction-wip-surety-cli" target="_blank" rel="noopener noreferrer">MIT CLI: asc606-construction-wip-surety-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../45-2026-fbar-fincen-114-form-8938-fatca-2555-feie-132900-ppt-math/"><span class="pager-dir">&larr; Previous Guide (45)</span><span class="pager-title">Engineering a 2026 FBAR (FinCEN 114), Form 8938 FATCA, $132,900 FEIE 330-Day…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

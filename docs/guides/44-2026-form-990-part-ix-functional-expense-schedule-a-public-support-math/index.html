@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering a 2026 IRS Form 990, Part IX Functional Expense…</title>
+  <meta name="description" content="Deterministic 2026 nonprofit compliance engine in JavaScript: IRS Form 990/990-EZ/990-N filing thresholds, Part IX Functional Expense Allocation with SOP 98-2…" />
+  <link rel="canonical" href="https://hanzili.github.io/local-first-b2b-tools/guides/44-2026-form-990-part-ix-functional-expense-schedule-a-public-support-math/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Engineering a 2026 IRS Form 990, Part IX Functional Expense…" />
+  <meta property="og:description" content="Deterministic 2026 nonprofit compliance engine in JavaScript: IRS Form 990/990-EZ/990-N filing thresholds, Part IX Functional Expense Allocation with SOP 98-2…" />
+  <meta property="og:url" content="https://hanzili.github.io/local-first-b2b-tools/guides/44-2026-form-990-part-ix-functional-expense-schedule-a-public-support-math/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Engineering a 2026 IRS Form 990, Part IX Functional Expense…" />
+  <meta name="twitter:description" content="Deterministic 2026 nonprofit compliance engine in JavaScript: IRS Form 990/990-EZ/990-N filing thresholds, Part IX Functional Expense Allocation with SOP 98-2…" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Engineering a 2026 IRS Form 990, Part IX Functional Expense, Schedule A Public Support & §512(a)(6) UBIT Engine in JavaScript","description":"Deterministic 2026 nonprofit compliance engine in JavaScript: IRS Form 990/990-EZ/990-N filing thresholds, Part IX Functional Expense Allocation with SOP 98-2…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/44-2026-form-990-part-ix-functional-expense-schedule-a-public-support-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/44-2026-form-990-part-ix-functional-expense-schedule-a-public-support-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, nonprofit, tax, accounting","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 54 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://hanzili.github.io/local-first-b2b-tools/">
+        <span class="brand-badge">MIT</span>
+        <span>Local-First B2B Tools</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">54 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">46 Technical Guides</a>
+        <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
+        <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="article-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="https://hanzili.github.io/local-first-b2b-tools/">Local-First B2B Tools</a>
+      <span aria-hidden="true">/</span>
+      <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>Guide 44</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">Hanzilla Suite &nearr;</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>Engineering a 2026 IRS Form 990, Part IX Functional Expense, Schedule A Public Support &amp; §512(a)(6) UBIT Engine in JavaScript</h1>
+        <div class="article-meta">
+          <span>Guide 44 of 46</span>
+          <span>&middot;</span>
+          <span>9 min read</span>
+          <span>&middot;</span>
+          <a href="https://github.com/hanzili/local-first-b2b-tools/blob/main/guides/44-2026-form-990-part-ix-functional-expense-schedule-a-public-support-math.md" target="_blank" rel="noopener noreferrer">View Markdown on GitHub</a>
+          <div class="tag-list"><span class="tag">nodejs</span><span class="tag">nonprofit</span><span class="tag">tax</span><span class="tag">accounting</span></div>
+        </div>
+      </header>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>Nonprofit990Sheet:</strong> 2026 Form 990/990-EZ/990-N Part IX functional expenses, Schedule A 33.33% 5-yr public support &amp; 2% donor cap, ASC 958 restricted net assets &amp; IRC §512(a)(6) UBIT siloing.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://form990.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch Nonprofit990Sheet (form990.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/form990-nonprofit-schedule-a-cli" target="_blank" rel="noopener noreferrer">MIT CLI: form990-nonprofit-schedule-a-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
+
+      <div class="article-body">
+        <p><strong>Nonprofit Form 990 workbooks</strong> trigger IRS private-foundation reclassification, donor-watchdog downgrades, and surprise Form 990-T bills across five calculation errors: filing <strong>Form 990-EZ</strong> when gross receipts stay under <code>$200,000</code> but year-end total assets cross <strong><code>$500,000</code></strong>; allocating gala or direct-mail <strong>joint costs</strong> into Program Services without passing <strong>ASC 958-720 (SOP 98-2)</strong> criteria; omitting the <strong>Schedule A Part II <code>2%</code> excess donor limitation</strong>, which can collapse an apparently healthy <code>90%</code> public-support ratio below the <strong><code>33.33%</code></strong> statutory test; missing <strong>Schedule A Part III&#x27;s <code>33.33%</code> investment income ceiling</strong>; and netting unrelated business losses across <strong>2-digit NAICS silos</strong> in violation of <strong>IRC §512(a)(6)</strong>. Running 990 diagnostics locally keeps Schedule B donor identities, payroll splits, and grant agreements private.</p>
+<h2 id="1-form-990-thresholds-part-ix-functional-expenses-schedule-a-5-year-public-support-math">1. Form 990 Thresholds, Part IX Functional Expenses &amp; Schedule A 5-Year Public Support Math</h2>
+<p>IRS filing tiers test <em>both</em> gross receipts and year-end total assets (private foundations always file <strong>Form 990-PF</strong>, and any exempt entity with <code>&gt;= $1,000</code> gross unrelated business income files <strong>Form 990-T</strong>):</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">IRS Form 990 Tier Rules &amp; Part IX Zero-Drift Conservation
+  Form 990-N  : GrossReceipts &lt;= $50,000
+  Form 990-EZ : GrossReceipts &lt; $200,000 AND TotalAssets &lt; $500,000
+  Form 990    : GrossReceipts &gt;= $200,000 OR TotalAssets &gt;= $500,000
+
+  Part IX Row : Col(A) Total === Col(B) Program + Col(C) M&amp;G + Col(D) Fundraising (Drift === $0.00)
+  Benchmarks  : ProgramRatio = Program / Total (&gt;= 75% Charity Navigator top tier; &lt; 70% flag)
+                FundEff      = Fundraising / ContributedSupport (&lt;= $0.20 per $1 raised)</code></pre></div>
+<p>For <strong>501(c)(3) public charity status</strong>, <strong>Schedule A</strong> evaluates a rolling <strong>5-year window</strong> (current tax year plus 4 prior years) under either <strong>Part II</strong> (donative charities under <strong>IRC §509(a)(1) / §170(b)(1)(A)(vi)</strong>) or <strong>Part III</strong> (gross-receipts service charities under <strong>IRC §509(a)(2)</strong>):</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">Schedule A Part II (Donative Test) &amp; Part III (Dual Support + Investment Cap Test)
+  Part II 2% Cap   = 0.02 * TotalSupport_5Yr
+  DonorExcess(k)   = max(0, Donor5YrTotal(k) - PartII_2PctCap)   // Non-gov / non-public-charity donors
+  PartII_Ratio     = (NetGiftsGrants_5Yr - sum(DonorExcess)) / TotalSupport_5Yr
+                     &gt;= 33.33% -&gt; PASS | 10.00%..33.32% -&gt; Facts &amp; Circumstances | &lt; 10.00% -&gt; 990-PF
+
+  Part III Leg 1   = (GiftsAndExemptReceipts - DisqualifiedExcluded) / TotalSupport_5Yr &gt; 33.33%
+  Part III Leg 2   = (GrossInvestmentIncome + NetUBTI_LessTax)       / TotalSupport_5Yr &lt;= 33.33%</code></pre></div>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code class="language-text">2026 Form 990, Schedule A, ASC 958 &amp; UBIT Siloing Pipeline
+ ├─ 1. Filing Tier:   Receipts ($50K / $200K) &amp; Assets ($500K) -&gt; 990-N / 990-EZ / Full 990 + 990-T
+ ├─ 2. Part IX &amp; SOP: Natural Expenses -&gt; Program / M&amp;G / Fundraising | SOP 98-2 Joint-Cost Stress
+ ├─ 3. Schedule A:    5-Yr Part II (2% Donor Excess + 10% Floor) vs Part III (33.33% Inv Income Cap)
+ └─ 4. ASC 958 / UBI: Without vs With Donor Restrictions Rollforward | §512(a)(6) NAICS UBIT Silos</code></pre></div>
+<h2 id="2-sop-98-2-joint-costs-asc-958-net-assets-irc-512a6-ubit-siloing">2. SOP 98-2 Joint Costs, ASC 958 Net Assets &amp; IRC §512(a)(6) UBIT Siloing</h2>
+<ul><li><strong>SOP 98-2 Joint Cost Trap:</strong> Fundraising appeals embedded in educational mailings or galas default to <strong><code>100%</code> Fundraising</strong> unless all three <strong>ASC 958-720</strong> criteria (<em>Purpose, Audience, Content</em>) are documented. Failing SOP 98-2 on a <code>$200,000</code> joint campaign reclassifies <code>$140,000</code> out of Program Services—dropping the Program Ratio from <strong><code>76.91%</code></strong> (top tier) to <strong><code>69.91%</code></strong> (watchdog flag) and pushing Fundraising Efficiency from <strong><code>$0.13</code></strong> to <strong><code>$0.22</code></strong> per <code>$1</code> raised.</li><li><strong>ASC 958 Net Assets Rollforward:</strong> Statement of Activities tracks <strong>Without Donor Restrictions (<code>NAWDR</code>)</strong> and <strong>With Donor Restrictions (<code>NAWR</code>)</strong> separately. <strong>Net Assets Released from Restrictions</strong> adds <code>+R</code> to <code>NAWDR</code> and subtracts <code>-R</code> from <code>NAWR</code> (netting to <code>$0.00</code> in total net assets). Boards monitor <strong>Months of Liquid Unrestricted Operating Reserve</strong> = <code>(End_NAWDR - Unrestricted_NetPPE) / (TotalExpenses / 12)</code> against a <code>3.0</code>-month floor.</li><li><strong>IRC §512(a)(6) UBIT Siloing:</strong> Under <strong>Treas. Reg. §1.512(a)-6</strong>, each separate unrelated trade or business (grouped by <strong>2-digit NAICS code</strong>) is computed in isolation: <code>TaxableUBTI = max(0, sum(max(0, Silo_i)) - $1,000)</code>, taxed at the <strong><code>21%</code></strong> corporate rate. A <code>-$48,000</code> loss in a commercial cafe (<code>NAICS 72</code>) cannot offset <code>+$155,000</code> of profit from magazine ads (<code>NAICS 54</code>) and debt-financed rentals (<code>NAICS 53</code>)—adding <strong><code>$10,080.00</code></strong> in immediate Form 990-T tax while locking the <code>$48,000.00</code> NOL exclusively to <code>NAICS 72</code>.</li></ul>
+<h2 id="3-runnable-nodejs-2026-form-990-schedule-a-ubit-engine">3. Runnable Node.js 2026 Form 990, Schedule A &amp; UBIT Engine</h2>
+<div class="code-wrap"><div class="code-lang">javascript</div><pre><code class="language-javascript">// node --input-type=module
+const r2 = (n) =&gt; Math.round((n + Number.EPSILON) * 100) / 100;
+const $ = (n) =&gt; `${n &lt; 0 ? &#x27;-&#x27; : &#x27;&#x27;}$${Math.abs(r2(n)).toLocaleString(&#x27;en-US&#x27;, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct = (n) =&gt; `${(n * 100).toFixed(2)}%`;
+
+export function classify990(receipts, assets, isPf = false, grossUbi = 0) {
+  const form = isPf ? &#x27;Form 990-PF&#x27; : receipts &lt;= 50000 ? &#x27;Form 990-N&#x27; : (receipts &lt; 200000 &amp;&amp; assets &lt; 500000) ? &#x27;Form 990-EZ&#x27; : &#x27;Form 990 (Full)&#x27;;
+  return { receipts: $(receipts), assets: $(assets), form, req990T: grossUbi &gt;= 1000 };
+}
+
+export function computePartIX(lines, contribSupport) {
+  let tot = 0, prog = 0, mg = 0, fund = 0, drift = 0;
+  for (const l of lines) {
+    const p = r2(l.amt * l.p), m = r2(l.amt * l.m), f = r2(l.amt - p - m);
+    drift = r2(drift + Math.abs(l.amt - (p + m + f)));
+    tot = r2(tot + l.amt); prog = r2(prog + p); mg = r2(mg + m); fund = r2(fund + f);
+  }
+  return { tot, prog, mg, fund, drift, progPct: prog / tot, mgPct: mg / tot, fundPct: fund / tot, fundEff: fund / contribSupport };
+}
+
+export function computeSchedAPartII(gifts5Yr, inv5Yr, donors) {
+  const totSup = r2(gifts5Yr + inv5Yr), cap2 = r2(totSup * 0.02);
+  const excess = r2(donors.reduce((s, d) =&gt; s + Math.max(0, r2(d.amt - cap2)), 0));
+  const pubSup = r2(gifts5Yr - excess), ratio = pubSup / totSup;
+  const status = ratio &gt;= 1 / 3 ? &#x27;PASS (&gt;=33.33%)&#x27; : ratio &gt;= 0.10 ? &#x27;FACTS &amp; CIRCUMSTANCES (10%-33.32%)&#x27; : &#x27;FAIL -&gt; 990-PF&#x27;;
+  return { totSup, cap2, excess, pubSup, naive: gifts5Yr / totSup, ratio, status };
+}
+
+export function computeSchedAPartIII(giftsExempt, disqExcl, grossInv, netUbti) {
+  const totSup = r2(giftsExempt + grossInv + netUbti);
+  const pubSup = r2(giftsExempt - disqExcl), invSup = r2(grossInv + netUbti);
+  const pubRatio = pubSup / totSup, invRatio = invSup / totSup;
+  return { totSup, pubSup, pubRatio, invSup, invRatio, status: (pubRatio &gt; 1 / 3 &amp;&amp; invRatio &lt;= 1 / 3) ? &#x27;PASS&#x27; : &#x27;FAIL -&gt; 990-PF&#x27; };
+}
+
+export function computeAsc958(begU, begR, uRev, rRev, rInv, rel, exp, ppeU) {
+  const endU = r2(begU + uRev + rel - exp), endR = r2(begR + rRev + rInv - rel), endT = r2(endU + endR);
+  const drift = r2(Math.abs(endT - (begU + begR + uRev + rRev + rInv - exp)));
+  const liqU = r2(endU - ppeU), monthsRes = liqU / (exp / 12);
+  return { endU, endR, endT, drift, liqU, monthsRes };
+}
+
+export function computeUbitSilos(silos) {
+  const naiveNet = r2(silos.reduce((s, x) =&gt; s + x.net, 0));
+  const naiveTax = r2(Math.max(0, naiveNet - 1000) * 0.21);
+  const siloPos = r2(silos.reduce((s, x) =&gt; s + Math.max(0, x.net), 0));
+  const lockedNol = r2(silos.reduce((s, x) =&gt; s + (x.net &lt; 0 ? -x.net : 0), 0));
+  const siloTax = r2(Math.max(0, siloPos - 1000) * 0.21);
+  return { naiveNet, naiveTax, siloPos, lockedNol, siloTax, penalty: r2(siloTax - naiveTax) };
+}
+
+const expBase = [
+  { name: &#x27;Program Grants&#x27;, amt: 620000, p: 1.00, m: 0.00 },
+  { name: &#x27;Salaries &amp; Benefits&#x27;, amt: 840000, p: 0.72, m: 0.16 },
+  { name: &#x27;Occupancy&#x27;, amt: 180000, p: 0.75, m: 0.15 },
+  { name: &#x27;Gala &amp; Direct Mail (Joint)&#x27;, amt: 200000, p: 0.70, m: 0.00 },
+  { name: &#x27;Accounting &amp; Legal&#x27;, amt: 96000, p: 0.00, m: 1.00 },
+  { name: &#x27;IT, Ins. &amp; Depr.&#x27;, amt: 64000, p: 0.60, m: 0.30 },
+];
+const p9Pass = computePartIX(expBase, 1450000);
+const p9Fail = computePartIX(expBase.map((x, i) =&gt; i === 3 ? { ...x, p: 0, m: 0 } : x), 1450000);
+const sA2Base = computeSchedAPartII(2160000, 240000, [{ amt: 1180000 }, { amt: 140000 }]);
+const sA2Stress = computeSchedAPartII(2160000, 240000, [{ amt: 1180000 }, { amt: 360000 }]);
+const sA3 = computeSchedAPartIII(1290000, 130000, 680000, 30000);
+const asc = computeAsc958(920000, 680000, 1310000, 540000, 35000, 490000, 2000000, 410000);
+const ubit = computeUbitSilos([{ naics: &#x27;54&#x27;, net: 124000 }, { naics: &#x27;72&#x27;, net: -48000 }, { naics: &#x27;53&#x27;, net: 31000 }]);
+
+console.log(&#x27;TIERS:&#x27;, [classify990(42000, 35000), classify990(185000, 420000), classify990(185000, 540000, false, 2400), classify990(215000, 180000)]);
+console.log(&#x27;PART_IX_PASS:&#x27;, { tot: $(p9Pass.tot), prog: $(p9Pass.prog), mg: $(p9Pass.mg), fund: $(p9Pass.fund), drift: $(p9Pass.drift), p: pct(p9Pass.progPct), m: pct(p9Pass.mgPct), f: pct(p9Pass.fundPct), eff: $(p9Pass.fundEff) });
+console.log(&#x27;PART_IX_FAIL:&#x27;, { prog: $(p9Fail.prog), mg: $(p9Fail.mg), fund: $(p9Fail.fund), p: pct(p9Fail.progPct), m: pct(p9Fail.mgPct), f: pct(p9Fail.fundPct), eff: $(p9Fail.fundEff) });
+console.log(&#x27;SCHED_A_II:&#x27;, { base: { cap2: $(sA2Base.cap2), excess: $(sA2Base.excess), pub: $(sA2Base.pubSup), naive: pct(sA2Base.naive), act: pct(sA2Base.ratio), st: sA2Base.status }, stress: { excess: $(sA2Stress.excess), pub: $(sA2Stress.pubSup), act: pct(sA2Stress.ratio), st: sA2Stress.status } });
+console.log(&#x27;SCHED_A_III:&#x27;, { tot: $(sA3.totSup), pub: $(sA3.pubSup), pubPct: pct(sA3.pubRatio), inv: $(sA3.invSup), invPct: pct(sA3.invRatio), st: sA3.status });
+console.log(&#x27;ASC958:&#x27;, { endU: $(asc.endU), endR: $(asc.endR), endT: $(asc.endT), drift: $(asc.drift), liqU: $(asc.liqU), mos: asc.monthsRes.toFixed(2) });
+console.log(&#x27;UBIT:&#x27;, Object.fromEntries(Object.entries(ubit).map(([k, v]) =&gt; [k, $(v)])));</code></pre></div>
+<h2 id="4-verified-2026-form-990-schedule-a-asc-958-ubit-tie-out">4. Verified 2026 Form 990, Schedule A, ASC 958 &amp; UBIT Tie-Out</h2>
+<p><strong>Form 990 Part IX Functional Expense Allocation (<code>$2,000,000.00</code> Total, <code>$1,450,000.00</code> Contributed Support, <code>Drift === $0.00</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Part IX Scenario</th><th style="text-align:right">Program (<code>Col B</code>)</th><th style="text-align:right">M&amp;G (<code>Col C</code>)</th><th style="text-align:right">Fundraising (<code>Col D</code>)</th><th style="text-align:center">Ratios (<code>P / M / F</code>)</th><th style="text-align:right">Fund Eff.</th><th>Status</th></tr></thead><tbody><tr><td><strong>SOP 98-2 Pass (<code>$140K</code> Joint Prog.)</strong></td><td style="text-align:right"><strong><code>$1,538,200.00</code></strong></td><td style="text-align:right"><code>$276,600.00</code></td><td style="text-align:right"><code>$185,200.00</code></td><td style="text-align:center"><strong><code>76.91%</code> / <code>13.83%</code> / <code>9.26%</code></strong></td><td style="text-align:right"><strong><code>$0.13</code></strong></td><td><strong>PASS (<code>&gt;= 75%</code>)</strong></td></tr><tr><td><strong>SOP 98-2 Fail (<code>100%</code> Fundraising)</strong></td><td style="text-align:right"><strong><code>$1,398,200.00</code></strong></td><td style="text-align:right"><code>$276,600.00</code></td><td style="text-align:right"><strong><code>$325,200.00</code></strong></td><td style="text-align:center"><strong><code>69.91%</code> / <code>13.83%</code> / <code>16.26%</code></strong></td><td style="text-align:right"><strong><code>$0.22</code></strong></td><td><strong>FLAG (<code>&lt; 70%</code>)</strong></td></tr></tbody></table></div>
+<p><strong>Schedule A 5-Year Public Support Test (<code>Part II 2% Cap</code> vs. <code>Part III 33.33% Investment Cap</code>):</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Schedule A Test Scenario</th><th style="text-align:right">5-Yr Total Support</th><th style="text-align:right">Exclusion / Cap Hit</th><th style="text-align:right">Qualifying Numerator</th><th style="text-align:center">Naive vs. Actual %</th><th>Outcome</th></tr></thead><tbody><tr><td><strong>Part II Base (<code>$1.18M</code> + <code>$140K</code> Donors)</strong></td><td style="text-align:right"><code>$2,400,000.00</code></td><td style="text-align:right"><code>$1,224,000.00</code> (<code>$48K</code> cap)</td><td style="text-align:right"><code>$936,000.00</code></td><td style="text-align:center"><code>90.00%</code> -&gt; <strong><code>39.00%</code></strong></td><td><strong>PASS (<code>&gt;= 33.33%</code>)</strong></td></tr><tr><td><strong>Part II Stress (<code>$1.18M</code> + <code>$360K</code> Donors)</strong></td><td style="text-align:right"><code>$2,400,000.00</code></td><td style="text-align:right"><code>$1,444,000.00</code> (<code>$48K</code> cap)</td><td style="text-align:right"><code>$716,000.00</code></td><td style="text-align:center"><code>90.00%</code> -&gt; <strong><code>29.83%</code></strong></td><td><strong>10% Facts &amp; Circ.</strong></td></tr><tr><td><strong>Part III Endowment Heavy (<code>§509(a)(2)</code>)</strong></td><td style="text-align:right"><code>$2,000,000.00</code></td><td style="text-align:right"><code>$710,000.00</code> Inv.+UBTI</td><td style="text-align:right"><code>$1,160,000.00</code> Pub.</td><td style="text-align:center"><code>58.00%</code> Pub / <strong><code>35.50%</code> Inv</strong></td><td><strong>FAIL (<code>&gt; 33.33%</code> Inv)</strong></td></tr></tbody></table></div>
+<ul><li><strong>Form 990 Tier Edge Case:</strong> <code>$185,000.00</code> receipts with <code>$420,000.00</code> assets qualifies for <strong>Form 990-EZ</strong>, whereas <code>$185,000.00</code> receipts with <strong><code>$540,000.00</code></strong> assets triggers <strong>Full Form 990</strong> (plus <strong>Form 990-T</strong> if gross UBI <code>$2,400.00 &gt;= $1,000.00</code>).</li><li><strong>ASC 958 Net Assets Rollforward (<code>Drift === $0.00</code>):</strong> Beginning <code>$920,000.00</code> <code>NAWDR</code> + <code>$1,310,000.00</code> unrestricted revenue + <code>$490,000.00</code> released - <code>$2,000,000.00</code> expenses = <strong><code>$720,000.00</code></strong> ending <code>NAWDR</code>; beginning <code>$680,000.00</code> <code>NAWR</code> + <code>$540,000.00</code> restricted gifts + <code>$35,000.00</code> restricted investment return - <code>$490,000.00</code> released = <strong><code>$765,000.00</code></strong> ending <code>NAWR</code>; total net assets = <strong><code>$1,485,000.00</code></strong>. Subtracting <code>$410,000.00</code> unrestricted Net PP&amp;E leaves <strong><code>$310,000.00</code></strong> liquid reserve = <strong><code>1.86 months</code></strong> (below the <code>3.0</code>-month target).</li><li><strong>IRC §512(a)(6) UBIT Siloing (<code>NAICS 54 +$124K</code>, <code>NAICS 72 -$48K</code>, <code>NAICS 53 +$31K</code>):</strong> Naive netting yields <code>$107,000.00</code> net (<code>$22,260.00</code> tax after <code>$1,000</code> deduction at <code>21%</code>); statutory siloing taxes <strong><code>$154,000.00</code></strong> (<code>$155,000.00 - $1,000.00</code>) = <strong><code>$32,340.00</code></strong>—a <strong><code>+$10,080.00</code></strong> siloing surcharge with <strong><code>$48,000.00</code></strong> NOL locked to <code>NAICS 72</code>.</li></ul>
+<blockquote><p><em>Disclaimer: Technical educational and preparation reference for IRS Form 990/990-EZ/990-N/990-T, Part IX functional allocation, Schedule A public support testing, ASC 958, and IRC §512(a)(6) only—not CPA, audit, tax, or legal advice. Confirm unusual-grant exclusions, state charitable solicitation filings, and final Form 990 schedules with a qualified nonprofit CPA.</em></p></blockquote>
+<p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/form990-nonprofit-schedule-a-cli" target="_blank" rel="noopener noreferrer">form990-nonprofit-schedule-a-cli</a> and the browser-local nonprofit compliance workbench <a href="https://form990.hanzilla.co" target="_blank" rel="noopener noreferrer">Nonprofit990Sheet</a> alongside the local-first B2B finance toolkit at <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>, running these Part IX allocations, 5-year Schedule A public-support tests, ASC 958 rollforwards, and §512(a)(6) UBIT silo checks client-side.</em></p>
+      </div>
+
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>Nonprofit990Sheet:</strong> 2026 Form 990/990-EZ/990-N Part IX functional expenses, Schedule A 33.33% 5-yr public support &amp; 2% donor cap, ASC 958 restricted net assets &amp; IRC §512(a)(6) UBIT siloing.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://form990.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch Nonprofit990Sheet (form990.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/form990-nonprofit-schedule-a-cli" target="_blank" rel="noopener noreferrer">MIT CLI: form990-nonprofit-schedule-a-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
+    </article>
+
+    <nav class="pager" aria-label="Guide navigation">
+      <a class="pager-link" href="../43-2026-december-31-gift-tax-exclusion-15m-pl119-21-form-709-math/"><span class="pager-dir">&larr; Previous Guide (43)</span><span class="pager-title">Engineering a 2026 Dec 31 Gift Tax, P.L. 119-21 $15M Exemption &amp; Form 709…</span></a><a class="pager-link" href="../45-2026-fbar-fincen-114-form-8938-fatca-2555-feie-132900-ppt-math/"><span class="pager-dir">Next Guide (45) &rarr;</span><span class="pager-title">Engineering a 2026 FBAR (FinCEN 114), Form 8938 FATCA, $132,900 FEIE 330-Day…</span></a>
+    </nav>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MIT Open-Source Companion CLIs &amp; Zero-Upload Browser Utilities &middot; <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a></span>
+      <span><a href="https://hanzili.github.io/local-first-b2b-tools/">Directory</a> &middot; <a href="https://hanzili.github.io/local-first-b2b-tools/sitemap.xml">Sitemap</a> &middot; <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">Source on GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

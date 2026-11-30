@@ -14,7 +14,7 @@
   <meta name="twitter:title" content="Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax…" />
   <meta name="twitter:description" content="Deterministic 2026 IFTA quarterly fuel tax reconciliation spec in JavaScript: IFTA Articles of Agreement 2-decimal Fleet MPG, Taxable vs. Net Taxable Gallons…" />
   <link rel="stylesheet" href="../../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax Engine in JavaScript: Fleet MPG, Dual-Line Surcharges, Non-IFTA Miles & US/CA FX Reconciliation","description":"Deterministic 2026 IFTA quarterly fuel tax reconciliation spec in JavaScript: IFTA Articles of Agreement 2-decimal Fleet MPG, Taxable vs. Net Taxable Gallons…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, logistics, accounting, tax","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 50 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax Engine in JavaScript: Fleet MPG, Dual-Line Surcharges, Non-IFTA Miles & US/CA FX Reconciliation","description":"Deterministic 2026 IFTA quarterly fuel tax reconciliation spec in JavaScript: IFTA Articles of Agreement 2-decimal Fleet MPG, Taxable vs. Net Taxable Gallons…","url":"https://hanzili.github.io/local-first-b2b-tools/guides/29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math/","mainEntityOfPage":{"@type":"WebPage","@id":"https://hanzili.github.io/local-first-b2b-tools/guides/29-2026-ifta-quarterly-fuel-tax-mpg-surcharge-jurisdiction-reconciliation-math/"},"datePublished":"2026-12-01","dateModified":"2026-12-01","keywords":"nodejs, logistics, accounting, tax","author":{"@type":"Person","name":"Hanzi Li","url":"https://github.com/hanzili"},"publisher":{"@type":"Organization","name":"Hanzilla Tools","url":"https://tools.hanzilla.co"},"isPartOf":{"@type":"CollectionPage","name":"Local-First B2B Tools — 54 Zero-Upload Web Apps & MIT CLIs","url":"https://hanzili.github.io/local-first-b2b-tools/"}}</script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
         <span>Local-First B2B Tools</span>
       </a>
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">50 Browser Tools</a>
-        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">42 Technical Guides</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#tools">54 Browser Tools</a>
+        <a href="https://hanzili.github.io/local-first-b2b-tools/#guides">46 Technical Guides</a>
         <a href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">tools.hanzilla.co</a>
         <a href="https://github.com/hanzili/local-first-b2b-tools" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -46,7 +46,7 @@
       <header>
         <h1>Implementing a 2026 Multi-Jurisdiction IFTA Quarterly Fuel Tax Engine in JavaScript: Fleet MPG, Dual-Line Surcharges, Non-IFTA Miles &amp; US/CA FX Reconciliation</h1>
         <div class="article-meta">
-          <span>Guide 29 of 42</span>
+          <span>Guide 29 of 46</span>
           <span>&middot;</span>
           <span>6 min read</span>
           <span>&middot;</span>
@@ -55,7 +55,7 @@
         </div>
       </header>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>IFTASheet:</strong> 4Q 2026 IFTA quarterly fuel tax calculator (58 US/Canada jurisdictions, KY/IN/VA surcharges, FX), ELD &amp; fuel-card CSV auditor &amp; net-of-tax fuel-stop optimizer.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://ifta.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch IFTASheet (ifta.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ifta-fuel-tax-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ifta-fuel-tax-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>IFTASheet:</strong> 4Q 2026 IFTA quarterly fuel tax calculator (58 US/Canada jurisdictions, KY/IN/VA surcharges, FX), ELD &amp; fuel-card CSV auditor &amp; net-of-tax fuel-stop optimizer.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://ifta.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch IFTASheet (ifta.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ifta-fuel-tax-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ifta-fuel-tax-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
 
       <div class="article-body">
         <p>Quarterly <strong>IFTA</strong> returns fail in carrier spreadsheets across five reconciliation rules: omitting <strong>non-IFTA jurisdiction miles</strong> (DC, AK, fuel-permit legs) or <strong>tax-exempt toll miles</strong> from <strong>Pass-1 Fleet MPG</strong>—silently depressing MPG and inflating taxable gallons across every state; offsetting <strong>Indiana (<code>IN</code>)</strong>, <strong>Kentucky (<code>KY</code>)</strong>, or <strong>Virginia (<code>VA</code>)</strong> surcharges with pump credits instead of emitting <strong>two schedule lines</strong>; breaking the <code>0 mi</code> odometer tie-out across IFTA taxable, exempt, and non-IFTA miles; misconverting Canadian <strong>km</strong>, <strong>L</strong>, and <strong>CAD/L</strong> rates via quarterly <strong>IFTA, Inc.</strong> FX; and calculating <strong>R1230</strong> late interest on the net return instead of <strong>positive-balance jurisdictions only</strong>. Running IFTA locally keeps ELD lanes, VINs, and fuel statements off third-party clouds.</p>
@@ -122,7 +122,7 @@ console.table(ok.lines);</code></pre></div>
 <p><em>Author disclosure: I maintain the zero-dependency MIT CLI <a href="https://github.com/hanzili/ifta-fuel-tax-cli" target="_blank" rel="noopener noreferrer">ifta-fuel-tax-cli</a> and browser-local calculator &amp; ELD auditor <a href="https://ifta.hanzilla.co" target="_blank" rel="noopener noreferrer">IFTASheet</a> running these 2026 multi-jurisdiction IFTA schedules, dual-line surcharges, and US/Canada FX reconciliations client-side.</em></p>
       </div>
 
-      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>IFTASheet:</strong> 4Q 2026 IFTA quarterly fuel tax calculator (58 US/Canada jurisdictions, KY/IN/VA surcharges, FX), ELD &amp; fuel-card CSV auditor &amp; net-of-tax fuel-stop optimizer.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://ifta.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch IFTASheet (ifta.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ifta-fuel-tax-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ifta-fuel-tax-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 50 Tools (tools.hanzilla.co)</a></div></aside>
+      <aside class="tool-cta" aria-label="Companion Browser Utility &amp; MIT CLI"><div class="tool-cta-label">Run This Spec 100% Locally &middot; Zero File Uploads</div><p class="tool-cta-desc"><strong>IFTASheet:</strong> 4Q 2026 IFTA quarterly fuel tax calculator (58 US/Canada jurisdictions, KY/IN/VA surcharges, FX), ELD &amp; fuel-card CSV auditor &amp; net-of-tax fuel-stop optimizer.</p><div class="tool-cta-actions"><a class="btn btn-primary" href="https://ifta.hanzilla.co" target="_blank" rel="noopener noreferrer">Launch IFTASheet (ifta.hanzilla.co) &rarr;</a><a class="btn btn-secondary" href="https://github.com/hanzili/ifta-fuel-tax-cli" target="_blank" rel="noopener noreferrer">MIT CLI: ifta-fuel-tax-cli</a><a class="btn btn-secondary" href="https://tools.hanzilla.co" target="_blank" rel="noopener noreferrer">All 54 Tools (tools.hanzilla.co)</a></div></aside>
     </article>
 
     <nav class="pager" aria-label="Guide navigation">
