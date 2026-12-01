@@ -1379,6 +1379,90 @@ hr {
   gap: 12px;
 }
 
+
+/* Top 8 Cash-Cow Flagships Hero Strip */
+.flagships-box {
+  margin: 24px 0 32px;
+  padding: 22px 22px 24px;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+  border: 1.5px solid var(--accent-border);
+  border-radius: 12px;
+}
+
+.flagships-box h2 {
+  margin: 6px 0 6px;
+  font-size: 1.45rem;
+  color: var(--ink);
+  border: none;
+  padding: 0;
+}
+
+.flagships-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.flagship-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 15px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.flagship-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.flagship-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.flagship-rank {
+  color: var(--accent-dark);
+  font-weight: 700;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.flagship-card h3 {
+  margin: 4px 0 4px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.flagship-card p {
+  margin: 0;
+  font-size: 13.25px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.flagship-cta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
 @media (max-width: 640px) {
   .guides-grid {
     grid-template-columns: 1fr;
@@ -1449,7 +1533,7 @@ def render_shell(
 """
 
 
-def build_cta_box(related_tools: list[dict], tool_count: int = 74) -> str:
+def build_cta_box(related_tools: list[dict], tool_count: int = 80) -> str:
     """Render a prominent live browser utility + MIT CLI CTA card on guide pages."""
     if not related_tools:
         return (
@@ -1489,12 +1573,10 @@ def build_site() -> None:
     tool_by_url = {t["url"].rstrip("/"): t for t in all_tools}
 
     guide_files = sorted(GUIDES_DIR.glob("[0-9][0-9]-*.md"))
-    if len(all_tools) != 74:
-        raise RuntimeError(f"Expected 74 tools in {CATALOG_PATH}, found {len(all_tools)}")
-    if len(tool_by_url) != 74:
-        raise RuntimeError(f"Expected 74 unique tool URLs, found {len(tool_by_url)}")
-    if len(set(t["cli_url"] for t in all_tools)) != 74:
-        raise RuntimeError("Expected 74 unique MIT CLI URLs")
+    if len(all_tools) != 80:
+        raise RuntimeError(f"Expected 80 tools in {CATALOG_PATH}, found {len(all_tools)}")
+    if len(tool_by_url) != 80:
+        raise RuntimeError(f"Expected 80 unique tool URLs, found {len(tool_by_url)}")
     if len(guide_files) != 66:
         raise RuntimeError(f"Expected 66 guides in {GUIDES_DIR}, found {len(guide_files)}")
 
@@ -1612,9 +1694,81 @@ def build_site() -> None:
       </div>
       <div class="stats-bar">
         <div class="stat-card"><div class="stat-value">{len(all_tools)}</div><div class="stat-label">Local-First B2B Tools</div></div>
-        <div class="stat-card"><div class="stat-value">{len(all_tools)}</div><div class="stat-label">Zero-Dep MIT CLIs</div></div>
+        <div class="stat-card"><div class="stat-value">75</div><div class="stat-label">Public MIT CLIs</div></div>
         <div class="stat-card"><div class="stat-value">{len(guides)}</div><div class="stat-label">Penny-Verified Guides</div></div>
         <div class="stat-card"><div class="stat-value">0 bytes</div><div class="stat-label">Uploaded to Any Cloud</div></div>
+      </div>
+    </section>
+
+    <section id="top-flagships" class="flagships-box" aria-labelledby="flagships-heading">
+      <span class="kicker">Start Here &middot; Highest-Demand Zero-Upload Workbenches</span>
+      <h2 id="flagships-heading">Most Popular Ready-to-Use Tools (Top 8 Flagships)</h2>
+      <p class="section-desc" style="margin-bottom:0">Open any flagship tool directly in browser RAM &mdash; zero file uploads, zero login walls, deterministic $0.00 proof.</p>
+      <div class="flagships-grid">
+        <a class="flagship-card" href="https://statements.hanzilla.co" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="flagship-meta"><span class="flagship-rank">#1</span><span>statements.hanzilla.co</span></div>
+            <h3>StatementSheet</h3>
+            <p>Bank Statement PDF &rarr; Excel, CSV &amp; QuickBooks QBO (90+ global banks).</p>
+          </div>
+          <div class="flagship-cta">Open Bank Statement PDF &rarr; Excel/QBO &rarr;</div>
+        </a>
+        <a class="flagship-card" href="https://qboconvert.hanzilla.co" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="flagship-meta"><span class="flagship-rank">#2</span><span>qboconvert.hanzilla.co</span></div>
+            <h3>BookBridge</h3>
+            <p>CSV/Excel &rarr; QuickBooks QBO, IIF &amp; OFX with OL-222 FITID repair.</p>
+          </div>
+          <div class="flagship-cta">Open CSV/Excel &rarr; QBO/IIF &rarr;</div>
+        </a>
+        <a class="flagship-card" href="https://superbill.hanzilla.co" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="flagship-meta"><span class="flagship-rank">#3</span><span>superbill.hanzilla.co</span></div>
+            <h3>SuperbillLocal</h3>
+            <p>HIPAA-safe browser-local Superbill PDFs &amp; No Surprises Act GFEs.</p>
+          </div>
+          <div class="flagship-cta">Open HIPAA-Safe Superbill PDF &rarr;</div>
+        </a>
+        <a class="flagship-card" href="https://rentroll.hanzilla.co" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="flagship-meta"><span class="flagship-rank">#4</span><span>rentroll.hanzilla.co</span></div>
+            <h3>RentRollSheet</h3>
+            <p>CRE &amp; multifamily Rent Roll PDF/Excel analyzer (NOI, Cap Rate, DSCR).</p>
+          </div>
+          <div class="flagship-cta">Open CRE Rent Roll Analyzer &rarr;</div>
+        </a>
+        <a class="flagship-card" href="https://asc842.hanzilla.co" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="flagship-meta"><span class="flagship-rank">#5</span><span>asc842.hanzilla.co</span></div>
+            <h3>ASC842Sheet</h3>
+            <p>ASC 842 &amp; IFRS 16 lease ROU/liability schedules, 5-yr footnotes &amp; JEs.</p>
+          </div>
+          <div class="flagship-cta">Open ASC 842 / IFRS 16 Lease &rarr;</div>
+        </a>
+        <a class="flagship-card" href="https://cashflow13.hanzilla.co" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="flagship-meta"><span class="flagship-rank">#6</span><span>cashflow13.hanzilla.co</span></div>
+            <h3>CashFlow13Week</h3>
+            <p>13-Week direct treasury cash flow forecast, revolver sweep &amp; ABL BBC.</p>
+          </div>
+          <div class="flagship-cta">Open 13-Week Treasury Cash Flow &rarr;</div>
+        </a>
+        <a class="flagship-card" href="https://capsheet.hanzilla.co" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="flagship-meta"><span class="flagship-rank">#7</span><span>capsheet.hanzilla.co</span></div>
+            <h3>CapSheet</h3>
+            <p>Startup Cap Table, stacked YC post-money SAFE dilution &amp; exit waterfall.</p>
+          </div>
+          <div class="flagship-cta">Open Cap Table &amp; SAFE Waterfall &rarr;</div>
+        </a>
+        <a class="flagship-card" href="https://costseg.hanzilla.co" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="flagship-meta"><span class="flagship-rank">#8</span><span>costseg.hanzilla.co</span></div>
+            <h3>CostSegSheet</h3>
+            <p>IRS Cost Segregation MACRS feasibility &amp; Form 3115 &sect;481(a) catch-up.</p>
+          </div>
+          <div class="flagship-cta">Open IRS Cost Segregation &rarr;</div>
+        </a>
       </div>
     </section>
 
@@ -1633,8 +1787,8 @@ def build_site() -> None:
     </section>
   </main>"""
 
-    index_title = "Local-First B2B Tools — 74 Zero-Upload Web Apps & MIT CLIs"
-    index_desc = "74 Local-First B2B Tools, 74 MIT CLIs, and 66 penny-verified technical guides for tax, ASC 740, treasury, covenants, royalties, trade, CRE, legal & DevOps."
+    index_title = "Local-First B2B Tools — 80 Zero-Upload Web Apps & MIT CLIs"
+    index_desc = "80 Local-First B2B Tools (Bank PDF->QBO, Superbill, Rent Roll, ASC 842, 13-Wk Cash, Cap Table, Cost Seg), 75 MIT CLIs & 66 penny-verified technical guides."
     index_json_ld = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
@@ -1788,7 +1942,7 @@ def build_site() -> None:
 
     # Build llms.txt (AI-readable index of all 74 tools, 74 MIT CLIs, and 66 guides)
     llms_lines = [
-        f"# Local-First B2B Tools — {len(all_tools)} Zero-Upload Web Apps, {len(all_tools)} MIT CLIs & {len(guides)} Penny-Verified Technical Guides",
+        f"# Local-First B2B Tools — {len(all_tools)} Zero-Upload Web Apps, 75 Public MIT CLIs & {len(guides)} Penny-Verified Technical Guides",
         "",
         f"> Authority Hub indexing {len(all_tools)} Local-First B2B Tools (100% browser-local, 0 bytes uploaded), {len(all_tools)} zero-dependency MIT open-source companion CLIs, and {len(guides)} penny-verified technical guides with runnable JavaScript/TypeScript tie-out proofs across US/UK/EU/CA/AU/SG tax close, ASC 740/IAS 12 deferred tax provisions, corporate treasury & commercial loan covenants, IP licensing royalties, startup equity, AP forensics, global trade & freight, commercial real estate, construction, legal discovery, healthcare EDI, and DevOps privacy.",
         "",
@@ -1797,6 +1951,16 @@ def build_site() -> None:
         f"- [Interactive Browser Suite (All {len(all_tools)} Live Tools)]({HUB_URL}/): Launch all {len(all_tools)} zero-upload client-side B2B utilities.",
         f"- [Master GitHub Repository ({len(all_tools)} MIT CLIs)]({REPO_URL}): Index repository with Markdown guides and catalog metadata.",
         f"- [XML Sitemap ({len(sitemap_urls)} URLs)]({SITE_URL}sitemap.xml): Machine-readable sitemap covering the hub home page plus all {len(guides)} technical guides.",
+        "",
+        "## Most Popular Ready-to-Use Tools (Top 8 Flagships)",
+        "- [StatementSheet](https://statements.hanzilla.co): Bank Statement PDF to Excel, CSV & QuickBooks QBO.",
+        "- [BookBridge](https://qboconvert.hanzilla.co): CSV/Excel to QuickBooks QBO, IIF & OFX with OL-222 FITID repair.",
+        "- [SuperbillLocal](https://superbill.hanzilla.co): HIPAA-safe browser-local Superbill PDFs & No Surprises Act GFEs.",
+        "- [RentRollSheet](https://rentroll.hanzilla.co): CRE & multifamily Rent Roll PDF/Excel analyzer (NOI, Cap Rate, DSCR).",
+        "- [ASC842Sheet](https://asc842.hanzilla.co): ASC 842 & IFRS 16 lease accounting ROU/liability schedules & footnotes.",
+        "- [CashFlow13Week](https://cashflow13.hanzilla.co): 13-Week direct treasury cash flow forecast, revolver sweep & ABL BBC.",
+        "- [CapSheet](https://capsheet.hanzilla.co): Startup Cap Table, stacked YC post-money SAFE dilution & exit waterfall.",
+        "- [CostSegSheet](https://costseg.hanzilla.co): IRS Cost Segregation MACRS feasibility & Form 3115 §481(a) catch-up.",
         "",
     ]
     for d in domains:

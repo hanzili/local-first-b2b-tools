@@ -2,9 +2,24 @@
 
 > **74 Local-First B2B Tools** (zero-upload browser-local utilities) paired 1:1 with **74 zero-dependency MIT CLIs** and **66 penny-verified technical guides** — built on the principle that sensitive bank statements, IRS 1099/941/1065/1040-ES/4562/6765/7203/709/990/3115/FBAR/8938/2555/5472/1099-DA/8949/Schedule E & cost segregation tax workpapers, ASC 740 / IAS 12 deferred tax & FIN 48 UTP provisions, UK HMRC MTD 9-Box VAT, EU-27 VAT OSS/VIES, Canada CRA GST34/HST/QST, Australia ATO BAS & Singapore IRAS GST F5 / YA 2026 Corporate Tax returns, US 401(k) ADP/ACP & Top-Heavy census files, multi-state W-2 & California Labor Code §510/§226.7/PAGA payroll ledgers, GovCon FAR Part 31 & DCAA indirect-rate ICS schedules, IRC §482 / OECD transfer pricing & IRC §409A OPM Backsolve valuations, US CBP §1313 Section 301 duty drawback claims, 13-week direct cash flow, commercial loan covenants (FCCR/leverage/Equity Cure) & ABL borrowing base ledgers, IP licensing royalty waterfalls & Form 1042-S WHT schedules, NACHA ACH & ISO 20022 SEPA pain.001.001.09 XML batches, ASC 842/606/470/718/350/IAS 36/IFRS 2 & surety construction WIP schedules, AP invoice ledgers, ISO AMT & QSBS equity grants, HIPAA superbills, ASC X12 835 remittances, DMARC/SPF telemetry, startup cap tables, ALTA real estate closings, commercial leases, VICS bills of lading, legal discovery exhibits, and factory BOMs should **never be uploaded to a third-party cloud server**.
 
-- **Interactive Web Suite (All 74 Live Tools):** **[tools.hanzilla.co](https://tools.hanzilla.co)**
+- **Interactive Web Suite (All 80 Live Tools):** **[tools.hanzilla.co](https://tools.hanzilla.co)**
 - **GitHub Pages Documentation & 66 Penny-Verified Guides Portal:** **[hanzili.github.io/local-first-b2b-tools/](https://hanzili.github.io/local-first-b2b-tools/)**
 - **AI / LLM Index (`llms.txt`):** **[hanzili.github.io/local-first-b2b-tools/llms.txt](https://hanzili.github.io/local-first-b2b-tools/llms.txt)**
+
+---
+
+## Most Popular Ready-to-Use Tools (Top 8 Flagships)
+
+| # | Flagship Tool | Direct Launch | What It Solves (100% Browser-Local, Zero Uploads) |
+|---:|---|---|---|
+| 1 | **StatementSheet** | [statements.hanzilla.co](https://statements.hanzilla.co) | Bank Statement PDF → clean Excel, CSV & QuickBooks QBO (90+ global banks) |
+| 2 | **BookBridge** | [qboconvert.hanzilla.co](https://qboconvert.hanzilla.co) | CSV/Excel → QuickBooks QBO, IIF & OFX with OL-222 FITID repair |
+| 3 | **SuperbillLocal** | [superbill.hanzilla.co](https://superbill.hanzilla.co) | HIPAA-Safe Local Superbill PDFs & No Surprises Act GFEs |
+| 4 | **RentRollSheet** | [rentroll.hanzilla.co](https://rentroll.hanzilla.co) | CRE Rent Roll PDF/Excel Analyzer (NOI, Cap Rate, DSCR) |
+| 5 | **ASC842Sheet** | [asc842.hanzilla.co](https://asc842.hanzilla.co) | ASC 842 / IFRS 16 Lease Accounting ROU/Liability & Footnotes |
+| 6 | **CashFlow13Week** | [cashflow13.hanzilla.co](https://cashflow13.hanzilla.co) | 13-Week Direct Treasury Cash Flow Forecast, Revolver Sweep & ABL BBC |
+| 7 | **CapSheet** | [capsheet.hanzilla.co](https://capsheet.hanzilla.co) | Startup Cap Table, Stacked YC Post-Money SAFE Dilution & Exit Waterfall |
+| 8 | **CostSegSheet** | [costseg.hanzilla.co](https://costseg.hanzilla.co) | IRS Cost Segregation MACRS Feasibility & Form 3115 §481(a) Catch-Up |
 
 ---
 
@@ -14,12 +29,12 @@
 | :--- | :--- | :--- |
 | **File Privacy (HIPAA / NDA / PII / Tax / Treasury / Legal)** | Uploads PDFs, `.msg` emails, `.835` ERAs, `.ach` & SEPA `.xml` payment batches, `.xml.gz` DMARC reports, CSVs, JSONL, and HAR traces to remote servers | **100% client-side execution** in the browser or offline CLI |
 | **Speed & Batch Size** | Upload/download bottlenecks & server timeouts | Instant local parsing with WebAssembly & pure JS/TS |
-| **Auditability** | Opaque server-side processing | Deterministic SHA-256 manifests, `$0.00` tie-outs & 74 open-source MIT companion CLIs |
+| **Auditability** | Opaque server-side processing | Deterministic SHA-256 manifests, `$0.00` tie-outs & 75 public open-source MIT companion CLIs |
 | **Account Friction** | Mandatory signup wall before testing | Try live in browser with zero signup |
 
 ---
 
-## Complete 74-Tool Directory (74 Local-First B2B Tools + 74 MIT CLIs)
+## Complete 80-Tool Directory (80 Local-First B2B Tools + 75 Public MIT CLIs)
 
 ### Accounting & Global Tax Close (32 Tools)
 | # | Browser App | What It Solves | Open-Source MIT Companion CLI |

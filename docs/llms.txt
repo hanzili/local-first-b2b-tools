@@ -1,14 +1,24 @@
-# Local-First B2B Tools — 74 Zero-Upload Web Apps, 74 MIT CLIs & 66 Penny-Verified Technical Guides
+# Local-First B2B Tools — 80 Zero-Upload Web Apps, 75 Public MIT CLIs & 66 Penny-Verified Technical Guides
 
-> Authority Hub indexing 74 Local-First B2B Tools (100% browser-local, 0 bytes uploaded), 74 zero-dependency MIT open-source companion CLIs, and 66 penny-verified technical guides with runnable JavaScript/TypeScript tie-out proofs across US/UK/EU/CA/AU/SG tax close, ASC 740/IAS 12 deferred tax provisions, corporate treasury & commercial loan covenants, IP licensing royalties, startup equity, AP forensics, global trade & freight, commercial real estate, construction, legal discovery, healthcare EDI, and DevOps privacy.
+> Authority Hub indexing 80 Local-First B2B Tools (100% browser-local, 0 bytes uploaded), 80 zero-dependency MIT open-source companion CLIs, and 66 penny-verified technical guides with runnable JavaScript/TypeScript tie-out proofs across US/UK/EU/CA/AU/SG tax close, ASC 740/IAS 12 deferred tax provisions, corporate treasury & commercial loan covenants, IP licensing royalties, startup equity, AP forensics, global trade & freight, commercial real estate, construction, legal discovery, healthcare EDI, and DevOps privacy.
 
 ## Core Links
 - [Authority Hub & 66 Technical Guides Portal](https://hanzili.github.io/local-first-b2b-tools/): Static documentation directory and all 66 penny-verified HTML engineering guides.
-- [Interactive Browser Suite (All 74 Live Tools)](https://tools.hanzilla.co/): Launch all 74 zero-upload client-side B2B utilities.
-- [Master GitHub Repository (74 MIT CLIs)](https://github.com/hanzili/local-first-b2b-tools): Index repository with Markdown guides and catalog metadata.
+- [Interactive Browser Suite (All 80 Live Tools)](https://tools.hanzilla.co/): Launch all 80 zero-upload client-side B2B utilities.
+- [Master GitHub Repository (80 MIT CLIs)](https://github.com/hanzili/local-first-b2b-tools): Index repository with Markdown guides and catalog metadata.
 - [XML Sitemap (67 URLs)](https://hanzili.github.io/local-first-b2b-tools/sitemap.xml): Machine-readable sitemap covering the hub home page plus all 66 technical guides.
 
-## Accounting & Global Tax Close (32 Tools)
+## Most Popular Ready-to-Use Tools (Top 8 Flagships)
+- [StatementSheet](https://statements.hanzilla.co): Bank Statement PDF to Excel, CSV & QuickBooks QBO.
+- [BookBridge](https://qboconvert.hanzilla.co): CSV/Excel to QuickBooks QBO, IIF & OFX with OL-222 FITID repair.
+- [SuperbillLocal](https://superbill.hanzilla.co): HIPAA-safe browser-local Superbill PDFs & No Surprises Act GFEs.
+- [RentRollSheet](https://rentroll.hanzilla.co): CRE & multifamily Rent Roll PDF/Excel analyzer (NOI, Cap Rate, DSCR).
+- [ASC842Sheet](https://asc842.hanzilla.co): ASC 842 & IFRS 16 lease accounting ROU/liability schedules & footnotes.
+- [CashFlow13Week](https://cashflow13.hanzilla.co): 13-Week direct treasury cash flow forecast, revolver sweep & ABL BBC.
+- [CapSheet](https://capsheet.hanzilla.co): Startup Cap Table, stacked YC post-money SAFE dilution & exit waterfall.
+- [CostSegSheet](https://costseg.hanzilla.co): IRS Cost Segregation MACRS feasibility & Form 3115 §481(a) catch-up.
+
+## Accounting & Global Tax Close (36 Tools)
 - [StatementSheet](https://statements.hanzilla.co): Convert PDF bank statements from 90+ global banks to reconciled Excel, CSV, QBO & Xero locally | MIT CLI: [qbo-ofx-validator](https://github.com/hanzili/qbo-ofx-validator)
 - [BookBridge](https://qboconvert.hanzilla.co): CSV/Excel to QuickBooks .qbo/.iif/.ofx, Web Connect OL-222 FITID repair, ledger merge & NACHA ACH validation | MIT CLI: [csv-to-qbo-cli](https://github.com/hanzili/csv-to-qbo-cli)
 - [BankRecSheet](https://bankrec.hanzilla.co): Offline 3-pass bank-to-GL reconciliation (exact, clearing lag, subset-sum many-to-one), mod-9 transposition detector & $0.00 proof adjusting JEs | MIT CLI: [bank-gl-reconciler-cli](https://github.com/hanzili/bank-gl-reconciler-cli)
@@ -41,8 +51,12 @@
 - [GoodwillImpairmentSheet](https://asc350.hanzilla.co): 2026 FASB ASC 350 (ASU 2017-04) & IFRS IAS 36 goodwill impairment workbench, Hamada CAPM WACC, mid-year UFCF DCF, 5×5 sensitivity grid, IRC §197 DTA, ASC 805 PPA, PCC 10-yr amort & $0.00 JEs | MIT CLI: [asc350-ias36-goodwill-impairment-cli](https://github.com/hanzili/asc350-ias36-goodwill-impairment-cli)
 - [DeferredTaxASC740](https://asc740.hanzilla.co): 2026 FASB ASC 740 & IFRS IAS 12 income tax provision workbench, Schedule M-1/M-3 permanent vs temporary differences, 25.74% blended federal+state rate, DTA/DTL rollforward, Valuation Allowance, FIN 48 >50% UTP, ETR bridge & $0.00 GL JEs | MIT CLI: [asc740-ias12-deferred-tax-etr-cli](https://github.com/hanzili/asc740-ias12-deferred-tax-etr-cli)
 - [GovConRateSheet](https://govcon.hanzilla.co): 2026 GovCon FAR Part 31 & DCAA indirect rate engine (Fringe/OH/G&A 2–4 tier, TCI vs Value-Added & M&H), FAR 31.205 unallowable & $695K OFPP cap scrub, compounding wrap rates, ICS Schedule H/I true-up, SF 1408 readiness & $0.00 JEs | MIT CLI: [govcon-far31-dcaa-wrap-rate-ics-cli](https://github.com/hanzili/govcon-far31-dcaa-wrap-rate-ics-cli)
+- [IndiaGstTdsSheet](https://indiagst.hanzilla.co): Indian GST GSTR-3B & TDS Form 26Q engine covering Section 49A–49B & Rule 88A ITC cross-utilization waterfall, GSTR-2B vs Purchase Register recon & Rule 86B 1% mandatory cash | MIT CLI: [local-first-b2b-tools](https://github.com/hanzili/local-first-b2b-tools)
+- [FxTranslateASC830](https://fxhedge.hanzilla.co): ASC 830 / IAS 21 foreign currency translation & temporal remeasurement workbench with CTA rollforward, intercompany FX elimination, IAS 29 & ASC 815 / IFRS 9 hedge effectiveness | MIT CLI: [local-first-b2b-tools](https://github.com/hanzili/local-first-b2b-tools)
+- [GrantIndirectSheet](https://grantcost.hanzilla.co): 2 CFR Part 200 Uniform Guidance federal grant budget workbench: 15% De Minimis & NICRA MTDC indirect cost exclusions, OMB 2024 subaward caps, Subpart E unallowables & SEFA Single Audit | MIT CLI: [local-first-b2b-tools](https://github.com/hanzili/local-first-b2b-tools)
+- [PensionAsc715Sheet](https://pension.hanzilla.co): US GAAP ASC 715 & IFRS IAS 19 Defined Benefit Pension & OPEB PBO/FVPA rollforward, 10% corridor amortization, ASU 2017-07 service vs. non-service NPBC & ±50 bps sensitivity | MIT CLI: [local-first-b2b-tools](https://github.com/hanzili/local-first-b2b-tools)
 
-## Corporate Finance, Treasury & Startup Equity (13 Tools)
+## Corporate Finance, Treasury & Startup Equity (14 Tools)
 - [CashFlow13Week](https://cashflow13.hanzilla.co): Zero-drift 13-week direct cash flow rollforward, revolver auto-sweep/paydown, ABL Borrowing Base Certificate (>25% cross-aging taint, 20% debtor cap) & FCCR covenant tracker | MIT CLI: [cashflow-13week-abl-bbc-cli](https://github.com/hanzili/cashflow-13week-abl-bbc-cli)
 - [DebtScheduleSheet](https://debtschedule.hanzilla.co): Corporate multi-loan rollforward, ASC 470 5-year maturity footnote, ASC 835-30 debt issuance cost amortization, DSCR/FCCR covenant monitor & MCA True-APR detector | MIT CLI: [asc470-debt-schedule-mca-apr-cli](https://github.com/hanzili/asc470-debt-schedule-mca-apr-cli)
 - [LoanCovenantSheet](https://covenant.hanzilla.co): 2026 commercial loan covenant compliance & ABL Borrowing Base Certificate (BBC) engine, Adjusted EBITDA, exact FCCR & Senior/Total Leverage breach cushions, 85% Eligible AR (>90d/cross-aging/20% cap) + 50% NOLV inventory & Equity Cure vs Debt Paydown math | MIT CLI: [loan-covenant-fccr-bbc-equity-cure-cli](https://github.com/hanzili/loan-covenant-fccr-bbc-equity-cure-cli)
@@ -56,11 +70,13 @@
 - [EquityGrantSheet](https://equitygrant.hanzilla.co): 2026 ISO AMT crossover point binary-search solver, Form 6251/3921/8801 MTC schedule, 30-day IRC §83(b) election generator & P.L. 119-21 §1202 QSBS planner | MIT CLI: [iso-amt-crossover-83b-qsbs-cli](https://github.com/hanzili/iso-amt-crossover-83b-qsbs-cli)
 - [StockCompASC718](https://asc718.hanzilla.co): 2026 FASB ASC 718 & IFRS 2 stock-based compensation engine with Black-Scholes-Merton GDFV/Greeks, SAB 107 expected term, SL vs FIN 28 graded waterfalls, ASU 2016-09 forfeitures & $0.00 SBC/DTA JEs | MIT CLI: [asc718-ifrs2-black-scholes-sbc-cli](https://github.com/hanzili/asc718-ifrs2-black-scholes-sbc-cli)
 - [Valuation409ASheet](https://val409a.hanzilla.co): 2026 IRC §409A private-company valuation workbench, AICPA OPM Backsolve Black-Scholes breakpoints (Non-Part vs Part 1x Pref), Finnerty/Chaffe/Longstaff DLOM, Form 709 multiplicative DLOC×DLOM, PWERM blend & 5×5 sensitivity | MIT CLI: [irc409a-opm-backsolve-dlom-cli](https://github.com/hanzili/irc409a-opm-backsolve-dlom-cli)
+- [MaWaterfallSheet](https://maescrow.hanzilla.co): M&A closing waterfall & $0.00 Funds Flow Memorandum engine with Cash-Free Debt-Free EV-to-Equity bridge, NWC peg & deductible/tipping collar, indemnity escrow vs. RWI & earnout modeling | MIT CLI: [local-first-b2b-tools](https://github.com/hanzili/local-first-b2b-tools)
 
-## Audit & Forensics (3 Tools)
+## Audit & Forensics (4 Tools)
 - [ThreeWayAP](https://apmatch.hanzilla.co): Offline AP 3-Way Match (PO/GRN/Invoice), 3-pass exact & fuzzy duplicate invoice detection, Split-PO threshold evasion & Benford's Law Chi-Square / Nigrini MAD forensics | MIT CLI: [ap-3way-match-benford-cli](https://github.com/hanzili/ap-3way-match-benford-cli)
 - [COICheck](https://coicheck.hanzilla.co): ACORD 25 subcontractor COI 4-policy compliance auditing, ISO CG 20 10/20 37/24 04/20 01 endorsement draw gates, NCCI Workers' Comp audit exposure & RFC 5545 .ics renewal alerts | MIT CLI: [acord25-coi-tracker-cli](https://github.com/hanzili/acord25-coi-tracker-cli)
 - [ProbateSheet](https://probate.hanzilla.co): Double-entry fiduciary estate accounting (Schedules A–F with $0.00 variance check), 50-state statutory probate fees & per stirpes distribution splits | MIT CLI: [probate-accounting-cli](https://github.com/hanzili/probate-accounting-cli)
+- [EarnedValueSheet](https://evm.hanzilla.co): ANSI/EIA-748 & DoD IPMDAR Earned Value Management (EVM) workbench with 4-formula EAC, CPI/SPI variances, TCPI >1.10 DCMA unachievable recovery alert & Walt Lipke Earned Schedule SPI(t) | MIT CLI: [ansi-eia-748-evm-cpi-eac-ipmdar-cli](https://github.com/hanzili/ansi-eia-748-evm-cpi-eac-ipmdar-cli)
 
 ## Trade, Freight & Supply Chain (10 Tools)
 - [TariffSheet](https://tariff.hanzilla.co): FY 2027 US CBP MPF ($34.58–$670.86 at 0.3464%) & 0.125% Ocean HMF, 5-layer Section 301/232/Reciprocal duty stacking, FTA exemptions, BOM landed cost & reshoring break-even FOB | MIT CLI: [cbp-tariff-mpf-cli](https://github.com/hanzili/cbp-tariff-mpf-cli)

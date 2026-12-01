@@ -706,6 +706,90 @@ hr {
   gap: 12px;
 }
 
+
+/* Top 8 Cash-Cow Flagships Hero Strip */
+.flagships-box {
+  margin: 24px 0 32px;
+  padding: 22px 22px 24px;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+  border: 1.5px solid var(--accent-border);
+  border-radius: 12px;
+}
+
+.flagships-box h2 {
+  margin: 6px 0 6px;
+  font-size: 1.45rem;
+  color: var(--ink);
+  border: none;
+  padding: 0;
+}
+
+.flagships-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.flagship-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 15px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.flagship-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.flagship-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.flagship-rank {
+  color: var(--accent-dark);
+  font-weight: 700;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.flagship-card h3 {
+  margin: 4px 0 4px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.flagship-card p {
+  margin: 0;
+  font-size: 13.25px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.flagship-cta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
 @media (max-width: 640px) {
   .guides-grid {
     grid-template-columns: 1fr;
